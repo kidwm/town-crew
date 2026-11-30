@@ -1,0 +1,713 @@
+{
+  "version": 1,
+  "clips": {
+    "intro": {
+      "file": "voice/rail-transfer/intro.8919b8f91db7.wav",
+      "textHash": "adae64f7d55864f593c7ea1859df0b500c995022c895ec71111786513909b39c",
+      "sourceHash": "894a69257b088f5e7faf0ec7595c7ad1dec730bdc96082300cf13d7adc4aa52f",
+      "audioHash": "8919b8f91db775962815a76c733ae13870c3981a822a09033ec1bbb9d8cc71aa",
+      "generation": {
+        "sourceHash": "894a69257b088f5e7faf0ec7595c7ad1dec730bdc96082300cf13d7adc4aa52f",
+        "speechHash": "ad7058cefb6ccf73c2e2c0227023ff2260c16fdf20c4d7482c19c49886647bb7",
+        "audioHash": "8919b8f91db775962815a76c733ae13870c3981a822a09033ec1bbb9d8cc71aa",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-11-27T01:04:19.167Z",
+        "usage": {
+          "total_tokens": 154,
+          "total_input_tokens": 19,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 19
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 135,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 135
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 19
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gpt-transcribe",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "高鐵、區間車、捷運和輕軌，一起接送乘客。",
+        "sourceHash": "894a69257b088f5e7faf0ec7595c7ad1dec730bdc96082300cf13d7adc4aa52f",
+        "audioHash": "8919b8f91db775962815a76c733ae13870c3981a822a09033ec1bbb9d8cc71aa",
+        "reviewedAt": "2026-11-27T01:04:20.128Z",
+        "usage": {
+          "type": "duration",
+          "seconds": 6
+        }
+      }
+    },
+    "next": {
+      "file": "voice/rail-transfer/next.207851c0a0c1.wav",
+      "textHash": "4bdd96b473676301190d60bc7b218413762692f49cb104459d82ecd3f8c2975a",
+      "sourceHash": "e2a171f59ace7b2b141d0e526c1bcff661e849ecc3372f1a64dd449841b5bce4",
+      "audioHash": "207851c0a0c19d2b3ce409068a93ab96a738a3725876f8d36b122c8aac82fc89",
+      "generation": {
+        "sourceHash": "e2a171f59ace7b2b141d0e526c1bcff661e849ecc3372f1a64dd449841b5bce4",
+        "speechHash": "faed608e38e848c5dbfda9551a70e408f8e384615dd55fc78a374a70d2988546",
+        "audioHash": "207851c0a0c19d2b3ce409068a93ab96a738a3725876f8d36b122c8aac82fc89",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-11-27T01:05:00.518Z",
+        "usage": {
+          "total_tokens": 69,
+          "total_input_tokens": 9,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 9
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 60,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 60
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 9
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gpt-transcribe",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "換另一班列車靠站吧。",
+        "sourceHash": "e2a171f59ace7b2b141d0e526c1bcff661e849ecc3372f1a64dd449841b5bce4",
+        "audioHash": "207851c0a0c19d2b3ce409068a93ab96a738a3725876f8d36b122c8aac82fc89",
+        "reviewedAt": "2026-11-27T01:05:01.631Z",
+        "usage": {
+          "type": "duration",
+          "seconds": 3
+        }
+      }
+    },
+    "high-speed": {
+      "file": "voice/rail-transfer/high-speed.a715526507ac.wav",
+      "textHash": "4b28d2d998de87f436337d8afa28c053c22d76c7e1495923af3850b620ed4cb2",
+      "sourceHash": "1164a80386ed824c882716fed4d2725cecd82a33d7d48b3fdf4109e3ec6a4033",
+      "audioHash": "a715526507ac5992e8cd67c4523c8f23f13d709ae1bc4344694cfb12d0a83a68",
+      "generation": {
+        "sourceHash": "1164a80386ed824c882716fed4d2725cecd82a33d7d48b3fdf4109e3ec6a4033",
+        "speechHash": "fa20e64babbe363b423d6f65249c69979c34732c2e38a2f1782770d67aaf38dc",
+        "audioHash": "a715526507ac5992e8cd67c4523c8f23f13d709ae1bc4344694cfb12d0a83a68",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-11-27T01:05:21.570Z",
+        "usage": {
+          "total_tokens": 90,
+          "total_input_tokens": 11,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 11
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 79,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 79
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 11
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gpt-transcribe",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "把高鐵拖到發亮的停車位。",
+        "sourceHash": "1164a80386ed824c882716fed4d2725cecd82a33d7d48b3fdf4109e3ec6a4033",
+        "audioHash": "a715526507ac5992e8cd67c4523c8f23f13d709ae1bc4344694cfb12d0a83a68",
+        "reviewedAt": "2026-11-27T01:05:22.330Z",
+        "usage": {
+          "type": "duration",
+          "seconds": 4
+        }
+      }
+    },
+    "choose": {
+      "file": "voice/rail-transfer/choose.b4e65c61a0b8.wav",
+      "textHash": "4ee82ebd056de2e9367164966dcc73ab958533cbbe0c6a0cd0b9334d6617ea7e",
+      "sourceHash": "1a5cb86a158a48187299093bcd02be09be1b1e3558b3fab9e6b145ac84099d25",
+      "audioHash": "b4e65c61a0b87711dff93e07841655e9c3e25916abb4a741c020e0add56cfc1d",
+      "generation": {
+        "sourceHash": "1a5cb86a158a48187299093bcd02be09be1b1e3558b3fab9e6b145ac84099d25",
+        "speechHash": "5381210b2d3500a834f7157ab64e0d19583a477e6a849b588ce8d97667bd448c",
+        "audioHash": "b4e65c61a0b87711dff93e07841655e9c3e25916abb4a741c020e0add56cfc1d",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-11-27T01:04:39.682Z",
+        "usage": {
+          "total_tokens": 107,
+          "total_input_tokens": 13,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 13
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 94,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 94
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 13
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "兩班列車都可以，拖一班先靠站。",
+        "sourceHash": "1a5cb86a158a48187299093bcd02be09be1b1e3558b3fab9e6b145ac84099d25",
+        "audioHash": "b4e65c61a0b87711dff93e07841655e9c3e25916abb4a741c020e0add56cfc1d",
+        "reviewedAt": "2026-11-27T01:05:46.898Z",
+        "usage": {
+          "total_tokens": 161,
+          "total_input_tokens": 149,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 94
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 12,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 149
+        }
+      }
+    },
+    "regional": {
+      "file": "voice/rail-transfer/regional.1d3e1b53de64.wav",
+      "textHash": "f0e199dbcf2c853a350a49c5a4f61e61a7382f10273a84e97eb4d35d599cf7ed",
+      "sourceHash": "b5c1b010da02c5e707b2f8499c5c0f000af933a57c050e216a7dc0e95e8056d4",
+      "audioHash": "1d3e1b53de649d58e8ee918ec3fcc1eea60dd690e088c64f99d9ed57a61b2d94",
+      "generation": {
+        "sourceHash": "b5c1b010da02c5e707b2f8499c5c0f000af933a57c050e216a7dc0e95e8056d4",
+        "speechHash": "d154af8c8320cc6dfe4cecf889da65f7cbcde1741c252052a966a495ae3054a7",
+        "audioHash": "1d3e1b53de649d58e8ee918ec3fcc1eea60dd690e088c64f99d9ed57a61b2d94",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-11-27T01:06:31.537Z",
+        "usage": {
+          "total_tokens": 103,
+          "total_input_tokens": 12,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 12
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 91,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 91
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 12
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gpt-transcribe",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "把區間車拖到發亮的停車位。",
+        "sourceHash": "b5c1b010da02c5e707b2f8499c5c0f000af933a57c050e216a7dc0e95e8056d4",
+        "audioHash": "1d3e1b53de649d58e8ee918ec3fcc1eea60dd690e088c64f99d9ed57a61b2d94",
+        "reviewedAt": "2026-11-27T01:06:32.871Z",
+        "usage": {
+          "type": "duration",
+          "seconds": 4
+        }
+      }
+    },
+    "metro": {
+      "file": "voice/rail-transfer/metro.5a1d59d1d340.wav",
+      "textHash": "a6d8a516febe0e57f1493eb09d12575557e75384f72fd7e0b6702a5a4642455a",
+      "sourceHash": "431812e19cd6d19337f0d692e22bc19b60f8a8e4f762be8b5a7a33d6a7c321c1",
+      "audioHash": "5a1d59d1d3401e1bb01d0d82c148b8acd9d1e5aacd50cf9d0c8f515419652388",
+      "generation": {
+        "sourceHash": "431812e19cd6d19337f0d692e22bc19b60f8a8e4f762be8b5a7a33d6a7c321c1",
+        "speechHash": "fe270b233697c373e5d139d52d6b3551809076099b232c6469c0cfcd5202a3f7",
+        "audioHash": "5a1d59d1d3401e1bb01d0d82c148b8acd9d1e5aacd50cf9d0c8f515419652388",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-11-27T01:07:42.474Z",
+        "usage": {
+          "total_tokens": 98,
+          "total_input_tokens": 11,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 11
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 87,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 87
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 11
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gpt-transcribe",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "把捷運拖到發亮的停車位。",
+        "sourceHash": "431812e19cd6d19337f0d692e22bc19b60f8a8e4f762be8b5a7a33d6a7c321c1",
+        "audioHash": "5a1d59d1d3401e1bb01d0d82c148b8acd9d1e5aacd50cf9d0c8f515419652388",
+        "reviewedAt": "2026-11-27T01:07:43.088Z",
+        "usage": {
+          "type": "duration",
+          "seconds": 4
+        }
+      }
+    },
+    "door": {
+      "file": "voice/rail-transfer/door.be6749d629c6.wav",
+      "textHash": "eb64ef1d9df4faaca11b42c2111ec8022ddb7c0872d36996b196fefb0f3dae04",
+      "sourceHash": "9a3a08e76a20ab44b979db0c36fc0d0799767449f89a3e4602291f711ad97b35",
+      "audioHash": "be6749d629c6467d52294f17aab8c2ca5bde9804e14c3fb0bb7626d1449cdf77",
+      "generation": {
+        "sourceHash": "523a898f36abf6b1d7e3efc1184ddcf1d6aed4429486bb34fcfea011933e39de",
+        "speechHash": "719f016eac636b312f3e0ee7dbe5481b5071573f6ef4b5966b3e1621cab92e39",
+        "audioHash": "be6749d629c6467d52294f17aab8c2ca5bde9804e14c3fb0bb7626d1449cdf77",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-11-23T11:26:25.147Z",
+        "usage": {
+          "total_tokens": 101,
+          "total_input_tokens": 11,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 11
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 90,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 90
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 11
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "沿著箭頭拉開車門。",
+        "sourceHash": "9a3a08e76a20ab44b979db0c36fc0d0799767449f89a3e4602291f711ad97b35",
+        "audioHash": "be6749d629c6467d52294f17aab8c2ca5bde9804e14c3fb0bb7626d1449cdf77",
+        "reviewedAt": "2026-11-23T11:26:26.693Z",
+        "usage": {
+          "total_tokens": 154,
+          "total_input_tokens": 145,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 90
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 9,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 145
+        },
+        "reusedFrom": "passenger-transfer/door"
+      }
+    },
+    "parked": {
+      "file": "voice/rail-transfer/parked.e8c6b45ae228.wav",
+      "textHash": "f5a52729ddd89d557387d6ad34c75dac70335b9fdae87d2110dcb136fc6a0c00",
+      "sourceHash": "a918381e8caedd383b8947a494b602c3c9037915093fa7c77da4628857ed9921",
+      "audioHash": "e8c6b45ae2289e73e02594b34d4cbf90649301dc670950313089639d0442ec4a",
+      "generation": {
+        "sourceHash": "e8d4b69b4bc928281ee954658e581fb3ad98814448174df9975076ede9f88d64",
+        "speechHash": "30351b95db17a71742575aaa72b538c2c0c78575fe3a11995a5b64f0f4aae9c5",
+        "audioHash": "e8c6b45ae2289e73e02594b34d4cbf90649301dc670950313089639d0442ec4a",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-11-09T01:36:42.833Z",
+        "usage": {
+          "total_tokens": 35,
+          "total_input_tokens": 4,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 4
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 31,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 31
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 4
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gpt-transcribe",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "停好了。",
+        "sourceHash": "a918381e8caedd383b8947a494b602c3c9037915093fa7c77da4628857ed9921",
+        "audioHash": "e8c6b45ae2289e73e02594b34d4cbf90649301dc670950313089639d0442ec4a",
+        "reviewedAt": "2026-11-23T11:28:12.958Z",
+        "usage": {
+          "type": "duration",
+          "seconds": 2
+        },
+        "reusedFrom": "police-patrol/parked"
+      }
+    },
+    "opened": {
+      "file": "voice/rail-transfer/opened.f972f31aa3eb.wav",
+      "textHash": "ed0bc07d90033a23d9da61789f481adf3ef7a7f3d2fec93e3f4753dc89b3bc2a",
+      "sourceHash": "99459c4b1c703c72b50b07ae8d7ff0ef5cbdd1b10d0a101255bab1d59e6b8b33",
+      "audioHash": "f972f31aa3ebe1c18cc74c780d807c579f8f4e6ffd6c6c42e2177217606dc52a",
+      "generation": {
+        "sourceHash": "c55ef2caa1442ab0c59edb57577039b2b0f616f12929d91862e4156127c8041f",
+        "speechHash": "0bec308de35730db5a6ad079dea507ba0155bed871d93d80c1f2ebd6956392e8",
+        "audioHash": "f972f31aa3ebe1c18cc74c780d807c579f8f4e6ffd6c6c42e2177217606dc52a",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-11-24T13:14:06.273Z",
+        "usage": {
+          "total_tokens": 48,
+          "total_input_tokens": 5,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 5
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 43,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 43
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 5
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gpt-transcribe",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "門打開了。",
+        "sourceHash": "99459c4b1c703c72b50b07ae8d7ff0ef5cbdd1b10d0a101255bab1d59e6b8b33",
+        "audioHash": "f972f31aa3ebe1c18cc74c780d807c579f8f4e6ffd6c6c42e2177217606dc52a",
+        "reviewedAt": "2026-11-24T13:15:40.177Z",
+        "usage": {
+          "type": "duration",
+          "seconds": 2
+        },
+        "reusedFrom": "police-patrol/opened"
+      }
+    },
+    "boarded": {
+      "file": "voice/rail-transfer/boarded.d8e6fca30127.wav",
+      "textHash": "8d36660cb3ef39170c9eea06b0ebf82f1b5edb724dc1d87be75bd942f05a5d08",
+      "sourceHash": "fe2f36a64f772d88b5aa73e9b9505384acc54fcef326448f1c2df0f4888408e7",
+      "audioHash": "d8e6fca30127593129bd01e0bae8d413fc23fba5bb94124597c905b9b33e72c9",
+      "generation": {
+        "sourceHash": "f479ea6578fdc6b09e45682f73e5da744a834689a3f9b008e6986579077d63e2",
+        "speechHash": "9bc405359ada4177edb6fcbaad71ed6677be0bd0e0c89c27448d1174aa12fcd3",
+        "audioHash": "d8e6fca30127593129bd01e0bae8d413fc23fba5bb94124597c905b9b33e72c9",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-11-24T13:14:48.325Z",
+        "usage": {
+          "total_tokens": 50,
+          "total_input_tokens": 5,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 5
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 45,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 45
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 5
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.6-flash",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "大家坐好了",
+        "sourceHash": "fe2f36a64f772d88b5aa73e9b9505384acc54fcef326448f1c2df0f4888408e7",
+        "audioHash": "d8e6fca30127593129bd01e0bae8d413fc23fba5bb94124597c905b9b33e72c9",
+        "reviewedAt": "2026-11-24T13:20:09.001Z",
+        "usage": {
+          "total_tokens": 236,
+          "total_input_tokens": 100,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 45
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 3,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 133,
+          "initial_input_tokens": 100
+        },
+        "reusedFrom": "police-patrol/boarded"
+      }
+    },
+    "complete": {
+      "file": "voice/rail-transfer/complete.a8905892d410.wav",
+      "textHash": "58086c179862f6e6f9eedfa25f2ecbbd4656dfb213afbccdd8aec89c6dca8000",
+      "sourceHash": "967476ae47cc04b1774bf7babaa7bd5930ba842b64e213602bd7905d60aee768",
+      "audioHash": "a8905892d4100336e3822ddf1b464028bda0ade079b6428b916634c9269238d2",
+      "generation": {
+        "sourceHash": "ddbf8e4bdb9fd137d2c3488849572ce8a5594e5f9adc6513d5ce2bda72943009",
+        "speechHash": "1611a6946f7a43e10909fc28a34a629d8ddbc6fde8b93fd3a9414921df260c54",
+        "audioHash": "a8905892d4100336e3822ddf1b464028bda0ade079b6428b916634c9269238d2",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-11-24T13:15:10.145Z",
+        "usage": {
+          "total_tokens": 139,
+          "total_input_tokens": 17,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 17
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 122,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 122
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 17
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.6-flash",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "每一位乘客都搭上車了，謝謝你，小小幫手。",
+        "sourceHash": "967476ae47cc04b1774bf7babaa7bd5930ba842b64e213602bd7905d60aee768",
+        "audioHash": "a8905892d4100336e3822ddf1b464028bda0ade079b6428b916634c9269238d2",
+        "reviewedAt": "2026-11-24T13:19:40.358Z",
+        "usage": {
+          "total_tokens": 462,
+          "total_input_tokens": 177,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 122
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 16,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 269,
+          "initial_input_tokens": 177
+        },
+        "reusedFrom": "passenger-transfer/complete"
+      }
+    },
+    "tram": {
+      "file": "voice/rail-transfer/tram.d48728960eff.wav",
+      "textHash": "11d42386765c5b453aeec58f77668c42be9e6bb725177d516dd3850331020d74",
+      "sourceHash": "e263cfca4066a4006f77d7df729d3f7d8c2311e05821a5ab6c411658b3d5433e",
+      "audioHash": "d48728960eff5e2498f9d17262de059132a22d330114bb59f1f650f6c7fa2742",
+      "generation": {
+        "sourceHash": "e263cfca4066a4006f77d7df729d3f7d8c2311e05821a5ab6c411658b3d5433e",
+        "speechHash": "5afa5bd42a510a7156805238099306bcb59734c7e1fd64684037d1f0ed442507",
+        "audioHash": "d48728960eff5e2498f9d17262de059132a22d330114bb59f1f650f6c7fa2742",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-11-30T14:31:11.501Z",
+        "usage": {
+          "total_tokens": 93,
+          "total_input_tokens": 11,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 11
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 82,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 82
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 11
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gpt-transcribe",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "把輕軌拖到發亮的停車位。",
+        "sourceHash": "e263cfca4066a4006f77d7df729d3f7d8c2311e05821a5ab6c411658b3d5433e",
+        "audioHash": "d48728960eff5e2498f9d17262de059132a22d330114bb59f1f650f6c7fa2742",
+        "reviewedAt": "2026-11-30T14:31:13.257Z",
+        "usage": {
+          "type": "duration",
+          "seconds": 4
+        }
+      }
+    },
+    "exit": {
+      "file": "voice/rail-transfer/exit.438d7c3ea141.wav",
+      "textHash": "b97f9b1bcfb7ebec4b6a2dc7458b00cf7dc6306213758a42706fa6ca75aeb3d8",
+      "sourceHash": "fcfb3cded4e6f1d158a311bd7107065027761ae2d2433ec9f34fcd97c514ab4c",
+      "audioHash": "438d7c3ea1412b98611d6924dc6fe9092abdc7295d5527e01401155c7ca1e0ac",
+      "generation": {
+        "sourceHash": "fcfb3cded4e6f1d158a311bd7107065027761ae2d2433ec9f34fcd97c514ab4c",
+        "speechHash": "b71369af9feb2eed01deb6f211ee7e41154a4fd0a5c7d0ddd382e05a631669dc",
+        "audioHash": "438d7c3ea1412b98611d6924dc6fe9092abdc7295d5527e01401155c7ca1e0ac",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-11-30T14:31:31.138Z",
+        "usage": {
+          "total_tokens": 117,
+          "total_input_tokens": 15,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 15
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 102,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 102
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 15
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gpt-4o-transcribe",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "沿著箭頭把列車拖出去，平安出發。",
+        "sourceHash": "fcfb3cded4e6f1d158a311bd7107065027761ae2d2433ec9f34fcd97c514ab4c",
+        "audioHash": "438d7c3ea1412b98611d6924dc6fe9092abdc7295d5527e01401155c7ca1e0ac",
+        "reviewedAt": "2026-11-30T14:33:24.707Z",
+        "usage": {
+          "type": "tokens",
+          "total_tokens": 117,
+          "input_tokens": 100,
+          "input_token_details": {
+            "text_tokens": 60,
+            "audio_tokens": 40
+          },
+          "output_tokens": 17
+        }
+      }
+    }
+  }
+}

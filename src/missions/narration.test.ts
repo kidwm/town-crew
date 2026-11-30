@@ -14,6 +14,8 @@ import { createPort, missionStages } from './port-cargo/domain/port.ts';
 import { voicePlan as mountain } from './mountain-clearance/domain/narration.ts';
 import { advance as advanceMountain, createMountain, stages as mountainStages, type MountainState } from './mountain-clearance/domain/mountain.ts';
 
+import { voicePlan as rail } from './rail-transfer/domain/narration.ts';
+import { createRail, advance as advanceRail, duration as railDuration, stages as railStages, directions, grab as grabRail, drive as driveRail, release as releaseRail } from './rail-transfer/domain/rail.ts';
 import { voicePlan as police } from './police-patrol/domain/narration.ts';
 import { createPolice, advance as advancePolice, duration as policeDuration, grab as grabPolice, release as releasePolice, stages as policeStages } from './police-patrol/domain/police.ts';
 import { voicePlan as transit } from './passenger-transfer/domain/narration.ts';
@@ -153,4 +155,36 @@ test('police narration follows the chosen motorcycle and waits for loading to fi
   assert.equal(departed.phase, 'depart');
   assert.equal(police.feedback(moving, departed), 'loaded');
   assert.equal(police.feedback(departed, advancePolice(departed, 0.1)), undefined);
+});
+
+coverage(rail, directions.flatMap(direction => ([0, 1] as const).flatMap(layout => [0, 1, 2, 3].flatMap(visit => railStages.map(p => createRail(p, { direction, layout, cast: 0, palette: 0 }, visit))))), railStages, s => ['choose', 'approach', 'door', 'exit'].includes(s.phase));
+
+test('train arrival instructions name the selected train', () => {
+  for (const direction of directions) for (let visit = 0; visit < 4; visit++) {
+    const s = createRail('approach', { direction, layout: 0, cast: 0, palette: 0 }, visit);
+    assert.equal(rail.instruction(s), s.selected);
+  }
+});
+
+test('rail door cancellation is silent and opening fully announces success once', () => {
+  const r = createRail('door'), held = grabRail(r, r.selected!);
+  const partial = driveRail(held, 0.4);
+  assert.equal(rail.feedback(partial, releaseRail(partial, true)), undefined);
+  const opened = driveRail(held, 1);
+  assert.equal(rail.feedback(held, opened), 'opened');
+  assert.equal(rail.feedback(opened, opened), undefined);
+});
+
+test('rail seating feedback waits for destination boarding to finish', () => {
+  const round = { direction: 'hsr-tram', layout: 0, palette: 0, cast: 0 } as const;
+  for (const visit of [0, 1, 2, 3]) {
+    const passengers = createRail('passengers', round, visit);
+    const before = { ...passengers, elapsed: railDuration(passengers) - 0.15 };
+    const moving = advanceRail(before, 0.1);
+    assert.equal(rail.feedback(before, moving), undefined);
+    const closing = advanceRail(moving, 0.1);
+    assert.equal(closing.phase, 'closing');
+    assert.equal(rail.feedback(moving, closing), visit < 2 ? undefined : 'boarded');
+    assert.equal(rail.feedback(closing, advanceRail(closing, 0.1)), undefined);
+  }
 });

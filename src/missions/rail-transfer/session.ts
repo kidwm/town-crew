@@ -1,3 +1,6 @@
+import { acquireVoiceControls } from '../../runtime/voice-controls.ts';
+import { voicePlan } from './domain/narration.ts';
+import voiceAssets from './voice-assets.json' with { type: 'json' };
 import { Effect } from 'effect';
 import { railPersistence } from './services.ts';
 import { createAudioUnlocker } from '../../runtime/audio-unlock.ts';
@@ -25,9 +28,12 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
     const hint = yield* Effect.acquireRelease(Effect.sync(() => createDragHint(app.querySelector<HTMLElement>('.world')!)), value => Effect.sync(() => value.dispose()));
     let previous = performance.now(), time = 0, choiceTime = 0, muted = persistence.isMuted();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)'); let wasReduced = reduced.matches;
+    const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal });
     yield* Effect.addFinalizer(() => Effect.sync(save)); audio.setMuted(muted);
-    const unlock = createAudioUnlocker('rail-transfer', audio, events.signal, dev);
+    const unlockAudio = createAudioUnlocker('rail-transfer', audio, events.signal, dev);
+    const unlock = () => { unlockAudio(); narration.unlock(); };
     function update(next: typeof state) {
+      narration.update(next);
       if (next === state) return;
       if (next.phase !== state.phase) {
         audio.play(next.phase === 'complete' ? 'complete' : next.phase === 'exit' ? 'depart' : next.phase === 'door' ? 'parked' : 'door');
@@ -50,15 +56,18 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
       end(held, cancelled) { if (held.phase === state.phase) update(release(state, cancelled)); save(); },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); state = createRail('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); choiceTime = 0; save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createRail('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); choiceTime = 0; narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(b => b.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(b => b.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
     function syncSound() { sound.textContent = muted ? '♩' : '♪'; sound.setAttribute('aria-pressed', String(muted)); sound.setAttribute('aria-label', muted ? '開啟音效' : '關閉音效'); }
-    syncSound(); sound.addEventListener('click', () => { unlock(); muted = !muted; persistence.setMuted(muted); audio.setMuted(muted); syncSound(); }, options);
+    syncSound(); sound.addEventListener('click', () => { unlock(); muted = !muted; persistence.setMuted(muted); audio.setMuted(muted); narration.setMuted(muted); syncSound(); }, options);
+    app.querySelector<HTMLButtonElement>('.voice-replay')!.addEventListener('click', () => {
+      unlock(); muted = false; persistence.setMuted(false); audio.setMuted(false); narration.setMuted(false); syncSound(); narration.replay();
+    }, options);
     const select = app.querySelector<HTMLSelectElement>('#stage'), layout = app.querySelector<HTMLSelectElement>('#layout'), palette = app.querySelector<HTMLSelectElement>('#palette'), direction = app.querySelector<HTMLSelectElement>('#direction'), visit = app.querySelector<HTMLSelectElement>('#visit');
     const reset = () => {
-      pointer.cancel(); state = createRail(select!.value as Stage, { ...state.round, layout: Number(layout?.value ?? state.round.layout) as 0 | 1, palette: Number(palette?.value ?? state.round.palette), direction: (direction?.value ?? state.round.direction) as Direction }, Number(visit?.value ?? state.order.length)); choiceTime = 0; save();
+      pointer.cancel(); state = createRail(select!.value as Stage, { ...state.round, layout: Number(layout?.value ?? state.round.layout) as 0 | 1, palette: Number(palette?.value ?? state.round.palette), direction: (direction?.value ?? state.round.direction) as Direction }, Number(visit?.value ?? state.order.length)); choiceTime = 0; narration.restart(state); save();
     };
     [select, layout, palette, direction, visit].forEach(control => control?.addEventListener('change', reset, options)); app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
@@ -90,7 +99,7 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
         const target = scene.task(state, t).from; node.dataset.x = String(target.x); node.dataset.y = String(target.y);
       });
       app.dataset.phase = state.phase; app.dataset.action = state.action; app.dataset.direction = state.round.direction; app.dataset.layout = String(state.round.layout); app.dataset.palette = String(state.round.palette); app.dataset.vehicle = state.selected ?? ''; app.dataset.order = state.order.join(','); app.dataset.travel = String(state.travel); app.dataset.door = String(state.door);
-      label('.house-instruction', instruction(state)); label('.house-detail', `${origins(state.round).map(t => railNames[t]).join('・')} → ${destinations(state.round).map(t => railNames[t]).join('・')}`);
+      label('.house-instruction', narration.text() ?? instruction(state)); label('.house-detail', `${origins(state.round).map(t => railNames[t]).join('・')} → ${destinations(state.round).map(t => railNames[t]).join('・')}`);
       const value = Math.round(progress(state) * 100); app.querySelector<HTMLElement>('.progress > span')!.style.width = `${value}%`; app.querySelector('.progress')!.setAttribute('aria-valuenow', String(value));
       app.querySelectorAll<HTMLElement>('[data-step]').forEach(node => { const t = node.dataset.step as Train; node.dataset.state = state.order.includes(t) ? 'done' : state.selected === t || eligible.includes(t) ? 'active' : 'upcoming'; });
       app.querySelector<HTMLElement>('.finish-actions')!.hidden = state.phase !== 'complete'; app.querySelector<HTMLElement>('.rail-finish')!.hidden = state.phase !== 'complete';
@@ -99,6 +108,7 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
       if (displayed !== key) { label('#vehicle-name', title); app.querySelector('.badge-icon')!.innerHTML = state.selected ? railIcons[state.selected] : eligible.length ? eligible.map(t => railIcons[t]).join('') : railIcons['high-speed']; displayed = key; }
       if (dev) { if (select) select.value = state.phase; if (layout) layout.value = String(state.round.layout); if (palette) palette.value = String(state.round.palette); if (direction) direction.value = state.round.direction; if (visit) visit.value = String(Math.min(3, state.order.length)); label('#phase', names[state.phase]); label('#action', state.action); }
     }
+    narration.start();
     return withAutosave('rail-transfer', runFrameLoop('rail-transfer', animate), save, 700);
   });
   return { connect, save };
