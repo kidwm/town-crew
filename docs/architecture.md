@@ -75,17 +75,13 @@ Each mission composes injectable synchronous persistence and scoped audio in `se
 `startup.ts`. Startup tracing ends before the long-running frame loop and autosave worker begin;
 the two workers supervise each other and stop before connection cleanup.
 
-Fire narration is a connection-scoped resource acquired with `Effect.acquireRelease`.
-The shared `runtime/narration.ts` owns one browser audio element; the fire controller
-selects instructions, committed success events and the idle reminder. Media never enters
+Narration is a connection-scoped resource in all ten missions, acquired with `Effect.acquireRelease`.
+The shared `runtime/narration.ts` owns one browser audio element. Nine missions use
+`runtime/mission-narration.ts` and `voice-controls.ts`; fire retains its specialized idle reminder.
+Pure domain narration plans select instructions and committed success events. Media never enters
 saved state; mute, hidden/pagehide and navigation stop playback. No narration timer or worker is added.
-Recorded WAVs are precached for offline play. The [voice verification guide](effect-verification.md#消防預錄語音與-ci)
-documents authoring, independent transcription and the offline CI hash gate.
-
-Road, house, traffic, port, mountain, passenger transfer, police and rail transfer narration use the same media lifecycle through `runtime/voice-controls.ts` and
-`mission-narration.ts`. Their pure plans select drag and keyboard instructions plus committed
-success feedback; snapshot restoration does not replay old events. The [voice guide](voice-narration.md)
-documents the currently released fire, road, house, traffic, port, mountain, passenger transfer, police and rail transfer recordings and the requirements for future missions.
+Recorded WAVs are precached for offline play. The [voice guide](voice-narration.md) tracks authoring,
+independent transcription, the offline CI hash gate, and the requirements for adding narrated missions.
 
 Persistence accepts complete current-version snapshots, then checks domain invariants and
 cancels stale input. Storage remains optional and synchronous, with caller-owned memory fallback;

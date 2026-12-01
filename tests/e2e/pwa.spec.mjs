@@ -104,12 +104,10 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
       await expect(page.locator('#app')).toHaveAttribute('data-mission', mission);
       await expect(page.locator('canvas')).toBeVisible();
       await expect(page.locator('.loading')).toBeHidden();
-      if (['fire-rescue', 'road-repair', 'house-build', 'traffic-rescue', 'port-cargo', 'mountain-clearance', 'passenger-transfer', 'police-patrol', 'rail-transfer'].includes(mission)) {
-        // Registered recordings must be precached before these missions are opened.
-        const replay = page.getByRole('button', { name: '再聽一次提示' });
-        await replay.click();
-        await expect(replay).toHaveAttribute('data-status', 'playing');
-      }
+      // All registered recordings must be precached, including unopened missions.
+      const replay = page.getByRole('button', { name: '再聽一次提示' });
+      await replay.click();
+      await expect(replay).toHaveAttribute('data-status', 'playing');
       await page.reload();
       await expect(page.locator('canvas')).toBeVisible();
       await expect(page.locator('.loading')).toBeHidden();

@@ -2,7 +2,7 @@
 
 ## 目前進度
 
-2026-11-30 列車轉乘的 13 句已全部核對，九個完整關卡共 134 句。
+2026-12-01 清潔隊 17／17 句核對完成。選關畫面上的十個關卡合計 151／151 句，台詞、配音設定、觸發對應、WAV 與獨立轉錄紀錄均已通過核對。
 
 | 關卡 | 台詞條目 | 核對範圍 |
 | --- | ---: | --- |
@@ -15,6 +15,7 @@
 | [乘客轉運](../src/missions/passenger-transfer/domain/narration.ts) | 15，已核對 | 四種車輛進站、兩種同行配置、開門、行李裝妥、乘客坐好與通關 |
 | [警察](../src/missions/police-patrol/domain/narration.ts) | 14，已核對 | 警車就位、選重機、偵防車接送、拖吊、動作成功與通關 |
 | [列車轉乘](../src/missions/rail-transfer/domain/narration.ts) | 13，已核對 | 四種車名、任選班次、靠站、開門、乘客坐好、離站與通關 |
+| [清潔隊](../src/missions/sanitation/domain/narration.ts) | 17，已核對 | 兩種接棒順序、任選回收物、垃圾桶／廚餘桶、收妥及倒空 |
 
 相同台詞與配音設定可重用已核對的錄音，每個關卡仍保留自己的 cue 來源雜湊；重用證據應標明原始來源，不能冒充新做了一次轉錄。
 
@@ -57,15 +58,15 @@ ASR 輔助核對內容，不保證口音、聲調、音量或幼兒理解度。�
 
 ## Effect 與驗證入口
 
-修路、蓋房子、交通救援與碼頭由 [voice-controls.ts](../src/runtime/voice-controls.ts) 用 `Effect.acquireRelease` 取得單一播放器；[mission-narration.ts](../src/runtime/mission-narration.ts) 選取目前提示及一次性事件，沿用消防的 [narration.ts](../src/runtime/narration.ts) 播放與獨立清理。DOM listener 沿用 connection 的 AbortSignal；不另開 timer／Fiber，不改存檔 Schema。重玩與開發重設走 `restart`，狀態推進走 `update`，不能把載入快照當作進度變化。
+九關由 [voice-controls.ts](../src/runtime/voice-controls.ts) 用 `Effect.acquireRelease` 取得單一播放器；[mission-narration.ts](../src/runtime/mission-narration.ts) 選取目前提示及一次性事件，沿用消防的 [narration.ts](../src/runtime/narration.ts) 播放與獨立清理。DOM listener 沿用 connection 的 AbortSignal；不另開 timer／Fiber，不改存檔 Schema。重玩與開發重設走 `restart`，狀態推進走 `update`，不能把載入快照當作進度變化。
 
-`npm run voice:check` 只做本機核對：全部註冊 ID、台詞／設定／cue／WAV 雜湊、路徑、檔名與轉錄紀錄。CI 的 `npm run check` 先跑它，**不連 API、不生成、不自動更新 manifest、不需秘密金鑰**。新增語音關卡必須同步登記 registry、manifest 與適用的測試入口。沒有錄音時不可放寬檢查或把空 manifest 當通過。
+`npm run voice:check` 只做本機核對：全部註冊 ID、台詞／設定／cue／WAV 雜湊、路徑、檔名與轉錄紀錄。CI 的 `npm run check` 先跑它，**不連 API、不生成、不自動更新 manifest、不需秘密金鑰**。新增關卡漏登記會被 [registry 測試](../scripts/voice-registry.test.mjs) 與選單對照擋下。沒有錄音時不可放寬檢查或把空 manifest 當通過。
 
-- [關卡 cue 測試](../src/missions/narration.test.ts)：修路、蓋房子、交通救援與碼頭階段、拖曳／點選及帶貨提示、重載與已提交成功條件。
+- [關卡 cue 測試](../src/missions/narration.test.ts)：所有階段、左右配置、貨物方向、列車組合、清潔順序、取消與成功條件。
 - [共用控制器測試](../src/runtime/mission-narration.test.ts)：介紹交接、最新提示、單次回饋、手勢打斷、靜音／背景／重載／缺檔及晚到結果。
 - [共用 lifecycle](../src/missions/lifecycle.test.ts)／[修路 lifecycle](../src/missions/road-repair/lifecycle.test.ts)：部分初始化、取消與 frame 故障後釋放語音。
 - [離線雜湊測試](../scripts/voice-assets.test.mjs)：台詞、設定、bytes、缺檔、跨關路徑與過期／提供答案的轉錄紀錄不得通過。
-- [瀏覽器 CI](../tests/e2e/narration.spec.mjs) 與既有 fire spec：各關重播、靜音與離場；[PWA](../tests/e2e/pwa.spec.mjs) 對消防、修路、蓋房子、交通救援與碼頭核對未開啟關卡的離線播放。登記不等於已執行，實際結果另記。
+- [瀏覽器 CI](../tests/e2e/narration.spec.mjs) 與既有 fire spec：各關重播、靜音與離場；[PWA](../tests/e2e/pwa.spec.mjs) 對十關核對未開啟關卡的離線播放。各次實測範圍記在當次錄音紀錄。
 
 ## 新增關卡必做
 
@@ -174,3 +175,17 @@ Codex 內建瀏覽器在此獨立版本的 Vite `127.0.0.1:5190` 驗證新接送
 本批用 Gemini 的 Sulafat 聲線補錄「把輕軌拖到發亮的停車位。」和「沿著箭頭，把列車拖出去，平安出發。」。前者由 `gpt-transcribe` 盲轉錄通過。離站提示首輪回傳簡體字，改由 `gpt-4o-transcribe` 複核同一份 WAV 後，繁體逐字稿與台詞相符。前批十一句的音檔與核對紀錄均與原始清單相符。
 
 提交版本九關共 134 個條目通過離線語音核對，耗時 281 毫秒。835 項 Node 測試、型別檢查與正式建置通過。已逐檔核對 134 個建置後 WAV 的 SHA-256 與 PWA 預快取清單。列車測試涵蓋四種車名、六種組合、部分開門取消，以及乘客坐好只在目的地列車上客完成時播報。內建瀏覽器實測輕軌與離站提示的播放、靜音、重載續玩與離場。以 390×844 直向畫面開啟正式版選單後停止預覽伺服器，重新整理並首次進入列車關卡，介紹與選車提示都進入播放狀態。
+
+## 2026-11-30 清潔隊首批錄音
+
+今天十次 TTS 產生十段 WAV，共 43.53 秒。列車轉乘兩句、清潔隊八句全部通過獨立盲轉錄。清潔隊新錄介紹、三種車輛的靠站提示、收垃圾袋、收回收物及兩種桶子的掛架操作。兩段掛架提示均在原音檔上完成第二個模型的盲轉錄。離站與「停好了！」沿用其他關卡的相同錄音，並登記清潔隊自己的觸發階段與事件雜湊。
+
+清潔隊已核對 10／17 句。垃圾桶與廚餘桶的抬升、清掃操作、收妥、掛妥、街道刷淨及通關共七句待錄。內建瀏覽器已實測廚餘桶掛架提示重播。工作區 835 項 Node 測試與正式建置通過，144 個已登記條目均逐檔核對台詞、設定、轉錄紀錄、WAV 與預快取清單。全量語音檢查列出清潔隊七個缺項。批次明細保存在 `output/voice-candidates/batch-2026-11-30/verified.json`。
+
+## 2026-12-01 補齊清潔隊
+
+清潔隊最後七句共 23.51 秒，沿用 Gemini `gemini-3.8-flash-tts` 的 `Sulafat` 聲線及共用臺灣華語幼兒配音指令。垃圾桶與廚餘桶各有自己的抬升提示，清掃車的操作句是「沿著箭頭拖清掃車，把街道刷乾淨。」。四句回饋是「收好了！」「掛好了！」「街道刷乾淨了！」與「街道乾淨了！謝謝你，一起照顧我們的小鎮。」。七段第一次錄製即通過 `gpt-4o-transcribe` 獨立盲轉錄，使用本批十次額度中的七次。先前十個條目的音檔與核對證據均沿用。
+
+提交版本通過 `npm run check`，十關 151 個語音條目的離線雜湊及轉錄證據核對耗時 93 ms，839 項 Node 測試、TypeScript 與正式建置均通過。逐檔核對建置輸出的 WAV 與 service worker 預快取清單，151 段皆可供離線使用。新增測試涵蓋兩種桶子鎖定掛架後才播放成功回饋，registry 測試會比對選單中的每一關。
+
+Codex 內建瀏覽器實測兩種桶子的抬升提示重播、「掛好了！」與「收好了！」在動作完成後自動播放，以及清掃階段重載後的提示。停止正式預覽伺服器後，以 390×844 視窗重載選關頁，開啟清潔隊，介紹與「把垃圾車拖到發亮的停車位。」均進入播放狀態。這次的口音與語氣尚待人工試聽。

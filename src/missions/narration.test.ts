@@ -14,6 +14,8 @@ import { createPort, missionStages } from './port-cargo/domain/port.ts';
 import { voicePlan as mountain } from './mountain-clearance/domain/narration.ts';
 import { advance as advanceMountain, createMountain, stages as mountainStages, type MountainState } from './mountain-clearance/domain/mountain.ts';
 
+import { voicePlan as sanitation } from './sanitation/domain/narration.ts';
+import { createSanitation, stages as sanitationStages, cargoPairs, phaseDuration, advance as advanceSanitation } from './sanitation/domain/sanitation.ts';
 import { voicePlan as rail } from './rail-transfer/domain/narration.ts';
 import { createRail, advance as advanceRail, duration as railDuration, stages as railStages, directions, grab as grabRail, drive as driveRail, release as releaseRail } from './rail-transfer/domain/rail.ts';
 import { voicePlan as police } from './police-patrol/domain/narration.ts';
@@ -186,5 +188,30 @@ test('rail seating feedback waits for destination boarding to finish', () => {
     assert.equal(closing.phase, 'closing');
     assert.equal(rail.feedback(moving, closing), visit < 2 ? undefined : 'boarded');
     assert.equal(rail.feedback(closing, advanceRail(closing, 0.1)), undefined);
+  }
+});
+
+coverage(sanitation, (['recycle-first', 'food-first'] as const).flatMap(service => ([0, 1] as const).flatMap(layout => cargoPairs.flatMap(cargo => sanitationStages.map(p => createSanitation(p, { layout, palette: 0, cast: 0, cargo, service }))))), sanitationStages, s => s.action === 'ready');
+
+test('sanitation waits for the collection clock and completed bin emptying, in either service order', () => {
+  for (const service of ['food-first', 'recycle-first'] as const) {
+    const s = { ...createSanitation('bag-loading', { layout: 0, palette: 0, cast: 0, service }), elapsed: 0.85 };
+    assert.equal(sanitation.feedback(s, advanceSanitation(s, 0.01)), undefined);
+    assert.equal(sanitation.feedback(s, advanceSanitation(s, 0.1)), 'loaded');
+    const bin = { ...createSanitation('bin-tip', s.round), elapsed: 3.55 };
+    assert.equal(sanitation.feedback(bin, advanceSanitation(bin, 0.1)), 'loaded');
+    assert.equal(sanitation.instruction(createSanitation('bin-lift', s.round)), 'lift');
+    assert.equal(sanitation.instruction(createSanitation('food-lift', s.round)), 'food-lift');
+  }
+});
+
+test('sanitation announces a hooked bin only after it locks into place', () => {
+  for (const phase of ['bin-lock', 'food-lock'] as const) {
+    const start = createSanitation(phase);
+    const pending = advanceSanitation(start, phaseDuration(phase) - 0.01);
+    assert.equal(sanitation.feedback(start, pending), undefined);
+    const hooked = advanceSanitation(pending, 0.02);
+    assert.equal(sanitation.feedback(pending, hooked), 'hooked');
+    assert.equal(sanitation.feedback(hooked, advanceSanitation(hooked, 0.1)), undefined);
   }
 });

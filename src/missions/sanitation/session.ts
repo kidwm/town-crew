@@ -1,3 +1,6 @@
+import { acquireVoiceControls } from '../../runtime/voice-controls.ts';
+import { voicePlan } from './domain/narration.ts';
+import voiceAssets from './voice-assets.json' with { type: 'json' };
 import { Effect } from 'effect';
 import { sanitationPersistence } from './services.ts';
 import { createAudioUnlocker } from '../../runtime/audio-unlock.ts';
@@ -25,9 +28,12 @@ export function createSanitationSession(app: HTMLDivElement, dev: boolean, onHom
     const options = { signal: events.signal };
     const hint = yield* Effect.acquireRelease(Effect.sync(() => createDragHint(app.querySelector<HTMLElement>('.world')!)), value => Effect.sync(value.dispose));
     let previous = performance.now(), time = 0, muted = persistence.isMuted();
+    const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal });
     yield* Effect.addFinalizer(() => Effect.sync(save)); audio.setMuted(muted);
-    const unlock = createAudioUnlocker('sanitation', audio, events.signal, dev);
+    const unlockAudio = createAudioUnlocker('sanitation', audio, events.signal, dev);
+    const unlock = () => { unlockAudio(); narration.unlock(); };
     function update(next: SanitationState) {
+      narration.update(next);
       if (next === state) return;
       const changed = next.phase !== state.phase;
       state = next;
@@ -59,14 +65,17 @@ export function createSanitationSession(app: HTMLDivElement, dev: boolean, onHom
       end(held, cancelled) { if (held.phase === state.phase) update(release(state, cancelled)); save(); },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); state = createSanitation('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createSanitation('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(b => b.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(b => b.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
     function syncSound() { sound.textContent = muted ? '♩' : '♪'; sound.setAttribute('aria-pressed', String(muted)); sound.setAttribute('aria-label', muted ? '開啟音效' : '關閉音效'); }
-    syncSound(); sound.addEventListener('click', () => { unlock(); muted = !muted; persistence.setMuted(muted); audio.setMuted(muted); syncSound(); }, options);
+    syncSound(); sound.addEventListener('click', () => { unlock(); muted = !muted; persistence.setMuted(muted); audio.setMuted(muted); narration.setMuted(muted); syncSound(); }, options);
+    app.querySelector<HTMLButtonElement>('.voice-replay')!.addEventListener('click', () => {
+      unlock(); muted = false; persistence.setMuted(false); audio.setMuted(false); narration.setMuted(false); syncSound(); narration.replay();
+    }, options);
     const select = app.querySelector<HTMLSelectElement>('#stage'), layout = app.querySelector<HTMLSelectElement>('#layout'), palette = app.querySelector<HTMLSelectElement>('#palette'), service = app.querySelector<HTMLSelectElement>('#service'), cargo = app.querySelector<HTMLSelectElement>('#cargo');
-    const reset = () => { pointer.cancel(); state = createSanitation(select!.value as Stage, { ...state.round, layout: Number(layout!.value) as 0 | 1, palette: Number(palette!.value), service: service!.value as Service, cargo: cargoPairs[Number(cargo!.value)] }); save(); };
+    const reset = () => { pointer.cancel(); state = createSanitation(select!.value as Stage, { ...state.round, layout: Number(layout!.value) as 0 | 1, palette: Number(palette!.value), service: service!.value as Service, cargo: cargoPairs[Number(cargo!.value)] }); narration.restart(state); save(); };
     select?.addEventListener('change', reset, options); layout?.addEventListener('change', reset, options); palette?.addEventListener('change', reset, options); service?.addEventListener('change', reset, options); cargo?.addEventListener('change', reset, options); app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
     app.querySelector('.loading')!.remove();
@@ -83,7 +92,7 @@ export function createSanitationSession(app: HTMLDivElement, dev: boolean, onHom
       app.querySelectorAll<HTMLElement>('.sanitation-source').forEach(node => { const id = node.dataset.item as Item; node.hidden = !eligible.includes(id); if (!node.hidden) { const p = scene.task(state, id).from; node.style.left = `${p.x}px`; node.style.top = `${p.y}px`; } });
       app.dataset.phase = state.phase; app.dataset.action = state.action; app.dataset.layout = String(state.round.layout); app.dataset.palette = String(state.round.palette); app.dataset.vehicle = currentVehicle(state); app.dataset.travel = String(state.travel); app.dataset.bags = state.bags.join(','); app.dataset.recycled = state.recycled.join(','); app.dataset.binEmpty = String(state.binEmpty); app.dataset.foodEmpty = String(state.foodEmpty); app.dataset.swept = String(state.swept); app.dataset.elapsed = String(state.elapsed); app.dataset.service = state.round.service; app.dataset.cargo = state.round.cargo.join(',');
       app.querySelector<HTMLElement>('.progress span')!.style.transform = `scaleX(${progress(state)})`; app.querySelector('.progress')!.setAttribute('aria-valuenow', String(Math.round(progress(state) * 100)));
-      label('.house-instruction', instruction(state)); label('.house-detail', lifting(state) ? '放手會停在原高度，可以接著抬' : state.phase === 'bin-dock' || state.phase === 'food-dock' ? '掛好後，再用新的向上拖曳抬桶' : state.phase === 'bags' || state.phase === 'recycling' ? '對準停一下，就會自動放好' : '');
+      label('.house-instruction', narration.text() ?? instruction(state)); label('.house-detail', lifting(state) ? '放手會停在原高度，可以接著抬' : state.phase === 'bin-dock' || state.phase === 'food-dock' ? '掛好後，再用新的向上拖曳抬桶' : state.phase === 'bags' || state.phase === 'recycling' ? '對準停一下，就會自動放好' : '');
       const complete = state.phase === 'complete'; app.querySelector<HTMLElement>('.finish-actions')!.hidden = !complete; app.querySelector<HTMLElement>('.sanitation-finish')!.hidden = !complete;
       const order = vehicleOrder(state.round), active = order.indexOf(currentVehicle(state)); app.querySelectorAll<HTMLElement>('[data-step]').forEach(node => { const i = order.indexOf(node.dataset.step as typeof vehicles[number]); node.style.order = String(i); node.dataset.state = complete || i < active ? 'done' : i === active ? 'active' : 'upcoming'; });
       scene.canvas.style.cursor = state.action === 'dragging' ? 'grabbing' : interactive ? 'grab' : 'default';
@@ -94,6 +103,7 @@ export function createSanitationSession(app: HTMLDivElement, dev: boolean, onHom
       if (displayed !== state.phase) { label('#vehicle-name', names[state.phase]); app.querySelector('.badge-icon')!.innerHTML = sanitationIcons[currentVehicle(state)]; if (select) select.value = state.phase; displayed = state.phase; }
       if (dev) { label('#phase', names[state.phase]); label('#action', state.action); layout!.value = String(state.round.layout); palette!.value = String(state.round.palette); service!.value = state.round.service; cargo!.value = String(cargoPairs.findIndex(pair => pair.every(id => state.round.cargo.includes(id)))); }
     }
+    narration.start();
     return withAutosave('sanitation', runFrameLoop('sanitation', animate), save, 700);
   });
   return { connect, save };

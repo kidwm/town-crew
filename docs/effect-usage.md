@@ -47,7 +47,7 @@ flowchart TD
   K --> L[清理後判斷 Exit 與最新導航]
 ```
 
-修路、蓋房子、交通救援、碼頭、山路、轉運站、警察、列車轉乘與消防在最後存檔後、移除提示前釋放預錄語音；消防另停止水聲。失敗不跳過其他 finalizer。
+十關在最後存檔後、移除提示前釋放預錄語音；消防另停止水聲。各資源失敗不跳過其他 finalizer。
 選單 disposer 也加入導航 scope。快速 A → B → C，即使 B 在等 A 時被取消，C 仍須等 A 清理完。
 HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise。
 從選單進入先等舊 scope 最後存檔，再清除所選關卡進度並開新局；重載／HMR 恢復同局，徽章與靜音不隨新局清除。
@@ -89,8 +89,7 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 - 立即觀察 Promise 拒絕，合併 pending 呼叫；同步拋錯／非同步拒絕皆可選降級，後續手勢可重試。
 - 使用 connection signal 取消觀察；開發工具模式每個 connection 最多一次解鎖警告，診斷失敗不回拋 DOM handler。
 - [消防 sounds.ts](../src/missions/fire-rescue/sounds.ts) 另追蹤水聲 source／filter／gain：部分初始化失敗回滾節點，下一手勢沿用 context 重建；停止／斷開失敗仍嘗試關閉 context，保留所有原因。
-- 修路、蓋房子、交通救援、碼頭、山路、轉運站、警察與列車轉乘使用 [voice-controls](../src/runtime/voice-controls.ts) 的 `Effect.acquireRelease` 與 [共用控制器](../src/runtime/mission-narration.ts)，由 connection Scope 擁有單一播放器；純 domain plan 決定拖曳／點選提示及已提交成功，靜音／背景不累積事件，重載不補播歷史回饋。製作及新關卡規則見[語音指南](voice-narration.md)。
-- 消防預錄語音由 [session](../src/missions/fire-rescue/session.ts) 的 `Effect.acquireRelease` 取得與釋放，與 connection 同壽命；[共用播放器](../src/runtime/narration.ts) 只處理瀏覽器媒體，[消防控制器](../src/missions/fire-rescue/narration.ts) 決定提示，不讓 domain 依賴 Effect／DOM。單一 Audio、不另開 timer／Fiber；閒置提醒使用既有 frame 的 dt。
+- 十關的預錄語音皆由 connection Scope 擁有。九關使用 [voice-controls](../src/runtime/voice-controls.ts) 的 `Effect.acquireRelease` 與 [共用控制器](../src/runtime/mission-narration.ts)；完整製作、cue 與錄音進度見[語音指南](voice-narration.md)。消防預錄語音由 [session](../src/missions/fire-rescue/session.ts) 的 `Effect.acquireRelease` 取得與釋放，與 connection 同壽命；[共用播放器](../src/runtime/narration.ts) 只處理瀏覽器媒體，[消防控制器](../src/missions/fire-rescue/narration.ts) 決定提示，不讓 domain 依賴 Effect／DOM。單一 Audio、不另開 timer／Fiber；閒置提醒使用既有 frame 的 dt。
 - 語音 `play()` 在手勢內同步呼叫並立即觀察拒絕；自動播放受阻或載入／解碼失敗為可選降級，按喇叭或後續手勢可重試。操作提示替換、靜音、hidden／pagehide 會停止舊播放，晚到 Promise／ended 不得復活已取消或釋放的提示。短自動動畫的到場／收梯／出發旁白可念完後接最新提示；重玩仍立即替換。
 - 語音釋放以 `releaseAll` 獨立移除監聽、pause、清除 src 及 load 中止媒體載入；即使其中一項拋錯也嘗試其餘清理，缺陷保留給 Scope。語音播放進度不寫存檔，重載依目前關卡狀態選提示；各關既有 Schema 與 autosave 間隔不變。
 
@@ -141,20 +140,21 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 
 下表依十關的 persistence、session、services 與 main 的載入分支核對。關卡名稱連到 persistence，組裝入口連到 startup；同目錄的 scene／session／services 負責各自邊界。
 共同規則只在上文定義，新增任務時補表列，不複製整套契約。
+表內「共用」語音指九關的 voice-controls／mission-narration；消防保留原控制器與閒置提醒。所有錄音的實際完成狀態以[語音清單](voice-narration.md#目前進度)為準。
 十關皆已有 Node 整合與四個手動故障頁入口；各入口用途與實際執行範圍由驗證指南及歷史分別維護。
 
-| 任務／快照 Schema | version | 定期存檔 | 啟動階段 | 開發前綴 | 組裝入口與必要差異 |
-| --- | --- | --- | --- | --- | --- |
-| [修路](../src/missions/road-repair/persistence.ts) | 1 | 800 ms | 7 | road（特別 key） | [startup](../src/missions/road-repair/startup.ts)；envelope、調校參數、hot.data、貨物所有權與施工順序；connection Scope 擁有預錄語音，沿用共用 voice-controls／mission-narration，點選挖斗狀態只作瞬時提示、不寫入存檔。 |
-| [蓋房子](../src/missions/house-build/persistence.ts) | 6 | 800 ms | 6 | house | [startup](../src/missions/house-build/startup.ts)；屋型／家庭摘要、attached 與部分澆灌／吊裝；connection Scope 擁有共用預錄語音，依取貨／帶貨提示與澆灌／安裝／停車結果選句。 |
-| [消防](../src/missions/fire-rescue/persistence.ts) | 1 | 800 ms | 7 | fire | [startup](../src/missions/fire-rescue/startup.ts)；無上一回合隨機摘要，另有持續水聲及停止 finalizer；connection Scope 擁有單一預錄語音播放器，靜音／hidden 停播、離場釋放，閒置提醒沿用 frame。 |
-| [交通](../src/missions/traffic-rescue/persistence.ts) | 3 | 800 ms | 6 | traffic | [startup](../src/missions/traffic-rescue/startup.ts)；上一組雙車顏色、拖吊車型與先後順序；connection Scope 擁有共用預錄語音，依拖吊車型選掛鉤／托輪架提示，只對實際放置、裝載、清掃與接送結果回饋。 |
-| [警察](../src/missions/police-patrol/persistence.ts) | 3 | 700 ms | 6 | police | [startup](../src/missions/police-patrol/startup.ts)；六項 work 精確鍵集合、三車查驗索引、一般車順序、左右配置、選中重機及含重機／偵防車進場、警員步行與拖吊裝載的自動計時；上一局摘要 key 為 `police:last-round:v3`，不遷移版本 1／2 舊檔。語音依重機選擇切換提示，拖吊裝載完成後播報成功。 |
-| [碼頭](../src/missions/port-cargo/persistence.ts) | 3 | 700 ms | 6 | port | [startup](../src/missions/port-cargo/startup.ts)；兩方向、懸吊／叉上貨物，scene 含 LineSegments。connection Scope 管理共用語音，依裝船／卸船、取貨／帶貨選句。 |
-| [山路](../src/missions/mountain-clearance/persistence.ts) | 3 | 700 ms | 6 | mountain | [startup](../src/missions/mountain-clearance/startup.ts)；workOrder、loaderDocked、部分鏟料與抬升。預錄語音依挖斗載石、鏟裝機載土與停妥狀態選句。 |
-| [轉運站](../src/missions/passenger-transfer/persistence.ts) | 4 | 700 ms | 6 | transfer | [startup](../src/missions/passenger-transfer/startup.ts)；同行車、部分開門／行駛、行李及自動時鐘。依同行車與接送順序播報操作，開門、裝妥與坐好後提供語音回饋。 |
-| [清潔隊](../src/missions/sanitation/persistence.ts) | 2 | 700 ms | 6 | sanitation | [startup](../src/missions/sanitation/startup.ts)；接棒次序／回收組合、兩種升桶、空桶／貨物與單向清掃；上一回合 key v2。 |
-| [列車轉乘](../src/missions/rail-transfer/persistence.ts) | 1 | 700 ms | 6 | rail | [startup](../src/missions/rail-transfer/startup.ts)；四車任選兩班先到共六組、兩組獨立順序；部分行駛／滑門與終點續接，取消保留工作且不提交；原 city／outbound 完整 v1 仍有效，上一回合 key v1。語音依可選班次與實際車種切換，乘客坐好的回饋只在目的地列車完成上客後播放。 |
+| 任務／快照 Schema | version | 定期存檔 | 啟動階段 | 開發前綴 | 組裝入口與必要差異 | 語音控制器 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [修路](../src/missions/road-repair/persistence.ts) | 1 | 800 ms | 7 | road（特別 key） | [startup](../src/missions/road-repair/startup.ts)；envelope、調校參數、hot.data、貨物所有權與施工順序。 | 共用 |
+| [蓋房子](../src/missions/house-build/persistence.ts) | 6 | 800 ms | 6 | house | [startup](../src/missions/house-build/startup.ts)；屋型／家庭摘要、attached 與部分澆灌／吊裝。 | 共用 |
+| [消防](../src/missions/fire-rescue/persistence.ts) | 1 | 800 ms | 7 | fire | [startup](../src/missions/fire-rescue/startup.ts)；無上一回合隨機摘要，另有持續水聲及停止 finalizer；connection Scope 擁有單一預錄語音播放器，靜音／hidden 停播、離場釋放，閒置提醒沿用 frame。 | 消防／閒置提醒 |
+| [交通](../src/missions/traffic-rescue/persistence.ts) | 3 | 800 ms | 6 | traffic | [startup](../src/missions/traffic-rescue/startup.ts)；上一組雙車顏色、拖吊車型與先後順序。 | 共用 |
+| [警察](../src/missions/police-patrol/persistence.ts) | 3 | 700 ms | 6 | police | [startup](../src/missions/police-patrol/startup.ts)；六項 work 精確鍵集合、三車查驗索引、一般車順序、左右配置、選中重機及含重機／偵防車進場、警員步行與拖吊裝載的自動計時；上一局摘要 key 為 `police:last-round:v3`，不遷移版本 1／2 舊檔。語音依重機選擇切換提示，拖吊裝載完成後播報成功。 | 共用 |
+| [碼頭](../src/missions/port-cargo/persistence.ts) | 3 | 700 ms | 6 | port | [startup](../src/missions/port-cargo/startup.ts)；兩方向、懸吊／叉上貨物，scene 含 LineSegments。connection Scope 管理共用語音，依裝船／卸船、取貨／帶貨選句。 | 共用 |
+| [山路](../src/missions/mountain-clearance/persistence.ts) | 3 | 700 ms | 6 | mountain | [startup](../src/missions/mountain-clearance/startup.ts)；workOrder、loaderDocked、部分鏟料與抬升。預錄語音依挖斗載石、鏟裝機載土與停妥狀態選句。 | 共用 |
+| [轉運站](../src/missions/passenger-transfer/persistence.ts) | 4 | 700 ms | 6 | transfer | [startup](../src/missions/passenger-transfer/startup.ts)；同行車、部分開門／行駛、行李及自動時鐘。依同行車與接送順序播報操作，開門、裝妥與坐好後提供語音回饋。 | 共用 |
+| [清潔隊](../src/missions/sanitation/persistence.ts) | 2 | 700 ms | 6 | sanitation | [startup](../src/missions/sanitation/startup.ts)；接棒次序／回收組合、兩種升桶、空桶／貨物與單向清掃；上一回合 key v2。語音依實際車種及桶別選句，掛妥、收妥、倒空與清掃完成後才播報回饋。 | 共用 |
+| [列車轉乘](../src/missions/rail-transfer/persistence.ts) | 1 | 700 ms | 6 | rail | [startup](../src/missions/rail-transfer/startup.ts)；四車任選兩班先到共六組、兩組獨立順序；部分行駛／滑門與終點續接，取消保留工作且不提交；原 city／outbound 完整 v1 仍有效，上一回合 key v1。語音依可選班次與實際車種切換，乘客坐好的回饋只在目的地列車完成上客後播放。 | 共用 |
 
 ## 維護與新增關卡清單
 
@@ -163,6 +163,7 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 - [ ] 先讀 [關卡設計原則](mission-design.md)、本文件受影響契約與 [按變更選擇驗證](effect-verification.md#按變更選擇驗證)，列明涉及 E01～E09 哪些邊界；純幾何／文案修改可註明無生命週期變更。
 - [ ] 核對該關的 scene／session／persistence／services／startup 與共用 helper；改共用 helper 時檢查全部使用者，不能只驗修路。
 - [ ] 增加資源、事件或背景工作，同時登記取得、失敗與取消清理；確認不會早關 scope、重複 worker 或略過後續 finalizer。
+- [ ] 改介紹、操作、選擇、成功條件或配置時，核對 domain narration 的台詞／cue／事件；需要補錄時更新音檔與獨立轉錄證據，通過離線雜湊檢查。
 - [ ] 改狀態欄位時同步更新 domain resume、不變量、目前 Schema、版本政策與 fixture；不以補預設值恢復不完整舊格式。
 - [ ] 保持同步 pagehide、記憶體優先、正常取消、原始 cause、音效手勢與懶載入；必要差異寫入上表。
 - [ ] 執行受影響測試與必要瀏覽器案例，記錄實際覆蓋／未驗證項目；跨模組或 runtime 變更執行 `npm run check`。
@@ -171,6 +172,7 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 
 - [ ] 在 [新關卡提案](mission-design.md#每個新關卡提案必填) 階段就列出資源、部分進度、輸入取消、可選音效與需要的背景工作，先確定如何沿用本文件契約。
 - [ ] 建立該關的 domain、scene、session、persistence、services、startup；一般結構參考清潔隊，特殊持續音效參考消防，只有需要快照 envelope／調校時才參考修路的例外。
+- [ ] 依[語音新增清單](voice-narration.md#新增關卡必做)接上 scoped 播放器、重播、靜音、背景與取消；建立完整 cue、語音 registry／manifest，錄製核對後才宣告完成。
 - [ ] 登記 `MissionId`、選單與 main 的靜態 lazy 分支；沿用 typed loader、startup span、Context／Layer 與未啟動的 supervised loop。
 - [ ] 明確選定存檔版本、獨立 key、上一回合記憶體政策及存檔間隔，補上表列；勿假設所有關卡都有相同回合或音效模型。
 - [ ] 將新關加入 [共用整合測試與 fixtures](effect-verification.md#共用測試與任務登記)，涵蓋部分初始化、故障、取消、正式／開發恢復與排程；確保測試 runner 實際收錄。
