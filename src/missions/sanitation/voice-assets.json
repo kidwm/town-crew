@@ -1,8 +1,8 @@
 {
-  "version": 1,
+  "version": 2,
   "clips": {
     "intro": {
-      "file": "voice/sanitation/intro.8ef4a05d1b2d.wav",
+      "file": "voice/sanitation/intro.62960a63786e.ogg",
       "textHash": "d22281a81371fce963aa05059470430e2236e5c636d9cfad2bf769c61f19ac32",
       "sourceHash": "f4b7253e1b55c23055c3b98db006a87051b7b46b67da7d7a2a95b85437f590dd",
       "audioHash": "8ef4a05d1b2d4c30d981574ac1523c29fc1f4e75ef3755d35c09f8352a6855fd",
@@ -48,10 +48,11 @@
           "type": "duration",
           "seconds": 8
         }
-      }
+      },
+      "opusHash": "62960a63786e419d8b54c5cd8f162b635e081363feeb32597eca83e6a828c1b7"
     },
     "garbage": {
-      "file": "voice/sanitation/garbage.659744eea40c.wav",
+      "file": "voice/sanitation/garbage.ca0f2546dbda.ogg",
       "textHash": "af303ac5c3b99ff15a76a7ee2366521cdccadd8e979bf26d10667a168f679a6c",
       "sourceHash": "555ed9f11263b9069e50b72fd840a9a1a96251b868d238dd9b712a35daee45a9",
       "audioHash": "659744eea40c88f24135872e28437b045759ccae731c345665ee681995e794d6",
@@ -97,10 +98,11 @@
           "type": "duration",
           "seconds": 4
         }
-      }
+      },
+      "opusHash": "ca0f2546dbdaac0d00800b0b64c7e75a68a03db870c42307473782313991f463"
     },
     "recycle": {
-      "file": "voice/sanitation/recycle.dbc0dea8e915.wav",
+      "file": "voice/sanitation/recycle.f8399a0d0394.ogg",
       "textHash": "fb3e12ed74850ff3e3251c60220234f766f9fb03f909b9fd95308a473d43cd68",
       "sourceHash": "2898df7bffc3eb0527298568551be4876e9b4b3038f2119d51af1dfe65a03e6f",
       "audioHash": "dbc0dea8e915acfe1ffdf273cd57d870b87877e2ae2ff877a2ab931365731aba",
@@ -146,10 +148,11 @@
           "type": "duration",
           "seconds": 4
         }
-      }
+      },
+      "opusHash": "f8399a0d0394794c8bb190733e19caf00b30f6236c34259921aea283e32e76aa"
     },
     "food": {
-      "file": "voice/sanitation/food.5a136f831366.wav",
+      "file": "voice/sanitation/food.e3530a8774c7.ogg",
       "textHash": "4806aba9874f3e9cc982dba702d12a610505eeb32a14bac072b6673eb48144a1",
       "sourceHash": "08454660df7c970e65aaa2b70802643945e758e6984f3ad0e03b882455e0c796",
       "audioHash": "5a136f831366763c04876767dda6e4b8bae6a170456d05fa1d87383c4183f19d",
@@ -195,10 +198,11 @@
           "type": "duration",
           "seconds": 4
         }
-      }
+      },
+      "opusHash": "e3530a8774c76701fd71760884eefaa0b346a55bf1666d7c13fb47c799021089"
     },
     "bags": {
-      "file": "voice/sanitation/bags.5cce89efdfdb.wav",
+      "file": "voice/sanitation/bags.d8ce49d962db.ogg",
       "textHash": "26181402c1119f7c8483913d4bde01f95e89e325a940b15eddf12b37ba6da8f5",
       "sourceHash": "6e67bd9e1b8d28af40845b5672a1a2a768ccf2249efe8625c3176724e6a8cf83",
       "audioHash": "5cce89efdfdbb2b0a548b5bbb0f9d8ca764179f04055b05438771e14fdaadd85",
@@ -244,10 +248,11 @@
           "type": "duration",
           "seconds": 5
         }
-      }
+      },
+      "opusHash": "d8ce49d962db5cb375234e2aff4e17cf59c7cbe2cc84edd1b05d924d20f7e303"
     },
     "recycling": {
-      "file": "voice/sanitation/recycling.309a09da0ff8.wav",
+      "file": "voice/sanitation/recycling.073d36e9541a.ogg",
       "textHash": "9d833451d154d5e59ae61b1650047e80f1b1f58af212b1570910e1de0fe4b85b",
       "sourceHash": "d2a4a09bd0c698073f24ad85555acdaa81a9318040b468586345b7c4d2e7dc84",
       "audioHash": "309a09da0ff8d30f529f03e608181067bcbd66f962bc7f7c281b033e8118c599",
@@ -293,10 +298,11 @@
           "type": "duration",
           "seconds": 5
         }
-      }
+      },
+      "opusHash": "073d36e9541a35f1b9524f54120874801df2de480c88ccced60187f8b538adbd"
     },
     "exit": {
-      "file": "voice/sanitation/exit.8767021b7dd4.wav",
+      "file": "voice/sanitation/exit.060e09fdd5b5.ogg",
       "textHash": "c36f5a4c3400d34fa7f25863fd7bd66a6e6c5f24c9e4ec648b39085af2b75f4d",
       "sourceHash": "035225cbc9bb569c1a6389d9641d726667348a7c443cdfe1699562f8e54c5382",
       "audioHash": "8767021b7dd4f2bb8558be946f3245d389065ed445e122e5cb308760aa0e6b02",
@@ -358,10 +364,11 @@
           "initial_input_tokens": 175
         },
         "reusedFrom": "passenger-transfer/exit"
-      }
+      },
+      "opusHash": "060e09fdd5b521a7a7a4ad74efda704a3c85351e0d723c7d580f24573ed73917"
     },
     "parked": {
-      "file": "voice/sanitation/parked.e8c6b45ae228.wav",
+      "file": "voice/sanitation/parked.a3b8a89bfff9.ogg",
       "textHash": "f5a52729ddd89d557387d6ad34c75dac70335b9fdae87d2110dcb136fc6a0c00",
       "sourceHash": "19df6a8b9b2c4244abd564c3dfd31a35eb233f6f14c1c55dcb53ab9a5f417c21",
       "audioHash": "e8c6b45ae2289e73e02594b34d4cbf90649301dc670950313089639d0442ec4a",
@@ -408,10 +415,11 @@
           "seconds": 2
         },
         "reusedFrom": "rail-transfer/parked"
-      }
+      },
+      "opusHash": "a3b8a89bfff9b3bb5b87a0c9fb76ef4078f15ab0ff53cf74106d9f1e1296863b"
     },
     "bin-dock": {
-      "file": "voice/sanitation/bin-dock.c06a358c9b9a.wav",
+      "file": "voice/sanitation/bin-dock.b9e05d2f2748.ogg",
       "textHash": "52aa60de2810f7b58bd5cfbb47e5113b53760840ea839248931cb8063d60b179",
       "sourceHash": "3c57aa86ee2ab8daf5a37c7166ce89b8bf4c720c5ccf325d9471058b2a0d6e20",
       "audioHash": "c06a358c9b9afe3c1a5c39e713e2bcf67e2106f8642ffb6a703922a641ee77b6",
@@ -463,10 +471,11 @@
           },
           "output_tokens": 16
         }
-      }
+      },
+      "opusHash": "b9e05d2f274867b67970bffeebbab94c1f532ec3b4df10023157b483de0e9fdb"
     },
     "food-dock": {
-      "file": "voice/sanitation/food-dock.73751de6e9ce.wav",
+      "file": "voice/sanitation/food-dock.1529c671c16b.ogg",
       "textHash": "0bd7deb2c16308fc1ffbb4eb11b73f466906d82bf879a275193d7be6d7e89e17",
       "sourceHash": "ef56572e2a0629f8b3a74052b893274114a584016ff208dbc9240767aa8b99c3",
       "audioHash": "73751de6e9ce57a14df7f5b63487a00d003c975c59b5dceac8bdbbb78804cfac",
@@ -518,10 +527,11 @@
           },
           "output_tokens": 22
         }
-      }
+      },
+      "opusHash": "1529c671c16ba41a0ee89a355fefb6e984fed0a120d2f2be4b91ab1268f252e8"
     },
     "lift": {
-      "file": "voice/sanitation/lift.42c1c920afd6.wav",
+      "file": "voice/sanitation/lift.0a392d92f9d8.ogg",
       "textHash": "5896fe733245d7cd9899140a383e9502a68770b393c8e130162b7db7a0be13e9",
       "sourceHash": "49639d112e1b4acc5dcb8b3e36fff5cde9542bab87ece48e7204dbfcd4e036cf",
       "audioHash": "42c1c920afd60b019def755c8a23681ff3a9069ae391deb68bcb281841779f7d",
@@ -573,10 +583,11 @@
           },
           "output_tokens": 19
         }
-      }
+      },
+      "opusHash": "0a392d92f9d81baa00bf4464f69937036862f06023bedef00cc279364d4c8512"
     },
     "food-lift": {
-      "file": "voice/sanitation/food-lift.a8c1ef99016f.wav",
+      "file": "voice/sanitation/food-lift.d0d35d75890b.ogg",
       "textHash": "9b258a451bbdd645d5e103a0aa1a0ebf4ed0792310507c5e8b0a0ba30a70c07d",
       "sourceHash": "f6c48b329d4295ea387151c328124bd86ea3b26d7abd5fe947e2a2f5fd6cc6ea",
       "audioHash": "a8c1ef99016f6788c8bcaeb82351e8a6c06b92c61449ff081ba832d9284bc360",
@@ -628,10 +639,11 @@
           },
           "output_tokens": 22
         }
-      }
+      },
+      "opusHash": "d0d35d75890b3793dad01fb3e707d2ee21936bf228e49cd81ab9fabc62dc833e"
     },
     "sweep": {
-      "file": "voice/sanitation/sweep.632cb0a7516a.wav",
+      "file": "voice/sanitation/sweep.d4050a829c78.ogg",
       "textHash": "c61c56c9b3a9f75de1531a2b5e276e7266361e8c511ea854139c515afe3259d5",
       "sourceHash": "f124679af9f80b7e7e6e2cf83842fff7727fa30ec1b509af3ac0eba3c6118a26",
       "audioHash": "632cb0a7516a91a711eab287718117e4ba958fdd3e5a9c7057aafef789a561f4",
@@ -683,10 +695,11 @@
           },
           "output_tokens": 18
         }
-      }
+      },
+      "opusHash": "d4050a829c784655a27462550ccff952d7ed543537b238e3fc044e9f9560019b"
     },
     "loaded": {
-      "file": "voice/sanitation/loaded.41a9c148e646.wav",
+      "file": "voice/sanitation/loaded.a4e8dad2f353.ogg",
       "textHash": "c6eabe285cedee9bc2d4fa2e973fb91c78441e9fd76e55bfe7ae8effc25c5ca3",
       "sourceHash": "23e1bbaf72367c1e3f01011429e418d7e52e0c1c432f6dc148fec5ec570d20cd",
       "audioHash": "41a9c148e6461fa487629972e42511a64b83f36755c278d322cc724930867a94",
@@ -738,10 +751,11 @@
           },
           "output_tokens": 4
         }
-      }
+      },
+      "opusHash": "a4e8dad2f35367f36a425d2bc3d19fc6e86bd3eb65315b36d653aafd6c3efe01"
     },
     "hooked": {
-      "file": "voice/sanitation/hooked.cbf585ac0ad7.wav",
+      "file": "voice/sanitation/hooked.7b0b6a9a31d4.ogg",
       "textHash": "e28af461ebb29b7b54986bf4fe2b35367525a2e1fd7bb8286c557502fa4eecae",
       "sourceHash": "acca227a7325932c5ee11625acc789b02a8c035cd16d8dd806fd974534ca8028",
       "audioHash": "cbf585ac0ad74eaa64ea3778fd71b3b00b92ca3ffdde5f30b15ecc1923d97aa5",
@@ -793,10 +807,11 @@
           },
           "output_tokens": 4
         }
-      }
+      },
+      "opusHash": "7b0b6a9a31d4a87f3598d2c0da7612d9ca25d8131687f5ce3f866ca140c9a2ee"
     },
     "clean": {
-      "file": "voice/sanitation/clean.f16fc11a4d44.wav",
+      "file": "voice/sanitation/clean.6a7e92deeeba.ogg",
       "textHash": "f2d97e0b52cf478fef10e49b7bd353662838b2627a0c86c2f746fa18edcebc69",
       "sourceHash": "b9165e3ea85da2d0985eabfd4eaace26300b6cb9131d402031067e951cda7214",
       "audioHash": "f16fc11a4d44683b4c73c5ed0c28a8ac0287f1e63f3b56829b9a2e0357bd0d1e",
@@ -848,10 +863,11 @@
           },
           "output_tokens": 10
         }
-      }
+      },
+      "opusHash": "6a7e92deeeba36e7f1a6b96e3f49afaca8c4ca66a9ae5dbb4553e92bbc3d1ff2"
     },
     "complete": {
-      "file": "voice/sanitation/complete.9b818cfea793.wav",
+      "file": "voice/sanitation/complete.95453d55a9b3.ogg",
       "textHash": "3304138d2afb8632167f2c3ab77eb3d0bd3341812cc6c8e4d12b277cca0d8193",
       "sourceHash": "272a42da8a1721600df326132ee96d8d797c71863961af1f770e6b9674841dbe",
       "audioHash": "9b818cfea7934bc152ed06ba93a1b7bd62b5e605584c5c1f6e2443dbe9b7cb6c",
@@ -903,7 +919,8 @@
           },
           "output_tokens": 21
         }
-      }
+      },
+      "opusHash": "95453d55a9b3399fe71887c1104d955a3587fd8339c4abb1eef3ffbe2bc46dd0"
     }
   }
 }

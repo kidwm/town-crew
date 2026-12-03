@@ -1,35 +1,53 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { checkVoiceAssets, sha256 } from './voice-assets.mjs';
+import { dirname, join } from 'node:path';
+import { checkVoiceAssets, masterFile, opusFile, sha256 } from './voice-assets.mjs';
 
-for (const mission of ['fire-rescue', 'road-repair']) test(`${mission}: offline CI rejects stale text, settings, bytes, missing clips and stale ASR evidence`, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'fire-voice-'));
+for (const mission of ['fire-rescue', 'road-repair']) test(`${mission}: offline CI verifies master, published Opus, provenance and independent review`, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'voice-assets-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  await mkdir(join(root, `public/voice/${mission}`), { recursive: true });
-  const bytes = Buffer.alloc(1024); bytes.write('RIFF'); bytes.write('WAVE', 8);
-  const audioHash = sha256(bytes), sourceHash = sha256('source');
-  const file = `voice/${mission}/hint.${audioHash.slice(0, 12)}.wav`;
-  await writeFile(join(root, 'public', file), bytes);
-  const lines = { hint: '接大家下來。' };
-  const clip = { file, audioHash, sourceHash, textHash: sha256(lines.hint), review: {
-    method: 'independent-asr', model: 'test-asr', reviewedAt: '2026-11-05', referenceTextSupplied: false,
-    audioHash, sourceHash, transcript: '接大家下來！',
-  } };
-  const manifest = { version: 1, clips: { hint: clip } };
-  const check = (value = manifest, text = lines, source = sourceHash) => checkVoiceAssets(root, value, text, () => source, mission);
+  const manifest = JSON.parse(await readFile(new URL(`../src/missions/${mission}/voice-assets.json`, import.meta.url), 'utf8'));
+  const original = manifest.clips.intro;
+  const source = original.sourceHash, text = original.review.transcript;
+  const clip = { ...original, textHash: sha256(text) };
+  const wavPath = masterFile(mission, 'intro', clip.audioHash);
+  const wav = await readFile(new URL(`../${wavPath}`, import.meta.url));
+  const ogg = await readFile(new URL(`../public/${clip.file}`, import.meta.url));
+  const master = join(root, wavPath), delivery = join(root, 'public', clip.file);
+  for (const path of [master, delivery]) await mkdir(dirname(path), { recursive: true });
+  await writeFile(master, wav);
+  await writeFile(delivery, ogg);
+
+  const check = (record = clip, line = text, config = source) =>
+    checkVoiceAssets(root, { version: 2, clips: { intro: record } }, { intro: line }, () => config, mission);
   assert.deepEqual(await check(), []);
-  assert.match((await check({ version: 1, clips: { hint: { ...clip, file: 'voice/another-mission/hint.wav' } } })).join(), /invalid audio path/);
-  assert.match((await check({ version: 1, clips: { hint: { ...clip, review: { ...clip.review, referenceTextSupplied: true } } } })).join(), /轉錄核對/);
-  assert.match((await check(manifest, { hint: '接小貓下來。' })).join(), /台詞已變更/);
-  assert.match((await check(manifest, lines, 'changed-voice')).join(), /配音設定/);
-  assert.match((await check({ version: 1, clips: {} })).join(), /Missing/);
-  assert.match((await check({ version: 1, clips: { hint: { ...clip, review: { ...clip.review, audioHash: 'old' } } } })).join(), /轉錄核對/);
-  const corrupted = Buffer.from(bytes); corrupted[100] = 1;
-  await writeFile(join(root, 'public', file), corrupted);
-  assert.match((await check()).join(), /音檔雜湊/);
-  await rm(join(root, 'public', file));
-  assert.match((await check()).join(), /找不到音檔/);
+  assert.match((await check(clip, text + '回家。')).join(), /台詞已變更/);
+  assert.match((await check(clip, text, 'changed')).join(), /配音設定/);
+  assert.match((await checkVoiceAssets(root, { version: 2, clips: {} }, { intro: text }, () => source, mission)).join(), /Missing/);
+  assert.match((await check({ ...clip, file: 'voice/another-mission/foo.ogg' })).join(), /invalid Ogg path/);
+  assert.match((await check({ ...clip, review: { ...clip.review, referenceTextSupplied: true } })).join(), /轉錄核對/);
+  assert.match((await check({ ...clip, review: { ...clip.review, audioHash: clip.opusHash } })).join(), /轉錄核對/);
+
+  const changed = Buffer.from(wav); changed[100] ^= 1;
+  await writeFile(master, changed);
+  assert.match((await check()).join(), /WAV 母檔雜湊/);
+  await rm(master);
+  assert.match((await check()).join(), /找不到 WAV 母檔/);
+  await writeFile(master, wav);
+  const damaged = Buffer.from(ogg); damaged[damaged.length - 1] ^= 1;
+  await writeFile(delivery, damaged);
+  assert.match((await check()).join(), /Ogg 發布檔雜湊/);
+  await rm(delivery);
+  assert.match((await check()).join(), /找不到 Ogg 發布檔/);
+
+  // A valid Ogg from another line still fails even with its own correct hash and filename.
+  const other = Object.values(manifest.clips).find(c => c.audioHash !== clip.audioHash);
+  const wrongFile = opusFile(mission, 'intro', other.opusHash);
+  await writeFile(join(root, 'public', wrongFile), await readFile(new URL(`../public/${other.file}`, import.meta.url)));
+  assert.match((await check({ ...clip, opusHash: other.opusHash, file: wrongFile })).join(), /MASTER_SHA256/);
+  const disguised = opusFile(mission, 'intro', clip.audioHash);
+  await writeFile(join(root, 'public', disguised), wav);
+  assert.match((await check({ ...clip, opusHash: clip.audioHash, file: disguised })).join(), /invalid Ogg Opus/);
 });

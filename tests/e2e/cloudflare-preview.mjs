@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 export async function cloudflarePreview() {
   const directory = new URL('../../dist/', import.meta.url);
   const files = new Map();
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+  const types = { '.ogg': 'audio/ogg', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
   for (const file of await readdir(directory, { recursive: true, withFileTypes: true })) {
     if (!file.isFile()) continue;
     const path = relative(fileURLToPath(directory), join(file.parentPath, file.name)).replaceAll('\\', '/');

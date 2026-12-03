@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { cloudflarePreview } from './cloudflare-preview.mjs';
 
@@ -94,11 +95,28 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
     await page.goto(preview?.url ?? '/');
     await expect(page.locator('.mission-card')).toHaveCount(10);
     await waitForOfflineReady(page);
+    const missions = ['road-repair', 'house-build', 'fire-rescue', 'traffic-rescue', 'police-patrol', 'port-cargo', 'mountain-clearance', 'passenger-transfer', 'sanitation', 'rail-transfer'];
+    const expected = [];
+    for (const mission of missions) {
+      const manifest = JSON.parse(await readFile(new URL(`../../src/missions/${mission}/voice-assets.json`, import.meta.url), 'utf8'));
+      for (const clip of Object.values(manifest.clips)) expected.push('/' + clip.file);
+    }
+    const cached = await page.evaluate(async () => {
+      const paths = new Set();
+      for (const name of await caches.keys()) {
+        const cache = await caches.open(name);
+        for (const request of await cache.keys()) {
+          const path = new URL(request.url).pathname;
+          if (path.startsWith('/voice/') || path.endsWith('.wav')) paths.add(path);
+        }
+      }
+      return [...paths].sort();
+    });
+    expect(cached).toEqual(expected.sort());
     if (preview) await preview.close();
     else await context.setOffline(true);
     await page.reload();
     await expect(page.locator('.mission-card')).toHaveCount(10);
-    const missions = ['road-repair', 'house-build', 'fire-rescue', 'traffic-rescue', 'police-patrol', 'port-cargo', 'mountain-clearance', 'passenger-transfer', 'sanitation', 'rail-transfer'];
     for (const mission of missions) {
       await page.locator(`.mission-card[data-mission="${mission}"]`).click();
       await expect(page.locator('#app')).toHaveAttribute('data-mission', mission);

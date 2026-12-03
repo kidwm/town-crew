@@ -69,7 +69,7 @@ TestClock 適合精準檢查 `interval - 1` 尚未寫入、再前進 1 ms 首次
 
 ## 各關預錄語音與 CI
 
-截至 2026-12-01，選單十關共 151 個語音條目通過離線核對。`npm run check` 核對台詞、配音設定、觸發對應、WAV 與已保存的獨立轉錄證據。registry 測試會比對選關清單，缺少關卡、音檔或核對證據時 CI 會失敗。各關 cue、共用播放與生命週期測試涵蓋提示切換及離場清理。瀏覽器測試入口包含重播、靜音與正式 PWA 的離線播放。實際執行範圍及新增關卡清單見[語音指南](voice-narration.md)。
+截至 2026-12-03，選單十關共 151 個語音條目通過離線核對。`npm run check` 核對台詞、配音設定、觸發對應、WAV 母檔、Ogg Opus 發布檔與已保存的獨立轉錄證據。registry 測試會比對選關清單，缺少關卡、音檔或核對證據時 CI 會失敗。各關 cue、共用播放與生命週期測試涵蓋提示切換及離場清理。瀏覽器測試入口包含重播、靜音與正式 PWA 的離線播放。實際執行範圍及新增關卡清單見[語音指南](voice-narration.md)。
 
 ### 消防預錄語音與 CI
 
@@ -78,8 +78,8 @@ TestClock 適合精準檢查 `interval - 1` 尚未寫入、再前進 1 ms 首次
 1. 改台詞、聲線／語氣／讀音指令或 cue 後，執行 `npm run voice:generate:fire`。它只補錄來源雜湊過期或缺少的句子；可用 `npm run voice:generate:fire -- stretcher` 指定句子重新核對。API key 只從本機 `.env.local` 的 `GEMINI_API_KEY` 讀取，不進前端或 CI。
 2. 生成後另送音檔給 `gemini-3.1-flash-lite` 轉錄。轉錄請求只有音檔、繁體逐字稿要求和一般遊戲背景（既有消防核對紀錄保留原消防背景），**沒有原台詞、讀音提示或期待答案**。有疑義時可明確指定 `VOICE_REVIEW_PROVIDER=openai npm run voice:generate:fire -- stretcher`，用本機 `OPENAI_API_KEY` 的 `gpt-transcribe` 複核；不會自動切換服務。配音始終使用 Gemini。
 3. 比較前僅做 Unicode NFC 與移除標點／空白，不自動修正同音字、語助詞或繁簡。內容不同即失敗，候選保存在 `output/voice-candidates/<mission>/`，不更新正式 manifest；先辨認是配音錯誤還是轉錄誤辨，再補讀音指令重錄或獨立複核。候選來源及音檔雜湊相符時可重用，避免重複生成費用。
-4. 通過後寫入 [voice-assets.json](../src/missions/fire-rescue/voice-assets.json)：台詞 SHA-256、含設定／cue 的 sourceHash、WAV SHA-256，以及綁定相同 sourceHash／audioHash 的轉錄模型、逐字稿、時間。檔名含音檔雜湊，PWA 預快取 WAV；發佈後舊快取不會冒充新檔。
-5. `npm run voice:check` 及 CI 的 `npm run check` 只讀本機檔案計算雜湊，核對句子完整性、WAV 格式、路徑／檔名與核對紀錄。**不連 API、不重錄、不自動更新 manifest**，不需要 CI secrets。錯誤注入測試在 [voice-assets.test.mjs](../scripts/voice-assets.test.mjs)；播放器／交接測試在 runtime narration 與 [fire-narration.test.ts](../src/missions/fire-narration.test.ts)，Scope 釋放納入共用 lifecycle。瀏覽器 CI 入口為 fire spec 的 narration 案例、development spec 的滅火／上籃成功回饋與重載案例，以及 pwa spec 的離線播放斷言。
+4. 通過後寫入 [voice-assets.json](../src/missions/fire-rescue/voice-assets.json)：台詞 SHA-256、含設定／cue 的 sourceHash、WAV SHA-256，以及綁定相同 sourceHash／audioHash 的轉錄模型、逐字稿、時間。已核對的母檔轉為 Ogg Opus，清單記錄發布檔的 opusHash，PWA 依帶有發布檔雜湊的 URL 預快取 Ogg。轉檔指令與保存位置見[語音製作指南](voice-narration.md#wav-母檔與-ogg-opus-發布流程)。
+5. `npm run voice:check` 及 CI 的 `npm run check` 只讀本機檔案計算雜湊，核對句子完整性、WAV 與 Ogg 格式、兩份 SHA-256、OpusTags 的母檔標記、路徑／檔名與核對紀錄。**不連 API、不重錄、不自動更新 manifest**，不需要 CI secrets。錯誤注入測試在 [voice-assets.test.mjs](../scripts/voice-assets.test.mjs)；播放器／交接測試在 runtime narration 與 [fire-narration.test.ts](../src/missions/fire-narration.test.ts)，Scope 釋放納入共用 lifecycle。瀏覽器 CI 入口為 fire spec 的 narration 案例、development spec 的滅火／上籃成功回饋與重載案例，以及 pwa spec 的離線播放斷言。
 
 雜湊保證已核對的來源與音檔沒有漂移，不是不可偽造的審核簽章；不要手改雜湊繞過核對。它也無法理解未改 cue 的場景語意變更，玩法／配置修改仍需人工確認提示是否適用。ASR 只輔助核對說了什麼，不能證明臺灣口音、聲調、溫柔程度或幼兒理解度；這些仍需實際試聽。較短的自動動畫旁白會念完再交接，操作提示則立即切換到目前目標。
 

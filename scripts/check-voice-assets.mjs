@@ -1,16 +1,23 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
+import { relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkVoiceAssets, sha256 } from './voice-assets.mjs';
 import { voiceRegistry } from './voice-registry.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const started = performance.now();
 try {
-  const errors = []; let count = 0;
+  const errors = [], published = new Set(); let count = 0;
   for (const entry of voiceRegistry) {
     const manifest = JSON.parse(await readFile(new URL(`../${entry.manifestPath}`, import.meta.url), 'utf8'));
+    for (const clip of Object.values(manifest.clips)) published.add(clip.file);
     count += Object.keys(manifest.clips).length;
     errors.push(...(await checkVoiceAssets(root, manifest, entry.lines, id => sha256(JSON.stringify(entry.source(id))), entry.mission)).map(error => `${entry.mission}: ${error}`));
   }
+  for (const name of await readdir(new URL('../public/voice/', import.meta.url), { recursive: true, withFileTypes: true })) {
+    if (!name.isFile()) continue;
+    const path = relative(resolve(root, 'public'), resolve(name.parentPath, name.name)).split(sep).join('/');
+    if (!published.has(path)) errors.push(`Unregistered public voice asset: ${path}`);
+  }
   if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
-  else console.log(`Voice assets: ${voiceRegistry.length} 關、${count} 台詞／設定／WAV／轉錄紀錄核對通過 (${Math.round(performance.now() - started)} ms, offline)`);
+  else console.log(`Voice assets: ${voiceRegistry.length} 關、${count} 台詞／設定／WAV 母檔／Ogg Opus 發布檔／轉錄紀錄核對通過 (${Math.round(performance.now() - started)} ms, offline)`);
 } catch (error) { console.error(error.message); process.exitCode = 1; }

@@ -1,8 +1,8 @@
 {
-  "version": 1,
+  "version": 2,
   "clips": {
     "continue": {
-      "file": "voice/police-patrol/continue.9a9544374822.wav",
+      "file": "voice/police-patrol/continue.e8115cb6c39c.ogg",
       "textHash": "50b35cfdeae06719a59553e8f038c3d1cbd6e353950a05f9a4f4b22cfeec832d",
       "sourceHash": "067cff696549a4680f4d16dbbf854f395657dbc02a15382f9db4e0355903eee1",
       "audioHash": "9a9544374822fb6fc1b1e06bf54bf7af32bb11465d6e9c563bf955ed9c3b7b9f",
@@ -63,10 +63,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 172
         }
-      }
+      },
+      "opusHash": "e8115cb6c39c4d07da94b689a6ecc337bb571151186a2623ccaa17c114d3c6c7"
     },
     "tow": {
-      "file": "voice/police-patrol/tow.218ee0b65b6c.wav",
+      "file": "voice/police-patrol/tow.750d438e7af3.ogg",
       "textHash": "a82ad01734ab9bbe85cbd1cf52c455921d1e978bef7b152adfe883b1cd833420",
       "sourceHash": "37286098cc2105be9ef96eb30774463eb568e2fc08c3bc3862d5dffdb492b6f1",
       "audioHash": "218ee0b65b6cc402524f516b37cc35e43d072a711810c9d4d21f58329e8014a7",
@@ -127,10 +128,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 221
         }
-      }
+      },
+      "opusHash": "750d438e7af3f0c056222b945099327014e67383eb5f6551ffe6e7df1151fdb5"
     },
     "parked": {
-      "file": "voice/police-patrol/parked.e8c6b45ae228.wav",
+      "file": "voice/police-patrol/parked.a3b8a89bfff9.ogg",
       "textHash": "f5a52729ddd89d557387d6ad34c75dac70335b9fdae87d2110dcb136fc6a0c00",
       "sourceHash": "c8148abc84d8e0c43dbe23e6e47d46043f935df6d2ff697486cb70e4cf7b7c32",
       "audioHash": "e8c6b45ae2289e73e02594b34d4cbf90649301dc670950313089639d0442ec4a",
@@ -177,10 +179,11 @@
           "seconds": 2
         },
         "reusedFrom": "passenger-transfer/parked"
-      }
+      },
+      "opusHash": "a3b8a89bfff9b3bb5b87a0c9fb76ef4078f15ab0ff53cf74106d9f1e1296863b"
     },
     "opened": {
-      "file": "voice/police-patrol/opened.f972f31aa3eb.wav",
+      "file": "voice/police-patrol/opened.fd3104870ace.ogg",
       "textHash": "ed0bc07d90033a23d9da61789f481adf3ef7a7f3d2fec93e3f4753dc89b3bc2a",
       "sourceHash": "a44de658a78cc6f4d14482f04a826d99e120639d208b55dab766b5f7f6cc26d3",
       "audioHash": "f972f31aa3ebe1c18cc74c780d807c579f8f4e6ffd6c6c42e2177217606dc52a",
@@ -227,10 +230,11 @@
           "seconds": 2
         },
         "reusedFrom": "passenger-transfer/opened"
-      }
+      },
+      "opusHash": "fd3104870ace4803a090c2341e0ccd6e3fa111f6627940399b3286940a1c80fb"
     },
     "boarded": {
-      "file": "voice/police-patrol/boarded.d8e6fca30127.wav",
+      "file": "voice/police-patrol/boarded.f7d68d68bffb.ogg",
       "textHash": "8d36660cb3ef39170c9eea06b0ebf82f1b5edb724dc1d87be75bd942f05a5d08",
       "sourceHash": "2fb9ec8301d1ceaf96fa4ef0e20c7c8214569031c12bbca9c89e3b2054e249a5",
       "audioHash": "d8e6fca30127593129bd01e0bae8d413fc23fba5bb94124597c905b9b33e72c9",
@@ -292,10 +296,11 @@
           "initial_input_tokens": 100
         },
         "reusedFrom": "passenger-transfer/boarded"
-      }
+      },
+      "opusHash": "f7d68d68bffbc6a7a5a251f31797cefbda79bba74730d656b69a17d66cc5af1e"
     },
     "intro": {
-      "file": "voice/police-patrol/intro.5ff444d48b63.wav",
+      "file": "voice/police-patrol/intro.c59884a51c80.ogg",
       "textHash": "f26576285cb8958c40dcbca7778a2da82605560603635504e665030d2027b119",
       "sourceHash": "c92de58c8a4334a7051aefe187d51e220b799c5052f132466c6e7f06a3e167b4",
       "audioHash": "5ff444d48b632c0c8b213e679f11f1699a611cae5f0f66b376b9bd1c5da0b6b0",
@@ -341,10 +346,11 @@
           "type": "duration",
           "seconds": 6
         }
-      }
+      },
+      "opusHash": "c59884a51c8058b903a88bde3be68b8c2a52cfeb50b4215108485f5a7ee09250"
     },
     "guard": {
-      "file": "voice/police-patrol/guard.2a094cc0a8ba.wav",
+      "file": "voice/police-patrol/guard.897c452b929b.ogg",
       "textHash": "a56e74d5f383e4c330530e1aaa44465cf34329f71fae579cf7f732992e98d5a2",
       "sourceHash": "00d1562352ab620e1c62852148bb2991e8ecfe3e0bdefa4dff0df1e56bd6f88c",
       "audioHash": "2a094cc0a8ba3c2bfc9f9d61d9bcf515864d9259ef3e8a2076d6ea9e0292058d",
@@ -390,10 +396,11 @@
           "type": "duration",
           "seconds": 5
         }
-      }
+      },
+      "opusHash": "897c452b929b2fa026d761b8c029244e098ff4c717828d042694c62a411ac8b0"
     },
     "van": {
-      "file": "voice/police-patrol/van.26c5f0db89ec.wav",
+      "file": "voice/police-patrol/van.fef01c443af0.ogg",
       "textHash": "c18617fd7eb4b5a4f4180d9bb4c875f521c54cbfa8eae5d3a06493b7f679fa35",
       "sourceHash": "c65af59b57c50907bb0a100a314269f38c0799390834f8e83426fa1abcbf1d39",
       "audioHash": "26c5f0db89ecebc4c7217dd4d7bef1d360888038a09e833f96d50e1d9b093e3e",
@@ -439,10 +446,11 @@
           "type": "duration",
           "seconds": 4
         }
-      }
+      },
+      "opusHash": "fef01c443af0d4bc267cb3812ede324a4a0ed69f518f7fb2811336a8a53f27f0"
     },
     "door": {
-      "file": "voice/police-patrol/door.1ec83ee9f45d.wav",
+      "file": "voice/police-patrol/door.5e543061082c.ogg",
       "textHash": "cbc89baeb8f4e306b61c9b5f93ea85a9e5278a82e947f49d280ddef2f99ca12e",
       "sourceHash": "bd0c965a88514427a8127b59d34d3743411d16015511c8fcc52363b221a1a589",
       "audioHash": "1ec83ee9f45d00b84613bdffb061d754dd8ab03cbe700c7b3f86c8c827e9835c",
@@ -503,10 +511,11 @@
           "total_thought_tokens": 269,
           "initial_input_tokens": 145
         }
-      }
+      },
+      "opusHash": "5e543061082c2a80c3cd33432af59b99196692ea8da5907f020dfcb026651f48"
     },
     "transport": {
-      "file": "voice/police-patrol/transport.4bc64ac30caf.wav",
+      "file": "voice/police-patrol/transport.e301ecf74523.ogg",
       "textHash": "ab224afea4861ddb99e6af67a58fb6053d0ca15e88c4aac36cdf38bf819c8f84",
       "sourceHash": "01d4758dbb570628def64878651c30f2b5b019be8f28e001a1d7c25b06e0c39f",
       "audioHash": "4bc64ac30caf8b0f5d9e683a4d6fe74260a3321dab66e8f761772015a4039445",
@@ -567,10 +576,11 @@
           "total_thought_tokens": 644,
           "initial_input_tokens": 153
         }
-      }
+      },
+      "opusHash": "e301ecf745237f5223c2d626626617ac80a68042b45867e467b4e07ff41da755"
     },
     "setup": {
-      "file": "voice/police-patrol/setup.d97036b7cad1.wav",
+      "file": "voice/police-patrol/setup.90ce8b3f4851.ogg",
       "textHash": "8e2e0075eb5123d660d2033586e935f2da8922a5d1dc06f2dcf626cee9595721",
       "sourceHash": "2eaae958f64a21656d1c28c1925eb353f52ab7a069ea2ef1d06e7949389034ed",
       "audioHash": "d97036b7cad1de8a33d43864cd32313ba5dbcf9f1c84f56f00749848a9ad4cb5",
@@ -632,10 +642,11 @@
           "initial_input_tokens": 150
         },
         "reusedFrom": "traffic-rescue/police"
-      }
+      },
+      "opusHash": "90ce8b3f48519a1b62237a19a3f63ef1f49b3c89e5df9a0ffe5b7aab36f117b6"
     },
     "complete": {
-      "file": "voice/police-patrol/complete.e1826573f5d8.wav",
+      "file": "voice/police-patrol/complete.96e90043dee8.ogg",
       "textHash": "689c5d5bfffd9a2d4b411e1c86560dbaf57dcc05eeab319944ea623700fe16a3",
       "sourceHash": "07ef8bb7ebe7b5aa62901e3dd0d8baa109a815c0bcbd3da95210abd9cbf608d4",
       "audioHash": "e1826573f5d85e365607e18ed49134549d8c27eeb1abc57610d98a2a7c72aa49",
@@ -681,10 +692,11 @@
           "type": "duration",
           "seconds": 5
         }
-      }
+      },
+      "opusHash": "96e90043dee83907ed1ea7be5d4556cbd2749ea521e86750c1b60a994695d6ca"
     },
     "loaded": {
-      "file": "voice/police-patrol/loaded.c38dc206cdac.wav",
+      "file": "voice/police-patrol/loaded.ed690c5ca727.ogg",
       "textHash": "350fedcd0f2d295c5f42c84069245b3395ea347b508fc87f81c1406344d4418b",
       "sourceHash": "ff1db1a3a7e81794b1b6622d31a500c3d4f344627f25bc6edd00e2a04f777783",
       "audioHash": "c38dc206cdac2824d69d936945b522e15a6bb4e7ba2a116e3a14c933a7c7337a",
@@ -745,10 +757,11 @@
           "total_thought_tokens": 505,
           "initial_input_tokens": 93
         }
-      }
+      },
+      "opusHash": "ed690c5ca72758d685a618a6cf6338aabd0d978abf3cfe346700bca73ab45fb5"
     },
     "guarded": {
-      "file": "voice/police-patrol/guarded.0b6059620647.wav",
+      "file": "voice/police-patrol/guarded.9bc23c055e8e.ogg",
       "textHash": "99d4c5d19ec7691e9d1c8ca29cf61120740e4e9a663e60a3ed80e59b7022ef7f",
       "sourceHash": "7f7e16aaa3b6dca4a215bccbcc15e71c171527247c34df969b951de5e9e7ca9a",
       "audioHash": "0b6059620647bba9bedf04a04082fc9127876b47f88a996c5b0da36eb59ab6f9",
@@ -794,7 +807,8 @@
           "type": "duration",
           "seconds": 3
         }
-      }
+      },
+      "opusHash": "9bc23c055e8e55b3ba95304e8c045662a5025f81d54b1b39a34367be237c02ac"
     }
   }
 }

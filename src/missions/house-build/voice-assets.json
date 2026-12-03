@@ -1,8 +1,8 @@
 {
-  "version": 1,
+  "version": 2,
   "clips": {
     "gravel": {
-      "file": "voice/house-build/gravel.da7cd1e3c135.wav",
+      "file": "voice/house-build/gravel.c754570c9255.ogg",
       "textHash": "b24896fee5843b01495d2b831940ae78e9325994639408e3e0d42279b3cd6013",
       "sourceHash": "b27b3adc89fb8b1a965a87e7adc1d4b91cba0efe4518f84a99fddc490e8cae20",
       "audioHash": "da7cd1e3c135c447df348a8df2a6cfff41b029563b39d670e467385e6e89acc6",
@@ -48,10 +48,11 @@
           "type": "duration",
           "seconds": 4
         }
-      }
+      },
+      "opusHash": "c754570c9255a257e878ee4f0df96ae9310abbec4dc215be07d9bac6d7138845"
     },
     "placed": {
-      "file": "voice/house-build/placed.e64e227f4540.wav",
+      "file": "voice/house-build/placed.a92eb03cafec.ogg",
       "textHash": "2cf3eef450f25ca7f9c454b895a583457c35aa18789822f9cda7a9d84d736fad",
       "sourceHash": "473929c5fe1772a402032ccf637356e96931ba05971e27ae6cc7960d03d7d066",
       "audioHash": "e64e227f4540c0da7396a3f667ba6470982b13d37c5af3ff49c36f84c817a8f0",
@@ -112,10 +113,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 98
         }
-      }
+      },
+      "opusHash": "a92eb03cafecd93d8b0ce7ee9954f49e77044756008d2c5c5c2da253a58cb30d"
     },
     "intro": {
-      "file": "voice/house-build/intro.32f3a0b3089d.wav",
+      "file": "voice/house-build/intro.4d8a5b72a8b9.ogg",
       "textHash": "6a1d78d8496d1afe8dbe7933a2e2d631136ba63c92747a9833c473d8595621ae",
       "sourceHash": "3628c1d0d61a7d928e6aca25a7fbeb2bd9b88e6a6fdbab7086955201714dc9d7",
       "audioHash": "32f3a0b3089dae89ea734d2736aec839a2879db74fdc4404a3e2a058942819f2",
@@ -176,10 +178,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 175
         }
-      }
+      },
+      "opusHash": "4d8a5b72a8b946b23897ef10083387ed9ddaa48264e62923ab807d913097fa03"
     },
     "delivery": {
-      "file": "voice/house-build/delivery.707320ebf509.wav",
+      "file": "voice/house-build/delivery.8175a756bb45.ogg",
       "textHash": "574bb1f66b54a1873e8a4494a8e1092a53ab67901e39ba4eda236f57ff314526",
       "sourceHash": "52fb6733fe7dd7e7bdfdc05a7064f2185489d55b3e4e482c8f5afb827af8ce58",
       "audioHash": "707320ebf5099b44e4c6c9d126073a1627a0aa36b33dd7d598a1db703d2bde6f",
@@ -240,10 +243,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 159
         }
-      }
+      },
+      "opusHash": "8175a756bb450bc8796cbf0a1c2d92bf3b0a2b56b0199f764d4b9ec7243d1b88"
     },
     "place": {
-      "file": "voice/house-build/place.758679778778.wav",
+      "file": "voice/house-build/place.42985084ed47.ogg",
       "textHash": "a88d1ca81e7b57c639ced6510a6e8d50f18025ef2d6cb45239d1fbff2e614652",
       "sourceHash": "5fd5b0733ca7b6a177e9121ab34ae2a16d5e6938c840013bd3a01eae0a640a6b",
       "audioHash": "75867977877819c9b725a401f04b716e59ac27fd73237b72e4ef432bcc233572",
@@ -304,10 +308,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 188
         }
-      }
+      },
+      "opusHash": "42985084ed4748a795cb909caba995adb82c29f45340097185115c93ec0d2b39"
     },
     "poured": {
-      "file": "voice/house-build/poured.f6cd3b4b2258.wav",
+      "file": "voice/house-build/poured.159162cfcc2c.ogg",
       "textHash": "095f694cab88f085bc83f53843a6a2dc31801de10f81772c23c1dbd821d0ea77",
       "sourceHash": "4de547dd842a71f445c4b621f6875708128d9cc7e8f5f37549c675adee37a1a4",
       "audioHash": "f6cd3b4b22588435199a6a882d976538009f4d35f01b8a3304bd5933492544d8",
@@ -368,10 +373,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 107
         }
-      }
+      },
+      "opusHash": "159162cfcc2c0e0a960e43656edfd0b26006629ca6a796134999a0be1eb718f9"
     },
     "complete": {
-      "file": "voice/house-build/complete.538328c291fa.wav",
+      "file": "voice/house-build/complete.8849f1f1eed5.ogg",
       "textHash": "6b866962b6c19c4f52bfc61944047fa279f55bc41e996fce1a1cb4f78ac04deb",
       "sourceHash": "72f4f306aea905ba942fbfae52aae8ac4872a9efe8e469304c9041574b9c639f",
       "audioHash": "538328c291faec70ef007374d895c95eb1067d332927141ee16a7416b9e4397b",
@@ -432,10 +438,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 179
         }
-      }
+      },
+      "opusHash": "8849f1f1eed537ff1679ecc9c9e0f8251a6a76f4b37acf508c205c32ae3553d0"
     },
     "parked": {
-      "file": "voice/house-build/parked.e8c6b45ae228.wav",
+      "file": "voice/house-build/parked.a3b8a89bfff9.ogg",
       "textHash": "f5a52729ddd89d557387d6ad34c75dac70335b9fdae87d2110dcb136fc6a0c00",
       "sourceHash": "e8d4b69b4bc928281ee954658e581fb3ad98814448174df9975076ede9f88d64",
       "audioHash": "e8c6b45ae2289e73e02594b34d4cbf90649301dc670950313089639d0442ec4a",
@@ -481,10 +488,11 @@
           "type": "duration",
           "seconds": 2
         }
-      }
+      },
+      "opusHash": "a3b8a89bfff9b3bb5b87a0c9fb76ef4078f15ab0ff53cf74106d9f1e1296863b"
     },
     "pickup": {
-      "file": "voice/house-build/pickup.86825bd92481.wav",
+      "file": "voice/house-build/pickup.d15f21aed5b7.ogg",
       "textHash": "72859cad8431321e36e9176d14729777eb4299703a61c97f360e5a5f98c418d3",
       "sourceHash": "c2b2f4533074499f9fb49a2f5413d643fb2cea092426b364a70bd8bc01e267d2",
       "audioHash": "86825bd924811bfd8143d2c9f2156da9c7e609a9dee2a6c4bc2b262c9c84a81a",
@@ -545,10 +553,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 158
         }
-      }
+      },
+      "opusHash": "d15f21aed5b70c7621018c61bb12b0aca1671f2b80c75feea0b7cc2b423327e5"
     },
     "concrete": {
-      "file": "voice/house-build/concrete.8e881bd82144.wav",
+      "file": "voice/house-build/concrete.606829b529d2.ogg",
       "textHash": "f16e1f41977f8b14dcb271436c566db0d07f9a3f46cda97617903e24f8f09825",
       "sourceHash": "0e3297f0d7cbfa87ad77f8c5b5693ae7b92cc8e8bd8ee1558c74a10e3ef23e6c",
       "audioHash": "8e881bd82144728969afc24b42bdd676cd6ff86313ac19e68b07d9077f5c57bb",
@@ -609,7 +618,8 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 190
         }
-      }
+      },
+      "opusHash": "606829b529d2f8800d763a8f57769f315906fc1cabb069627b9f917b8a5e75bc"
     }
   }
 }

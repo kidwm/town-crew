@@ -1,8 +1,8 @@
 {
-  "version": 1,
+  "version": 2,
   "clips": {
     "boat": {
-      "file": "voice/port-cargo/boat.08f7dee06bdf.wav",
+      "file": "voice/port-cargo/boat.9b0c5ea04a2c.ogg",
       "textHash": "3c56df78648f58a09bbaecb66b84c74a06b02bae59396a6b5b08c10c81598036",
       "sourceHash": "6a0690459bce8bed7a7aa47969c568e8ef6b1c075dfa00544a5734bd9617f139",
       "audioHash": "08f7dee06bdfb85c74dd895903797cced783de0fd94ae1ed5d423d422f575d15",
@@ -63,10 +63,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 141
         }
-      }
+      },
+      "opusHash": "9b0c5ea04a2cf8e8268b0274e6dab02e77b58986f17d2ef3cb689d0c05fa430c"
     },
     "truck": {
-      "file": "voice/port-cargo/truck.066baccd23c4.wav",
+      "file": "voice/port-cargo/truck.7e2ec1347804.ogg",
       "textHash": "8f52e00d4a21f20be453d82e1c599fb26a2458d637d20efd69cb5b70891f482e",
       "sourceHash": "a6150de4dadee395e20e2a9efae58f4b0ee8ec82605f60df681afb0ee8e9a8a5",
       "audioHash": "066baccd23c473375ba345a0f08ea1a1c3aea616bed4bf648be686d2bd8d2315",
@@ -127,10 +128,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 141
         }
-      }
+      },
+      "opusHash": "7e2ec134780477a5efbf963841b9bafad2fd7a1910896d5aa6c3a12bd05acd67"
     },
     "place-quay": {
-      "file": "voice/port-cargo/place-quay.b68a958b12ec.wav",
+      "file": "voice/port-cargo/place-quay.edd7003a2abc.ogg",
       "textHash": "47234a8e86c155ca2069214ea59a3df2ff40c11c06f53ba7c87c7e63fcbd5530",
       "sourceHash": "a1097ba5d0ad8d0518f984dea146024f23ee58306e71b0910c5f7c051b157c47",
       "audioHash": "b68a958b12ecec209a59c1de2922b0dc051c5821b4aa89b35b1077b77ff80c80",
@@ -191,10 +193,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 171
         }
-      }
+      },
+      "opusHash": "edd7003a2abc9c53f04b60c07dd5f864f5879587d10ba9c8304820e0a84978ed"
     },
     "fork-quay": {
-      "file": "voice/port-cargo/fork-quay.b9e7cecd4888.wav",
+      "file": "voice/port-cargo/fork-quay.6ee01cf93e30.ogg",
       "textHash": "4e19b5f0f54b242983e7e3b915b81bb035746366a0c5c78f76944782a621aeaf",
       "sourceHash": "601612a867d732151fff39134aaee9740a16519e9a071da209199700712aa34b",
       "audioHash": "b9e7cecd488815faccda5c9e469b0bd7c5c84f69409a1b6cadf688288230548b",
@@ -255,10 +258,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 169
         }
-      }
+      },
+      "opusHash": "6ee01cf93e30e4a450d40143ec19cbaa54dd3175ed22be1ade261b3e329ad896"
     },
     "deliver-truck": {
-      "file": "voice/port-cargo/deliver-truck.b828e4880fcb.wav",
+      "file": "voice/port-cargo/deliver-truck.e2d6000eb682.ogg",
       "textHash": "07b33fae6756e4f4bf0836721369975a525dde984f9ad7d3b767924ec034be88",
       "sourceHash": "cc7a241509a8a78ce8398f51760103daa2648ca54834c7be80fd763c1f57757f",
       "audioHash": "b828e4880fcb917e7475a8f5e9cb2d105dcdfe8bafc2b86a5467a37cbeaa9b09",
@@ -319,10 +323,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 161
         }
-      }
+      },
+      "opusHash": "e2d6000eb68240f54fc2972ad1c63e26860cad349ae6835efb110184672ca4cb"
     },
     "transport": {
-      "file": "voice/port-cargo/transport.a3a44b31ebb6.wav",
+      "file": "voice/port-cargo/transport.795e1cec9ac8.ogg",
       "textHash": "5704eb1843a5cc3d2681d042b806ce3ac914d3f66706cf2020577663815dbddc",
       "sourceHash": "7a3235c967d239cdfde46fb6199c5aed440f6579f77dcd71d936b58aa1254bd6",
       "audioHash": "a3a44b31ebb64fb876d1564770ab7be650e6726d3a08b3740128ea9a1b41e72f",
@@ -383,10 +388,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 197
         }
-      }
+      },
+      "opusHash": "795e1cec9ac8586d621c0cd53bc90a138613cc6df57e7b44b1aaac90633ec89f"
     },
     "complete": {
-      "file": "voice/port-cargo/complete.481c7d7d5392.wav",
+      "file": "voice/port-cargo/complete.c1e18f1d01c4.ogg",
       "textHash": "834e93296930376cc5952d94ab3fad3629ace7f2a7a990844df2935ccda9f87a",
       "sourceHash": "8f2707801eab4a345eef91bd485a22e628252149e8ae15b01e0ed8fd55222315",
       "audioHash": "481c7d7d53925d8867ffa85b24485a80bc2d4240cb71fc042115a4fce4bc49de",
@@ -447,10 +453,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 165
         }
-      }
+      },
+      "opusHash": "c1e18f1d01c4b8d5f6ac92318d2dfe3df0d3f10a26ab04c303c0141965228cd1"
     },
     "parked": {
-      "file": "voice/port-cargo/parked.e8c6b45ae228.wav",
+      "file": "voice/port-cargo/parked.a3b8a89bfff9.ogg",
       "textHash": "f5a52729ddd89d557387d6ad34c75dac70335b9fdae87d2110dcb136fc6a0c00",
       "sourceHash": "c354030b7c037b88b414ff68534f9d1945e62122adae55232e95d31968af9c6f",
       "audioHash": "e8c6b45ae2289e73e02594b34d4cbf90649301dc670950313089639d0442ec4a",
@@ -496,10 +503,11 @@
           "type": "duration",
           "seconds": 2
         }
-      }
+      },
+      "opusHash": "a3b8a89bfff9b3bb5b87a0c9fb76ef4078f15ab0ff53cf74106d9f1e1296863b"
     },
     "intro": {
-      "file": "voice/port-cargo/intro.91a3fa2dab3a.wav",
+      "file": "voice/port-cargo/intro.46d904e0621f.ogg",
       "textHash": "eadec02e8dd712f05fdbbd7bd1a396efa20b3e1f2699bc4321bda035a081162b",
       "sourceHash": "2d9ce85f71b868aeb5e56bbc64ae0043b8a5031e4d735d17674ee51ee6c7550d",
       "audioHash": "91a3fa2dab3af024edd0e9b255a80a892f35657ae751170f32b35c618045ea29",
@@ -560,10 +568,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 139
         }
-      }
+      },
+      "opusHash": "46d904e0621f8b12d95667e2709d416e2bc12432f340332463888b2e2371842a"
     },
     "crane-ship": {
-      "file": "voice/port-cargo/crane-ship.9f1f1a539554.wav",
+      "file": "voice/port-cargo/crane-ship.1707c6d6287c.ogg",
       "textHash": "44979606f699190f6cf93ba31b25a83ddfe24fc0b764759e3d7404074af6ed58",
       "sourceHash": "353e59cd65e2f379d4baf30dcb57c6e67fdbbdd311fbf11493729ac2510fd735",
       "audioHash": "9f1f1a539554844f1f9c93d3e459fc64643245e6eb1b737c243a9332b54a8645",
@@ -624,10 +633,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 190
         }
-      }
+      },
+      "opusHash": "1707c6d6287c1cbd8d88669431a631e5fd4a409a6e205dd2c8f06198eec4bd11"
     },
     "crane-quay": {
-      "file": "voice/port-cargo/crane-quay.30a0687b781e.wav",
+      "file": "voice/port-cargo/crane-quay.14c0a7d2eb1a.ogg",
       "textHash": "38c842ab3852b711f34e779af524be14360e4bb1a19d03dd55d69b61f6ac77bd",
       "sourceHash": "c3d54c968adfec8ae163b435fef5c3f0a8273da61edb40955e48f7f8679e9be9",
       "audioHash": "30a0687b781eb82acc045404795b7d55fb0089fe47785f160cb881224bec3873",
@@ -688,10 +698,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 183
         }
-      }
+      },
+      "opusHash": "14c0a7d2eb1a94a30bfb74cf469f4d0c45cba635f14cf2a303b017ed9ee50507"
     },
     "place-ship": {
-      "file": "voice/port-cargo/place-ship.b15c33247006.wav",
+      "file": "voice/port-cargo/place-ship.bdaf37ffe799.ogg",
       "textHash": "b7ff3674ea5ce2364da5b400ddd7ab724abd7da9283fa488ed93ee32835e14f3",
       "sourceHash": "10c7b64495cf7f097de8b04ec6102a481d42a8b07e558ed431ee74d0ca4aec14",
       "audioHash": "b15c33247006cc39012cbe7d6ace3a59637d84e9163278fe2e77e1954c15b59f",
@@ -752,10 +763,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 173
         }
-      }
+      },
+      "opusHash": "bdaf37ffe79907b7cdf3ae852d9c282bac8f483b35944595e40c8eaf183161cb"
     },
     "fork-truck": {
-      "file": "voice/port-cargo/fork-truck.61792f31e2e7.wav",
+      "file": "voice/port-cargo/fork-truck.48d6685ee257.ogg",
       "textHash": "c065c260df80e3801687a24f7368a1a3b93fbcefd7a51a461383802afc755ccb",
       "sourceHash": "c739ff6651b786c5a6770781b4a209b3e7dbcf74b851b73759948bd376a67d8d",
       "audioHash": "61792f31e2e707ff306ef17a7e7af8d4ba26d54bd12dc51f895c1987abe41945",
@@ -816,10 +828,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 195
         }
-      }
+      },
+      "opusHash": "48d6685ee2573aad1ca29237de94b23fc8e8466b95c634167aa1e2f50404b884"
     },
     "ship-transport": {
-      "file": "voice/port-cargo/ship-transport.8abe7443194f.wav",
+      "file": "voice/port-cargo/ship-transport.a15c1e90ccd0.ogg",
       "textHash": "9851c837c92ee9a48bac9da888efb0269c3eb12443a4c490069aeedcb9546d06",
       "sourceHash": "3e06978169e4ca22ed808765d01f715f4948e4533380d0f471ba95368d901d51",
       "audioHash": "8abe7443194f183a0b9ce2dcf4f1d3e579ca25dd4702f65c76893299f9ff2e5e",
@@ -880,10 +893,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 176
         }
-      }
+      },
+      "opusHash": "a15c1e90ccd0a61e13128c59d2952e4a9643c3432dfcfc5211229e362a52d864"
     },
     "deliver-quay": {
-      "file": "voice/port-cargo/deliver-quay.b1477739a0e9.wav",
+      "file": "voice/port-cargo/deliver-quay.c1fd0af070e4.ogg",
       "textHash": "faa5a1142ff84e0a9337087373ce514ac6311c2bdb8a02aae76ecad7bdf869f5",
       "sourceHash": "3b99954ba113893fba86ef452070b1cda633b3f0e345980eb83ab06c3564717a",
       "audioHash": "b1477739a0e904e7ee0637203d0a074b293f29f198b83def0870d3a2d151de0e",
@@ -929,10 +943,11 @@
           "type": "duration",
           "seconds": 4
         }
-      }
+      },
+      "opusHash": "c1fd0af070e4154af446c3af92c8b81bc94eaa439e36154112ab895a0fa8325d"
     },
     "attached": {
-      "file": "voice/port-cargo/attached.694517804b17.wav",
+      "file": "voice/port-cargo/attached.3a2494faab94.ogg",
       "textHash": "a8e3d1be76eeb91f170787b5245f49c522251303cb3a2c98e00019f088505bd1",
       "sourceHash": "7abfbe4ffe09ac479479674096aa3c0c870ae9cb706bbed18774975f57cf3d78",
       "audioHash": "694517804b173829cdbbc5fee44166e8442833759a8ef14364a39947af706f0b",
@@ -993,10 +1008,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 134
         }
-      }
+      },
+      "opusHash": "3a2494faab94aab44c5e7d3afb79611ec16434e9f11e5bb416331360696a0e4c"
     },
     "loaded": {
-      "file": "voice/port-cargo/loaded.e64e227f4540.wav",
+      "file": "voice/port-cargo/loaded.a92eb03cafec.ogg",
       "textHash": "2cf3eef450f25ca7f9c454b895a583457c35aa18789822f9cda7a9d84d736fad",
       "sourceHash": "2370cdf3836d56df384fc6c9c16a18e4fbb2fd4e843f3c71b884bd7f701889b9",
       "audioHash": "e64e227f4540c0da7396a3f667ba6470982b13d37c5af3ff49c36f84c817a8f0",
@@ -1058,7 +1074,8 @@
           "initial_input_tokens": 98
         },
         "reusedFrom": "traffic-rescue/loaded"
-      }
+      },
+      "opusHash": "a92eb03cafecd93d8b0ce7ee9954f49e77044756008d2c5c5c2da253a58cb30d"
     }
   }
 }

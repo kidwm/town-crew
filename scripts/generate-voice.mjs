@@ -2,7 +2,8 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
-import { sha256, spokenWords, checkVoiceAssets } from './voice-assets.mjs';
+import { sha256, spokenWords, checkVoiceAssets, masterFile } from './voice-assets.mjs';
+import { publishVoiceClip, requireEncoder } from './voice-encoding.mjs';
 import { voiceRegistry } from './voice-registry.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -77,16 +78,17 @@ for (const entry of voiceRegistry) {
       || clip.review?.sourceHash !== clip.sourceHash || clip.review?.referenceTextSupplied !== false
       || spokenWords(clip.review?.transcript ?? '') !== spokenWords(source.text)) continue;
     try {
-      const bytes = await readFile(resolve(root, 'public', clip.file));
+      const bytes = await readFile(resolve(root, masterFile(entry.mission, id, clip.audioHash)));
       if (sha256(bytes) === clip.audioHash) reusable.set(speechHash(source), { bytes, generated: clip.generation, review: clip.review, from: `${entry.mission}/${id}` });
     } catch {}
   }
 }
 batch: for (const entry of entries) {
-  let manifest; try { manifest = JSON.parse(await readFile(resolve(root, entry.manifestPath), 'utf8')); } catch { manifest = { version: 1, clips: {} }; }
+  let manifest; try { manifest = JSON.parse(await readFile(resolve(root, entry.manifestPath), 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; manifest = { version: 2, clips: {} }; }
+  if (manifest.version !== 2) throw new Error('Unsupported voice manifest version');
   const errors = await checkVoiceAssets(root, manifest, entry.lines, id => sha256(JSON.stringify(entry.source(id))), entry.mission);
   const chosen = ids.length ? ids : Object.keys(entry.lines).filter(id => regenerate || !manifest.clips[id] || errors.some(error => error.startsWith(`${id}:`)));
-  await mkdir(resolve(root, `public/voice/${entry.mission}`), { recursive: true });
+  if (chosen.length) requireEncoder();
   await mkdir(resolve(cacheRoot, entry.mission), { recursive: true });
   for (const id of chosen) {
     const label = `${entry.mission}/${id}`;
@@ -138,10 +140,8 @@ batch: for (const entry of entries) {
         }
         if (!review) throw new Error('Transcription differs; candidate retained, manifest not approved.');
       }
-      const audioHash = sha256(bytes), file = `voice/${entry.mission}/${id}.${audioHash.slice(0, 12)}.wav`;
-      await writeFile(resolve(root, 'public', file), bytes);
-      manifest.clips[id] = { file, textHash: sha256(source.text), sourceHash, audioHash, generation: generated, review };
-      await writeFile(resolve(root, entry.manifestPath), JSON.stringify(manifest, null, 2) + '\n');
+      const clip = { textHash: sha256(source.text), sourceHash, audioHash: sha256(bytes), generation: generated, review };
+      manifest.clips[id] = await publishVoiceClip(root, entry, id, manifest.clips[id], clip, bytes);
       reusable.set(speech, { bytes, generated, review, from: label });
       console.log(`${label}: saved and verified`);
     } catch (error) {

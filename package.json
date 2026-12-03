@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "icons": "node scripts/generate-icons.mjs",
     "test": "node --test src/app/*.test.ts src/missions/*/domain/*.test.ts src/missions/*.test.ts src/runtime/*.test.ts src/missions/road-repair/*.test.ts scripts/*.test.mjs",
+    "voice:encode": "node scripts/encode-voice.mjs",
     "voice:check": "node scripts/check-voice-assets.mjs",
     "voice:generate:fire": "node scripts/generate-fire-voice.mjs",
     "voice:generate": "node scripts/generate-voice.mjs",

@@ -1,8 +1,8 @@
 {
-  "version": 1,
+  "version": 2,
   "clips": {
     "intro": {
-      "file": "voice/mountain-clearance/intro.39ac5a2d7af9.wav",
+      "file": "voice/mountain-clearance/intro.eb00d7082288.ogg",
       "textHash": "f4dfba9aeab6a55ac3ca96f803a9ea4444f7d8d5794f1d50a81250eac7de27dd",
       "sourceHash": "8760a21c8bc4dcbbd24e05b4e14ae860fa5a443e880ba1781c23fd239bac8559",
       "audioHash": "39ac5a2d7af97e528b0952edbb2a6ea4771c36e290eba292d4940fdf1ab13452",
@@ -63,10 +63,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 194
         }
-      }
+      },
+      "opusHash": "eb00d7082288dfa15e1474439b3bf2b47e1b7eeed681baca864803796caae022"
     },
     "push": {
-      "file": "voice/mountain-clearance/push.8d1bde2c4c2e.wav",
+      "file": "voice/mountain-clearance/push.1253bead06b0.ogg",
       "textHash": "7c90f23cad638771d8e75a4a1d70717b0445a281f98a3ed3a56ea8d8790233fc",
       "sourceHash": "abf9f1d5e66788c234013d992e27ed6a7e20c1fd969f4f605c647947efddd984",
       "audioHash": "8d1bde2c4c2e8e3c73eab2f9c9f195768213201ea2fb3b7adb4071b16182fc0f",
@@ -127,10 +128,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 179
         }
-      }
+      },
+      "opusHash": "1253bead06b0c77429bcf9a761e5b06a358ddec9aa98b148fa352eacf9d8a7b3"
     },
     "scoop": {
-      "file": "voice/mountain-clearance/scoop.b1f1b59b0df2.wav",
+      "file": "voice/mountain-clearance/scoop.4bf12758954f.ogg",
       "textHash": "38f4163ba4bbfd49b7e2a1b1e7463eeb56b12088cc147a44893e49aefc88b1a7",
       "sourceHash": "a3c36ebc5e2a6c9056b6544a1ed38fc41858dfbe754d3f12bd9cba3791b99f28",
       "audioHash": "b1f1b59b0df294dd45c3126112a301397e57ff55b4a9e7bf02f81504114a4c46",
@@ -191,10 +193,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 148
         }
-      }
+      },
+      "opusHash": "4bf12758954fa850d97c06e29cea972a84718011c29b42f48451c51fac8ab3b3"
     },
     "park": {
-      "file": "voice/mountain-clearance/park.ab98d94862ed.wav",
+      "file": "voice/mountain-clearance/park.f58ca9f4524c.ogg",
       "textHash": "2ede17891e10f7ea97ee1c96c2a8b2561296cfafb3e6ca0d081e594ca455e54a",
       "sourceHash": "ccdd22854eae862d9642a5205b3bdceb411506a69006d2d7f731ae1c2bb9af3f",
       "audioHash": "ab98d94862edb8dadfcf452e529b0256ec58375cde90c38257e1bd4d6e052a74",
@@ -255,10 +258,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 152
         }
-      }
+      },
+      "opusHash": "f58ca9f4524ca9094bed726ee8271488dcb955b3b38c7fcdcf1c9939c1b701e7"
     },
     "lift": {
-      "file": "voice/mountain-clearance/lift.2aed6ae75857.wav",
+      "file": "voice/mountain-clearance/lift.4b1736fc3042.ogg",
       "textHash": "0ede818e0c536defd1d02466ae409ed57fb8a234410b358c3a7705709a718832",
       "sourceHash": "0da7cb2437ca4e6ea26982345dc674b157165fd8040aa0f68306c316e4348078",
       "audioHash": "2aed6ae758578895ae3040afed2434e7bf48ba47b14025b6bd009be54270fabc",
@@ -319,10 +323,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 159
         }
-      }
+      },
+      "opusHash": "4b1736fc304265a1c17fd2027cd3b62a04e97fb61d13d2b7c034cf151dd26ca1"
     },
     "haul": {
-      "file": "voice/mountain-clearance/haul.0cdda41cfba6.wav",
+      "file": "voice/mountain-clearance/haul.af06c5e11fbb.ogg",
       "textHash": "d52e71d64eebc67215f72d2cf46752a36466c8a185258e34ae3dfc2f4bc4b196",
       "sourceHash": "7d09194fc228c033c2aa650eabffcc77fd3f83c0f10b725f5891f1974cf8dcbc",
       "audioHash": "0cdda41cfba6a741048592fc66d20425499609b264fc104678de8924e2d46d4b",
@@ -383,10 +388,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 168
         }
-      }
+      },
+      "opusHash": "af06c5e11fbb0bec35b8f4ca1f578f242812c9d4fee77a3b2b848dbfa30bfacc"
     },
     "sweep": {
-      "file": "voice/mountain-clearance/sweep.9ebe6b6c89f7.wav",
+      "file": "voice/mountain-clearance/sweep.dd5b77c3ac31.ogg",
       "textHash": "b6a10855a7fbe1fe9667113bca8b7589e18f9056bb760edce5e02a8b414fd1f5",
       "sourceHash": "4f2c5c8b520cdd1b72107af8bd1d5bf7a386c7116586eee8f423a54ea7eda62e",
       "audioHash": "9ebe6b6c89f7aab193d6782bdd65a37596e9a3ba2eec093fa9021c7998d709d7",
@@ -447,10 +453,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 186
         }
-      }
+      },
+      "opusHash": "dd5b77c3ac31db6266980a8e87fa8738fd0081b96bfc622e9f01557f9fb98720"
     },
     "complete": {
-      "file": "voice/mountain-clearance/complete.efc7252bbc41.wav",
+      "file": "voice/mountain-clearance/complete.5835251a4164.ogg",
       "textHash": "48bfc110611d738eca02b2f8c9ba5fa70aab4e9071d67f928925d91268f848af",
       "sourceHash": "fca3273e7afcd7576af2983574bd6d8017a1dbcce83a3f5bf190c99a18b9328e",
       "audioHash": "efc7252bbc41b11a97b5a1fe13f113ea7bb793219d5c0b43033d6b0b34e11cc3",
@@ -511,10 +518,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 184
         }
-      }
+      },
+      "opusHash": "5835251a4164ba22989c8b6ed410572ae3f19a3e4a5fa1776967f5fc94532e90"
     },
     "excavate": {
-      "file": "voice/mountain-clearance/excavate.49133569d868.wav",
+      "file": "voice/mountain-clearance/excavate.78debbe7e973.ogg",
       "textHash": "987cf0b6d69041f0bd93f21f158bce9f60470a37fd0de0b58b7540ea6cb1b7e1",
       "sourceHash": "bd3455b6cd9e364ba81f30b02c025492a7831aa788b19e45b4a14f78e02b9a68",
       "audioHash": "49133569d868fd491f51ab8d04d96980abecfd0c25055fb3f6d6b23ca33cdbc3",
@@ -560,10 +568,11 @@
           "type": "duration",
           "seconds": 5
         }
-      }
+      },
+      "opusHash": "78debbe7e9736bc1255cf524c7c8ae02329d0964e449089120ff4e5226e73626"
     },
     "unload": {
-      "file": "voice/mountain-clearance/unload.af3f264cf3a9.wav",
+      "file": "voice/mountain-clearance/unload.b06b71edcf6f.ogg",
       "textHash": "f4fefab7f6836edfba004c7238c9c6cb293ae392463b456b80f1ca65e9ea2c78",
       "sourceHash": "bf54d2f06fde3449a38f5df8bf64581d21c5f4aba9ad41117aa7361aac6456f2",
       "audioHash": "af3f264cf3a9dc449cfeb6d1f87cf2eed4096ece8338f974ca15cb99096ac5fe",
@@ -609,10 +618,11 @@
           "type": "duration",
           "seconds": 5
         }
-      }
+      },
+      "opusHash": "b06b71edcf6fc2a241f13cc6c6ff5b407db2e1361798b8797ec25b22a63b3fff"
     },
     "parked": {
-      "file": "voice/mountain-clearance/parked.e8c6b45ae228.wav",
+      "file": "voice/mountain-clearance/parked.a3b8a89bfff9.ogg",
       "textHash": "f5a52729ddd89d557387d6ad34c75dac70335b9fdae87d2110dcb136fc6a0c00",
       "sourceHash": "b35db28de745419288dbf510e0bb9a3f0ddd9953e60fd38e1bbc0943a293aa69",
       "audioHash": "e8c6b45ae2289e73e02594b34d4cbf90649301dc670950313089639d0442ec4a",
@@ -658,10 +668,11 @@
           "type": "duration",
           "seconds": 2
         }
-      }
+      },
+      "opusHash": "a3b8a89bfff9b3bb5b87a0c9fb76ef4078f15ab0ff53cf74106d9f1e1296863b"
     },
     "pushed": {
-      "file": "voice/mountain-clearance/pushed.704d9800c7ed.wav",
+      "file": "voice/mountain-clearance/pushed.79e76ed2cb82.ogg",
       "textHash": "b6ad5761a18ba81e2bc1377e1a997aef341b64b95d6039cf42c99698a72a7132",
       "sourceHash": "989c3bc22364e7a782bd33013a9b2481347803d8b4ff1f0e01ae4d00756308e0",
       "audioHash": "704d9800c7ed62858f93a891f2d2f6215a11f09822a1f790aea2eaa0fede562a",
@@ -722,10 +733,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 107
         }
-      }
+      },
+      "opusHash": "79e76ed2cb824f536dbcc4cbd936df65b350cb9fb8e56a0d3a09f7cbe593bd48"
     },
     "picked": {
-      "file": "voice/mountain-clearance/picked.1f7b24f6f947.wav",
+      "file": "voice/mountain-clearance/picked.b8651485cb27.ogg",
       "textHash": "0e8ca29b34ea82a989b6d0efefd2e1e89debed3c0ec0f8b134c6769ecf46249f",
       "sourceHash": "0a8d15d1a0d83ceaf584bbee7400fc4d18dbfb0a8b5d204517f8111a2037eb7f",
       "audioHash": "1f7b24f6f947f8ed6d7b2364fd81424bc6077327ed2e4aa6a8198ac7396a41c1",
@@ -787,10 +799,11 @@
           "initial_input_tokens": 96
         },
         "reusedFrom": "road-repair/picked"
-      }
+      },
+      "opusHash": "b8651485cb27b691e5d2ffab33421d5b710d56fd98f87a86df9d666fb33d89df"
     },
     "loaded": {
-      "file": "voice/mountain-clearance/loaded.e64e227f4540.wav",
+      "file": "voice/mountain-clearance/loaded.a92eb03cafec.ogg",
       "textHash": "2cf3eef450f25ca7f9c454b895a583457c35aa18789822f9cda7a9d84d736fad",
       "sourceHash": "3611cf829dacb20197ac5f4afe7f952040e88f7d8147d241b8892fb1e1b67329",
       "audioHash": "e64e227f4540c0da7396a3f667ba6470982b13d37c5af3ff49c36f84c817a8f0",
@@ -852,10 +865,11 @@
           "initial_input_tokens": 98
         },
         "reusedFrom": "port-cargo/loaded"
-      }
+      },
+      "opusHash": "a92eb03cafecd93d8b0ce7ee9954f49e77044756008d2c5c5c2da253a58cb30d"
     },
     "clean": {
-      "file": "voice/mountain-clearance/clean.99e5ecc00560.wav",
+      "file": "voice/mountain-clearance/clean.8dd4c1cfb669.ogg",
       "textHash": "dfef180683fd6e0e00c3ab50fd13846040bb4455398a834c1c80bc81ec06f0b2",
       "sourceHash": "01b7088a5d50f6b087f46687e4d9000af9dca129b7601ab2e069e6c5ab9319be",
       "audioHash": "99e5ecc0056006638eba340af44cc5ccd3b0633acc449b8101df8c232735cfb7",
@@ -916,7 +930,8 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 108
         }
-      }
+      },
+      "opusHash": "8dd4c1cfb669b4e5f2d2f0682cc52e0088d10787d795c88a312f2541a53011fa"
     }
   }
 }

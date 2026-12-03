@@ -2,7 +2,7 @@
 
 ## 目前進度
 
-2026-12-01 清潔隊 17／17 句核對完成。選關畫面上的十個關卡合計 151／151 句，台詞、配音設定、觸發對應、WAV 與獨立轉錄紀錄均已通過核對。
+2026-12-03 十關 151／151 句已發布為 Ogg Opus。原始 WAV、台詞、配音設定、觸發對應及獨立轉錄紀錄一併保存。
 
 | 關卡 | 台詞條目 | 核對範圍 |
 | --- | ---: | --- |
@@ -52,7 +52,24 @@ npm run voice:generate:fire -- stretcher
 
 錄音後用獨立 `gemini-3.1-flash-lite` 只聽音檔轉錄：提供一般幼兒遊戲背景與繁體逐字稿要求，**不提供原台詞、cue 名稱、讀音提示或期待答案**。最多核對兩次，不一致即保留候選供判讀；只忽略標點、空白與 Unicode NFC 差異，不修正繁簡、同音字或語助詞。必要時可明確指定 `VOICE_REVIEW_PROVIDER=openai`，沿用本機 `OPENAI_API_KEY` 的 `gpt-transcribe` 複核；不自動換服務。配音仍是 Gemini。
 
-正式紀錄位於各關 `voice-assets.json`，包含台詞雜湊、配音設定及 cue 的 `sourceHash`、音檔 `audioHash`，以及綁定來源與音檔的獨立轉錄證據。音檔放在 `public/voice/<mission>/<id>.<hash>.wav`，正式 PWA 預快取 WAV。重用相同台詞的錄音會驗證原設定、台詞、轉錄與實際 bytes，再記錄重用來源；不因換了事件對應就聲稱重新錄製。
+## WAV 母檔與 Ogg Opus 發布流程
+
+製作端先安裝含 libopus 的 FFmpeg，並用 `ffmpeg -hide_banner -encoders` 確認清單中有 `libopus`。macOS 可透過 `brew install ffmpeg` 安裝。已提交的母檔、發布檔與核對紀錄足以讓一般開發、遊戲建置及 CI 離線執行。
+
+1. **取得核對通過的母檔。** 新增台詞、重錄或修改配音時使用 `npm run voice:generate -- <mission> [id]`。錄音工具會先確認本機 PATH 上的 FFmpeg 提供 `libopus`，再呼叫配音或轉錄服務。通過盲轉錄後會同時保存 WAV、產生 Ogg 並更新該關清單。
+2. **產生遊戲用的 Ogg。** 既有母檔可直接用下列指令離線轉檔。編碼器使用單聲道、24 kHz 輸入取樣率、目標 32 kbps VBR、20 ms 音框與 `audio` 模式。轉檔時移除輸入容器的 metadata，啟用 FFmpeg 的 bitexact 選項，將完整 WAV SHA-256 寫入 OpusTags 的 `MASTER_SHA256`。重現相同輸出請使用相同的 FFmpeg 與 libopus 版本。編碼參數的權威來源是[轉檔程式](../scripts/voice-encoding.mjs)。
+
+   ```sh
+   npm run voice:encode -- sanitation hooked
+   npm run voice:encode -- sanitation
+   npm run voice:encode -- all
+   ```
+
+3. **核對母檔與發布檔。** 各關 `voice-assets.json` 的 `audioHash` 是原始 WAV 的 SHA-256，`review.audioHash` 與 `review.sourceHash` 綁定已轉錄的母檔和台詞來源。母檔收在 `voice-masters/<mission>/<id>.<母檔雜湊前12碼>.wav`。發布檔收在 `public/voice/<mission>/<id>.<發布檔雜湊前12碼>.ogg`，清單的 `file` 是其公開路徑，`opusHash` 是其完整 SHA-256。即使兩句各自都有有效雜湊，交換檔案也會因內嵌的母檔標記或路徑不符而被攔下。
+4. **驗證並提交。** 執行 `npm run voice:check` 核對台詞、cue、盲轉錄與雙檔雜湊，再執行 `npm run check` 完成測試與正式建置。CI 讀取已提交的檔案，不需要 FFmpeg、API 金鑰或再次轉錄。新錄音須一併提交母檔、Ogg 與更新的清單。
+5. **驗收離線播放。** 在正式 preview 讓 service worker 安裝後，停止伺服器、重載選關，進入先前未開啟的關卡並按「再聽一次提示」。核對介紹、目前操作、靜音與離場。遊戲的 Effect 播放器讀取清單的 `file`，PWA 預快取僅收錄 Ogg 語音。瀏覽器 CI 比對實際快取與十關清單，並逐關驗證離線重播。iPhone／iPad 播放這種容器需 iOS／iPadOS 18.4 或更新版本。[WebKit 媒體支援說明](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/)
+
+僅重新編碼時使用 `voice:encode` 即可沿用原有的盲轉錄紀錄。更新台詞或觸發對應時，原有的來源雜湊檢查仍會要求重新核對。
 
 ASR 輔助核對內容，不保證口音、聲調、音量或幼兒理解度。補錄完成後仍需實際試聽代表句、長句、多音字及短成功回饋，並驗證瀏覽器與離線播放。
 
@@ -60,7 +77,7 @@ ASR 輔助核對內容，不保證口音、聲調、音量或幼兒理解度。�
 
 九關由 [voice-controls.ts](../src/runtime/voice-controls.ts) 用 `Effect.acquireRelease` 取得單一播放器；[mission-narration.ts](../src/runtime/mission-narration.ts) 選取目前提示及一次性事件，沿用消防的 [narration.ts](../src/runtime/narration.ts) 播放與獨立清理。DOM listener 沿用 connection 的 AbortSignal；不另開 timer／Fiber，不改存檔 Schema。重玩與開發重設走 `restart`，狀態推進走 `update`，不能把載入快照當作進度變化。
 
-`npm run voice:check` 只做本機核對：全部註冊 ID、台詞／設定／cue／WAV 雜湊、路徑、檔名與轉錄紀錄。CI 的 `npm run check` 先跑它，**不連 API、不生成、不自動更新 manifest、不需秘密金鑰**。新增關卡漏登記會被 [registry 測試](../scripts/voice-registry.test.mjs) 與選單對照擋下。沒有錄音時不可放寬檢查或把空 manifest 當通過。
+`npm run voice:check` 只做本機核對：全部註冊 ID、台詞／設定／cue、WAV 與 Ogg 雜湊、路徑、檔名與轉錄紀錄。CI 的 `npm run check` 先跑它，**不連 API、不生成、不自動更新 manifest、不需秘密金鑰**。新增關卡漏登記會被 [registry 測試](../scripts/voice-registry.test.mjs) 與選單對照擋下。沒有錄音時不可放寬檢查或把空 manifest 當通過。
 
 - [關卡 cue 測試](../src/missions/narration.test.ts)：所有階段、左右配置、貨物方向、列車組合、清潔順序、取消與成功條件。
 - [共用控制器測試](../src/runtime/mission-narration.test.ts)：介紹交接、最新提示、單次回饋、手勢打斷、靜音／背景／重載／缺檔及晚到結果。
@@ -73,7 +90,7 @@ ASR 輔助核對內容，不保證口音、聲調、音量或幼兒理解度。�
 1. 提案先列介紹、所有必要操作、自由選擇、完成回饋及明確保持安靜的自動階段；填入[關卡設計清單](mission-design.md#每個新關卡提案必填)。
 2. 建立純資料 `domain/narration.ts`：`lines`、完整階段 `cues`、成功 `events`、`initial`、`interacting`、`instruction`、`feedback`，需要時加多音字 `pronunciation`。
 3. 由 session 取得 scoped voice controls，接上所有狀態推進、手勢解鎖、音效偏好、重播、重玩、開發重設；一般畫面提示與配音共用台詞。介紹只在新局播，續玩不重播歷史成功。
-4. 加入 [voice-registry.mjs](../scripts/voice-registry.mjs) 及各關 manifest；不要只新增 WAV 而漏掉來源、觸發對應與轉錄核對。
+4. 加入 [voice-registry.mjs](../scripts/voice-registry.mjs) 及各關 manifest，依[母檔與發布流程](#wav-母檔與-ogg-opus-發布流程)提交 WAV、Ogg、觸發對應與轉錄證據。
 5. 補錄、獨立轉錄、試聽，執行 `voice:check`、相關 cue／controller／lifecycle 測試與建置。新增或更改條件、配置、對象時檢查 cue 是否仍符合情境；雜湊無法理解未反映在 cue 資料裡的玩法語意變動。
 6. 登記並實際驗證桌面／手機的重播、取消、續玩、快速換關與正式離線播放；寫清楚已執行範圍與待補驗項目，再宣告語音完成。
 
@@ -189,3 +206,9 @@ Codex 內建瀏覽器在此獨立版本的 Vite `127.0.0.1:5190` 驗證新接送
 提交版本通過 `npm run check`，十關 151 個語音條目的離線雜湊及轉錄證據核對耗時 93 ms，839 項 Node 測試、TypeScript 與正式建置均通過。逐檔核對建置輸出的 WAV 與 service worker 預快取清單，151 段皆可供離線使用。新增測試涵蓋兩種桶子鎖定掛架後才播放成功回饋，registry 測試會比對選單中的每一關。
 
 Codex 內建瀏覽器實測兩種桶子的抬升提示重播、「掛好了！」與「收好了！」在動作完成後自動播放，以及清掃階段重載後的提示。停止正式預覽伺服器後，以 390×844 視窗重載選關頁，開啟清潔隊，介紹與「把垃圾車拖到發亮的停車位。」均進入播放狀態。這次的口音與語氣尚待人工試聽。
+
+## 2026-12-03 全十關改用 Ogg Opus
+
+151 份 WAV 與轉檔前逐位元組相同，生成與盲轉錄證據亦逐項比對。用 FFmpeg 7.1 將每份 Ogg 解碼回 24 kHz 單聲道，逐句核對取樣數與母檔一致，合計 550.08 秒。原始 WAV 共 26.20 MiB，遊戲用 Ogg 共 2.12 MiB。正式建置與 service worker 的 151 條語音路徑及雜湊均與清單相符，離線預快取共 3.64 MiB。
+
+`npm run check` 通過 839 項 Node 測試、型別檢查與正式建置，雙檔離線核對耗時 248 ms。內建瀏覽器先在正式預覽確認消防提示播放與靜音，再停止伺服器、重載選單，逐一進入十關按「再聽一次提示」，十關都進入播放狀態。後五關在 390×844 視窗驗證，清潔隊另驗證離線重載後重播。本次驗證涵蓋瀏覽器播放與數位檔案，實體 iPad 的喇叭聽感仍需實機試聽。

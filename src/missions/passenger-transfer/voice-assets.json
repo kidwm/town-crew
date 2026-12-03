@@ -1,8 +1,8 @@
 {
-  "version": 1,
+  "version": 2,
   "clips": {
     "intro": {
-      "file": "voice/passenger-transfer/intro.9da68539bcb8.wav",
+      "file": "voice/passenger-transfer/intro.dea0c949f93a.ogg",
       "textHash": "3c56aef2af2a7fd2b13e4d24899f90ef50b77ac5bbadd51e69ede4619167c50f",
       "sourceHash": "ef0c15b8fdbf812e3d395e462690d583f2be88e060dd599d50a29cf355d3e3ba",
       "audioHash": "9da68539bcb850fd7a695144aab3c7e99956dd38dbc2013f93c95680f69e7a7a",
@@ -63,10 +63,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 212
         }
-      }
+      },
+      "opusHash": "dea0c949f93a64478197e22634bc7140d007c6be2850f8a8e8de2c28c7e304cf"
     },
     "bus": {
-      "file": "voice/passenger-transfer/bus.78d371cd67ff.wav",
+      "file": "voice/passenger-transfer/bus.a0450efe2548.ogg",
       "textHash": "9a4b8b45928d41efb08534ecb9f846bf0edd12c977f7daec012d6239f89540f2",
       "sourceHash": "3d2d7a4170440249e0a94ec7a247470bf8e7816feb57a0ad7c5f3ad97bf2763b",
       "audioHash": "78d371cd67ffadd127763eb775824eccf8faa10f51e1b9fbf0b3ec6c96389b50",
@@ -127,10 +128,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 139
         }
-      }
+      },
+      "opusHash": "a0450efe2548682194d24662a2efe22971ef3853e9e4c49939b51f8b3f1f6c4c"
     },
     "door": {
-      "file": "voice/passenger-transfer/door.be6749d629c6.wav",
+      "file": "voice/passenger-transfer/door.806eb51a488b.ogg",
       "textHash": "eb64ef1d9df4faaca11b42c2111ec8022ddb7c0872d36996b196fefb0f3dae04",
       "sourceHash": "523a898f36abf6b1d7e3efc1184ddcf1d6aed4429486bb34fcfea011933e39de",
       "audioHash": "be6749d629c6467d52294f17aab8c2ca5bde9804e14c3fb0bb7626d1449cdf77",
@@ -191,10 +193,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 145
         }
-      }
+      },
+      "opusHash": "806eb51a488b173d94412e396992b70898fde74f54bc73daaa1943e2bbadfcde"
     },
     "exit": {
-      "file": "voice/passenger-transfer/exit.8767021b7dd4.wav",
+      "file": "voice/passenger-transfer/exit.060e09fdd5b5.ogg",
       "textHash": "c36f5a4c3400d34fa7f25863fd7bd66a6e6c5f24c9e4ec648b39085af2b75f4d",
       "sourceHash": "9870c2b361897b6ae4777bf813e7886a6ea75fa9d94616dd4b0388afe5231351",
       "audioHash": "8767021b7dd4f2bb8558be946f3245d389065ed445e122e5cb308760aa0e6b02",
@@ -255,10 +258,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 175
         }
-      }
+      },
+      "opusHash": "060e09fdd5b521a7a7a4ad74efda704a3c85351e0d723c7d580f24573ed73917"
     },
     "parked": {
-      "file": "voice/passenger-transfer/parked.e8c6b45ae228.wav",
+      "file": "voice/passenger-transfer/parked.a3b8a89bfff9.ogg",
       "textHash": "f5a52729ddd89d557387d6ad34c75dac70335b9fdae87d2110dcb136fc6a0c00",
       "sourceHash": "0217e5c8e8de89e69d0083635cb74c8c5c6a1b228a566009706fa2fe4fcb7a0f",
       "audioHash": "e8c6b45ae2289e73e02594b34d4cbf90649301dc670950313089639d0442ec4a",
@@ -304,10 +308,11 @@
           "type": "duration",
           "seconds": 2
         }
-      }
+      },
+      "opusHash": "a3b8a89bfff9b3bb5b87a0c9fb76ef4078f15ab0ff53cf74106d9f1e1296863b"
     },
     "school": {
-      "file": "voice/passenger-transfer/school.72c88ae642f2.wav",
+      "file": "voice/passenger-transfer/school.7e7c967bcf77.ogg",
       "textHash": "d963ac97694cf1832b49453f3b6308423a511f45f4803640e69b87ec85d06e33",
       "sourceHash": "976e772e27bac842a8281dbb5da0ba586622c60da800bba0be7f365566b36e57",
       "audioHash": "72c88ae642f28074e8915c1b39636961b6bcfd4114e61563c22b3756b267bf26",
@@ -353,10 +358,11 @@
           "type": "duration",
           "seconds": 3
         }
-      }
+      },
+      "opusHash": "7e7c967bcf77aeb2f518d27a63b0aae0c43a3ca7ad29418fc480eeac046f69dc"
     },
     "coach": {
-      "file": "voice/passenger-transfer/coach.85b6c3bee29f.wav",
+      "file": "voice/passenger-transfer/coach.c44775876f28.ogg",
       "textHash": "8ede4898a7dacea652d29bcf2bd657bcd5f4e0d481ba1ed2cb5fa339af5174a8",
       "sourceHash": "06a60fe07ca5c925ba15ce79c8111eb07d3e704f71759247fedab91d27b5a3ca",
       "audioHash": "85b6c3bee29f7df11b1de481313b6a0133dbd28883020781b5393d258f674c72",
@@ -402,10 +408,11 @@
           "type": "duration",
           "seconds": 4
         }
-      }
+      },
+      "opusHash": "c44775876f2848726d18e3edada9a271333d03d6c8600677e02353edcf49511e"
     },
     "choose": {
-      "file": "voice/passenger-transfer/choose.c7e08f642abc.wav",
+      "file": "voice/passenger-transfer/choose.fdabdfe98be4.ogg",
       "textHash": "781884884cbe3e397d30fd02ce417d2b6396533f4716577dad1804c0f383c1ff",
       "sourceHash": "e8df1297d108799a94340eeda2c477f9c03ead8c77871ba0e18c677f3064ebe2",
       "audioHash": "c7e08f642abcd6d9bf24e5606f2f0c75302cde4fee9b4c7e516bbef380e87cc1",
@@ -451,10 +458,11 @@
           "type": "duration",
           "seconds": 4
         }
-      }
+      },
+      "opusHash": "fdabdfe98be4e4517d351dc312a9265ba713961e587a6644137b0aa11e7e0515"
     },
     "next": {
-      "file": "voice/passenger-transfer/next.9fffd1ff4766.wav",
+      "file": "voice/passenger-transfer/next.8ad06d2aaed3.ogg",
       "textHash": "93e6895936dd1a0130cebf8041cd05a941e3f2a3834b86145e560424c932b1fb",
       "sourceHash": "e45ee887d5b9153da1334d927c062578f7433edf9e330bc8a5b15a21cec695ca",
       "audioHash": "9fffd1ff476612c0fb7ea1cfc97d18d3060a044d28adb962adec0e60b76c487c",
@@ -500,10 +508,11 @@
           "type": "duration",
           "seconds": 3
         }
-      }
+      },
+      "opusHash": "8ad06d2aaed3cd598657388fa4e13a1436e239a08c80bce7b2d28735bcb4a108"
     },
     "opened": {
-      "file": "voice/passenger-transfer/opened.f972f31aa3eb.wav",
+      "file": "voice/passenger-transfer/opened.fd3104870ace.ogg",
       "textHash": "ed0bc07d90033a23d9da61789f481adf3ef7a7f3d2fec93e3f4753dc89b3bc2a",
       "sourceHash": "c55ef2caa1442ab0c59edb57577039b2b0f616f12929d91862e4156127c8041f",
       "audioHash": "f972f31aa3ebe1c18cc74c780d807c579f8f4e6ffd6c6c42e2177217606dc52a",
@@ -549,10 +558,11 @@
           "type": "duration",
           "seconds": 2
         }
-      }
+      },
+      "opusHash": "fd3104870ace4803a090c2341e0ccd6e3fa111f6627940399b3286940a1c80fb"
     },
     "taxi": {
-      "file": "voice/passenger-transfer/taxi.8722dc20f0fa.wav",
+      "file": "voice/passenger-transfer/taxi.3beb471b1aeb.ogg",
       "textHash": "299451d641259a4cce17c47d06e171992cce628db2facabc2d7f18ec3145d7f6",
       "sourceHash": "e4567280e758527e219450b74764152879a6b613d46e61b151eda91b2960a237",
       "audioHash": "8722dc20f0fae41c25c9ad843178a14c3bbc39066aa961457a0f5b24d4734800",
@@ -613,10 +623,11 @@
           "total_thought_tokens": 279,
           "initial_input_tokens": 157
         }
-      }
+      },
+      "opusHash": "3beb471b1aeb908f96223ba8e9953f0b33bda9235417916f4677c871998c1d00"
     },
     "complete": {
-      "file": "voice/passenger-transfer/complete.a8905892d410.wav",
+      "file": "voice/passenger-transfer/complete.ec95e1e00db0.ogg",
       "textHash": "58086c179862f6e6f9eedfa25f2ecbbd4656dfb213afbccdd8aec89c6dca8000",
       "sourceHash": "ddbf8e4bdb9fd137d2c3488849572ce8a5594e5f9adc6513d5ce2bda72943009",
       "audioHash": "a8905892d4100336e3822ddf1b464028bda0ade079b6428b916634c9269238d2",
@@ -677,10 +688,11 @@
           "total_thought_tokens": 269,
           "initial_input_tokens": 177
         }
-      }
+      },
+      "opusHash": "ec95e1e00db0fe5c15daa122eb32caf8df558bd0198834d9b12189c25a115e9c"
     },
     "boarded": {
-      "file": "voice/passenger-transfer/boarded.d8e6fca30127.wav",
+      "file": "voice/passenger-transfer/boarded.f7d68d68bffb.ogg",
       "textHash": "8d36660cb3ef39170c9eea06b0ebf82f1b5edb724dc1d87be75bd942f05a5d08",
       "sourceHash": "f479ea6578fdc6b09e45682f73e5da744a834689a3f9b008e6986579077d63e2",
       "audioHash": "d8e6fca30127593129bd01e0bae8d413fc23fba5bb94124597c905b9b33e72c9",
@@ -741,10 +753,11 @@
           "total_thought_tokens": 133,
           "initial_input_tokens": 100
         }
-      }
+      },
+      "opusHash": "f7d68d68bffbc6a7a5a251f31797cefbda79bba74730d656b69a17d66cc5af1e"
     },
     "luggage": {
-      "file": "voice/passenger-transfer/luggage.a2f6d964c45d.wav",
+      "file": "voice/passenger-transfer/luggage.a28a81781a1d.ogg",
       "textHash": "c992982cf74076dda4bb98f17fbb25f3390cf73376cf3f95261c9c2359902966",
       "sourceHash": "5ee7230e2736f73a39252cc14f925509b80c57aa96f7fc19a086a656f78d2bc5",
       "audioHash": "a2f6d964c45d3129c83f2078a4b575c7fb03a8380566a586a43d76734b5ebb19",
@@ -805,10 +818,11 @@
           "total_thought_tokens": 0,
           "initial_input_tokens": 168
         }
-      }
+      },
+      "opusHash": "a28a81781a1df1c095ca340ba9ba033f55ab3b145b987608663cfd15a610d288"
     },
     "loaded": {
-      "file": "voice/passenger-transfer/loaded.984998d99dd7.wav",
+      "file": "voice/passenger-transfer/loaded.a70b03206310.ogg",
       "textHash": "c2acc300bfd065e82f2eb318ae675849bf2461bb077cecb28445b4769958d123",
       "sourceHash": "035d6b4ed20c2089425db545601ac91e336477581b4db2fa1ed76cf3b98fc656",
       "audioHash": "984998d99dd71081409bb00864897a12368217bdef94edf00fb00e17a9804bd4",
@@ -854,7 +868,8 @@
           "type": "duration",
           "seconds": 2
         }
-      }
+      },
+      "opusHash": "a70b032063108e50395616ac0af16cb07f2cc0103e5028b33cc991b96ae267af"
     }
   }
 }
