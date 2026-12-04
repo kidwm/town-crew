@@ -4,8 +4,8 @@ const cues = { depart: [392, 523, 392, 523], connected: [330, 440, 523], out: [5
 export type FireCue = keyof typeof cues;
 
 // One context owns the short cues and the low, continuous water sound.
-export function createFireAudio() {
-  let context: AudioContext | undefined, noise: AudioBufferSourceNode | undefined, filter: BiquadFilterNode | undefined, water: GainNode | undefined;
+export function createFireAudio(context?: AudioContext) {
+  let noise: AudioBufferSourceNode | undefined, filter: BiquadFilterNode | undefined, water: GainNode | undefined;
   let noiseStarted = false;
   let muted = false, spraying = false;
   function sync() {
@@ -17,6 +17,7 @@ export function createFireAudio() {
     releaseAll([() => { if (started) source?.stop(); }, () => source?.disconnect(), () => lowpass?.disconnect(), () => gain?.disconnect()]);
   }
   return {
+    musicContext: () => context,
     unlock() {
       context ??= new AudioContext();
       if (!noise) try {

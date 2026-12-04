@@ -1,3 +1,5 @@
+import { createAudio } from '../../runtime/audio.ts';
+import { openingMusic } from '../../runtime/music-catalog.ts';
 import { acquireVoiceControls } from '../../runtime/voice-controls.ts';
 import { voicePlan } from './domain/narration.ts';
 import voiceAssets from './voice-assets.json' with { type: 'json' };
@@ -8,14 +10,18 @@ import { runFrameLoop } from '../../runtime/frame-loop.ts';
 import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
-import { createAudio } from '../../runtime/audio.ts';
+import { acquireMusicControls } from '../../runtime/mission-music.ts';
 import { createTransit, chooseRound, validRound, stages, available, currentVehicle, isDoor, isDriving, grab, drive, moveLuggage, release, advance, progress } from './domain/transit.ts';
 import type { Stage, TransitState, Vehicle } from './domain/transit.ts';
 import { companion, finalVehicle } from './domain/terminal.ts';
 import type { TransferScene } from './scene.ts';
 import { mountTransferUI, stageName, instruction, vehicleNames } from './ui.ts';
 import { transferIcons } from '../../app/transfer-art.ts';
-export const createTransferAudio = () => createAudio({ parked: [440, 660], door: [523, 659], luggage: [392, 523, 659], depart: [392, 523], complete: [523, 659, 784, 1047] });
+export const createTransferAudio = (context?: AudioContext) => createAudio({ parked: [440, 660], door: [523, 659], luggage: [392, 523, 659], depart: [392, 523], complete: [523, 659, 784, 1047] }, context);
+function transferMusic(phase: Stage) {
+  return phase === 'coach-departure' || phase === 'celebrate' || phase === 'complete' ? 'twinkle-variations' : openingMusic['passenger-transfer'];
+}
+
 export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome: () => void, fresh = false, persistence = transferPersistence) {
   const params = new URLSearchParams(location.search), query = params.get('stage'), phase: Stage = dev && !fresh && stages.includes(query as Stage) ? query as Stage : 'intro';
   const devKey = `town-crew:transfer:dev:v1:${location.search}`;
@@ -30,15 +36,19 @@ export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome:
     const options = { signal: events.signal };
     const hint = yield* Effect.acquireRelease(Effect.sync(() => createDragHint(app.querySelector<HTMLElement>('.world')!)), value => Effect.sync(() => value.dispose()));
     let previous = performance.now(), time = 0, muted = persistence.isMuted(), preferred: Vehicle | undefined;
-    const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal });
+    const unlockAudio = createAudioUnlocker('passenger-transfer', audio, events.signal, dev);
+    const music = yield* acquireMusicControls(app, audio.musicContext, transferMusic(state.phase), persistence, muted, unlockAudio, events.signal);
+    music.preload('twinkle-variations');
+    const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal, onStatus: music.voiceStatus });
     yield* Effect.addFinalizer(() => Effect.sync(save));
     audio.setMuted(muted);
-    const unlockAudio = createAudioUnlocker('passenger-transfer', audio, events.signal, dev);
-    const unlock = () => { unlockAudio(); narration.unlock(); };
+    const unlock = () => { unlockAudio(); music.retry(); narration.unlock(); };
     function update(next: TransitState) {
       narration.update(next);
       if (next === state) return;
       if (next.phase !== state.phase) {
+        const tune = transferMusic(next.phase);
+        if (tune !== transferMusic(state.phase)) music.restart(tune);
         if (next.phase === 'choose') preferred = undefined;
         audio.play(next.phase === 'complete' ? 'complete' : next.phase === 'loading' ? 'luggage' : next.phase.endsWith('-exit') ? 'depart' : next.phase.endsWith('-door') ? 'parked' : 'door');
         if (next.phase === 'complete' && !dev) persistence.markCompleted();
@@ -69,19 +79,19 @@ export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome:
       end(held, cancelled) { if (held.phase === state.phase) update(release(state, cancelled)); save(); },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); state = createTransit('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); preferred = undefined; narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createTransit('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); preferred = undefined; music.restart(transferMusic(state.phase)); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(b => b.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(b => b.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     app.querySelectorAll<HTMLButtonElement>('[data-vehicle]').forEach(b => b.addEventListener('click', () => { preferred = b.dataset.vehicle as Vehicle; unlock(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
-    function syncSound() { sound.textContent = muted ? '♩' : '♪'; sound.setAttribute('aria-pressed', String(muted)); sound.setAttribute('aria-label', muted ? '開啟音效' : '關閉音效'); }
-    syncSound(); sound.addEventListener('click', () => { unlock(); muted = !muted; persistence.setMuted(muted); audio.setMuted(muted); narration.setMuted(muted); syncSound(); }, options);
+    function syncSound() { sound.setAttribute('aria-pressed', String(muted)); sound.setAttribute('aria-label', muted ? '開啟音效' : '關閉音效'); }
+    syncSound(); sound.addEventListener('click', () => { unlock(); muted = !muted; persistence.setMuted(muted); audio.setMuted(muted); music.setMasterMuted(muted); narration.setMuted(muted); syncSound(); }, options);
     app.querySelector<HTMLButtonElement>('.voice-replay')!.addEventListener('click', () => {
-      unlock(); muted = false; persistence.setMuted(false); audio.setMuted(false); narration.setMuted(false); syncSound(); narration.replay();
+      unlock(); muted = false; persistence.setMuted(false); audio.setMuted(false); music.setMasterMuted(false); narration.setMuted(false); syncSound(); narration.replay();
     }, options);
     const select = app.querySelector<HTMLSelectElement>('#stage'), layout = app.querySelector<HTMLSelectElement>('#layout'), palette = app.querySelector<HTMLSelectElement>('#palette'), paired = app.querySelector<HTMLSelectElement>('#companion');
     if (paired) paired.value = companion(state.round);
-    const reset = () => { pointer.cancel(); state = createTransit(select!.value as Stage, { ...state.round, layout: Number(layout!.value) as 0 | 1, palette: Number(palette!.value), companion: paired!.value as 'school' | 'coach' }); preferred = undefined; narration.restart(state); save(); };
+    const reset = () => { pointer.cancel(); state = createTransit(select!.value as Stage, { ...state.round, layout: Number(layout!.value) as 0 | 1, palette: Number(palette!.value), companion: paired!.value as 'school' | 'coach' }); preferred = undefined; music.restart(transferMusic(state.phase)); narration.restart(state); save(); };
     select?.addEventListener('change', reset, options); layout?.addEventListener('change', reset, options); palette?.addEventListener('change', reset, options); paired?.addEventListener('change', reset, options); app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
     app.querySelector('.loading')!.remove();
@@ -89,6 +99,7 @@ export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome:
     const label = (selector: string, text: string) => { const node = app.querySelector(selector)!; if (node.textContent !== text) node.textContent = text; };
     let displayed = '';
     function animate(now: number) {
+      music.frame();
       const dt = document.hidden ? 0 : Math.min((now - previous) / 1000, 0.1); previous = now; time += dt; update(advance(state, dt));
       const held = pointer.context(); if (held && (held.phase !== state.phase || state.action !== 'dragging')) pointer.cancel();
       scene.render(state, time, preferred); hint.update(scene.hint(state, preferred), time);

@@ -1,3 +1,5 @@
+import { acquireMusicControls } from '../../runtime/mission-music.ts';
+import { openingMusic } from '../../runtime/music-catalog.ts';
 import { acquireVoiceControls } from '../../runtime/voice-controls.ts';
 import { voicePlan } from './domain/narration.ts';
 import voiceAssets from './voice-assets.json' with { type: 'json' };
@@ -13,7 +15,9 @@ import { createPort, chooseRound, missionStages, isCraneStage, forkCount, availa
 import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
-export const createPortAudio = () => createAudio({ arrival: [262, 330, 392], parked: [440, 660], pickup: [392, 494], depart: [330, 440], complete: [523, 659, 784, 1047] });
+export const createPortAudio = (context?: AudioContext) => createAudio({ arrival: [262, 330, 392], parked: [440, 660], pickup: [392, 494], depart: [330, 440], complete: [523, 659, 784, 1047] }, context);
+const portMusic = (phase: Stage) => phase === 'complete' ? 'barcarolle' : openingMusic['port-cargo'];
+
 export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () => void, fresh = false, persistence = portPersistence) {
   const params = new URLSearchParams(location.search), requested = params.get('stage'), direction = params.get('direction') === 'load' ? 'load' : 'unload';
   const phase: Stage = dev && !fresh && missionStages(direction).includes(requested as Stage) ? requested as Stage : 'boat';
@@ -29,18 +33,23 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
     const options = { signal: events.signal };
     const hint = yield* Effect.acquireRelease(Effect.sync(() => createDragHint(app.querySelector<HTMLElement>('.world')!)), value => Effect.sync(() => value.dispose()));
     let previous = performance.now(), time = 0, muted = persistence.isMuted();
-    const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal });
+    const unlockAudio = createAudioUnlocker('port-cargo', audio, events.signal, dev);
+    const music = yield* acquireMusicControls(app, audio.musicContext, portMusic(state.phase), persistence, muted, unlockAudio, events.signal);
+    music.preload('barcarolle');
+    const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal, onStatus: music.voiceStatus });
     yield* Effect.addFinalizer(() => Effect.sync(save));
     audio.setMuted(muted);
-    const unlockAudio = createAudioUnlocker('port-cargo', audio, events.signal, dev);
-    const unlock = () => { unlockAudio(); narration.unlock(); };
+    const unlock = () => { unlockAudio(); music.retry(); narration.unlock(); };
     function update(next: PortState) {
       narration.update(next);
       if (next === state) return;
       const checkpoint = next.phase !== state.phase || next.action !== state.action || next.unloaded.length !== state.unloaded.length || next.loaded.length !== state.loaded.length;
       if (next.phase !== state.phase) audio.play(next.phase === 'complete' ? 'complete' : ['transport', 'ship-transport', 'departure'].includes(next.phase) ? 'depart' : 'parked');
       else if (next.action !== state.action && ['picking', 'hoisting', 'lowering'].includes(next.action)) audio.play('pickup');
-      if (next.phase === 'complete' && state.phase !== 'complete' && !dev) persistence.markCompleted();
+      if (next.phase === 'complete' && state.phase !== 'complete') {
+        music.restart(portMusic(next.phase));
+        if (!dev) persistence.markCompleted();
+      }
       state = next; if (checkpoint) save();
     }
     const pointer = bindPrimaryDrag<{ phase: Stage; cargo: boolean; origin: { x: number; y: number }; offset: { x: number; y: number } }>(scene.canvas, {
@@ -60,18 +69,18 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
       end(held, cancelled) { if (state.phase === held.phase) update(release(state, cancelled)); save(); },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); state = createPort('boat', dev ? chooseRound(state.round) : persistence.newRound(state.round)); narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createPort('boat', dev ? chooseRound(state.round) : persistence.newRound(state.round)); music.restart(portMusic(state.phase)); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(b => b.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(b => b.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
-    function syncSound() { sound.textContent = muted ? '♩' : '♪'; sound.setAttribute('aria-pressed', String(muted)); sound.setAttribute('aria-label', muted ? '開啟音效' : '關閉音效'); }
-    syncSound(); sound.addEventListener('click', () => { unlock(); muted = !muted; persistence.setMuted(muted); audio.setMuted(muted); narration.setMuted(muted); syncSound(); }, options);
+    function syncSound() { sound.setAttribute('aria-pressed', String(muted)); sound.setAttribute('aria-label', muted ? '開啟音效' : '關閉音效'); }
+    syncSound(); sound.addEventListener('click', () => { unlock(); muted = !muted; persistence.setMuted(muted); audio.setMuted(muted); music.setMasterMuted(muted); narration.setMuted(muted); syncSound(); }, options);
     app.querySelector<HTMLButtonElement>('.voice-replay')!.addEventListener('click', () => {
-      unlock(); muted = false; persistence.setMuted(false); audio.setMuted(false); narration.setMuted(false); syncSound(); narration.replay();
+      unlock(); muted = false; persistence.setMuted(false); audio.setMuted(false); music.setMasterMuted(false); narration.setMuted(false); syncSound(); narration.replay();
     }, options);
     const stage = app.querySelector<HTMLSelectElement>('#stage'), layout = app.querySelector<HTMLSelectElement>('#layout'), palette = app.querySelector<HTMLSelectElement>('#palette'), directionControl = app.querySelector<HTMLSelectElement>('#direction');
     if (directionControl) directionControl.value = state.round.direction;
-    const reset = () => { pointer.cancel(); state = createPort(stage!.value as Stage, { layout: Number(layout!.value) as 0 | 1, palette: Number(palette!.value), direction: directionControl!.value === 'load' ? 'load' : 'unload' }); narration.restart(state); save(); };
+    const reset = () => { pointer.cancel(); state = createPort(stage!.value as Stage, { layout: Number(layout!.value) as 0 | 1, palette: Number(palette!.value), direction: directionControl!.value === 'load' ? 'load' : 'unload' }); music.restart(portMusic(state.phase)); narration.restart(state); save(); };
     [stage, layout, palette, directionControl].forEach(node => node?.addEventListener('change', reset, options)); app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
     app.querySelector('.loading')!.remove();
@@ -79,6 +88,7 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
     let sourceKey = '', displayed = '';
     const label = (selector: string, text: string) => { const node = app.querySelector(selector)!; if (node.textContent !== text) node.textContent = text; };
     function animate(now: number) {
+      music.frame();
       const dt = document.hidden ? 0 : Math.min((now - previous) / 1000, 0.1); previous = now; time += dt; update(advance(state, dt));
       const held = pointer.context(); if (held && (held.phase !== state.phase || state.action !== 'dragging')) pointer.cancel();
       scene.render(state, time); hint.update(scene.hint(state), time);

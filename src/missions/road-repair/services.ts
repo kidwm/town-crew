@@ -39,6 +39,7 @@ export function createRoadPersistence(
       const round = chooseRound(previous ?? previousRound); rememberRound(round); return round;
     },
     markCompleted: () => store.markCompleted('road-repair'),
+    isMusicMuted: store.isMusicMuted, setMusicMuted: store.setMusicMuted,
     isMuted: () => store.isMuted(),
     setMuted: (muted: boolean) => store.setMuted(muted),
   };

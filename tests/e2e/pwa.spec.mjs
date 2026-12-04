@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { musicTitles, openingMusic } from '../../src/runtime/music-catalog.ts';
 import { test, expect } from '@playwright/test';
 import { cloudflarePreview } from './cloudflare-preview.mjs';
 
@@ -96,7 +97,7 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
     await expect(page.locator('.mission-card')).toHaveCount(10);
     await waitForOfflineReady(page);
     const missions = ['road-repair', 'house-build', 'fire-rescue', 'traffic-rescue', 'police-patrol', 'port-cargo', 'mountain-clearance', 'passenger-transfer', 'sanitation', 'rail-transfer'];
-    const expected = [];
+    const expected = Object.keys(musicTitles).map(tune => `/music/${tune}.mid`);
     for (const mission of missions) {
       const manifest = JSON.parse(await readFile(new URL(`../../src/missions/${mission}/voice-assets.json`, import.meta.url), 'utf8'));
       for (const clip of Object.values(manifest.clips)) expected.push('/' + clip.file);
@@ -107,7 +108,7 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
         const cache = await caches.open(name);
         for (const request of await cache.keys()) {
           const path = new URL(request.url).pathname;
-          if (path.startsWith('/voice/') || path.endsWith('.wav')) paths.add(path);
+          if (path.startsWith('/voice/') || path.startsWith('/music/') || path.endsWith('.wav')) paths.add(path);
         }
       }
       return [...paths].sort();
@@ -117,11 +118,15 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
     else await context.setOffline(true);
     await page.reload();
     await expect(page.locator('.mission-card')).toHaveCount(10);
+    await page.locator('.menu-intro h1').click();
+    await expect(page.getByRole('button', { name: '背景音樂' })).toHaveAttribute('data-tune', openingMusic.menu);
     for (const mission of missions) {
       await page.locator(`.mission-card[data-mission="${mission}"]`).click();
       await expect(page.locator('#app')).toHaveAttribute('data-mission', mission);
       await expect(page.locator('canvas')).toBeVisible();
       await expect(page.locator('.loading')).toBeHidden();
+      // The selection gesture must start the theme before any in-mission input.
+      await expect(page.getByRole('button', { name: '背景音樂' })).toHaveAttribute('data-tune', openingMusic[mission]);
       // All registered recordings must be precached, including unopened missions.
       const replay = page.getByRole('button', { name: '再聽一次提示' });
       await replay.click();

@@ -1,3 +1,5 @@
+import { acquireMusicControls } from '../../runtime/mission-music.ts';
+import { openingMusic } from '../../runtime/music-catalog.ts';
 import { acquireVoiceControls } from '../../runtime/voice-controls.ts';
 import { voicePlan } from './domain/narration.ts';
 import voiceAssets from './voice-assets.json' with { type: 'json' };
@@ -9,12 +11,17 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { available, advance, chooseRound, createRail, drive, grab, progress, release, stages, validRound, origins, destinations, type Direction, type Stage, type Train } from './domain/rail.ts';
+import { available, advance, chooseRound, createRail, drive, grab, progress, release, stages, validRound, origins, destinations, trains, type RailState, type Direction, type Stage, type Train } from './domain/rail.ts';
 import { createGesture, gestureValue, type RailGesture } from './domain/gesture.ts';
 import type { RailScene } from './scene.ts';
 import { mountRailUI, instruction, names } from './ui.ts';
 import { railIcons, railNames } from '../../app/rail-art.ts';
-export const createRailAudio = () => createAudio({ parked: [440, 660], door: [523, 659], depart: [392, 523], complete: [523, 659, 784, 1047] });
+export const createRailAudio = (context?: AudioContext) => createAudio({ parked: [440, 660], door: [523, 659], depart: [392, 523], complete: [523, 659, 784, 1047] }, context);
+function railMusic(state: RailState) {
+  const lastDeparture = state.phase === 'departure' && state.order.length === trains.length - 1;
+  return lastDeparture || state.phase === 'celebrate' || state.phase === 'complete' ? 'figaro-overture' : openingMusic['rail-transfer'];
+}
+
 export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () => void, fresh = false, persistence = railPersistence) {
   const params = new URLSearchParams(location.search), query = params.get('stage'), phase: Stage = dev && !fresh && stages.includes(query as Stage) ? query as Stage : 'intro';
   const devKey = `town-crew:rail:dev:v1:${location.search}`, restored = fresh ? undefined : persistence.load(dev, devKey);
@@ -28,14 +35,18 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
     const hint = yield* Effect.acquireRelease(Effect.sync(() => createDragHint(app.querySelector<HTMLElement>('.world')!)), value => Effect.sync(() => value.dispose()));
     let previous = performance.now(), time = 0, choiceTime = 0, muted = persistence.isMuted();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)'); let wasReduced = reduced.matches;
-    const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal });
-    yield* Effect.addFinalizer(() => Effect.sync(save)); audio.setMuted(muted);
     const unlockAudio = createAudioUnlocker('rail-transfer', audio, events.signal, dev);
-    const unlock = () => { unlockAudio(); narration.unlock(); };
+    const music = yield* acquireMusicControls(app, audio.musicContext, railMusic(state), persistence, muted, unlockAudio, events.signal);
+    music.preload('figaro-overture');
+    const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal, onStatus: music.voiceStatus });
+    yield* Effect.addFinalizer(() => Effect.sync(save)); audio.setMuted(muted);
+    const unlock = () => { unlockAudio(); music.retry(); narration.unlock(); };
     function update(next: typeof state) {
       narration.update(next);
       if (next === state) return;
       if (next.phase !== state.phase) {
+        const tune = railMusic(next);
+        if (tune !== railMusic(state)) music.restart(tune);
         audio.play(next.phase === 'complete' ? 'complete' : next.phase === 'exit' ? 'depart' : next.phase === 'door' ? 'parked' : 'door');
         if (next.phase === 'complete' && !dev) persistence.markCompleted();
         state = next; choiceTime = 0; save();
@@ -56,18 +67,18 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
       end(held, cancelled) { if (held.phase === state.phase) update(release(state, cancelled)); save(); },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); state = createRail('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); choiceTime = 0; narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createRail('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); choiceTime = 0; music.restart(railMusic(state)); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(b => b.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(b => b.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
-    function syncSound() { sound.textContent = muted ? '♩' : '♪'; sound.setAttribute('aria-pressed', String(muted)); sound.setAttribute('aria-label', muted ? '開啟音效' : '關閉音效'); }
-    syncSound(); sound.addEventListener('click', () => { unlock(); muted = !muted; persistence.setMuted(muted); audio.setMuted(muted); narration.setMuted(muted); syncSound(); }, options);
+    function syncSound() { sound.setAttribute('aria-pressed', String(muted)); sound.setAttribute('aria-label', muted ? '開啟音效' : '關閉音效'); }
+    syncSound(); sound.addEventListener('click', () => { unlock(); muted = !muted; persistence.setMuted(muted); audio.setMuted(muted); music.setMasterMuted(muted); narration.setMuted(muted); syncSound(); }, options);
     app.querySelector<HTMLButtonElement>('.voice-replay')!.addEventListener('click', () => {
-      unlock(); muted = false; persistence.setMuted(false); audio.setMuted(false); narration.setMuted(false); syncSound(); narration.replay();
+      unlock(); muted = false; persistence.setMuted(false); audio.setMuted(false); music.setMasterMuted(false); narration.setMuted(false); syncSound(); narration.replay();
     }, options);
     const select = app.querySelector<HTMLSelectElement>('#stage'), layout = app.querySelector<HTMLSelectElement>('#layout'), palette = app.querySelector<HTMLSelectElement>('#palette'), direction = app.querySelector<HTMLSelectElement>('#direction'), visit = app.querySelector<HTMLSelectElement>('#visit');
     const reset = () => {
-      pointer.cancel(); state = createRail(select!.value as Stage, { ...state.round, layout: Number(layout?.value ?? state.round.layout) as 0 | 1, palette: Number(palette?.value ?? state.round.palette), direction: (direction?.value ?? state.round.direction) as Direction }, Number(visit?.value ?? state.order.length)); choiceTime = 0; narration.restart(state); save();
+      pointer.cancel(); state = createRail(select!.value as Stage, { ...state.round, layout: Number(layout?.value ?? state.round.layout) as 0 | 1, palette: Number(palette?.value ?? state.round.palette), direction: (direction?.value ?? state.round.direction) as Direction }, Number(visit?.value ?? state.order.length)); choiceTime = 0; music.restart(railMusic(state)); narration.restart(state); save();
     };
     [select, layout, palette, direction, visit].forEach(control => control?.addEventListener('change', reset, options)); app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
@@ -76,6 +87,7 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
     const label = (selector: string, text: string) => { const node = app.querySelector(selector); if (node && node.textContent !== text) node.textContent = text; };
     let displayed = '';
     function animate(now: number) {
+      music.frame();
       const dt = document.hidden ? 0 : Math.min((now - previous) / 1000, 0.1); previous = now; time += dt; update(advance(state, dt));
       const held = pointer.context(); if (held && (held.phase !== state.phase || state.action !== 'dragging')) pointer.cancel();
       scene.render(state, time);

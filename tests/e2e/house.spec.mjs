@@ -311,8 +311,12 @@ test('garage arrival parks, unloads and walks home automatically, with reload du
   await page.reload(); await mounted();
   expect(Math.abs(Number(await app.getAttribute('data-arrival-time')) - before.elapsed)).toBeLessThan(0.05);
   await expect(app).toHaveAttribute('data-layout', String(round.layout));
+  const music = page.locator('.music-toggle');
+  await page.getByRole('button', { name: '再聽一次提示' }).click({ force: true });
   await at(4.4, 'parked-open-doors'); await expect(app).toHaveAttribute('data-arrival', 'parked');
+  await expect(music).toHaveAttribute('data-tune', 'traumerei');
   await at(5.1, 'family-unloading'); await expect(app).toHaveAttribute('data-arrival', 'unloading');
+  await expect(music).toHaveAttribute('data-tune', 'canon-in-d');
   await at(7.2, 'walking-to-door'); await expect(page.locator('.finish-actions')).toBeHidden();
   await at(10.1, 'garage-complete');
   await expect(app).toHaveAttribute('data-phase', 'complete');

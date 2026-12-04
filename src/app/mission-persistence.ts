@@ -14,6 +14,7 @@ export function createMissionPersistence<A>(mission: MissionId, decode: Snapshot
       else store.saveProgress(mission, state);
     },
     markCompleted: () => store.markCompleted(mission),
+    isMusicMuted: store.isMusicMuted, setMusicMuted: store.setMusicMuted,
     isMuted: () => store.isMuted(),
     setMuted: (muted: boolean) => store.setMuted(muted),
   };

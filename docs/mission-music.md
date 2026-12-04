@@ -1,0 +1,33 @@
+# 小小城市隊配樂
+
+選關和十個任務各有開場曲。瀏覽器初次開啟時，點選關頁的音符或標題即可聽《小夜曲》。點選卡片或用鍵盤選關時，這次手勢就會解鎖關卡音訊；音樂開啟時，關卡載入後即演奏。直接開啟關卡網址或重新整理時，按一次雙音符或操作場景即可開始。雙音符控制配樂，喇叭控制全部聲音；兩項偏好各自保存，跨關及重新開啟都會沿用。
+
+| 場景 | 遊戲 MIDI 與一輪約長 | 選曲及編曲來源 |
+| --- | --- | --- |
+| 選關標題 | [莫札特《小夜曲》](../public/music/eine-kleine-nachtmusik.mid) · 33 秒 | 用 K. 525 第一樂章的弦樂齊奏召集小隊，取第一小提琴與低音。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=900) |
+| 修馬路 | [海頓《時鐘交響曲》第二樂章](../public/music/clock-andante.mid) · 23 秒 | 用規律的低音對應壓路機與施工節奏，依總譜的行板開頭改寫雙聲部。[總譜，第 19 頁](https://s9.imslp.org/files/imglnks/usimg/d/d3/IMSLP28926-PMLP07581-haydn-sym-101-ccarh.pdf#page=19) |
+| 修馬路完工通車 | [莫札特《土耳其進行曲》](../public/music/alla-turca.mid) · 18 秒 | 壓路機收工、道路開放時以 K. 331 終樂章的 A 大調疊句開場，中段穿插小調動機再回到大調。取自 Rune Zedeler 與 Chris Sawer 維護的公版 MIDI，旋律簡化為單音。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108) |
+| 蓋房子施工與家人抵達 | [舒曼《夢幻曲》](../public/music/traumerei.mid) · 86 秒 | 《兒時情景》Op. 15 第 7 首。以柔和的鋼琴音色保留弱起和舒展的旋律，陪伴吊裝、組屋，直到家人的車停妥。取自 Ying-Chun Liu 的公版排譜。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=504) |
+| 家人下車、搬進新家 | [帕海貝爾《D 大調卡農》](../public/music/canon-in-d.mid) · 40 秒 | 家人開始下車時鋼琴奏出主題，弦樂晚兩小節模仿旋律，伴著家人走到門前並延續至完成畫面。[Seiffert 校訂譜，第 3 頁](https://s9.imslp.org/files/imglnks/usimg/e/e1/IMSLP44549-PMLP04611-Pachelbel-KanonundGigueFS.pdf#page=3) |
+| 消防出勤、滅火及救援 | [羅西尼《威廉・泰爾》序曲終段](../public/music/william-tell-finale.mid) · 18 秒 | 取終段的短短長音型，速度放緩至每分鐘 106 拍，以輕弦與低音維持出勤步伐。[李斯特鋼琴改編譜，第 19 頁](https://s9.imslp.org/files/imglnks/usimg/e/ec/IMSLP01097-Gioacchino_Rossini_-_William_Tell_Overture_%28Liszt_Transcription%29.pdf#page=19) |
+| 消防任務完成 | [貝多芬《快樂頌》](../public/music/ode-to-joy.mid) · 42 秒 | 以溫和的圓號音色演奏第九號交響曲終樂章主題，救護車離場、畫面進入「大家都平安了！」時奏起。取自 Peter Chubb 的公版排譜。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=528) |
+| 交通救援隊 | [舒伯特《軍隊進行曲》第一首](../public/music/marche-militaire.mid) · 36 秒 | 取 D. 733 第一首的四手聯彈主題，以清楚的行進拍點配合車隊分工。採用 Ph. Raynaud 的公版排譜。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1545) |
+| 交通救援恢復通車 | [韓德爾《皇家煙火》〈歡慶〉](../public/music/la-rejouissance.mid) · 43 秒 | 救護車離場、警員開始收錐時，用銅管奏出主題的弱起與反覆短音，延續到小車通過。取 Cyprien Lecourt 的公版排譜，將旋律與低音移到 D 大調。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1864) |
+| 小小警察隊 | [約翰與約瑟夫・史特勞斯《撥弦波卡》](../public/music/pizzicato-polka.mid) · 18 秒 | 用短音符陪伴巡邏與查驗，依第一小提琴主題簡編。[管弦樂總譜](https://s9.imslp.org/files/imglnks/usimg/2/2b/IMSLP946280-PMLP407244-StraussJohJr_Pizzicato-polka_Lucks_FS.pdf) |
+| 警用重機出發 | [林姆斯基－高沙可夫《大黃蜂的飛行》](../public/music/flight-of-the-bumblebee.mid) · 3.4 秒 | 第一次把重機朝出口拖動時，插入半音階短句一次，結束即回《撥弦波卡》。點車、原地等待及從中途進度續玩都能保留巡邏配樂。[《薩爾坦沙皇的故事》聲樂譜](https://s9.imslp.org/files/imglnks/usimg/f/f0/IMSLP29126-PMLP03170-Rimsky_Saltan_vs_Act3_Tableau1_FlightOfBb.pdf) |
+| 碼頭進港、搬貨與運送 | [威爾第《鐵砧合唱》](../public/music/anvil-chorus.mid) · 37 秒 | 取《遊唱詩人》的打鐵合唱，以圓號與低音帶出工作步伐，在第二、四拍加入輕敲聲，配合吊車與堆高機搬貨。[H. Werner 鋼琴編曲掃描](https://archive.org/download/b10000616/b10000616.pdf#page=3) |
+| 碼頭任務完成 | [奧芬巴哈《船歌》](../public/music/barcarolle.mid) · 34 秒 | 取《霍夫曼的故事》船歌的唱段旋律，裝船、卸船兩條路線都在貨船或貨車送達、進入完成畫面時換曲，以搖曳的六八拍收尾。[McIntyre 鋼琴版歷史樂譜，第 3 頁](https://s9.imslp.org/files/imglnks/usimg/d/d6/IMSLP422065-PMLP06710-b10001001.pdf#page=3) |
+| 山路搶通 | [葛利格《晨景》](../public/music/morning-mood.mid) · 33 秒 | 以長笛音色呈現《皮爾金》第一組曲的山間氣氛，主題在兩個音區呼應。[組曲總譜](https://s9.imslp.org/files/imglnks/usimg/7/74/IMSLP02014-Grieg_-_Peer_Gynt_Suite_No.1-1%2C_Op.46-1_%28Full_Score%29.pdf) |
+| 山路重新開放 | [貝多芬《田園交響曲》第五樂章〈牧人之歌〉](../public/music/shepherds-song.mid) · 32 秒 | 清掃車收工、進入開放山路階段時接入第 9 小節的弦樂主題，後半在較低音域應答，陪等候的小車通過。[CCARH 總譜，第 114–115 頁](https://s9.imslp.org/files/imglnks/usimg/d/d3/IMSLP28600-PMLP01595-beethoven-sym-6-ccarh.pdf#page=114) |
+| 乘客轉運站 | [佩措爾德《G 大調小步舞曲》](../public/music/minuet-in-g.mid) · 58 秒 | 以木琴和低音配合上下車步伐。採用 Allen Garvin 的公版排譜 BWV Anh. 114。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75) |
+| 乘客轉運站末班車離站 | [莫札特《小星星變奏曲》](../public/music/twinkle-variations.mid) · 37 秒 | 最後一班遊覽車或校車正式駛離時進入鋼琴主題，再接 K. 265 第一變奏開頭八小節，陪伴站務員揮手。[鋼琴譜，第 1、2 頁](https://ks15.imslp.org/files/imglnks/usimg/0/04/IMSLP228371-WIMA.53e2-W.A.Moz.Ah_vous_dirai-je-Maman.pdf) |
+| 垃圾車清潔隊 | [貝多芬《給愛麗絲》](../public/music/fur-elise.mid) · 26 秒 | 垃圾車出勤時用柔和的電子鐘聲演奏，取開頭至 A 小調收束處。採用 Stelios Samelis 的公版排譜。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931) |
+| 清潔隊交班後 | [巴達捷芙斯卡《少女的祈禱》](../public/music/maidens-prayer.mid) · 23 秒 | 垃圾車完成交班，在下一個樂句邊界切換。兩種接棒次序共用這首歌。取 Michael Bednarek 釋為公版的 MIDI 中引子後八小節，簡化八度與低音和弦。[原始檔及授權](https://commons.wikimedia.org/wiki/File:A_Maiden%27s_Prayer.mid) |
+| 列車轉乘 | [愛德華・史特勞斯《讓路！》](../public/music/bahn-frei.mid) · 17 秒 | 取鐵路題材快速波卡《Bahn frei!》Op. 45 的舞曲主題，輕快短音配合列車發車。依作曲家鋼琴版簡編。[Spina 1874 年版掃描](https://s9.imslp.org/files/imglnks/usimg/d/da/IMSLP114334-PMLP233329-Strauss_Album_Spina_Band_1_02_scan.pdf) |
+| 第四班列車離站 | [莫札特《費加洛婚禮》序曲](../public/music/figaro-overture.mid) · 13 秒 | 最後一班列車正式駛離時，弦樂以開頭的弱奏音型起步；約 4.7 秒後圓號加入齊奏，完成畫面以 D 大調和弦收束。[第一小提琴分譜，第 1 頁](https://s9.imslp.org/files/imglnks/usimg/a/a9/IMSLP683006-PMLP3845-Mozart_Marriage_of_Figaro%2C_K.492_B.H._-_Violins_I.pdf#page=1) |
+
+## 音源、播放與離線
+
+21 份遊戲樂譜位於 public/music，合計約 29.2 KiB。來源為公版 MIDI 排譜或依樂譜重寫的主題選段，遊戲自行以 Web Audio 合成音色。旋律與低音分別使用 MIDI channel 0、1。《卡農》、《鐵砧合唱》與《費加洛婚禮》序曲分別使用 channel 2 加入弦樂應答、金屬敲擊與圓號，〈牧人之歌〉後半段也以圓號輕聲伴奏。音色依 MIDI program change 選擇。每首採固定速度，用 `phrase` marker 指定預排與交班邊界，曲尾休止也計入循環。所有樂譜隨正式版 PWA 預快取，安裝完成後首次進入任何關卡即可離線演奏。
+
+播放旁白時，配樂增益從 0.12 降到 0.035，約低 11 dB；旁白結束後漸回。切到背景、關閉配樂或總靜音時會清除已排音符。恢復時從當前主題開頭演奏，回到選關會釋放關卡音訊；清潔隊中途讀檔依當前工作車選曲。所有權與清理見 [Effect 音效契約](effect-usage.md#音效)。

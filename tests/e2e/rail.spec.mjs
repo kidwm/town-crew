@@ -39,6 +39,8 @@ for (const direction of directions) for (const layout of [0, 1]) {
       await page.screenshot({ path: info.outputPath(`rail-${visit}-passengers.png`) });
       if (visit === 1) { await page.reload(); await wait('passengers'); }
       await wait('exit'); await run();
+      await wait('departure');
+      await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', visit === 3 ? 'figaro-overture' : 'bahn-frei');
       if (visit === 3) await wait('complete');
       else await wait('choose');
       await expect(app).toHaveAttribute('data-order', order.slice(0, visit + 1).join(','));

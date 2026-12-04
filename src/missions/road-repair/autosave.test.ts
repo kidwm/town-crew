@@ -24,7 +24,7 @@ for (const dev of [false, true]) test(`road ${dev ? 'development' : 'formal'} sc
   const key = dev ? 'town-crew:road:v2:' : 'town-crew:play:v1:road-repair';
   const app = new Element(), stage = new Element(); app.queries.set('#stage', stage);
   const scene = (() => Effect.acquireRelease(Effect.succeed({ canvas: new Element() }), () => Effect.sync(() => { order.push('scene'); }))) as unknown as typeof createScene;
-  const audio = () => ({ unlock: async () => {}, play() {}, setMuted() {}, dispose: async () => { order.push('audio'); } });
+  const audio = () => ({ musicContext: () => undefined, unlock: async () => {}, play() {}, setMuted() {}, dispose: async () => { order.push('audio'); } });
   const trace = createStartupDiagnostics('road-repair', dev, () => {});
   await Effect.runPromise(Effect.gen(function* () {
     const fiber = yield* Effect.forkChild(Effect.scoped(Effect.gen(function* () {

@@ -13,7 +13,7 @@ export class SessionInitError extends Data.TaggedError('SessionInitError')<{
   readonly mission: MissionId; readonly stage: 'prepare' | 'connect'; readonly cause: unknown;
 }> {}
 export class AudioCloseError extends Data.TaggedError('AudioCloseError')<{
-  readonly mission: MissionId; readonly cause: unknown;
+  readonly mission: MissionId | 'menu'; readonly cause: unknown;
 }> {}
 
 export const loadMissionModule = <A>(mission: MissionId, module: string, load: () => Promise<A>) =>
@@ -26,7 +26,7 @@ export const initializeScene = <A, R>(mission: MissionId, setup: Effect.Effect<A
 export const initializeSession = <A, R>(mission: MissionId, stage: 'prepare' | 'connect', setup: Effect.Effect<A, never, R>) =>
   setup.pipe(Effect.catchDefect(cause => Effect.fail(new SessionInitError({ mission, stage, cause }))));
 
-export const closeMissionAudio = (mission: MissionId, audio: { dispose(): Promise<void> }) =>
+export const closeMissionAudio = (mission: MissionId | 'menu', audio: { dispose(): Promise<void> }) =>
   Effect.tryPromise({ try: () => audio.dispose(), catch: cause => new AudioCloseError({ mission, cause }) }).pipe(
     Effect.catchTag('AudioCloseError', error => Effect.sync(() => {
       try { console.error('Mission audio cleanup failed', error); } catch { /* Diagnostics must not turn cancellation into failure. */ }

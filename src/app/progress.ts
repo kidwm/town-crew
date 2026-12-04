@@ -34,7 +34,15 @@ export function createProgressStore(session: StorageBoundary = sessionStorageBou
     memory.set('muted', value);
     local.writeText(key('muted'), String(value));
   }
-  return { loadProgress, saveProgress, clearProgress, isCompleted, markCompleted, isMuted, setMuted };
+  function isMusicMuted() {
+    if (memory.has('musicMuted')) return memory.get('musicMuted') === true;
+    return local.readText(key('music-muted')) === 'true';
+  }
+  function setMusicMuted(value: boolean) {
+    memory.set('musicMuted', value);
+    local.writeText(key('music-muted'), String(value));
+  }
+  return { loadProgress, saveProgress, clearProgress, isCompleted, markCompleted, isMuted, setMuted, isMusicMuted, setMusicMuted };
 }
 export type ProgressStore = ReturnType<typeof createProgressStore>;
-export const { loadProgress, saveProgress, clearProgress, isCompleted, markCompleted, isMuted, setMuted } = createProgressStore();
+export const { loadProgress, saveProgress, clearProgress, isCompleted, markCompleted, isMuted, setMuted, isMusicMuted, setMusicMuted } = createProgressStore();

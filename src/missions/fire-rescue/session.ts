@@ -1,3 +1,5 @@
+import { acquireMusicControls } from '../../runtime/mission-music.ts';
+import { openingMusic } from '../../runtime/music-catalog.ts';
 import { Effect } from 'effect';
 import { firePersistence } from './services.ts';
 import { createAudioUnlocker } from '../../runtime/audio-unlock.ts';
@@ -13,6 +15,8 @@ import { mountFireUI, names, icons, goalNames } from './ui.ts';
 import { createFireNarration } from './narration.ts';
 import { fireInstructionId, fireLines } from './domain/narration.ts';
 
+const fireMusic = (stage: Stage) => stage === 'complete' ? 'ode-to-joy' : openingMusic['fire-rescue'];
+
 export function createFireSession(app: HTMLDivElement, dev: boolean, onHome: () => void, fresh = false, persistence = firePersistence) {
   const query = new URLSearchParams(location.search).get('stage');
   const stage: Stage = dev && !fresh && stages.includes(query as Stage) ? query as Stage : 'dispatch';
@@ -27,13 +31,16 @@ export function createFireSession(app: HTMLDivElement, dev: boolean, onHome: () 
     const hint = yield* Effect.acquireRelease(Effect.sync(() => createDragHint(app.querySelector<HTMLElement>('.world')!)), value => Effect.sync(() => value.dispose()));
     let previous = performance.now(), time = 0, muted = persistence.isMuted();
     const voiceButton = app.querySelector<HTMLButtonElement>('.voice-replay')!;
+    const unlockAudio = createAudioUnlocker('fire-rescue', audio, events.signal, dev);
+    const music = yield* acquireMusicControls(app, audio.musicContext, fireMusic(state.phase), persistence, muted, unlockAudio, events.signal);
+    music.preload('ode-to-joy');
     const narration = yield* Effect.acquireRelease(Effect.sync(() => createFireNarration(state, {
-      muted, hidden: document.hidden, onStatus(status) { voiceButton.dataset.status = status; },
+      muted, hidden: document.hidden, onStatus(status) { voiceButton.dataset.status = status; music.voiceStatus(status); },
     })), value => Effect.sync(() => value.dispose()));
     yield* Effect.addFinalizer(() => Effect.sync(() => audio.setSpraying(false)));
     yield* Effect.addFinalizer(() => Effect.sync(save));
     audio.setMuted(muted);
-    const unlock = createAudioUnlocker('fire-rescue', audio, events.signal, dev);
+    const unlock = () => { unlockAudio(); music.retry(); };
     function update(next: FireState) {
       if (next === state) return;
       if (next.fires.some((heat, i) => heat === 0 && state.fires[i] > 0)) audio.play('out');
@@ -42,7 +49,11 @@ export function createFireSession(app: HTMLDivElement, dev: boolean, onHome: () 
         if (next.phase === 'ground-fire') audio.play('connected');
         if (['ladder-arrival', 'ambulance', 'departure'].includes(next.phase)) audio.play('depart');
         if (next.phase === 'rescue') audio.play('cat');
-        if (next.phase === 'complete') { audio.play('complete'); if (!dev) persistence.markCompleted(); }
+        if (next.phase === 'complete') {
+          music.restart(fireMusic(next.phase));
+          audio.play('complete');
+          if (!dev) persistence.markCompleted();
+        }
       }
       if (next.rescued.some((done, i) => done && !state.rescued[i])) audio.play('arrived');
       state = next;
@@ -82,21 +93,21 @@ export function createFireSession(app: HTMLDivElement, dev: boolean, onHome: () 
       },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); update(createFire()); narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); update(createFire()); music.restart(fireMusic(state.phase)); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(button => button.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(button => button.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
-    const syncSound = () => { sound.textContent = muted ? '♩' : '♪'; sound.setAttribute('aria-pressed', String(muted)); sound.setAttribute('aria-label', muted ? '開啟音效' : '關閉音效'); };
-    syncSound(); sound.addEventListener('click', () => { unlock(); muted = !muted; persistence.setMuted(muted); audio.setMuted(muted); narration.setMuted(muted); syncSound(); }, options);
+    const syncSound = () => { sound.setAttribute('aria-pressed', String(muted)); sound.setAttribute('aria-label', muted ? '開啟音效' : '關閉音效'); };
+    syncSound(); sound.addEventListener('click', () => { unlock(); muted = !muted; persistence.setMuted(muted); audio.setMuted(muted); music.setMasterMuted(muted); narration.setMuted(muted); syncSound(); }, options);
     voiceButton.addEventListener('click', () => {
       unlock();
       // A direct request to hear the hint also enables the existing sound preference.
-      muted = false; persistence.setMuted(false); audio.setMuted(false); narration.setMuted(false); syncSound();
+      muted = false; persistence.setMuted(false); audio.setMuted(false); music.setMasterMuted(false); narration.setMuted(false); syncSound();
       narration.replay();
     }, options);
     const select = app.querySelector<HTMLSelectElement>('#stage');
-    select?.addEventListener('change', () => { pointer.cancel(); state = createFire(select.value as Stage); narration.restart(state); save(); }, options);
-    app.querySelector('.reset-stage')?.addEventListener('click', () => { pointer.cancel(); state = createFire(select!.value as Stage); narration.restart(state); save(); }, options);
+    select?.addEventListener('change', () => { pointer.cancel(); state = createFire(select.value as Stage); music.restart(fireMusic(state.phase)); narration.restart(state); save(); }, options);
+    app.querySelector('.reset-stage')?.addEventListener('click', () => { pointer.cancel(); state = createFire(select!.value as Stage); music.restart(fireMusic(state.phase)); narration.restart(state); save(); }, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); narration.setHidden(document.hidden); if (document.hidden) save(); }, options);
     window.addEventListener('pagehide', () => { narration.setHidden(true); save(); }, options);
     window.addEventListener('pageshow', () => narration.setHidden(document.hidden), options);
@@ -106,6 +117,7 @@ export function createFireSession(app: HTMLDivElement, dev: boolean, onHome: () 
     let targetKey = '', displayed: Stage | undefined;
     function label(selector: string, text: string) { const node = app.querySelector(selector); if (node && node.textContent !== text) node.textContent = text; }
     function animate(now: number) {
+      music.frame();
       const dt = document.hidden ? 0 : Math.min((now - previous) / 1000, 0.1); previous = now; time += dt;
       update(advance(state, dt));
       narration.update(state, dt);

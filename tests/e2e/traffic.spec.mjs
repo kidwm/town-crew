@@ -68,7 +68,9 @@ test('traffic crew controls the scene, tows both colours, sweeps and transports 
   await page.reload(); await wait('sweep'); await expect(app).toHaveAttribute('data-cleaned', String(cleaned)); await expect(app).toHaveAttribute('data-colors', colors);
   await go(); await wait('ambulance'); await up(); await expect(app).toHaveAttribute('data-cleaned', '9');
   await go(); await wait('stretcher'); await up(); await page.screenshot({ path: info.outputPath('stretcher.png') });
-  await place('patient'); await wait('boarding'); await up(); await place('ambulance'); await wait('complete'); await up();
+  await place('patient'); await wait('boarding'); await up(); await place('ambulance'); await wait('reopen', 'working'); await up();
+  await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', 'la-rejouissance');
+  await wait('complete');
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100'); await page.screenshot({ path: info.outputPath('complete.png') });
   await page.reload(); await wait('complete'); await page.locator('.finish-home').click(); await expect(page.locator('canvas')).toHaveCount(0);
   await expect(page.locator('.traffic-rescue .completed-mark')).toBeVisible();

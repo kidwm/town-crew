@@ -3,8 +3,10 @@ import { createStartupDiagnostics } from './runtime/mission-startup.ts';
 import { loadMissionModule, missionFailureMessage } from './runtime/mission-lifecycle.ts';
 import { createAudio } from './runtime/audio.ts';
 import { mountMenu } from './app/menu.ts';
+import { runMenuMusic } from './app/menu-music.ts';
 import type { MissionId } from './app/progress.ts';
-import { clearProgress } from './app/progress.ts';
+import { createMissionEntryAudio } from './app/mission-entry-audio.ts';
+import { clearProgress, isMuted, isMusicMuted } from './app/progress.ts';
 import { registerPwa } from './app/pwa.ts';
 import { createNavigation } from './app/navigation.ts';
 import './style.css';
@@ -16,6 +18,7 @@ const dev = import.meta.env.DEV && params.get('dev') === '1';
 const navigation = createNavigation(import.meta.hot?.data.cleanup);
 let fromMenu = false;
 const events = new AbortController();
+const entryAudio = createMissionEntryAudio(dev);
 function route(): MissionId | undefined {
   if (location.hash === '#menu') return;
   if (location.hash === '#rail-transfer') return 'rail-transfer';
@@ -42,12 +45,16 @@ function show() {
   return navigation.show(isCurrent => Effect.gen(function* () {
     for (const key of Object.keys(app.dataset)) delete app.dataset[key];
     const mission = route();
+    const takeAudioContext = yield* entryAudio.acquire(mission);
     document.body.dataset.dev = String(dev && !!mission);
     if (!mission) {
       fromMenu = true;
       app.dataset.screen = 'menu';
-      yield* Effect.acquireRelease(Effect.sync(() => mountMenu(app, id => { location.hash = id; })), dispose => Effect.sync(dispose));
-      return yield* Effect.never;
+      yield* Effect.acquireRelease(Effect.sync(() => mountMenu(app, id => {
+        if (!isMuted() && !isMusicMuted()) entryAudio.select(id);
+        location.hash = id;
+      })), dispose => Effect.sync(dispose));
+      return yield* runMenuMusic(app);
     }
     const fresh = fromMenu; fromMenu = false;
     // The old scope has finished saving before a selection starts a new round.
@@ -64,7 +71,7 @@ function show() {
             trace.stage('module.session', loadMissionModule(mission, 'session', () => import('./missions/road-repair/startup.ts'))),
             trace.stage('module.sounds', loadMissionModule(mission, 'sounds', () => import('./missions/road-repair/sounds.ts'))),
           ], { concurrency: 'unbounded' });
-          return yield* prepareRoadMission({ app, dev, hot: import.meta.hot, home, fresh }, createScene, () => createAudio(roadSounds), trace).pipe(
+          return yield* prepareRoadMission({ app, dev, hot: import.meta.hot, home, fresh }, createScene, () => createAudio(roadSounds, takeAudioContext()), trace).pipe(
             Effect.provide(RoadPersistenceLive),
           );
         }));
@@ -76,7 +83,7 @@ function show() {
             trace.stage('module.scene', loadMissionModule(mission, 'scene', () => import('./missions/house-build/scene.ts'))),
             trace.stage('module.session', loadMissionModule(mission, 'session', () => import('./missions/house-build/startup.ts'))),
           ], { concurrency: 'unbounded' });
-          return yield* prepareHouseMission({ app, dev, home, fresh }, createHouseScene, () => createAudio(houseSounds), trace).pipe(
+          return yield* prepareHouseMission({ app, dev, home, fresh }, createHouseScene, () => createAudio(houseSounds, takeAudioContext()), trace).pipe(
             Effect.provide(HousePersistenceLive),
           );
         }));
@@ -88,7 +95,7 @@ function show() {
             trace.stage('module.scene', loadMissionModule(mission, 'scene', () => import('./missions/traffic-rescue/scene.ts'))),
             trace.stage('module.session', loadMissionModule(mission, 'session', () => import('./missions/traffic-rescue/startup.ts'))),
           ], { concurrency: 'unbounded' });
-          return yield* prepareTrafficMission({ app, dev, home, fresh }, createTrafficScene, createTrafficAudio, trace).pipe(
+          return yield* prepareTrafficMission({ app, dev, home, fresh }, createTrafficScene, () => createTrafficAudio(takeAudioContext()), trace).pipe(
             Effect.provide(TrafficPersistenceLive),
           );
         }));
@@ -100,7 +107,7 @@ function show() {
             trace.stage('module.scene', loadMissionModule(mission, 'scene', () => import('./missions/police-patrol/scene.ts'))),
             trace.stage('module.session', loadMissionModule(mission, 'session', () => import('./missions/police-patrol/startup.ts'))),
           ], { concurrency: 'unbounded' });
-          return yield* preparePoliceMission({ app, dev, home, fresh }, createPoliceScene, createPoliceAudio, trace).pipe(
+          return yield* preparePoliceMission({ app, dev, home, fresh }, createPoliceScene, () => createPoliceAudio(takeAudioContext()), trace).pipe(
             Effect.provide(PolicePersistenceLive),
           );
         }));
@@ -112,7 +119,7 @@ function show() {
             trace.stage('module.scene', loadMissionModule(mission, 'scene', () => import('./missions/port-cargo/scene.ts'))),
             trace.stage('module.session', loadMissionModule(mission, 'session', () => import('./missions/port-cargo/startup.ts'))),
           ], { concurrency: 'unbounded' });
-          return yield* preparePortMission({ app, dev, home, fresh }, createPortScene, createPortAudio, trace).pipe(
+          return yield* preparePortMission({ app, dev, home, fresh }, createPortScene, () => createPortAudio(takeAudioContext()), trace).pipe(
             Effect.provide(PortPersistenceLive),
           );
         }));
@@ -124,7 +131,7 @@ function show() {
             trace.stage('module.scene', loadMissionModule(mission, 'scene', () => import('./missions/mountain-clearance/scene.ts'))),
             trace.stage('module.session', loadMissionModule(mission, 'session', () => import('./missions/mountain-clearance/startup.ts'))),
           ], { concurrency: 'unbounded' });
-          return yield* prepareMountainMission({ app, dev, home, fresh }, createMountainScene, createMountainAudio, trace).pipe(
+          return yield* prepareMountainMission({ app, dev, home, fresh }, createMountainScene, () => createMountainAudio(takeAudioContext()), trace).pipe(
             Effect.provide(MountainPersistenceLive),
           );
         }));
@@ -136,7 +143,7 @@ function show() {
             trace.stage('module.scene', loadMissionModule(mission, 'scene', () => import('./missions/passenger-transfer/scene.ts'))),
             trace.stage('module.session', loadMissionModule(mission, 'session', () => import('./missions/passenger-transfer/startup.ts'))),
           ], { concurrency: 'unbounded' });
-          return yield* prepareTransferMission({ app, dev, home, fresh }, createTransferScene, createTransferAudio, trace).pipe(
+          return yield* prepareTransferMission({ app, dev, home, fresh }, createTransferScene, () => createTransferAudio(takeAudioContext()), trace).pipe(
             Effect.provide(TransferPersistenceLive),
           );
         }));
@@ -148,7 +155,7 @@ function show() {
             trace.stage('module.scene', loadMissionModule(mission, 'scene', () => import('./missions/sanitation/scene.ts'))),
             trace.stage('module.session', loadMissionModule(mission, 'session', () => import('./missions/sanitation/startup.ts'))),
           ], { concurrency: 'unbounded' });
-          return yield* prepareSanitationMission({ app, dev, home, fresh }, createSanitationScene, createSanitationAudio, trace).pipe(
+          return yield* prepareSanitationMission({ app, dev, home, fresh }, createSanitationScene, () => createSanitationAudio(takeAudioContext()), trace).pipe(
             Effect.provide(SanitationPersistenceLive),
           );
         }));
@@ -160,7 +167,7 @@ function show() {
             trace.stage('module.scene', loadMissionModule(mission, 'scene', () => import('./missions/rail-transfer/scene.ts'))),
             trace.stage('module.session', loadMissionModule(mission, 'session', () => import('./missions/rail-transfer/startup.ts'))),
           ], { concurrency: 'unbounded' });
-          return yield* prepareRailMission({ app, dev, home, fresh }, createRailScene, createRailAudio, trace).pipe(
+          return yield* prepareRailMission({ app, dev, home, fresh }, createRailScene, () => createRailAudio(takeAudioContext()), trace).pipe(
             Effect.provide(RailPersistenceLive),
           );
         }));
@@ -173,7 +180,7 @@ function show() {
             trace.stage('module.session', loadMissionModule(mission, 'session', () => import('./missions/fire-rescue/startup.ts'))),
             trace.stage('module.sounds', loadMissionModule(mission, 'sounds', () => import('./missions/fire-rescue/sounds.ts'))),
           ], { concurrency: 'unbounded' });
-          return yield* prepareFireMission({ app, dev, home, fresh }, createFireScene, createFireAudio, trace).pipe(
+          return yield* prepareFireMission({ app, dev, home, fresh }, createFireScene, () => createFireAudio(takeAudioContext()), trace).pipe(
             Effect.provide(FirePersistenceLive),
           );
         }));
@@ -192,12 +199,14 @@ function show() {
     })), Effect.catchCause(() => Effect.void));
   }));
 }
-window.addEventListener('hashchange', () => { void show(); }, { signal: events.signal });
+window.addEventListener('hashchange', event => {
+  if (event.newURL === location.href) void show();
+}, { signal: events.signal });
 void show();
 if (import.meta.hot) {
   import.meta.hot.accept();
   import.meta.hot.dispose(() => {
     events.abort();
-    import.meta.hot!.data.cleanup = Promise.all([navigation.dispose(), stopPwa()]);
+    import.meta.hot!.data.cleanup = Promise.all([navigation.dispose(), Effect.runPromise(entryAudio.dispose()), stopPwa()]);
   });
 }

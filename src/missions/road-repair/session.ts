@@ -1,3 +1,5 @@
+import { acquireMusicControls } from '../../runtime/mission-music.ts';
+import { openingMusic } from '../../runtime/music-catalog.ts';
 import { Effect } from 'effect';
 import { acquireVoiceControls } from '../../runtime/voice-controls.ts';
 import { voicePlan } from './domain/narration.ts';
@@ -22,6 +24,8 @@ import type { EntryStage, RoadState, MissionPhase } from './domain/road.ts';
 import { chooseRound, validRound, DEFAULT_ROUND, roadDamage } from './domain/round.ts';
 import type { RoadRound } from './domain/round.ts';
 import { mountUI, icons } from './ui.ts';
+
+const roadMusic = (phase: MissionPhase) => phase === 'traffic' || phase === 'complete' ? 'alla-turca' : openingMusic['road-repair'];
 
 export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteHotContext, onHome: () => void = () => {}, fresh = false, persistence: ReturnType<typeof createRoadPersistence> = roadPersistence) {
   const bootStartedAt = performance.now();
@@ -67,7 +71,10 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
     const dropTarget = app.querySelector<HTMLElement>('.excavator-drop')!;
     let bucketSelected = false, lastBucketInput = -Infinity;
     let muted = persistence.isMuted(), firstReady = false;
-    const narration = yield* acquireVoiceControls(app, voicePlan, { ...state, bucketSelected }, voiceAssets, { muted, restored: restoredRound, signal: events.signal });
+    const unlockAudio = createAudioUnlocker('road-repair', audio, events.signal, dev);
+    const music = yield* acquireMusicControls(app, audio.musicContext, roadMusic(state.phase), persistence, muted, unlockAudio, events.signal);
+    music.preload('alla-turca');
+    const narration = yield* acquireVoiceControls(app, voicePlan, { ...state, bucketSelected }, voiceAssets, { muted, restored: restoredRound, signal: events.signal, onStatus: music.voiceStatus });
     yield* Effect.addFinalizer(() => Effect.sync(save));
     audio.setMuted(muted);
     let previousTime = performance.now(), visualTime = 0;
@@ -82,6 +89,7 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
     const tilt = app.querySelector<HTMLInputElement>('#tilt');
     const duration = app.querySelector<HTMLInputElement>('#duration');
     function setState(next: RoadState) {
+      if (next.phase === 'traffic' && state.phase !== 'traffic') music.restart(roadMusic(next.phase));
       narration.update({ ...next, bucketSelected });
       if (next.excavator.action === 'scooping' && state.excavator.action !== 'scooping') audio.play('scoop');
       if (next.excavator.cleared > state.excavator.cleared) { audio.play('dump'); bucketSelected = false; }
@@ -104,8 +112,7 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
       if (next.phase === 'complete' && state.phase !== 'complete') { audio.play('complete'); if (!dev) persistence.markCompleted(); }
       state = next;
     }
-    const unlockAudio = createAudioUnlocker('road-repair', audio, events.signal, dev);
-    const unlock = () => { unlockAudio(); narration.unlock(); };
+    const unlock = () => { unlockAudio(); music.retry(); narration.unlock(); };
     const pointer = bindPrimaryDrag<{ phase: MissionPhase; startX: number; startY: number; lastX: number; lastY: number; height: number; offset: Point; moved: boolean; destination: boolean; chunk: number | undefined }>(canvas, {
       start(event) {
         unlock();
@@ -179,24 +186,24 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
     }, options);
     document.addEventListener('visibilitychange', () => { if (document.hidden) save(); previousTime = performance.now(); }, options);
     window.addEventListener('pagehide', save, options);
-    app.querySelectorAll('.restart, .finish-restart').forEach(button => button.addEventListener('click', () => { unlock(); cancelPointer(); bucketSelected = false; lastBucketInput = -Infinity; state = createRoad('excavator', dev ? chooseRound(state.round) : persistence.newRound(state.round)); syncRound(); narration.restart({ ...state, bucketSelected }); save(); }, options));
+    app.querySelectorAll('.restart, .finish-restart').forEach(button => button.addEventListener('click', () => { unlock(); cancelPointer(); bucketSelected = false; lastBucketInput = -Infinity; state = createRoad('excavator', dev ? chooseRound(state.round) : persistence.newRound(state.round)); syncRound(); music.restart(roadMusic(state.phase)); narration.restart({ ...state, bucketSelected }); save(); }, options));
     app.querySelectorAll('.home, .finish-home').forEach(button => button.addEventListener('click', () => { cancelPointer(); save(); onHome(); }, options));
     const soundButton = app.querySelector<HTMLButtonElement>('.sound')!;
-    soundButton.textContent = muted ? '♩' : '♪';
+
     soundButton.setAttribute('aria-pressed', String(muted));
     soundButton.setAttribute('aria-label', muted ? '開啟音效' : '關閉音效');
     soundButton.addEventListener('click', () => {
-      unlock(); muted = !muted; audio.setMuted(muted); persistence.setMuted(muted); narration.setMuted(muted);
-      soundButton.textContent = muted ? '♩' : '♪';
+      unlock(); muted = !muted; audio.setMuted(muted); persistence.setMuted(muted); music.setMasterMuted(muted); narration.setMuted(muted);
+
       soundButton.setAttribute('aria-pressed', String(muted));
       soundButton.setAttribute('aria-label', muted ? '開啟音效' : '關閉音效');
     }, options);
     app.querySelector<HTMLButtonElement>('.voice-replay')!.addEventListener('click', () => {
-      unlock(); muted = false; audio.setMuted(false); persistence.setMuted(false); narration.setMuted(false);
-      soundButton.textContent = '♪'; soundButton.setAttribute('aria-pressed', 'false'); soundButton.setAttribute('aria-label', '關閉音效');
+      unlock(); muted = false; audio.setMuted(false); persistence.setMuted(false); music.setMasterMuted(false); narration.setMuted(false);
+      soundButton.setAttribute('aria-pressed', 'false'); soundButton.setAttribute('aria-label', '關閉音效');
       narration.replay();
     }, options);
-    function jump(stage: EntryStage) { cancelPointer(); bucketSelected = false; lastBucketInput = -Infinity; state = createRoad(stage, state.round); narration.restart({ ...state, bucketSelected }); save(); }
+    function jump(stage: EntryStage) { cancelPointer(); bucketSelected = false; lastBucketInput = -Infinity; state = createRoad(stage, state.round); music.restart(roadMusic(state.phase)); narration.restart({ ...state, bucketSelected }); save(); }
     stageSelect?.addEventListener('change', () => { targetStage = stageSelect.value as EntryStage; jump(targetStage); }, options);
     app.querySelector('.reset-stage')?.addEventListener('click', () => jump(targetStage), options);
     const patternSelect = app.querySelector<HTMLSelectElement>('#road-pattern');
@@ -208,7 +215,7 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
     for (const select of [patternSelect, layoutSelect]) select?.addEventListener('change', () => {
       const round = { pattern: patternSelect!.value, layout: Number(layoutSelect!.value) };
       if (!validRound(round)) return;
-      cancelPointer(); bucketSelected = false; lastBucketInput = -Infinity; state = createRoad(targetStage, round); narration.restart({ ...state, bucketSelected }); save();
+      cancelPointer(); bucketSelected = false; lastBucketInput = -Infinity; state = createRoad(targetStage, round); music.restart(roadMusic(state.phase)); narration.restart({ ...state, bucketSelected }); save();
     }, options);
     syncRound();
     function label(selector: string, text: string) { const element = app.querySelector(selector); if (element && element.textContent !== text) element.textContent = text; }
@@ -226,6 +233,7 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
     app.querySelector('.loading')?.remove();
     let displayedPhase: MissionPhase | undefined;
     function animate(now: number) {
+      music.frame();
       const delta = document.hidden ? 0 : Math.min((now - previousTime) / 1000, 0.1);
       previousTime = now; visualTime += delta;
       setState(advanceRoad(state, delta, tuning));

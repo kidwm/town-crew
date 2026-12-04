@@ -81,7 +81,9 @@ for (const layout of [0, 1]) {
     await go('coach-door'); await expect(app).toHaveAttribute('data-vehicle', final);
     if (final === 'coach') { await go('luggage'); await loadCoach('coach-exit'); }
     else await go('coach-exit');
-    await go('complete'); await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100'); await expect(page.locator('.transfer-finish')).toBeVisible();
+    await go('coach-departure', 'auto');
+    await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', 'twinkle-variations');
+    await wait('complete'); await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100'); await expect(page.locator('.transfer-finish')).toBeVisible();
     await page.screenshot({ path: info.outputPath('complete.png') }); await page.reload(); await wait('complete');
     await page.locator('.finish-home').click(); await expect(page.locator('.passenger-transfer .completed-mark')).toBeVisible(); await expect(page.locator('canvas')).toHaveCount(0);
     await page.getByRole('button', { name: '乘客轉運站', exact: true }).click(); await wait('bus-arrival'); await expect(app).not.toHaveAttribute('data-layout', String(layout));

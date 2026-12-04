@@ -2,11 +2,11 @@ import { Data, Effect } from 'effect';
 import type { MissionId } from '../app/progress.ts';
 
 export class AudioUnlockError extends Data.TaggedError('AudioUnlockError')<{
-  readonly mission: MissionId; readonly cause: unknown;
+  readonly mission: MissionId | 'menu'; readonly cause: unknown;
 }> {}
 
 /** Call the returned function directly inside a pointer/click/keyboard gesture. */
-export function createAudioUnlocker(mission: MissionId, audio: { unlock(): Promise<void> }, signal: AbortSignal, diagnostics = false) {
+export function createAudioUnlocker(mission: MissionId | 'menu', audio: { unlock(): Promise<void> }, signal: AbortSignal, diagnostics = false) {
   let pending = false, reported = false;
   return () => {
     if (signal.aborted || pending) return;

@@ -52,7 +52,7 @@ function connection() {
   const app = new Element();
   const canvas = new Element();
   const session = createRoadSession(app as unknown as HTMLDivElement, false, undefined, () => {}, true);
-  const audio = { setMuted() {}, unlock: async () => {}, play() {}, dispose: async () => {} };
+  const audio = { setMuted() {}, musicContext: () => undefined, unlock: async () => {}, play() {}, dispose: async () => {} };
   return { app, canvas, session, audio, effect: () => session.connect({ canvas } as unknown as RoadScene, audio) };
 }
 
@@ -133,7 +133,7 @@ for (const boundary of ['render', 'hud'] as const) {
     const original = new Error(`${boundary} failed`);
     Object.assign(fake, { render() { if (boundary === 'render') throw original; } });
     if (boundary === 'hud') t.mock.method(app.querySelector('.progress')!, 'setAttribute', () => { throw original; });
-    const audio = { setMuted() {}, unlock: async () => {}, play() {}, dispose: async () => { calls.push('audio'); } };
+    const audio = { setMuted() {}, musicContext: () => undefined, unlock: async () => {}, play() {}, dispose: async () => { calls.push('audio'); } };
     const running = Effect.runPromiseExit(Effect.scoped(Effect.gen(function* () {
       const session = createRoadSession(app as unknown as HTMLDivElement, false, undefined, () => {}, true);
       const scene = yield* initializeScene('road-repair', createScene(host as unknown as HTMLElement, make));

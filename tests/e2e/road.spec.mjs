@@ -160,6 +160,7 @@ test('complete road repair, cancellation, partial passes and restart', async ({ 
   await down(returning.from);
   await move(returning.to); await up();
   await wait('traffic');
+  await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', 'alla-turca');
   await page.waitForTimeout(1600);
   await page.screenshot({ path: testInfo.outputPath('traffic.png') });
   await wait('complete');

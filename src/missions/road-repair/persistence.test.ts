@@ -101,7 +101,7 @@ for (const dev of [false, true]) {
     installStorage(t, { getItem: () => null, setItem: (key, value) => { writes.push({ key, value }); }, removeItem() {} });
     const session = createRoadSession(new Element() as unknown as HTMLDivElement, dev, undefined, () => {}, true);
     await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
-      yield* session.connect({ canvas: new Element() } as unknown as RoadScene, { setMuted() {}, unlock: async () => {}, play() {}, dispose: async () => {} });
+      yield* session.connect({ canvas: new Element() } as unknown as RoadScene, { setMuted() {}, musicContext: () => undefined, unlock: async () => {}, play() {}, dispose: async () => {} });
       const before = writes.length;
       env.window.dispatchEvent(new Event('pagehide'));
       assert.equal(writes.length, before + 1);

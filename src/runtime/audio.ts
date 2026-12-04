@@ -1,8 +1,8 @@
 // Browser audio must be resumed inside a real pointer gesture, including on iPad.
-export function createAudio<Cue extends string>(cues: Readonly<Record<Cue, readonly number[]>>) {
-  let context: AudioContext | undefined;
+export function createAudio<Cue extends string>(cues: Readonly<Record<Cue, readonly number[]>>, context?: AudioContext) {
   let muted = false;
   return {
+    musicContext: () => context,
     unlock() {
       context ??= new AudioContext();
       return context.state === 'suspended' ? context.resume() : Promise.resolve();

@@ -1,3 +1,5 @@
+import { acquireMusicControls } from '../../runtime/mission-music.ts';
+import { openingMusic } from '../../runtime/music-catalog.ts';
 import { acquireVoiceControls } from '../../runtime/voice-controls.ts';
 import { voicePlan } from './domain/narration.ts';
 import voiceAssets from './voice-assets.json' with { type: 'json' };
@@ -14,7 +16,11 @@ import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
 import type { TrafficScene } from './scene.ts';
 import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from './ui.ts';
 export const trafficSounds = { connected: [440, 660], arrival: [440, 554, 440], sweep: [260, 330], depart: [392, 523], complete: [523, 659, 784, 1047], bump: [150, 110] } as const;
-export const createTrafficAudio = () => createAudio(trafficSounds);
+export const createTrafficAudio = (context?: AudioContext) => createAudio(trafficSounds, context);
+function trafficMusic(phase: Stage) {
+  return phase === 'reopen' || phase === 'complete' ? 'la-rejouissance' : openingMusic['traffic-rescue'];
+}
+
 export function createTrafficSession(app: HTMLDivElement, dev: boolean, onHome: () => void, fresh = false, persistence = trafficPersistence) {
   const query = new URLSearchParams(location.search).get('stage'), stage: Stage = dev && !fresh && stages.includes(query as Stage) ? query as Stage : 'collision';
   const devKey = `town-crew:traffic:dev:v1:${location.search}`;
@@ -28,14 +34,17 @@ export function createTrafficSession(app: HTMLDivElement, dev: boolean, onHome: 
     const options = { signal: events.signal };
     const hint = yield* Effect.acquireRelease(Effect.sync(() => createDragHint(app.querySelector<HTMLElement>('.world')!)), value => Effect.sync(() => value.dispose()));
     let previous = performance.now(), time = 0, muted = persistence.isMuted();
-    const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal });
+    const unlockAudio = createAudioUnlocker('traffic-rescue', audio, events.signal, dev);
+    const music = yield* acquireMusicControls(app, audio.musicContext, trafficMusic(state.phase), persistence, muted, unlockAudio, events.signal);
+    music.preload('la-rejouissance');
+    const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal, onStatus: music.voiceStatus });
     yield* Effect.addFinalizer(() => Effect.sync(save));
     audio.setMuted(muted);
-    const unlockAudio = createAudioUnlocker('traffic-rescue', audio, events.signal, dev);
-    const unlock = () => { unlockAudio(); narration.unlock(); };
+    const unlock = () => { unlockAudio(); music.retry(); narration.unlock(); };
     function update(next: TrafficState) {
       narration.update(next);
       if (next === state) return;
+      if (next.phase === 'reopen' && state.phase !== 'reopen') music.restart(trafficMusic(next.phase));
       if (next.phase === 'collision' && state.elapsed < 1.45 && next.elapsed >= 1.45) audio.play('bump');
       if (next.phase === 'reopen' && state.elapsed < REOPEN_PASS_START && next.elapsed >= REOPEN_PASS_START) audio.play('depart');
       if (next.phase !== state.phase) {
@@ -67,23 +76,24 @@ export function createTrafficSession(app: HTMLDivElement, dev: boolean, onHome: 
         const goal = scene.targets(state, held.screen, held.origin).find(t => t.accepted)?.id; update(release(state, cancelled, goal)); save(); },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); update(createTraffic('collision', dev ? chooseColors(state.colors) : persistence.newColors())); narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); update(createTraffic('collision', dev ? chooseColors(state.colors) : persistence.newColors())); music.restart(trafficMusic(state.phase)); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(b => b.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(b => b.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
-    function syncSound() { sound.textContent = muted ? '♩' : '♪'; sound.setAttribute('aria-pressed', String(muted)); sound.setAttribute('aria-label', muted ? '開啟音效' : '關閉音效'); }
-    syncSound(); sound.addEventListener('click', () => { unlock(); muted = !muted; persistence.setMuted(muted); audio.setMuted(muted); narration.setMuted(muted); syncSound(); }, options);
+    function syncSound() { sound.setAttribute('aria-pressed', String(muted)); sound.setAttribute('aria-label', muted ? '開啟音效' : '關閉音效'); }
+    syncSound(); sound.addEventListener('click', () => { unlock(); muted = !muted; persistence.setMuted(muted); audio.setMuted(muted); music.setMasterMuted(muted); narration.setMuted(muted); syncSound(); }, options);
     app.querySelector<HTMLButtonElement>('.voice-replay')!.addEventListener('click', () => {
-      unlock(); muted = false; persistence.setMuted(false); audio.setMuted(false); narration.setMuted(false); syncSound(); narration.replay();
+      unlock(); muted = false; persistence.setMuted(false); audio.setMuted(false); music.setMasterMuted(false); narration.setMuted(false); syncSound(); narration.replay();
     }, options);
     const select = app.querySelector<HTMLSelectElement>('#stage');
-    const resetStage = () => { pointer.cancel(); state = createTraffic(select!.value as Stage, state.colors, state.towTypes, state.firstTow); narration.restart(state); save(); };
+    const resetStage = () => { pointer.cancel(); state = createTraffic(select!.value as Stage, state.colors, state.towTypes, state.firstTow); music.restart(trafficMusic(state.phase)); narration.restart(state); save(); };
     select?.addEventListener('change', resetStage, options); app.querySelector('.reset-stage')?.addEventListener('click', resetStage, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
     app.querySelector('.loading')!.remove(); const targets = app.querySelector<HTMLElement>('.traffic-targets')!;
     let targetKey = '', displayed: Stage | undefined;
     function label(selector: string, text: string) { const node = app.querySelector(selector); if (node && node.textContent !== text) node.textContent = text; }
     function animate(now: number) {
+      music.frame();
       const dt = document.hidden ? 0 : Math.min((now - previous) / 1000, 0.1); previous = now; time += dt; update(advance(state, dt));
       let held = pointer.context();
       if (held && (held.phase !== state.phase || state.action !== 'dragging')) { pointer.cancel(); held = undefined; }

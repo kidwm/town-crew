@@ -3,6 +3,15 @@ import { gesture } from './gesture.mjs';
 import { fireControls } from './fire-controls.mjs';
 import { withPausedClock } from './timing.mjs';
 
+async function verifyDeliveryMusic(page) {
+  const music = page.locator('.music-toggle');
+  await expect(music).toHaveAttribute('data-tune', 'anvil-chorus');
+  await page.reload();
+  await page.getByRole('button', { name: '再聽一次提示' }).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-phase', 'complete', { timeout: 15000 });
+  await expect(music).toHaveAttribute('data-tune', 'barcarolle');
+}
+
 for (const layout of [0, 1]) {
   test(`port layout ${layout}: two crane lifts and two forklift trips complete with retained cargo`, async ({ page }, info) => {
     test.setTimeout(240_000);
@@ -88,7 +97,7 @@ for (const layout of [0, 1]) {
       }
     }
     await wait('transport'); await page.screenshot({ path: info.outputPath('port-loaded-truck.png') });
-    await go('arrival', 'auto'); await page.reload(); await wait('complete', 'auto');
+    await go('arrival', 'auto'); await verifyDeliveryMusic(page);
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100'); await expect(page.locator('.port-truck-arrival')).toBeVisible(); await expect(page.locator('.port-boat-arrival')).toBeHidden();
     await page.screenshot({ path: info.outputPath('port-complete.png') });
     await page.reload(); await wait('complete', 'auto'); await page.locator('.finish-home').click();
@@ -165,7 +174,7 @@ for (const layout of [0, 1]) {
     await expect.poll(async () => JSON.parse(await app.getAttribute('data-work')).haul).toBeGreaterThan(0.04);
     await cancel(); await wait('ship-transport'); const work = await app.getAttribute('data-work');
     await page.reload(); await wait('ship-transport'); await expect(app).toHaveAttribute('data-work', work);
-    await startDrive(); await wait('arrival', 'auto'); await up(); await page.reload(); await wait('complete', 'auto');
+    await startDrive(); await wait('arrival', 'auto'); await up(); await verifyDeliveryMusic(page);
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100'); await expect(page.locator('.port-boat-arrival')).toBeVisible(); await expect(page.locator('.port-truck-arrival')).toBeHidden();
     await page.screenshot({ path: info.outputPath('port-outgoing-complete.png') });
     await page.reload(); await wait('complete', 'auto'); await page.locator('.finish-restart').click(); await wait('boat');

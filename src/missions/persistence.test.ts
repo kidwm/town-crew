@@ -44,7 +44,7 @@ import type { PortScene } from './port-cargo/scene.ts';
 import type { MountainScene } from './mountain-clearance/scene.ts';
 import type { TransferScene } from './passenger-transfer/scene.ts';
 
-const audio = () => ({ setMuted() {}, setSpraying() {}, unlock: async () => {}, play() {}, dispose: async () => {} });
+const audio = () => ({ musicContext: () => undefined, setMuted() {}, setSpraying() {}, unlock: async () => {}, play() {}, dispose: async () => {} });
 const scene = () => ({ canvas: new Element() });
 const app = () => new Element() as unknown as HTMLDivElement;
 const adapters = {

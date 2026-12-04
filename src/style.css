@@ -115,6 +115,11 @@ canvas { display: block; touch-action: none; user-select: none; -webkit-user-sel
 .controls button { width: 48px; height: 48px; border: 1px solid #ffffff90; border-radius: 50%; background: #f5fcf2bc; color: #355c62; font-size: 28px; line-height: 1; box-shadow: 0 3px 0 #668e7e14; }
 .controls button:active { transform: translateY(2px); }
 .controls button[aria-pressed='true'] { opacity: 0.55; }
+.controls .audio-toggle { display: grid; place-items: center; padding: 0; }
+.controls .audio-toggle[aria-pressed] { opacity: 1; }
+.audio-toggle svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.audio-toggle .muted-mark, .sound[aria-pressed='true'] .sound-waves { display: none; }
+.sound[aria-pressed='true'] .muted-mark, .music-toggle[aria-pressed='false'] .muted-mark { display: inline; }
 .mission-badge { position: absolute; bottom: max(31px, env(safe-area-inset-bottom)); left: 30px; display: flex; align-items: center; gap: 13px; padding: 14px 21px 14px 14px; background: #fbf9eced; border: 1px solid #fff9; border-radius: 18px; box-shadow: 0 5px 20px #365c4510; pointer-events: none; }
 .badge-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #f4dfac; color: #b97733; font-size: 29px; }
 .badge-icon svg { width: 36px; height: 32px; }
@@ -180,6 +185,7 @@ input[type='range'] { width: 100%; display: block; margin: 14px 0 0; accent-colo
 /* Every mission is available from the illustrated town entrance. */
 .town-menu { position: absolute; inset: 0; overflow: auto; background: #f4f2e8; padding: 32px 40px 24px; }
 .menu-brand { display: flex; align-items: center; gap: 12px; max-width: 1060px; margin: auto; }
+.menu-audio { position: static; margin-inline-start: auto; }
 .menu-brand strong { display: block; font-size: 18px; letter-spacing: 0.1em; }
 .menu-brand div > span { display: block; font-size: 9px; letter-spacing: 0.3em; margin-top: 4px; }
 .menu-intro { text-align: center; margin: 35px 0 30px; }

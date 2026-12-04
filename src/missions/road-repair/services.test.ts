@@ -60,7 +60,7 @@ for (const dev of [false, true]) test(`injected ${dev ? 'development' : 'formal'
   const controller = new AbortController(), app = new Element(), canvas = new Element();
   const service = { ...store.service, save: (...args: Parameters<typeof store.service.save>) => { order.push('save'); store.service.save(...args); } };
   const scene = (() => Effect.acquireRelease(Effect.succeed({ canvas } as unknown as RoadScene), () => Effect.sync(() => { order.push('scene'); }))) as typeof createScene;
-  const audio = { unlock: async () => {}, play() {}, setMuted() {}, dispose: async () => { order.push('audio'); } };
+  const audio = { musicContext: () => undefined, unlock: async () => {}, play() {}, setMuted() {}, dispose: async () => { order.push('audio'); } };
   const running = Effect.runPromiseExit(Effect.scoped(Effect.gen(function* () {
     const run = yield* trace.startup(prepareRoadMission({ app: app as unknown as HTMLDivElement, dev, home() {}, fresh: true }, scene, () => audio, trace).pipe(
       Effect.provide(Layer.succeed(RoadPersistence, service)),
@@ -91,7 +91,7 @@ for (const fault of ['prepare', 'scene', 'audio', 'connect'] as const) test(`inj
   })) as typeof createScene;
   const audio = () => {
     if (fault === 'audio') throw original;
-    return { unlock: async () => {}, play() {}, setMuted() { if (fault === 'connect') throw original; }, dispose: async () => { order.push('audio'); } };
+    return { musicContext: () => undefined, unlock: async () => {}, play() {}, setMuted() { if (fault === 'connect') throw original; }, dispose: async () => { order.push('audio'); } };
   };
   const exit = await Effect.runPromiseExit(Effect.scoped(trace.startup(prepareRoadMission({ app: app as unknown as HTMLDivElement, dev: false, home() {}, fresh: false }, scene, audio, trace).pipe(
     Effect.provide(Layer.succeed(RoadPersistence, store.service)),
@@ -111,7 +111,7 @@ test('two mission scopes acquire independent audio objects while sharing chosen 
     const diagnostics = trace();
     await Effect.runPromise(Effect.scoped(prepareRoadMission({ app: new Element() as unknown as HTMLDivElement, dev: true, home() {}, fresh: visit === 0 },
       (() => Effect.succeed({ canvas: new Element() } as unknown as RoadScene)) as typeof createScene,
-      () => { made.push(visit); return { unlock: async () => {}, play() {}, setMuted() {}, dispose: async () => { closed.push(visit); } }; }, diagnostics,
+      () => { made.push(visit); return { musicContext: () => undefined, unlock: async () => {}, play() {}, setMuted() {}, dispose: async () => { closed.push(visit); } }; }, diagnostics,
     ).pipe(Effect.provide(Layer.succeed(RoadPersistence, store.service)))));
   }
   assert.deepEqual(made, [0, 1]); assert.deepEqual(closed, [0, 1]); assert.ok(store.service.load(true, 'town-crew:road:v2:'));
@@ -127,7 +127,7 @@ test('audio Layer waits for asynchronous close and still releases scene after cl
   const scene = (() => Effect.acquireRelease(Effect.succeed({ canvas: new Element() } as unknown as RoadScene), () => Effect.sync(() => { order.push('scene'); }))) as typeof createScene;
   const running = Effect.runPromiseExit(Effect.scoped(Effect.gen(function* () {
     const run = yield* prepareRoadMission({ app: new Element() as unknown as HTMLDivElement, dev: false, home() {}, fresh: true }, scene,
-      () => ({ unlock: async () => {}, play() {}, setMuted() {}, dispose: async () => { order.push('audio'); closing(); await pending; throw original; } }), diagnostics,
+      () => ({ musicContext: () => undefined, unlock: async () => {}, play() {}, setMuted() {}, dispose: async () => { order.push('audio'); closing(); await pending; throw original; } }), diagnostics,
     ).pipe(Effect.provide(Layer.succeed(RoadPersistence, store.service)));
     yield* run;
   })), { signal: controller.signal });

@@ -113,7 +113,9 @@ for (const pattern of ['spread', 'cluster']) for (const layout of [0, 1]) {
     h = await hinted(page); await down(h.from); await direct({ x: (h.from.x + h.to.x) / 2, y: (h.from.y + h.to.y) / 2 });
     await expect.poll(async () => JSON.parse(await app.getAttribute('data-work')).swept).toBeGreaterThan(0.05); await cancel();
     const cleaned = await app.getAttribute('data-work'); await page.reload(); await wait('sweep'); await expect(app).toHaveAttribute('data-work', cleaned);
-    await startDrive(); await wait('reopen', 'auto'); await up(); await page.reload(); await wait('complete', 'auto');
+    await startDrive(); await wait('reopen', 'auto'); await up();
+    await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', 'shepherds-song');
+    await page.reload(); await wait('complete', 'auto');
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100'); await page.screenshot({ path: info.outputPath('mountain-complete.png') });
     await page.reload(); await wait('complete', 'auto'); await page.locator('.finish-home').click();
     await expect(page.locator('.mountain-clearance .completed-mark')).toBeVisible(); await expect(page.locator('canvas')).toHaveCount(0);
