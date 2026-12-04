@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { readScore } from './midi-score.ts';
 import { createMusicPlayer } from './mission-music.ts';
-import { musicTitles, type Tune } from './music-catalog.ts';
+import { musicTitles, openingMusic, type Tune } from './music-catalog.ts';
 
 const tracks = Object.keys(musicTitles) as Tune[];
 function score(tune: Tune) {
@@ -20,6 +20,20 @@ test('shipped MIDI arrangements retain melody, bass, handoff markers and a bound
       assert.ok(phrase.notes.every(n => n.at >= 0 && n.length > 0 && n.at + n.length <= phrase.duration + 1e-6));
     }
   }
+});
+
+test('passenger pickups open with Chopin’s piano motif and the left hand enters in waltz time', () => {
+  const tune = openingMusic['passenger-transfer'];
+  assert.equal(tune, 'minute-waltz');
+  const [first] = score(tune);
+  const lead = first.notes.filter(n => !n.bass && n.at < 1 && n.program === 0);
+  assert.deepEqual(lead.map(n => n.pitch), [68, 67, 68, 72, 70]);
+  const beat = 60 / 168;
+  const fifthBar = first.notes.filter(n => n.at >= 11.99 * beat && n.at < 14.99 * beat);
+  assert.deepEqual(fifthBar.filter(n => n.bass).map(n => n.pitch), [49]);
+  const chords = fifthBar.filter(n => !n.bass && n.pitch <= 65);
+  assert.deepEqual(chords.map(n => Math.round(n.at / beat)), [13, 13, 14, 14]);
+  assert.ok(chords.every(n => n.program === 0 && n.velocity < lead[0].velocity));
 });
 
 test('the house canon opens with piano and answers two bars later with softer strings', () => {
@@ -110,7 +124,8 @@ test('missing music can retry, and a score arriving after disposal never starts'
 test('motorcycle cue plays once and returns to the patrol tune, including after interruption', async () => {
   const { context } = graph();
   const player = createMusicPlayer(() => context as unknown as AudioContext, async id => score(id));
-  const patrol = 'pizzicato-polka', bee = 'flight-of-the-bumblebee';
+  const patrol = openingMusic['police-patrol'], bee = 'flight-of-the-bumblebee';
+  assert.equal(patrol, 'minuet-in-g');
   player.setTune(patrol); player.preload(bee); await Promise.resolve(); player.frame();
   assert.equal(player.current(), patrol);
   player.playOnce(bee); assert.equal(player.current(), bee);

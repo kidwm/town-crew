@@ -14,11 +14,11 @@ const colors = {
 };
 const instruments: Record<Tune, keyof typeof colors> = {
   'eine-kleine-nachtmusik': 'strings', 'clock-andante': 'wood', traumerei: 'piano', 'canon-in-d': 'piano',
-  'william-tell-finale': 'strings', 'ode-to-joy': 'horn', 'marche-militaire': 'horn', 'pizzicato-polka': 'wood',
+  'william-tell-finale': 'strings', 'ode-to-joy': 'horn', 'marche-militaire': 'horn', 'minuet-in-g': 'wood',
   'flight-of-the-bumblebee': 'strings', 'anvil-chorus': 'horn', barcarolle: 'strings', 'morning-mood': 'flute',
   'la-rejouissance': 'horn', 'shepherds-song': 'strings',
   'alla-turca': 'piano', 'twinkle-variations': 'piano', 'figaro-overture': 'strings',
-  'minuet-in-g': 'wood', 'fur-elise': 'bell', 'maidens-prayer': 'bell', 'bahn-frei': 'wood',
+  'minute-waltz': 'piano', 'fur-elise': 'bell', 'maidens-prayer': 'bell', 'bahn-frei': 'wood',
 };
 
 // General MIDI patches used in the arrangements; other lead notes use the tune's default.
