@@ -4,7 +4,7 @@ import type { createOrchestra } from './orchestra.ts';
 
 type Orchestra = Awaited<ReturnType<typeof createOrchestra>>;
 async function loadOrchestra() {
-  const [{ createOrchestra }, response] = await Promise.all([import('./orchestra.ts'), fetch('/music/strings-horns.sf3')]);
+  const [{ createOrchestra }, response] = await Promise.all([import('./orchestra.ts'), fetch('/music/generaluser-ensemble.sf3')]);
   if (!response.ok) throw new Error('Orchestral sound bank unavailable');
   return createOrchestra(await response.arrayBuffer());
 }

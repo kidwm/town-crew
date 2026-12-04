@@ -1,8 +1,8 @@
 import type { Tune } from '../music-catalog.ts';
 import type { Phrase, ScoreNote } from '../midi-score.ts';
 
-type Lead = 'wood' | 'bell' | 'flute' | 'piano' | 'strings' | 'horn';
-export type RenderedNote = ScoreNote & { instrument: 'piano' | 'strings' | 'horn'; repeat: number; short: boolean };
+type Lead = 'wood' | 'bell' | 'piano' | 'strings' | 'horn';
+export type RenderedNote = ScoreNote & { instrument: Lead; repeat: number; short: boolean };
 export interface Arrangement {
   duration: number;
   live: (ScoreNote & { instrument: Lead })[];
@@ -13,7 +13,7 @@ export const sampleRate = 48000;
 const instruments: Record<Tune, Lead> = {
   'eine-kleine-nachtmusik': 'strings', 'clock-andante': 'wood', traumerei: 'piano', 'canon-in-d': 'piano',
   'william-tell-finale': 'strings', 'ode-to-joy': 'horn', 'marche-militaire': 'horn', 'minuet-in-g': 'wood',
-  'flight-of-the-bumblebee': 'strings', 'anvil-chorus': 'horn', barcarolle: 'strings', 'morning-mood': 'flute',
+  'flight-of-the-bumblebee': 'strings', 'anvil-chorus': 'horn', barcarolle: 'strings', 'happy-farmer': 'piano',
   'la-rejouissance': 'horn', 'shepherds-song': 'strings',
   'alla-turca': 'piano', 'twinkle-variations': 'piano', 'figaro-overture': 'strings',
   'minute-waltz': 'piano', 'fur-elise': 'bell', 'maidens-prayer': 'bell', 'bahn-frei': 'wood',
@@ -49,7 +49,7 @@ export function arrange(tune: Tune, score: Phrase[]): Arrangement[] {
       const patch = note.program === undefined ? undefined : patches[note.program];
       const instrument = patch ?? instruments[tune];
       const pianoBass = note.program === 0 || (tune === 'traumerei' && note.program === undefined);
-      if ((note.bass && !pianoBass) || instrument === 'bell' || instrument === 'wood' || instrument === 'flute') {
+      if (note.bass && !pianoBass) {
         result.live.push({ ...note, instrument });
         continue;
       }

@@ -36,6 +36,15 @@ test('passenger pickups open with Chopin’s piano motif and the left hand enter
   assert.ok(chords.every(n => n.program === 0 && n.velocity < lead[0].velocity));
 });
 
+test('mountain work opens with the low piano melody of The Happy Farmer over soft bass pulses', () => {
+  assert.equal(openingMusic['mountain-clearance'], 'happy-farmer');
+  const phrases = score('happy-farmer');
+  const lead = phrases[0].notes.filter(n => n.channel === 0);
+  assert.deepEqual(lead.slice(0, 8).map(n => n.pitch), [48, 53, 57, 60, 53, 58, 62, 65]);
+  assert.ok(phrases.every(p => p.notes.every(n => n.bass ? n.program === 43 : n.program === 0)));
+  assert.ok(phrases[0].notes.filter(n => n.bass || n.channel === 2).every(n => n.velocity < lead[0].velocity));
+});
+
 test('the house canon opens with piano and answers two bars later with softer strings', () => {
   const [first, second] = score('canon-in-d');
   const lead = first.notes.filter(n => n.program === 0);
@@ -94,7 +103,9 @@ function graph() {
 
 test('handoff follows the audio clock, ducking leaves cues alone and stops cancel queued voices', async () => {
   const { context, starts, stops, levels } = graph();
-  const player = createMusicPlayer(() => context as unknown as AudioContext, async id => score(id));
+  const player = createMusicPlayer(() => context as unknown as AudioContext, async id => score(id), {
+    prepare: phrase => phrase.rendered.length ? {} as AudioBuffer : undefined, dispose() {}, retry() {},
+  });
   player.setTune('fur-elise'); await Promise.resolve(); player.frame();
   assert.equal(player.current(), 'fur-elise');
   const count = starts.length; assert.ok(count > 1);

@@ -10,7 +10,6 @@ const colors = {
   wood: [0, 1, 0.08, 0.03, 0.36],
   bell: [0, 1, 0.32, 0, 0.12, 0, 0.08],
   piano: [0, 1, 0.42, 0.18, 0.09, 0.04],
-  flute: [0, 1, 0.06, 0.12, 0.02],
   strings: [0, 1, 0.36, 0.23, 0.12, 0.05],
   horn: [0, 1, 0.48, 0.2, 0.07],
 };
@@ -67,7 +66,7 @@ export function createMusicPlayer(context: () => AudioContext | undefined, load 
       voice.frequency.value = 440 * 2 ** ((note.pitch - 69) / 12);
       const peak = note.velocity * (note.bass ? 0.50 : 0.85);
       const end = start + Math.max(0.04, note.length) + 0.055;
-      const sustained = !note.bass && (instrument === 'flute' || instrument === 'strings' || instrument === 'horn');
+      const sustained = !note.bass && (instrument === 'strings' || instrument === 'horn');
       envelope.gain.setValueAtTime(0, start);
       envelope.gain.linearRampToValueAtTime(peak, start + (sustained ? 0.025 : 0.009));
       envelope.gain.exponentialRampToValueAtTime(peak * (sustained ? 0.70 : 0.22), start + (end - start) * 0.65);

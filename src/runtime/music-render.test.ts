@@ -19,15 +19,17 @@ test('every cue routes its MIDI parts through the intended synthesizer', () => {
     const phrases = arrangement(id);
     const key = [...new Set(phrases.flatMap(p => p.rendered.map(n => n.instrument)))].sort().join('+');
     routes.set(key, [...(routes.get(key) ?? []), id]);
-    assert.ok(phrases.every(p => p.live.every(n => n.bass || ['wood', 'bell', 'flute'].includes(n.instrument))));
+    assert.ok(phrases.every(p => p.live.every(n => n.bass && n.program !== 0)));
   }
   const expected = {
-    piano: ['alla-turca', 'minute-waltz', 'traumerei', 'twinkle-variations'],
+    piano: ['alla-turca', 'happy-farmer', 'minute-waltz', 'traumerei', 'twinkle-variations'],
     strings: ['barcarolle', 'eine-kleine-nachtmusik', 'flight-of-the-bumblebee', 'william-tell-finale'],
-    horn: ['anvil-chorus', 'la-rejouissance', 'marche-militaire', 'ode-to-joy'],
+    horn: ['la-rejouissance', 'marche-militaire', 'ode-to-joy'],
     'piano+strings': ['canon-in-d'],
     'horn+strings': ['figaro-overture', 'shepherds-song'],
-    '': ['bahn-frei', 'clock-andante', 'fur-elise', 'maidens-prayer', 'minuet-in-g', 'morning-mood'],
+    'bell+horn': ['anvil-chorus'],
+    wood: ['bahn-frei', 'clock-andante', 'minuet-in-g'],
+    bell: ['fur-elise', 'maidens-prayer'],
   };
   assert.deepEqual(Object.fromEntries([...routes].map(([key, tunes]) => [key, tunes.sort()])), expected);
 });
@@ -44,10 +46,10 @@ test('waltz articulation follows only the close right-hand onsets, across marker
   assert.deepEqual(crossing.map(p => [p.rendered[0].short, p.rendered[0].repeat]), [[true, 0], [true, 1]]);
 });
 
-test('shipped bank renders both selected programs and the corrected piano damps its fast tail', async () => {
-  const data = readFileSync(new URL('../../public/music/strings-horns.sf3', import.meta.url));
+test('shipped bank renders all four selected programs and the corrected piano damps its fast tail', async () => {
+  const data = readFileSync(new URL('../../public/music/generaluser-ensemble.sf3', import.meta.url));
   const bank = data.buffer.slice(data.byteOffset, data.byteOffset + data.length);
-  assert.deepEqual(SoundBankLoader.fromArrayBuffer(bank).presets.map(p => [p.bankMSB, p.program]), [[0, 48], [0, 60]]);
+  assert.deepEqual(SoundBankLoader.fromArrayBuffer(bank).presets.map(p => [p.bankMSB, p.program]), [[0, 10], [0, 12], [0, 48], [0, 60]]);
   let loads = 0;
   const render = createPhraseRenderer(() => { loads++; return createOrchestra(bank); });
   const key = { ...arrangement('minute-waltz')[0].rendered.find(n => n.short)!, at: 0 };
@@ -58,10 +60,13 @@ test('shipped bank renders both selected programs and the corrected piano damps 
   assert.ok(energy(short, 0, 0.009) > energy(normal, 0, 0.009));
   assert.ok(energy(short, key.length + 0.02, key.length + 0.10) < 0.25 * energy(normal, key.length + 0.02, key.length + 0.10));
   assert.equal(loads, 0);
-  const strings = await render([{ ...key, instrument: 'strings' }]);
-  const horn = await render([{ ...key, instrument: 'horn' }]);
-  for (const sound of [strings, horn]) assert.ok(energy(sound, 0, 0.15) > 1 && sound.every(Number.isFinite));
-  assert.notDeepEqual(strings, horn);
+  const samples = [];
+  for (const instrument of ['strings', 'horn', 'wood', 'bell'] as const) {
+    const sound = await render([{ ...key, instrument }]);
+    assert.ok(energy(sound, 0, 0.15) > 1 && sound.every(Number.isFinite), instrument);
+    for (const other of samples) assert.notDeepEqual(sound, other);
+    samples.push(sound);
+  }
   assert.equal(loads, 1);
 });
 

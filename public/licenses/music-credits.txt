@@ -1,0 +1,25 @@
+小小城市隊配樂來源
+
+GeneralUser GS 音色庫
+© 1997–2025 S. Christian Collins
+本遊戲從 GeneralUser GS 音色庫保留 Music Box、Marimba、Fast Strings 與 French Horns 四個音色及其樣本，以 SF3 隨遊戲提供。
+作者網站 https://www.schristiancollins.com/generaluser
+隨附授權全文 GeneralUser-GS.txt
+
+《快樂的農夫》
+Robert Schumann, Fröhlicher Landmann, von der Arbeit zurückkehrend, Op. 68 No. 10
+MIDI 排譜 Philippe Hézaine（Mutopia Project，依 Peters 版）。
+原始排譜 https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=659
+小小城市隊改配鋼琴聲部、力度與低音，並加入樂句標記。原排譜與遊戲改編 MIDI 均採 CC BY-SA 2.5。
+授權 https://creativecommons.org/licenses/by-sa/2.5/
+
+遊戲自製鋼琴
+泛音與衰減參數參考 Alexander Holm 的 Salamander Grand Piano 取樣量測，演奏時由程式合成波形。
+參考來源 https://github.com/Tonejs/audio/tree/master/salamander
+參考錄音授權 https://creativecommons.org/licenses/by/3.0/
+
+SpessaSynth Core 與 stb-vorbis 演奏及解碼程式
+Apache License 2.0，見 SpessaSynth-Apache-2.0.txt。fflate 使用 MIT License，見 fflate-MIT.txt。
+
+完整曲目及編曲來源
+https://github.com/kidwm/town-crew/blob/main/docs/mission-music.md
