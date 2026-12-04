@@ -90,6 +90,7 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 - 立即觀察 Promise 拒絕，合併 pending 呼叫；同步拋錯／非同步拒絕皆可選降級，後續手勢可重試。
 - 使用 connection signal 取消觀察；開發工具模式每個 connection 最多一次解鎖警告，診斷失敗不回拋 DOM handler。
 - 十關的 [MIDI 配樂](mission-music.md) 由 connection 的 acquireRelease 擁有 fetch、音符與混音節點，沿用手勢解鎖的任務 AudioContext。frame 依音訊時鐘預排樂句，旁白狀態調整背景音量。hidden、pagehide 或靜音停止預排音符，離場取消讀檔、丟棄晚到結果。樂譜失敗可在下一次手勢重試，存檔僅保留原有工作進度。選關頁由導航 Scope 取得獨立音訊與可取消的 80 ms 排程，操作解鎖後播放標題曲，進入關卡時一起釋放。
+- 選關與各關的播放器各自持有一個按需建立的樂句 worker、音色庫及已算好的樂句。只有 frame 可以開始播放，晚到的合成結果只進入同一播放器的快取。切換靜音會停止已排程的振盪器與樂句音源。離場終止 worker、取消讀譜、清除快取並斷開音樂輸出。worker 或 SF3 載入失敗時，該句沿用簡易音色，下次解鎖手勢可重試。
 - [消防 sounds.ts](../src/missions/fire-rescue/sounds.ts) 另追蹤水聲 source／filter／gain：部分初始化失敗回滾節點，下一手勢沿用 context 重建；停止／斷開失敗仍嘗試關閉 context，保留所有原因。
 - 十關的預錄語音皆由 connection Scope 擁有。九關使用 [voice-controls](../src/runtime/voice-controls.ts) 的 `Effect.acquireRelease` 與 [共用控制器](../src/runtime/mission-narration.ts)；完整製作、cue 與錄音進度見[語音指南](voice-narration.md)。消防預錄語音由 [session](../src/missions/fire-rescue/session.ts) 的 `Effect.acquireRelease` 取得與釋放，與 connection 同壽命；[共用播放器](../src/runtime/narration.ts) 只處理瀏覽器媒體，[消防控制器](../src/missions/fire-rescue/narration.ts) 決定提示，不讓 domain 依賴 Effect／DOM。單一 Audio、不另開 timer／Fiber；閒置提醒使用既有 frame 的 dt。
 - 語音 `play()` 在手勢內同步呼叫並立即觀察拒絕；自動播放受阻或載入／解碼失敗為可選降級，按喇叭或後續手勢可重試。操作提示替換、靜音、hidden／pagehide 會停止舊播放，晚到 Promise／ended 不得復活已取消或釋放的提示。短自動動畫的到場／收梯／出發旁白可念完後接最新提示；重玩仍立即替換。
@@ -141,7 +142,7 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 ## 各任務差異
 
 下表依十關的 persistence、session、services 與 main 的載入分支核對。關卡名稱連到 persistence，組裝入口連到 startup；同目錄的 scene／session／services 負責各自邊界。
-共同規則見上文。十關各自的開場曲、短句與換曲點列於[配樂表](mission-music.md)。
+選關與十關共用上述 E04 樂句合成與釋放方式。各關的開場曲、短句與換曲點列於[配樂表](mission-music.md)。
 表內「共用」語音指九關的 voice-controls／mission-narration；消防保留原控制器與閒置提醒。所有錄音的實際完成狀態以[語音清單](voice-narration.md#目前進度)為準。
 十關皆已有 Node 整合與四個手動故障頁入口；各入口用途與實際執行範圍由驗證指南及歷史分別維護。
 

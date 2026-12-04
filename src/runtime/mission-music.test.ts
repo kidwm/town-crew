@@ -78,6 +78,9 @@ function graph() {
   const context = {
     state: 'running', currentTime: 0, destination: {},
     createPeriodicWave: () => ({}),
+    createBufferSource: () => ({ buffer: undefined, connect() {}, disconnect() {},
+      start(time: number) { starts.push(time); }, stop() { stops.push(-1); },
+    }),
     createGain: () => ({ context, connect() {}, disconnect() {}, gain: {
       value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {},
       setTargetAtTime(level: number) { levels.push(level); },
@@ -123,7 +126,9 @@ test('missing music can retry, and a score arriving after disposal never starts'
 
 test('motorcycle cue plays once and returns to the patrol tune, including after interruption', async () => {
   const { context } = graph();
-  const player = createMusicPlayer(() => context as unknown as AudioContext, async id => score(id));
+  const player = createMusicPlayer(() => context as unknown as AudioContext, async id => score(id), {
+    prepare: phrase => phrase.rendered.length ? {} as AudioBuffer : undefined, dispose() {}, retry() {},
+  });
   const patrol = openingMusic['police-patrol'], bee = 'flight-of-the-bumblebee';
   assert.equal(patrol, 'minuet-in-g');
   player.setTune(patrol); player.preload(bee); await Promise.resolve(); player.frame();
@@ -135,4 +140,21 @@ test('motorcycle cue plays once and returns to the patrol tune, including after 
   assert.equal(player.current(), patrol);
   player.setMuted(true); player.playOnce(bee); player.setMuted(false); player.frame();
   assert.equal(player.current(), patrol); player.dispose();
+});
+
+test('worker audio enters on the music clock and a late phrase cannot play through mute or restart', async () => {
+  const { context, starts, stops } = graph();
+  let ready = false;
+  const player = createMusicPlayer(() => context as unknown as AudioContext, async id => score(id), {
+    prepare: () => ready ? {} as AudioBuffer : 'pending', dispose() {}, retry() {},
+  });
+  player.setTune('minute-waltz'); await Promise.resolve(); player.frame();
+  assert.equal(player.current(), undefined);
+  player.setMuted(true); ready = true; player.frame(); assert.equal(starts.length, 0);
+  player.setMuted(false); player.frame();
+  assert.equal(player.renderer(), 'worker'); assert.equal(player.current(), 'minute-waltz');
+  assert.deepEqual(starts, [0.015]);
+  ready = false; player.restart('traumerei'); await Promise.resolve(); player.frame();
+  assert.deepEqual(stops, [-1]); assert.equal(player.current(), undefined);
+  player.dispose(); ready = true; player.frame(); assert.equal(starts.length, 1);
 });

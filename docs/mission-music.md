@@ -28,7 +28,14 @@
 
 ## 音源、播放與離線
 
-21 份遊戲樂譜位於 public/music，合計約 31.2 KiB。來源為公版 MIDI 排譜或依樂譜重寫的主題選段，遊戲自行以 Web Audio 合成音色。旋律與低音分別使用 MIDI channel 0、1。《卡農》、《鐵砧合唱》與《費加洛婚禮》序曲分別使用 channel 2 加入弦樂應答、金屬敲擊與圓號，〈牧人之歌〉後半段也以圓號輕聲伴奏。《小狗圓舞曲》的左手和弦也放在 channel 2，以較輕的鋼琴音量襯托旋律。音色依 MIDI program change 選擇。每首採固定速度，用 `phrase` marker 指定預排與交班邊界，曲尾休止也計入循環。所有樂譜隨正式版 PWA 預快取，安裝完成後首次進入任何關卡即可離線演奏。
+21 份遊戲樂譜位於 public/music，合計約 31.2 KiB。來源為公版 MIDI 排譜或依樂譜重寫的主題選段，遊戲依樂譜即時產生音訊，由 Web Audio 混音。旋律與低音分別使用 MIDI channel 0、1。《卡農》、《鐵砧合唱》與《費加洛婚禮》序曲分別使用 channel 2 加入弦樂應答、金屬敲擊與圓號，〈牧人之歌〉後半段也以圓號輕聲伴奏。《小狗圓舞曲》的左手和弦也放在 channel 2，以較輕的鋼琴音量襯托旋律。音色依 MIDI program change 選擇。每首採固定速度，用 `phrase` marker 指定預排與交班邊界，曲尾休止也計入循環。正式版 PWA 預快取樂譜、樂句合成 worker 及弦樂與圓號音色庫，安裝完成後首次進入任何關卡即可離線演奏。
+
+
+鋼琴由自製合成器按琴鍵、力度與同音連擊產生琴槌起音、弦的泛音與止音。七個音域的泛音強弱及衰減參數取自對 Alexander Holm《Salamander Grand Piano》的量測，遊戲只帶數值。《小狗圓舞曲》右手快速短音提早抬鍵、強化起音，左手和弦與《夢幻曲》使用一般延音。[參考錄音](https://github.com/Tonejs/audio/tree/master/salamander) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+
+弦樂與圓號使用 SpessaSynth 的核心演奏，音色取自 S. Christian Collins 的 GeneralUser GS。從試聽使用的 SF3 保留 bank 0 的 Fast Strings（48）和 French Horns（60）與其樣本，共 613,252 bytes，所有關卡共用。木琴、鐘聲、長笛、金屬敲擊與非鋼琴低音沿用 Web Audio 振盪器。[SpessaSynth 核心](https://github.com/spessasus/spessasynth_core) · [SF3 來源](https://github.com/spessasus/SpessaSynth/tree/master/soundfonts) · [音色庫原作](https://github.com/mrbumpy409/GeneralUser-GS) · [音色授權](../public/licenses/GeneralUser-GS.txt)
+
+播放器在獨立 worker 按需合成鋼琴與管弦樂句，以 48 kHz 單聲道交給同一個音樂增益節點。每句播放時預備下一句，已產生的樂句在當次選關頁或關卡內重用。鋼琴單獨演奏時只執行鋼琴合成器，第一個管弦樂句才初始化 SpessaSynth 和讀取 SF3。核心與 Vorbis 解碼器使用 [Apache 2.0](../public/licenses/SpessaSynth-Apache-2.0.txt)，fflate 使用 [MIT](../public/licenses/fflate-MIT.txt)。
 
 播放旁白時，配樂增益從 0.12 降到 0.035，約低 11 dB；旁白結束後漸回。切到背景、關閉配樂或總靜音時會清除已排音符。恢復時從當前主題開頭演奏，回到選關會釋放關卡音訊；清潔隊中途讀檔依當前工作車選曲。所有權與清理見 [Effect 音效契約](effect-usage.md#音效)。
 

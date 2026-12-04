@@ -1,6 +1,6 @@
 import { parseMidi } from 'midi-file';
 
-export interface ScoreNote { at: number; length: number; pitch: number; velocity: number; bass: boolean; program?: number }
+export interface ScoreNote { at: number; length: number; pitch: number; velocity: number; bass: boolean; channel: number; program?: number }
 export interface Phrase { duration: number; notes: ScoreNote[] }
 
 /** Game arrangements use a single tempo and a marker at each possible handoff. */
@@ -28,7 +28,7 @@ export function readScore(bytes: Uint8Array): Phrase[] {
         held.set(key, { at: tick, velocity: event.velocity / 127, program: programs.get(event.channel) });
       } else {
         const start = held.get(key);
-        if (start && tick > start.at) notes.push({ ...start, length: tick - start.at, pitch: event.noteNumber, bass: event.channel === 1 });
+        if (start && tick > start.at) notes.push({ ...start, length: tick - start.at, pitch: event.noteNumber, channel: event.channel, bass: event.channel === 1 });
         held.delete(key);
       }
     }

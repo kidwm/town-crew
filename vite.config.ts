@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  worker: { format: 'es' },
   plugins: [VitePWA({
     // Keep the existing manifest, icons and production-only registration.
     manifest: false,
@@ -10,7 +11,7 @@ export default defineConfig({
     devOptions: { enabled: false },
     workbox: {
       cacheId: 'town-crew',
-      globPatterns: ['**/*.{js,css,html,png,svg,webmanifest,ogg,mid}'],
+      globPatterns: ['**/*.{js,css,html,png,svg,webmanifest,ogg,mid,sf3}'],
       globIgnores: ['**/sw-cleanup.js'],
       inlineWorkboxRuntime: true,
       navigateFallback: 'index.html',

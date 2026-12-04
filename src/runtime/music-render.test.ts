@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { SoundBankLoader } from 'spessasynth_core';
+import { readScore } from './midi-score.ts';
+import { musicTitles, type Tune } from './music-catalog.ts';
+import { arrange, sampleRate } from './music/arrangement.ts';
+import { createOrchestra } from './music/orchestra.ts';
+import { createPhraseAudio } from './music/phrase-audio.ts';
+import { createPhraseRenderer } from './music/render.ts';
+import type { RenderReply, RenderRequest } from './music/worker.ts';
+
+function arrangement(tune: Tune) {
+  return arrange(tune, readScore(readFileSync(new URL('../../public/music/' + tune + '.mid', import.meta.url))));
+}
+test('every cue routes its MIDI parts through the intended synthesizer', () => {
+  const routes = new Map<string, string[]>();
+  for (const id of Object.keys(musicTitles) as Tune[]) {
+    const phrases = arrangement(id);
+    const key = [...new Set(phrases.flatMap(p => p.rendered.map(n => n.instrument)))].sort().join('+');
+    routes.set(key, [...(routes.get(key) ?? []), id]);
+    assert.ok(phrases.every(p => p.live.every(n => n.bass || ['wood', 'bell', 'flute'].includes(n.instrument))));
+  }
+  const expected = {
+    piano: ['alla-turca', 'minute-waltz', 'traumerei', 'twinkle-variations'],
+    strings: ['barcarolle', 'eine-kleine-nachtmusik', 'flight-of-the-bumblebee', 'william-tell-finale'],
+    horn: ['anvil-chorus', 'la-rejouissance', 'marche-militaire', 'ode-to-joy'],
+    'piano+strings': ['canon-in-d'],
+    'horn+strings': ['figaro-overture', 'shepherds-song'],
+    '': ['bahn-frei', 'clock-andante', 'fur-elise', 'maidens-prayer', 'minuet-in-g', 'morning-mood'],
+  };
+  assert.deepEqual(Object.fromEntries([...routes].map(([key, tunes]) => [key, tunes.sort()])), expected);
+});
+
+test('waltz articulation follows only the close right-hand onsets, across markers and the loop', () => {
+  const phrases = arrangement('minute-waltz');
+  const notes = phrases.flatMap(p => p.rendered);
+  assert.ok(phrases.every(p => !p.live.length));
+  assert.deepEqual(phrases[0].rendered.slice(0, 4).map(n => [n.pitch, n.short]), [[68, false], [67, true], [68, true], [72, true]]);
+  assert.ok(notes.filter(n => n.channel !== 0).every(n => !n.short));
+  assert.ok(arrangement('traumerei').every(p => !p.live.length && p.rendered.every(n => !n.short)));
+  const right = { at: 0, length: 0.12, pitch: 67, velocity: 0.6, channel: 0, bass: false, program: 0 };
+  const crossing = arrange('minute-waltz', [{ duration: 0.2, notes: [right] }, { duration: 0.19, notes: [right] }]);
+  assert.deepEqual(crossing.map(p => [p.rendered[0].short, p.rendered[0].repeat]), [[true, 0], [true, 1]]);
+});
+
+test('shipped bank renders both selected programs and the corrected piano damps its fast tail', async () => {
+  const data = readFileSync(new URL('../../public/music/strings-horns.sf3', import.meta.url));
+  const bank = data.buffer.slice(data.byteOffset, data.byteOffset + data.length);
+  assert.deepEqual(SoundBankLoader.fromArrayBuffer(bank).presets.map(p => [p.bankMSB, p.program]), [[0, 48], [0, 60]]);
+  let loads = 0;
+  const render = createPhraseRenderer(() => { loads++; return createOrchestra(bank); });
+  const key = { ...arrangement('minute-waltz')[0].rendered.find(n => n.short)!, at: 0 };
+  const normal = await render([{ ...key, short: false }]);
+  const short = await render([key]);
+  const energy = (samples: Float32Array, from: number, to: number) =>
+    samples.subarray(Math.round(from * sampleRate), Math.round(to * sampleRate)).reduce((s, v) => s + v * v, 0);
+  assert.ok(energy(short, 0, 0.009) > energy(normal, 0, 0.009));
+  assert.ok(energy(short, key.length + 0.02, key.length + 0.10) < 0.25 * energy(normal, key.length + 0.02, key.length + 0.10));
+  assert.equal(loads, 0);
+  const strings = await render([{ ...key, instrument: 'strings' }]);
+  const horn = await render([{ ...key, instrument: 'horn' }]);
+  for (const sound of [strings, horn]) assert.ok(energy(sound, 0, 0.15) > 1 && sound.every(Number.isFinite));
+  assert.notDeepEqual(strings, horn);
+  assert.equal(loads, 1);
+});
+
+test('render jobs share cached audio, fall back on failure, retry, and ignore replies after release', () => {
+  const [phrase] = arrangement('minute-waltz');
+  const jobs: RenderRequest[] = [];
+  let stopped = false, copies = 0;
+  const thread = { onmessage: (_event: { data: RenderReply }) => {}, postMessage: (r: RenderRequest) => jobs.push(r),
+    terminate: () => { stopped = true; } };
+  const audio = createPhraseAudio(() => thread as unknown as Worker);
+  const buffer = { copyToChannel() { copies++; } };
+  const ctx = { createBuffer: () => buffer } as unknown as AudioContext;
+  assert.equal(audio.prepare(phrase, ctx), 'pending');
+  assert.equal(audio.prepare(phrase, ctx), 'pending');
+  assert.equal(jobs.length, 1);
+  thread.onmessage({ data: { id: jobs[0].id } });
+  assert.equal(audio.prepare(phrase, ctx), 'fallback');
+  audio.retry();
+  assert.equal(audio.prepare(phrase, ctx), 'pending');
+  thread.onmessage({ data: { id: jobs[1].id, samples: new Float32Array(128) } });
+  assert.equal(audio.prepare(phrase, ctx), buffer);
+  const another = arrangement('traumerei')[0];
+  audio.prepare(another, ctx);
+  audio.dispose();
+  thread.onmessage({ data: { id: jobs[2].id, samples: new Float32Array(128) } });
+  assert.equal(stopped, true); assert.equal(copies, 1);
+});

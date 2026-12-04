@@ -1,7 +1,9 @@
 import { Effect } from 'effect';
 import { releaseAll } from './cleanup.ts';
 import { musicTitles, type Tune } from './music-catalog.ts';
-import { readScore, type Phrase, type ScoreNote } from './midi-score.ts';
+import { arrange, type Arrangement } from './music/arrangement.ts';
+import { createPhraseAudio, type PhraseAudio } from './music/phrase-audio.ts';
+import { readScore, type ScoreNote } from './midi-score.ts';
 import type { NarrationStatus } from './narration.ts';
 
 const colors = {
@@ -12,37 +14,25 @@ const colors = {
   strings: [0, 1, 0.36, 0.23, 0.12, 0.05],
   horn: [0, 1, 0.48, 0.2, 0.07],
 };
-const instruments: Record<Tune, keyof typeof colors> = {
-  'eine-kleine-nachtmusik': 'strings', 'clock-andante': 'wood', traumerei: 'piano', 'canon-in-d': 'piano',
-  'william-tell-finale': 'strings', 'ode-to-joy': 'horn', 'marche-militaire': 'horn', 'minuet-in-g': 'wood',
-  'flight-of-the-bumblebee': 'strings', 'anvil-chorus': 'horn', barcarolle: 'strings', 'morning-mood': 'flute',
-  'la-rejouissance': 'horn', 'shepherds-song': 'strings',
-  'alla-turca': 'piano', 'twinkle-variations': 'piano', 'figaro-overture': 'strings',
-  'minute-waltz': 'piano', 'fur-elise': 'bell', 'maidens-prayer': 'bell', 'bahn-frei': 'wood',
-};
-
-// General MIDI patches used in the arrangements; other lead notes use the tune's default.
-const patches: Partial<Record<number, keyof typeof colors>> = {
-  0: 'piano', 10: 'bell', 11: 'bell', 12: 'wood', 48: 'strings', 60: 'horn',
-};
-
 async function loadScore(tune: Tune, signal: AbortSignal) {
   const response = await fetch('/music/' + tune + '.mid', { signal });
   if (!response.ok) throw new Error('Music unavailable: ' + tune);
   return readScore(new Uint8Array(await response.arrayBuffer()));
 }
 
-export function createMusicPlayer(context: () => AudioContext | undefined, load = loadScore) {
-  const requests = new AbortController(), scores = new Map<Tune, Phrase[]>();
-  const loading = new Set<Tune>(), voices = new Set<OscillatorNode>();
+export function createMusicPlayer(context: () => AudioContext | undefined, load = loadScore,
+  audio: PhraseAudio = createPhraseAudio()) {
+  const requests = new AbortController(), scores = new Map<Tune, Arrangement[]>();
+  const loading = new Set<Tune>(), voices = new Set<AudioScheduledSourceNode>();
   let wanted: Tune | undefined, playing: Tune | undefined, nextPhrase = 0, nextTime = 0;
   const waves = new Map<keyof typeof colors, PeriodicWave>();
   let oneShot: Tune | undefined;
+  let renderer: 'worker' | 'oscillator' | 'fallback' | undefined;
   let bus: GainNode | undefined, hidden = false, muted = false, ducked = false, failed = false;
   function stop() {
     const output = bus, scheduled = [...voices];
     bus = undefined; voices.clear();
-    oneShot = undefined; playing = undefined; nextPhrase = 0; nextTime = 0;
+    oneShot = undefined; playing = undefined; renderer = undefined; nextPhrase = 0; nextTime = 0;
     releaseAll([() => output?.disconnect(), ...scheduled.map(voice => () => voice.stop())]);
   }
   function preload(tune: Tune) {
@@ -50,7 +40,11 @@ export function createMusicPlayer(context: () => AudioContext | undefined, load 
     if (scores.has(tune) || loading.has(tune)) return;
     loading.add(tune);
     void load(tune, requests.signal).then(score => {
-      if (!requests.signal.aborted) scores.set(tune, score);
+      if (requests.signal.aborted) return;
+      const phrases = arrange(tune, score);
+      scores.set(tune, phrases);
+      const ctx = context();
+      if (!muted && !hidden && ctx?.state === 'running') audio.prepare(phrases[0], ctx);
     }).catch(() => { /* Optional music. A later gesture can retry. */ })
       .finally(() => loading.delete(tune));
   }
@@ -89,29 +83,41 @@ export function createMusicPlayer(context: () => AudioContext | undefined, load 
     if (ctx?.state !== 'running' || ctx.currentTime + 0.12 < nextTime) return;
     // Schedule one complete phrase on the audio clock. Slow frames never replay missed phrases.
     const requested = oneShot ?? wanted;
-    if (scores.has(requested) && requested !== playing) { playing = requested; nextPhrase = 0; }
-    if (!playing) return;
-    const phrases = scores.get(playing)!;
+    const tune = scores.has(requested) ? requested : playing;
+    if (!tune) return;
+    const phrases = scores.get(tune)!;
+    const index = tune === playing ? nextPhrase : 0;
+    const phrase = phrases[index];
     try {
+      const prepared = audio.prepare(phrase, ctx);
+      if (prepared === 'pending') return;
       if (!bus) { bus = ctx.createGain(); bus.gain.value = level(); bus.connect(ctx.destination); }
       const start = Math.max(ctx.currentTime + 0.015, nextTime);
-      const phrase = phrases[nextPhrase];
-      for (const note of phrase.notes) {
-        const patch = note.program === undefined ? undefined : patches[note.program];
-        sound(ctx, note, start + note.at, bus, patch ?? instruments[playing]);
+      if (prepared && prepared !== 'fallback') {
+        const source = ctx.createBufferSource();
+        source.buffer = prepared;
+        source.onended = () => { voices.delete(source); source.disconnect(); };
+        try { source.connect(bus); source.start(start); voices.add(source); }
+        catch (error) { source.disconnect(); throw error; }
       }
+      const live = prepared === 'fallback' ? [...phrase.live, ...phrase.rendered] : phrase.live;
+      for (const note of live) sound(ctx, note, start + note.at, bus, note.instrument);
+      renderer = prepared === 'fallback' ? 'fallback' : prepared ? 'worker' : 'oscillator';
+      playing = tune;
       nextTime = start + phrase.duration;
-      nextPhrase = (nextPhrase + 1) % phrases.length;
+      nextPhrase = (index + 1) % phrases.length;
       if (nextPhrase === 0) oneShot = undefined;
+      const following = scores.get(oneShot ?? wanted);
+      if (following) audio.prepare(following[following === phrases ? nextPhrase : 0], ctx);
     } catch { failed = true; stop(); }
   }
   return {
-    setTune, preload, frame, current: () => playing,
+    setTune, preload, frame, current: () => playing, renderer: () => renderer,
     playOnce(tune: Tune) {
       if (muted || hidden || failed || requests.signal.aborted || context()?.state !== 'running' || !scores.has(tune)) return;
       stop(); oneShot = tune; frame();
     },
-    retry() { failed = false; if (wanted) setTune(wanted); },
+    retry() { failed = false; audio.retry(); if (wanted) setTune(wanted); },
     setMuted(value: boolean) { muted = value; if (value) stop(); },
     setHidden(value: boolean) { hidden = value; if (value) stop(); },
     restart(tune: Tune) { stop(); setTune(tune); },
@@ -119,7 +125,7 @@ export function createMusicPlayer(context: () => AudioContext | undefined, load 
       ducked = status === 'loading' || status === 'playing';
       if (bus) bus.gain.setTargetAtTime(level(), bus.context.currentTime, ducked ? 0.025 : 0.16);
     },
-    dispose() { requests.abort(); stop(); scores.clear(); },
+    dispose() { releaseAll([() => requests.abort(), audio.dispose, stop, () => scores.clear()]); },
   };
 }
 
@@ -153,7 +159,10 @@ export function acquireMusicControls(app: HTMLElement, context: () => AudioConte
         if (awaitingGesture && context()?.state === 'running') { awaitingGesture = false; sync(); }
         player.frame();
         const current = player.current();
-        if (displayed === current) return;
+        const renderer = player.renderer();
+        if (displayed === current && button.dataset.renderer === renderer) return;
+        if (renderer) button.dataset.renderer = renderer;
+        else delete button.dataset.renderer;
         displayed = current;
         button.title = current ? '背景音樂 · ' + musicTitles[current] : '背景音樂';
         button.dataset.tune = current ?? '';

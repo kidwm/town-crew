@@ -23,6 +23,7 @@
   "dependencies": {
     "effect": "4.0.5",
     "midi-file": "1.2.4",
+    "spessasynth_core": "4.4.15",
     "three": "0.186.0"
   },
   "devDependencies": {

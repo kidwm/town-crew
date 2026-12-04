@@ -98,6 +98,7 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
     await waitForOfflineReady(page);
     const missions = ['road-repair', 'house-build', 'fire-rescue', 'traffic-rescue', 'police-patrol', 'port-cargo', 'mountain-clearance', 'passenger-transfer', 'sanitation', 'rail-transfer'];
     const expected = Object.keys(musicTitles).map(tune => `/music/${tune}.mid`);
+    expected.push('/music/strings-horns.sf3');
     for (const mission of missions) {
       const manifest = JSON.parse(await readFile(new URL(`../../src/missions/${mission}/voice-assets.json`, import.meta.url), 'utf8'));
       for (const clip of Object.values(manifest.clips)) expected.push('/' + clip.file);
@@ -120,6 +121,8 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
     await expect(page.locator('.mission-card')).toHaveCount(10);
     await page.locator('.menu-intro h1').click();
     await expect(page.getByRole('button', { name: '背景音樂' })).toHaveAttribute('data-tune', openingMusic.menu);
+    await expect(page.locator('.music-toggle')).toHaveAttribute('data-renderer', 'worker');
+    const workerOpenings = new Set(['house-build', 'fire-rescue', 'traffic-rescue', 'port-cargo', 'passenger-transfer']);
     for (const mission of missions) {
       await page.locator(`.mission-card[data-mission="${mission}"]`).click();
       await expect(page.locator('#app')).toHaveAttribute('data-mission', mission);
@@ -127,6 +130,7 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
       await expect(page.locator('.loading')).toBeHidden();
       // The selection gesture must start the theme before any in-mission input.
       await expect(page.getByRole('button', { name: '背景音樂' })).toHaveAttribute('data-tune', openingMusic[mission]);
+      await expect(page.locator('.music-toggle')).toHaveAttribute('data-renderer', workerOpenings.has(mission) ? 'worker' : 'oscillator');
       // All registered recordings must be precached, including unopened missions.
       const replay = page.getByRole('button', { name: '再聽一次提示' });
       await replay.click();
