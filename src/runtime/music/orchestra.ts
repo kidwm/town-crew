@@ -12,8 +12,6 @@ export async function createOrchestra(bytes: ArrayBuffer) {
   const presets = [
     { family: 'strings', program: 48, gain: 1.70657 / 0.12 },
     { family: 'horn', program: 60, gain: 0.84621 / 0.12 },
-    { family: 'wood', program: 12, gain: 1.05851 / 0.12 },
-    { family: 'bell', program: 10, gain: 1.51468 / 0.12 },
   ] as const;
   const left = new Float32Array(128), right = new Float32Array(128);
   return (notes: RenderedNote[], output: Float32Array) => {

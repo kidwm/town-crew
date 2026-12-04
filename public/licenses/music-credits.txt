@@ -2,7 +2,8 @@
 
 GeneralUser GS 音色庫
 © 1997–2025 S. Christian Collins
-本遊戲從 GeneralUser GS 音色庫保留 Music Box、Marimba、Fast Strings 與 French Horns 四個音色及其樣本，以 SF3 隨遊戲提供。
+遊戲隨附的 SF3 收錄 Fast Strings 與 French Horns 兩個音色及其取樣。
+自製木琴與音樂盒的分音、衰減和起音參數參考 GeneralUser GS 的 Marimba 與 Music Box 量測，演奏時由程式合成波形。
 作者網站 https://www.schristiancollins.com/generaluser
 隨附授權全文 GeneralUser-GS.txt
 

@@ -32,11 +32,13 @@
 
 鋼琴由自製合成器按琴鍵、力度與同音連擊產生琴槌起音、弦的泛音與止音。七個音域的泛音強弱及衰減參數取自對 Alexander Holm《Salamander Grand Piano》的量測，遊戲只帶數值。《小狗圓舞曲》右手快速短音提早抬鍵、強化起音，左手和弦與《夢幻曲》使用一般延音。[參考錄音](https://github.com/Tonejs/audio/tree/master/salamander) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 
-木琴、鐘聲、弦樂與圓號由 SpessaSynth 讀取 S. Christian Collins 的 GeneralUser GS 取樣音色。共用 SF3 保留 bank 0 的 Music Box（10）、Marimba（12）、Fast Strings（48）和 French Horns（60），共 692,184 bytes。清潔隊的兩首鐘聲旋律與《鐵砧合唱》的弱拍敲擊都用 Music Box，後者保留譜上的短時值與較弱力度。各曲的一般低音伴奏仍用三角波。[SpessaSynth 核心](https://github.com/spessasus/spessasynth_core) · [SF3 來源](https://github.com/spessasus/SpessaSynth/tree/master/soundfonts) · [音色庫原作](https://github.com/mrbumpy409/GeneralUser-GS) · [音色授權](../public/licenses/GeneralUser-GS.txt)
+木琴與音樂盒由自製合成器演奏。分音頻率、音量隨時間的變化和敲擊噪聲均依 S. Christian Collins 的 GeneralUser GS Marimba 與 Music Box 量測。木琴用在《時鐘交響曲》、《小步舞曲》與《讓路！》，音樂盒演奏清潔隊的兩首旋律及《鐵砧合唱》較輕的弱拍敲擊。一般低音伴奏使用三角波。[音色參數](../src/runtime/music/mallet-registers.ts)
+
+弦樂與圓號由 SpessaSynth 讀取 GeneralUser GS 取樣，共用 SF3 保留 bank 0 的 Fast Strings（48）與 French Horns（60），共 613,252 bytes。[SpessaSynth 核心](https://github.com/spessasus/spessasynth_core) · [SF3 來源](https://github.com/spessasus/SpessaSynth/tree/master/soundfonts) · [音色庫原作](https://github.com/mrbumpy409/GeneralUser-GS) · [音色授權](../public/licenses/GeneralUser-GS.txt)
 
 正式版隨附[配樂署名與來源](../public/licenses/music-credits.txt)，列明音色庫作者、節選的音色及《快樂的農夫》遊戲改編的授權。
 
-播放器在獨立 worker 按需合成鋼琴及取樣樂句，以 48 kHz 單聲道交給同一個音樂增益節點。每句播放時預備下一句，已產生的樂句在當次選關頁或關卡內重用。鋼琴單獨演奏時只執行鋼琴合成器，第一個需要取樣的樂句才初始化 SpessaSynth 和讀取 SF3。核心與 Vorbis 解碼器使用 [Apache 2.0](../public/licenses/SpessaSynth-Apache-2.0.txt)，fflate 使用 [MIT](../public/licenses/fflate-MIT.txt)。
+播放器在獨立 worker 按需合成與混合各聲部，以 48 kHz 單聲道交給同一個音樂增益節點。每句播放時預備下一句，已產生的樂句在當次選關頁或關卡內重用。第一個含弦樂或圓號的樂句才初始化 SpessaSynth 和讀取 SF3。核心與 Vorbis 解碼器使用 [Apache 2.0](../public/licenses/SpessaSynth-Apache-2.0.txt)，fflate 使用 [MIT](../public/licenses/fflate-MIT.txt)。
 
 播放旁白時，配樂增益從 0.12 降到 0.035，約低 11 dB；旁白結束後漸回。切到背景、關閉配樂或總靜音時會清除已排音符。恢復時從當前主題開頭演奏，回到選關會釋放關卡音訊；清潔隊中途讀檔依當前工作車選曲。所有權與清理見 [Effect 音效契約](effect-usage.md#音效)。
 
@@ -47,3 +49,9 @@
 ## 山路新曲與木琴、鐘聲驗證
 
 內建瀏覽器在停止正式版預覽伺服器後重載選關，確認修路、警察、列車、清潔、碼頭與山路六關都能從卡片啟奏。另在山路清掃階段核對《快樂的農夫》，觀察清掃車收工進入通車動畫後接〈牧人之歌〉。木琴與鐘聲沿用試聽時相對於三角波低音的音量，音色庫增加 78,932 bytes。
+
+## 木琴與音樂盒改用純合成
+
+《小步舞曲》與《給愛麗絲》的開場逐音對照已選定的試聽 B 版，48 kHz 浮點樣本的最大絕對差小於 0.000003。六首使用這兩種音色的曲目逐句比較，旋律或敲擊聲部與原取樣版的整句響度差均在 0.21 LU 以內。測試另外涵蓋《少女的祈禱》的低音、《讓路！》的高音，以及《鐵砧合唱》的輕敲和取樣圓號同時演奏。
+
+正式版在內建瀏覽器從選關進入修路、警察、清潔、列車與碼頭五關。停止預覽服務並重載後，五關的開場曲也都經樂句 worker 啟奏。

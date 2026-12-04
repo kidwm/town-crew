@@ -1,4 +1,5 @@
 import { sampleRate, type RenderedNote } from './arrangement.ts';
+import { renderMallet } from './mallets.ts';
 import { renderPiano } from './piano.ts';
 import type { createOrchestra } from './orchestra.ts';
 
@@ -14,17 +15,20 @@ export function createPhraseRenderer(load = loadOrchestra) {
   return async (notes: RenderedNote[]) => {
     const end = Math.max(...notes.map(n => n.at + n.length));
     const samples = new Float32Array(Math.ceil((end + 1) * sampleRate));
-    if (notes.some(n => n.instrument !== 'piano')) {
+    const sampled = notes.filter(n => n.instrument === 'strings' || n.instrument === 'horn');
+    if (sampled.length) {
       orchestra ??= await load();
-      orchestra(notes, samples);
+      orchestra(sampled, samples);
     }
     const keys = new Map<string, Float32Array>();
     for (const note of notes) {
-      if (note.instrument !== 'piano') continue;
-      const key = [note.pitch, note.velocity, note.bass, Math.round(note.length * sampleRate), note.repeat, note.short].join('/');
+      if (note.instrument === 'strings' || note.instrument === 'horn') continue;
+      const key = [note.instrument, note.pitch, note.velocity, note.bass, Math.round(note.length * sampleRate), note.repeat, note.short].join('/');
       let keySamples = keys.get(key);
       if (!keySamples) {
-        keySamples = renderPiano(note, sampleRate, note.repeat, note.short);
+        keySamples = note.instrument === 'piano'
+          ? renderPiano(note, sampleRate, note.repeat, note.short)
+          : renderMallet(note, note.instrument);
         keys.set(key, keySamples);
       }
       const start = Math.round(note.at * sampleRate);

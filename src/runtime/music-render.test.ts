@@ -46,10 +46,10 @@ test('waltz articulation follows only the close right-hand onsets, across marker
   assert.deepEqual(crossing.map(p => [p.rendered[0].short, p.rendered[0].repeat]), [[true, 0], [true, 1]]);
 });
 
-test('shipped bank renders all four selected programs and the corrected piano damps its fast tail', async () => {
+test('only strings and horns load the shipped bank, and the corrected piano damps its fast tail', async () => {
   const data = readFileSync(new URL('../../public/music/generaluser-ensemble.sf3', import.meta.url));
   const bank = data.buffer.slice(data.byteOffset, data.byteOffset + data.length);
-  assert.deepEqual(SoundBankLoader.fromArrayBuffer(bank).presets.map(p => [p.bankMSB, p.program]), [[0, 10], [0, 12], [0, 48], [0, 60]]);
+  assert.deepEqual(SoundBankLoader.fromArrayBuffer(bank).presets.map(p => [p.bankMSB, p.program]), [[0, 48], [0, 60]]);
   let loads = 0;
   const render = createPhraseRenderer(() => { loads++; return createOrchestra(bank); });
   const key = { ...arrangement('minute-waltz')[0].rendered.find(n => n.short)!, at: 0 };
@@ -61,13 +61,35 @@ test('shipped bank renders all four selected programs and the corrected piano da
   assert.ok(energy(short, key.length + 0.02, key.length + 0.10) < 0.25 * energy(normal, key.length + 0.02, key.length + 0.10));
   assert.equal(loads, 0);
   const samples = [];
-  for (const instrument of ['strings', 'horn', 'wood', 'bell'] as const) {
+  for (const instrument of ['wood', 'bell', 'strings', 'horn'] as const) {
     const sound = await render([{ ...key, instrument }]);
+    assert.equal(loads, instrument === 'wood' || instrument === 'bell' ? 0 : 1, instrument);
     assert.ok(energy(sound, 0, 0.15) > 1 && sound.every(Number.isFinite), instrument);
     for (const other of samples) assert.notDeepEqual(sound, other);
     samples.push(sound);
   }
   assert.equal(loads, 1);
+});
+
+test('mallets cover the published registers and mix with the sampled horns at the scored level', async () => {
+  const bell = arrangement('anvil-chorus')[0].rendered.find(n => n.instrument === 'bell')!;
+  const render = createPhraseRenderer(async () => (notes, output) => {
+    assert.ok(notes.every(n => n.instrument === 'horn'));
+    output.fill(0.25);
+  });
+  for (const [tune, limit] of [['maidens-prayer', Math.min], ['bahn-frei', Math.max]] as const) {
+    const notes = arrangement(tune).flatMap(p => p.rendered);
+    const pitch = limit(...notes.map(n => n.pitch));
+    const sound = await render([{ ...notes.find(n => n.pitch === pitch)!, at: 0 }]);
+    assert.ok(sound.every(Number.isFinite) && sound.some(v => Math.abs(v) > 0.05), tune);
+  }
+  const hit = { ...bell, at: 0 };
+  const quiet = await render([hit]);
+  const normal = await render([{ ...hit, velocity: 93 / 127 }]);
+  const peak = (audio: Float32Array) => audio.reduce((p, x) => Math.max(p, Math.abs(x)), 0);
+  assert.ok(peak(quiet) > 0.14 * peak(normal) && peak(quiet) < 0.20 * peak(normal));
+  const mixed = await render([hit, { ...hit, instrument: 'horn' }]);
+  assert.ok(mixed.every((v, i) => Math.abs(v - quiet[i] - 0.25) < 1e-6));
 });
 
 test('render jobs share cached audio, fall back on failure, retry, and ignore replies after release', () => {
