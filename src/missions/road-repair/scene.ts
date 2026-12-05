@@ -2,20 +2,19 @@ import { createTrafficCone } from '../../runtime/traffic-cone.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import { createRoadBarrier } from '../../runtime/road-barrier.ts';
-import { passingCarX } from '../../runtime/passing-car.ts';
 import * as THREE from 'three';
 import { pose } from './domain/dump-truck.ts';
 import type { Tuning } from './domain/dump-truck.ts';
-import { HAUL_EXIT, HAUL_Z, HAUL_SCALE, BARRIER_X, ROLLER_LEFT, ROLLER_RIGHT, roadPose } from './domain/road.ts';
+import { HAUL_EXIT, HAUL_Z, HAUL_SCALE, BARRIER_X, ROLLER_LEFT, ROLLER_RIGHT, roadPose, marchPhrase, trafficEnd } from './domain/road.ts';
 import type { RoadState } from './domain/road.ts';
 import { HOME, UNLOAD, hasBucketLoad, nearestChunk, smooth } from './domain/excavator.ts';
 import type { Point } from './domain/excavator.ts';
 import { createShapes } from '../../runtime/geometry.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
 import { DAMAGE, DAMAGE_PATTERNS, DEFAULT_ROUND, roadDamage, siteX, haulDirection, rollerDirection } from './domain/round.ts';
-import { createRepairSurface } from './road-surface.ts';
+import { createRepairSurface, roadHalfLength, roadHalfWidth } from './road-surface.ts';
 import { createDumpTruck } from '../../runtime/dump-truck.ts';
-import { createExcavatorVisual, createRollerVisual, createCarVisual } from './vehicles.ts';
+import { createExcavatorVisual, createRollerVisual, createCarVisual, createDeliveryTruck } from './vehicles.ts';
 
 export const createScene = (host: HTMLElement, makeRenderer = () => new THREE.WebGLRenderer({ antialias: true, alpha: false })) => Effect.gen(function* () {
   const renderer = yield* acquireRenderer(makeRenderer);
@@ -50,9 +49,9 @@ export const createScene = (host: HTMLElement, makeRenderer = () => new THREE.We
     const surface = createRepairSurface(shapes, DAMAGE[pattern]); site.add(surface.root);
     return [pattern, surface];
   })) as Record<typeof DAMAGE_PATTERNS[number], ReturnType<typeof createRepairSurface>>;
-  for (const z of [-3.15, 3.15]) box(site, [35, 0.24, 0.35], [0, -0.05, z], '#e2ddc9');
+  for (const z of [-3.15, 3.15]) box(site, [2 * roadHalfLength, 0.24, 0.35], [0, -0.05, z], '#e2ddc9');
   const repairedMarkings: THREE.Mesh[] = [];
-  for (let x = -16; x < 17; x += 3) {
+  for (let x = 1.5 - roadHalfLength; x < roadHalfLength; x += 3) {
     const marking = box(site, [1.25, 0.015, 0.1], [x, -0.045, 0], '#e6dfba');
     if (x > 0.2 && x < 4.3) repairedMarkings.push(marking);
   }
@@ -92,8 +91,26 @@ export const createScene = (host: HTMLElement, makeRenderer = () => new THREE.We
   hauler.root.add(...excavator.loaded);
   const roller = createRollerVisual(shapes);
   site.add(roller.root);
-  const car = createCarVisual(shapes);
-  site.add(car.root);
+  const car = createCarVisual(shapes), cargoTruck = createDeliveryTruck(shapes);
+  const traffic = new THREE.Group();
+  car.root.position.z = roadHalfWidth / 2;
+  cargoTruck.root.position.z = -roadHalfWidth / 2;
+  traffic.add(car.root, cargoTruck.root);
+  scene.add(traffic);
+  // A metre along the road projects shorter than a metre across the screen.
+  // Include each vehicle's width so its far bumper clears the edge in either layout.
+  const skew = Math.abs(camera.position.x / camera.position.z);
+  const roadToScreen = camera.position.z / Math.hypot(camera.position.x, camera.position.z);
+  function crossing(root: THREE.Group) {
+    const box = new THREE.Box3().setFromObject(root);
+    return (progress: number) => {
+      const edge = camera.right / roadToScreen;
+      const left = -edge - box.max.x + box.min.z * skew;
+      const right = edge - box.min.x + box.max.z * skew;
+      return THREE.MathUtils.lerp(left, right, progress);
+    };
+  }
+  const carX = crossing(car.root), cargoX = crossing(cargoTruck.root);
   const barriers = BARRIER_X.map(x => {
     const root = createRoadBarrier(shapes);
     root.position.x = x;
@@ -209,6 +226,8 @@ export const createScene = (host: HTMLElement, makeRenderer = () => new THREE.We
     },
     render(state: RoadState, tuning: Tuning, time: number) {
       currentRound = state.round; site.scale.x = siteX(state.round, 1);
+      // Turn both lanes around with the layout so each driver's right stays on the right.
+      traffic.rotation.y = state.round.layout * Math.PI;
       for (const pattern of DAMAGE_PATTERNS) surfaces[pattern].root.visible = pattern === state.round.pattern;
       const { pit, fill, asphalt, repairedRoad, fillStones } = surfaces[state.round.pattern];
       const current = pose(state.truck, tuning);
@@ -268,13 +287,15 @@ export const createScene = (host: HTMLElement, makeRenderer = () => new THREE.We
       roller.root.scale.setScalar(1);
       roller.root.position.y = roller.root.position.z = 0;
       roller.render(road.rollerX - (state.roller.action === 'complete' ? 10 * road.departure : 0));
-      const trafficTime = state.phase === 'complete' ? 4.8 : state.phase === 'traffic' ? state.elapsed : 0;
+      const trafficTime = state.phase === 'complete' ? trafficEnd : state.phase === 'traffic' ? state.elapsed : 0;
       barriers.forEach((barrier, index) => {
         barrier.position.z = road.barrierZ[index];
         barrier.visible = state.phase !== 'complete' && trafficTime < 0.85;
       });
       car.root.visible = trafficTime >= 0.85 && trafficTime < 3.9;
-      car.render(passingCarX(trafficTime - 0.85, -10, 10));
+      if (car.root.visible) car.render(carX(smooth((trafficTime - 0.85) / (3.9 - 0.85))));
+      cargoTruck.root.visible = trafficTime >= marchPhrase && trafficTime < trafficEnd;
+      if (cargoTruck.root.visible) cargoTruck.render(cargoX((trafficEnd - trafficTime) / marchPhrase));
       renderer.render(scene, camera);
     },
   };

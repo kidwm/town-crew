@@ -1,5 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { readScore } from '../../../runtime/midi-score.ts';
+import { canFinishRoad, marchPhrase, trafficEnd } from './road.ts';
 import { BOOM, STICK, PIVOT, HOME, UNLOAD, ROAD_CHUNKS, advanceExcavator, createExcavator, elbow, reachable, grabBucket, moveBucket, releaseBucket } from './excavator.ts';
 import { advanceRoad, createRoad, grabHauler, moveHauler, releaseHauler, grabRoller, moveRoller, releaseRoller, resumeRoad, roadPose, ROLLER_LEFT, ROLLER_RIGHT, HAUL_START, HAUL_EXIT } from './road.ts';
 import type { RoadState } from './road.ts';
@@ -13,6 +16,22 @@ function until(state: RoadState, predicate: (s: RoadState) => boolean): RoadStat
   }
   assert.fail(`Mission stalled: ${JSON.stringify(state)}`);
 }
+
+test('the road reopens for replay at 4.8s and the delivery ends with the second Alla turca phrase', () => {
+  const music = readScore(readFileSync(new URL('../../../../public/music/alla-turca.mid', import.meta.url)));
+  assert.ok(Math.abs(marchPhrase - music[0].duration) < 1e-6);
+  assert.ok(Math.abs(trafficEnd - music[0].duration - music[1].duration) < 1e-6);
+  const start = createRoad('traffic');
+  assert.equal(canFinishRoad(advanceRoad(start, 4.799)), false);
+  const checkpoint = advanceRoad(start, 4.8);
+  assert.equal(checkpoint.phase, 'traffic');
+  assert.ok(canFinishRoad(checkpoint));
+  const restored = restoreRoadSnapshot({ key: 'play', state: checkpoint, tuning: defaultTuning, targetStage: 'traffic' }, 'play')!.state;
+  assert.equal(restored.elapsed, checkpoint.elapsed);
+  assert.equal(advanceRoad(restored, trafficEnd - 4.801).phase, 'traffic');
+  assert.equal(advanceRoad(restored, trafficEnd - 4.8).phase, 'complete');
+  assert.deepEqual(advanceRoad(createRoad('complete'), 1), createRoad('complete'));
+});
 const distance = (a: typeof HOME, b: typeof HOME) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 test('IK preserves both arm lengths throughout the work area and unreachable targets', () => {

@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import type { Shapes } from '../../runtime/geometry.ts';
 import type { RoadDamage } from './domain/round.ts';
+export const roadHalfLength = 44.5;
+export const roadHalfWidth = 2.95;
 
 /** One matching opening, base and finished patch for this round's damage. */
 export function createRepairSurface(shapes: Shapes, damage: RoadDamage) {
   const root = new THREE.Group();
   const center = { x: 2.25, z: 0 };
   const outline = (offset = false) => new THREE.Shape(damage.outline.map(([x, z]) => new THREE.Vector2(x - (offset ? center.x : 0), -z)));
-  const road = new THREE.Shape([[-17.5, -2.95], [17.5, -2.95], [17.5, 2.95], [-17.5, 2.95]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const road = new THREE.Shape([[-roadHalfLength, -roadHalfWidth], [roadHalfLength, -roadHalfWidth], [roadHalfLength, roadHalfWidth], [-roadHalfLength, roadHalfWidth]].map(([x, y]) => new THREE.Vector2(x, y)));
   road.holes.push(new THREE.Path(outline().getPoints()));
   function mesh(shape: THREE.Shape, thickness: number, y: number, color: string, centered = true) {
     const geometry = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });

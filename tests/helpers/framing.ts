@@ -29,6 +29,11 @@ export function framingHarness(t: TestContext) {
     make: () => fake as unknown as THREE.WebGLRenderer,
     resize(width: number, height: number) { host.clientWidth = width; host.clientHeight = height; resize(); },
     camera: () => camera,
+    worldBounds(name: string) {
+      const root = scene.getObjectByName(name);
+      assert.ok(root, `missing model: ${name}`);
+      return new THREE.Box3().setFromObject(root);
+    },
     bounds(name: string) {
       const root = scene.getObjectByName(name);
       assert.ok(root, `missing model: ${name}`);

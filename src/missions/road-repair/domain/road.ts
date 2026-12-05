@@ -16,6 +16,12 @@ export const BARRIER_X = [-6.7, 7.9] as const;
 export const BARRIER_CLEAR_Z = 3.9;
 export const GATE_DURATION = 0.55;
 export const DEPARTURE_DURATION = 1.1;
+// Each of the first two phrases in the shipped Alla turca score spans eight quarter notes.
+export const marchPhrase = 8 * 0.555556;
+export const trafficEnd = 2 * marchPhrase;
+export function canFinishRoad(state: RoadState) {
+  return state.phase === 'complete' || (state.phase === 'traffic' && state.elapsed + 1e-9 >= 4.8);
+}
 export const accessModes = ['opening-entry', 'entering', 'closing-entry', 'working', 'opening-exit', 'leaving'] as const;
 export type SiteAccess = (typeof accessModes)[number];
 export interface RollerState {
@@ -112,7 +118,7 @@ function tick(state: RoadState, delta: number, tuning: Tuning): RoadState {
   }
   if (state.phase === 'traffic') {
     const elapsed = state.elapsed + delta;
-    return elapsed >= 4.8 ? { ...state, phase: 'complete', elapsed: 0 } : { ...state, elapsed };
+    return elapsed + 1e-9 >= trafficEnd ? { ...state, phase: 'complete', elapsed: 0 } : { ...state, elapsed };
   }
   return state;
 }

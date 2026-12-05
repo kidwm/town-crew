@@ -19,7 +19,7 @@ import { defaultTuning, input as truckInput, pose } from './domain/dump-truck.ts
 import type { Tuning } from './domain/dump-truck.ts';
 import { HOME, CARRY_HEIGHT, grabBucket, hasBucketLoad, moveBucket, overTruck, releaseBucket, tapBucketTarget } from './domain/excavator.ts';
 import type { Point } from './domain/excavator.ts';
-import { advanceRoad, createRoad, stages, grabHauler, moveHauler, releaseHauler, grabRoller, moveRoller, releaseRoller, roadPose } from './domain/road.ts';
+import { advanceRoad, canFinishRoad, createRoad, stages, grabHauler, moveHauler, releaseHauler, grabRoller, moveRoller, releaseRoller, roadPose } from './domain/road.ts';
 import type { EntryStage, RoadState, MissionPhase } from './domain/road.ts';
 import { chooseRound, validRound, DEFAULT_ROUND, roadDamage } from './domain/round.ts';
 import type { RoadRound } from './domain/round.ts';
@@ -109,8 +109,13 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
       if (next.truck.phase === 'dumping' && state.truck.phase !== 'dumping') audio.play('dump');
       if (next.roller.passes > state.roller.passes) audio.play('compact');
       if (next.phase === 'traffic' && next.elapsed >= 2.05 && state.elapsed < 2.05) audio.play('horn');
-      if (next.phase === 'complete' && state.phase !== 'complete') { audio.play('complete'); if (!dev) persistence.markCompleted(); }
+      if (next.phase === 'complete' && state.phase !== 'complete') audio.play('complete');
+      const justOpened = canFinishRoad(next) && !canFinishRoad(state);
       state = next;
+      if (justOpened) {
+        if (!dev) persistence.markCompleted();
+        save();
+      }
     }
     const unlock = () => { unlockAudio(); music.retry(); narration.unlock(); };
     const pointer = bindPrimaryDrag<{ phase: MissionPhase; startX: number; startY: number; lastX: number; lastY: number; height: number; offset: Point; moved: boolean; destination: boolean; chunk: number | undefined }>(canvas, {
@@ -233,10 +238,11 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
     app.querySelector('.loading')?.remove();
     let displayedPhase: MissionPhase | undefined;
     function animate(now: number) {
-      music.frame();
-      const delta = document.hidden ? 0 : Math.min((now - previousTime) / 1000, 0.1);
+      const elapsed = document.hidden ? 0 : Math.max(0, (now - previousTime) / 1000);
+      const delta = Math.min(elapsed, 0.1);
       previousTime = now; visualTime += delta;
-      setState(advanceRoad(state, delta, tuning));
+      setState(advanceRoad(state, state.phase === 'traffic' ? elapsed : delta, tuning));
+      music.frame(state.phase === 'traffic' ? state.elapsed : undefined);
       if (pointer.context() && pointer.context()!.phase !== state.phase) cancelPointer();
       scene.render(state, tuning, visualTime);
       const excavating = state.phase === 'excavator' && state.access === 'working';
@@ -273,7 +279,7 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
       fillBar.style.transform = `scaleX(${progressValue})`;
       progress.setAttribute('aria-valuenow', String(Math.round(progressValue * 100)));
       success.hidden = state.phase !== 'complete';
-      app.querySelector<HTMLElement>('.finish-actions')!.hidden = state.phase !== 'complete';
+      app.querySelector<HTMLElement>('.finish-actions')!.hidden = !canFinishRoad(state);
       canvas.style.cursor = ['dragging', 'carrying-drag'].includes(action()) ? 'grabbing' : ready() ? 'grab' : 'default';
       if (stageSelect) {
         targetStage = state.phase === 'roller' && state.roller.passes > 0 ? 'roller-return' : state.phase;

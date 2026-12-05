@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { Shapes } from '../../runtime/geometry.ts';
 import { createExcavatorModel } from '../../runtime/excavator-model.ts';
+import { createConstructionChassis } from '../../runtime/construction-models.ts';
+import { createPalletCargo } from '../../runtime/pallet-cargo.ts';
 import { hasBucketLoad, nearestChunk, ROAD_CHUNKS, smooth } from './domain/excavator.ts';
 import { DAMAGE } from './domain/round.ts';
 import type { RoadDamage } from './domain/round.ts';
@@ -108,4 +110,24 @@ export function createCarVisual(shapes: Shapes) {
   for (const z of [-0.51, 0.51]) box(root, [0.04, 0.22, 0.29], [1.47, 0.88, z], '#fff0b2');
   const wheels = [-0.95, 0.95].flatMap(x => [-0.84, 0.84].map(z => shapes.wheel(root, x, z, 0.36)));
   return { root, render(x: number) { root.position.x = x; for (const wheel of wheels) wheel.rotation.z = -(x + 10) / 0.36; } };
+}
+
+export function createDeliveryTruck(shapes: Shapes) {
+  const truck = createConstructionChassis(shapes, '#559b91');
+  const { root } = truck;
+  const scale = 0.8;
+  root.name = 'road-delivery-truck';
+  root.scale.setScalar(scale);
+  shapes.box(root, [2.92, 0.17, 1.87], [0.32, 1.03, 0], '#d4a67a');
+  for (const z of [-0.95, 0.95]) shapes.box(root, [2.92, 0.2, 0.09], [0.32, 1.2, z], '#76aaa0');
+  shapes.box(root, [0.13, 0.18, 2.45], [1.83, 0.78, 0], '#516e71');
+  for (const [id, x] of [[0, -0.39], [1, 1.03]]) {
+    const pallet = createPalletCargo(shapes, id);
+    pallet.root.position.set(x, 1.115, 0);
+    root.add(pallet.root);
+  }
+  return { root, render(x: number) {
+    root.position.x = x;
+    truck.roll(x / scale);
+  } };
 }

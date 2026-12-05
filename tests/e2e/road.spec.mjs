@@ -163,6 +163,8 @@ test('complete road repair, cancellation, partial passes and restart', async ({ 
   await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', 'alla-turca');
   await page.waitForTimeout(1600);
   await page.screenshot({ path: testInfo.outputPath('traffic.png') });
+  await expect(page.locator('.finish-actions')).toBeVisible();
+  await expect(page.locator('#app')).toHaveAttribute('data-phase', 'traffic');
   await wait('complete');
   assert.equal(await page.locator('.progress').getAttribute('aria-valuenow'), '100');
   assert.equal(await page.locator('[data-step][data-state="done"]').count(), 4);

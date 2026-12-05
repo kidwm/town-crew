@@ -270,6 +270,17 @@ input[type='range'] { width: 100%; display: block; margin: 14px 0 0; accent-colo
   .finish-actions { bottom: 84px; padding: 10px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .mission-card { transition: none; } }
+@media (orientation: landscape) {
+  .road-world .finish-actions { bottom: clamp(10px, 3vh, 32px); }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .road-world .finish-actions { bottom: 10px; padding: 5px; gap: 6px; }
+  .road-world .finish-actions button { min-height: 44px; min-width: 96px; padding: 7px 12px; font-size: 14px; }
+}
+@media (max-height: 550px) and (max-width: 650px) and (orientation: landscape) {
+  #app:is([data-phase="traffic"], [data-phase="complete"]) .road-world .mission-badge { bottom: 12px; }
+  #app:is([data-phase="traffic"], [data-phase="complete"]) .road-world .road-progress { display: none; }
+}
 
 
 .fire-world .progress { width: 152px; }

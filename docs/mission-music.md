@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 選關標題 | [莫札特《小夜曲》](../public/music/eine-kleine-nachtmusik.mid) · 33 秒 | 用 K. 525 第一樂章的弦樂齊奏召集小隊，取第一小提琴與低音。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=900) |
 | 修馬路 | [海頓《時鐘交響曲》第二樂章](../public/music/clock-andante.mid) · 23 秒 | 用規律的低音對應壓路機與施工節奏，依總譜的行板開頭改寫雙聲部。[總譜，第 19 頁](https://s9.imslp.org/files/imglnks/usimg/d/d3/IMSLP28926-PMLP07581-haydn-sym-101-ccarh.pdf#page=19) |
-| 修馬路完工通車 | [莫札特《土耳其進行曲》](../public/music/alla-turca.mid) · 18 秒 | 壓路機收工、道路開放時以 K. 331 終樂章的 A 大調疊句開場，中段穿插小調動機再回到大調。取自 Rune Zedeler 與 Chris Sawer 維護的公版 MIDI，旋律簡化為單音。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108) |
+| 修馬路完工通車 | [莫札特《土耳其進行曲》](../public/music/alla-turca.mid) · 18 秒 | 壓路機收工、道路開放時以 K. 331 終樂章的 A 大調疊句開場，第二句伴隨載貨小卡車從對向車道駛過修好的路，約 8.89 秒車尾出框。第 4.8 秒可重玩或回選關。中段穿插小調動機再回到大調。取自 Rune Zedeler 與 Chris Sawer 維護的公版 MIDI，旋律簡化為單音。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108) |
 | 蓋房子施工與家人抵達 | [舒曼《夢幻曲》](../public/music/traumerei.mid) · 86 秒 | 《兒時情景》Op. 15 第 7 首。以柔和的鋼琴音色保留弱起和舒展的旋律，陪伴吊裝、組屋，直到家人的車停妥。取自 Ying-Chun Liu 的公版排譜。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=504) |
 | 家人下車、搬進新家 | [帕海貝爾《D 大調卡農》](../public/music/canon-in-d.mid) · 40 秒 | 家人開始下車時鋼琴奏出主題，弦樂晚兩小節模仿旋律，伴著家人走到門前並延續至完成畫面。[Seiffert 校訂譜，第 3 頁](https://s9.imslp.org/files/imglnks/usimg/e/e1/IMSLP44549-PMLP04611-Pachelbel-KanonundGigueFS.pdf#page=3) |
 | 消防出勤、滅火及救援 | [羅西尼《威廉・泰爾》序曲終段](../public/music/william-tell-finale.mid) · 18 秒 | 取終段的短短長音型，速度放緩至每分鐘 106 拍，以輕弦與低音維持出勤步伐。[李斯特鋼琴改編譜，第 19 頁](https://s9.imslp.org/files/imglnks/usimg/e/ec/IMSLP01097-Gioacchino_Rossini_-_William_Tell_Overture_%28Liszt_Transcription%29.pdf#page=19) |
