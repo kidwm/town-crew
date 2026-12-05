@@ -173,7 +173,7 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 遊覽車 | 沿用：[passenger-bus.ts](../src/runtime/passenger-bus.ts) · `createBus(shapes, 'coach')` | 高客艙、大側窗、乘客前門、下方中空行李艙與可掀側艙門，四組配色。行李平放後進入真正的艙內，旅客走階梯上車。 |
 | 行李箱 | 新增：同檔 · `createSuitcase` | 箱體、輪子、伸縮拉桿、提把與行李牌；下車時隨旅客帶到月台，幼兒拖入遊覽車行李艙。自動裝載時轉為平放，保留配色與身分。入艙後以車內固定座標同步車身位置與轉角，連提把都保留在艙內，離站不再偏離車體。 |
 | 六位乘客 | 沿用／既有變體：[resident.ts](../src/runtime/resident.ts) · `createResident` | 原蓋房子居民原樣抽出；原身體、頭、活動手臂與雙腿不變。兩位學童縮為 0.72 倍、加背包；居民／旅客採 0.86 倍，旅客加帽子；三種服裝組合。 |
-| 站務員 | 沿用：[emergency-models.ts](../src/runtime/emergency-models.ts) · `createPerson(shapes, true)` | 保留原制服人物，校車上客時走到入口引導再回原位，結尾揮手。 |
+| 站務員 | 沿用：[emergency-models.ts](../src/runtime/emergency-models.ts) · `createPerson(shapes, true)` | 保留原制服人物，校車上客時走到入口引導再回原位；末班車離站時在月台邊揮白手套，使用原雙腿交替踏步走回候車亭入口。 |
 | 站房、樹木、長椅 | 沿用：[town-scenery.ts](../src/runtime/town-scenery.ts) | 站房以原背景房屋的 1.25 倍寬、0.62 倍高、0.85 倍深變體；原長椅採 0.45 倍，候車亭移至右端，不遮擋候車乘客。 |
 | 月台、候車亭、站牌與等候車位 | 關卡既有配件重排：[passenger-transfer/scene.ts](../src/missions/passenger-transfer/scene.ts) | 一條連續低矮月台與三組候車點，右端開放亭、原圖像站牌。前側為獨立計程車停靠彎及大型車停靠彎，中間低矮植栽；後側是校車、遊覽車路邊等候格。道路寬 5 公尺、左進右出，以箭頭代替中央分隔線。鋪面、路徑、停靠位與人行區共用 `domain/terminal.ts` 座標。 |
 | 四車圖示、選關插圖 | 新增 SVG：[transfer-art.ts](../src/app/transfer-art.ts) | 沿用手寫 SVG、柔和色彩與既有進度列；圖示對應平頭公車、頂燈計程車、長車頭校車及高客艙遊覽車。 |

@@ -83,6 +83,12 @@ for (const layout of [0, 1]) {
     else await go('coach-exit');
     await go('coach-departure', 'auto');
     await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', 'twinkle-variations');
+    await wait('celebrate', 'auto');
+    await expect(page.locator('.finish-actions')).toBeHidden();
+    await expect(page.locator('.finish-actions')).toBeVisible({ timeout: 15_000 });
+    await expect(app).toHaveAttribute('data-phase', 'celebrate');
+    await expect(page.locator('.transfer-finish')).toBeHidden();
+    await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
     await wait('complete'); await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100'); await expect(page.locator('.transfer-finish')).toBeVisible();
     await page.screenshot({ path: info.outputPath('complete.png') }); await page.reload(); await wait('complete');
     await page.locator('.finish-home').click(); await expect(page.locator('.passenger-transfer .completed-mark')).toBeVisible(); await expect(page.locator('canvas')).toHaveCount(0);

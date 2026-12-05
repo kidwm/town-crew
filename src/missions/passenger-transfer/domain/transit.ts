@@ -1,6 +1,7 @@
 import { choosePassengerPalette, validPassengerPalette } from '../../../runtime/passenger-palettes.ts';
 import { arrivalRoute, exitRoute, pathLength, suitcaseHome, cargoTarget, clamp, ENTRANCE, FINAL_ENTRANCE_SECONDS, companion, finalVehicle, transferPair } from './terminal.ts';
 import type { Round, Vehicle, Transfer, Position } from './terminal.ts';
+import { FAREWELL } from './farewell.ts';
 export type { Round, Vehicle, Transfer, Position } from './terminal.ts';
 // Keep the original final-visit stage IDs so existing saves and development links still work.
 export const stages = ['intro', 'bus-arrival', 'bus-door', 'unloading', 'bus-exit', 'bus-departure', 'transfer-entrance', 'choose', 'transfer-arrival', 'transfer-door', 'boarding', 'transfer-exit', 'transfer-departure', 'coach-entrance', 'coach-arrival', 'coach-door', 'luggage', 'loading', 'coach-boarding', 'coach-exit', 'coach-departure', 'celebrate', 'complete'] as const;
@@ -10,7 +11,13 @@ export interface TransitState {
   selected: Transfer | null; order: Transfer[]; travel: number; aim: number;
   doors: Record<Vehicle, number>; luggage: Position; elapsed: number;
 }
-export const durations: Partial<Record<Stage, number>> = { intro: 0.8, unloading: 6.2, 'bus-departure': 2, 'transfer-entrance': ENTRANCE.duration, boarding: 4.2, 'transfer-departure': 2, 'coach-entrance': FINAL_ENTRANCE_SECONDS, loading: 1.1, 'coach-boarding': 4.2, 'coach-departure': 2, celebrate: 2.5 };
+export const durations: Partial<Record<Stage, number>> = { intro: 0.8, unloading: 6.2, 'bus-departure': 2, 'transfer-entrance': ENTRANCE.duration, boarding: 4.2, 'transfer-departure': 2, 'coach-entrance': FINAL_ENTRANCE_SECONDS, loading: 1.1, 'coach-boarding': 4.2, 'coach-departure': FAREWELL.departure, celebrate: FAREWELL.end - FAREWELL.departure };
+export function farewellTime(s: TransitState): number | undefined {
+  if (s.phase === 'coach-departure') return s.elapsed;
+  if (s.phase === 'celebrate') return FAREWELL.departure + s.elapsed;
+  if (s.phase === 'complete') return FAREWELL.end;
+}
+export const canFinish = (s: TransitState) => (farewellTime(s) ?? 0) >= FAREWELL.actions;
 const isTransfer = (v: unknown): v is Transfer => v === 'taxi' || v === 'school' || v === 'coach';
 const unit = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1;
 export function validRound(v: unknown): v is Round {
@@ -103,10 +110,11 @@ export function advance(s: TransitState, dt: number): TransitState {
   if (s.phase === 'coach-entrance') return enter(s, 'coach-arrival');
   if (s.phase === 'loading') return enter({ ...s, luggage: cargoTarget(s.round) }, s.selected === 'coach' ? 'boarding' : 'coach-boarding');
   if (s.phase === 'coach-boarding') return enter({ ...s, doors: { ...s.doors, [finalVehicle(s.round)]: 0 } }, 'coach-exit');
-  return enter(s, s.phase === 'coach-departure' ? 'celebrate' : 'complete');
+  if (s.phase === 'coach-departure') return advance(enter(s, 'celebrate'), elapsed - duration);
+  return enter(s, 'complete');
 }
 export function progress(s: TransitState) {
-  if (s.phase === 'complete') return 1;
+  if (canFinish(s)) return 1;
   if (s.phase === 'transfer-entrance') return 0.22 + 0.03 * clamp(s.elapsed / ENTRANCE.duration);
   if (s.phase === 'coach-entrance') return 0.69 + 0.01 * clamp(s.elapsed / FINAL_ENTRANCE_SECONDS);
   if (index(s.phase) >= index('celebrate')) return 0.97;

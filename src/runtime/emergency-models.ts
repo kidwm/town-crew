@@ -69,7 +69,7 @@ export function createStretcher(shapes: Shapes) {
 }
 export function createPerson(shapes: Shapes, uniform = false) {
   const root = new THREE.Group(), { box, cylinder } = shapes;
-  for (const x of [-0.11, 0.11]) box(root, [0.17, 0.39, 0.2], [x, 0.23, 0], '#627d7b');
+  const legs = [-0.11, 0.11].map(x => box(root, [0.17, 0.39, 0.2], [x, 0.23, 0], '#627d7b'));
   cylinder(root, 0.23, 0.55, [0, 0.72, 0], uniform ? '#d3a968' : '#8fb4ae', 10);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), shapes.material('#e7bd92')); head.position.y = 1.15; root.add(head);
   const hat = cylinder(root, 0.24, 0.12, [0, 1.35, 0], uniform ? '#efd27d' : '#806f59', 12);
@@ -78,7 +78,7 @@ export function createPerson(shapes: Shapes, uniform = false) {
   const arm = new THREE.Group(); arm.position.set(0.25, 0.92, 0); root.add(arm);
   box(arm, [0.14, 0.38, 0.15], [0, -0.14, 0], uniform ? '#d3a968' : '#8fb4ae');
   box(root, [0.14, 0.38, 0.15], [-0.27, 0.73, 0], uniform ? '#d3a968' : '#8fb4ae');
-  return { root, arm };
+  return { root, arm, legs };
 }
 
 /** The existing traffic officer, with the original uniform colours. */

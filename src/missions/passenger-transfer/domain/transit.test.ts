@@ -1,7 +1,10 @@
 import { test } from 'node:test';
+import { Result } from 'effect';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { createTransit, chooseRound, resumeTransit, grab, drive, release, advance, moveLuggage, stages, available, currentVehicle, progress, coachHasLeft, luggageAboard } from './transit.ts';
+import { FAREWELL, farewellPose } from './farewell.ts';
+import { decodeTransitSnapshot } from '../persistence.ts';
+import { canFinish, farewellTime, createTransit, chooseRound, resumeTransit, grab, drive, release, advance, moveLuggage, stages, available, currentVehicle, progress, coachHasLeft, luggageAboard } from './transit.ts';
 import type { TransitState } from './transit.ts';
 import { arrivalRoute, exitRoute, entranceRoute, entrancePose, finalEntrancePose, pathPose, passengerRoute, walkPose, holding, cargoTarget, dock, berth, doorLocal, ROAD, STATION, ENTRANCE, FINAL_ENTRANCE_SECONDS, MAIN_PLATFORM, HOLDING_BAYS, BAY_DIVIDER, platformOutline, loadingOutline, holdingOutline, finalVehicle, stowedLuggage } from './terminal.ts';
 import type { Vehicle, Transfer, Round, Point } from './terminal.ts';
@@ -271,4 +274,25 @@ test('the compact fixed view keeps whole approaches visible and makes the taxi l
     }
   }
   Object.values(models).forEach(m => m.root.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose(); })); shapes.disposeMaterials();
+});
+
+test('last departure unlocks at 4.5 seconds and resumes the walk through the second phrase', () => {
+  for (const companion of ['school', 'coach'] as const) {
+    const start = createTransit('coach-departure', { layout: 1, palette: 0, cast: 0, companion });
+    for (const seconds of [1.9, 2, 4.499, 4.5, 6.7, FAREWELL.end - 0.01, FAREWELL.end]) {
+      const state = advance(start, seconds);
+      assert.equal(state.phase, seconds < 2 ? 'coach-departure' : seconds < FAREWELL.end ? 'celebrate' : 'complete');
+      assert.equal(canFinish(state), seconds >= 4.5);
+      assert.equal(progress(state) === 1, canFinish(state));
+      assert.equal(farewellTime(state), seconds);
+      assert.deepEqual(Result.getOrThrow(decodeTransitSnapshot(JSON.parse(JSON.stringify(state)), 'farewell')), state);
+    }
+    const held = advance(advance(start, 1.95), 0.1);
+    assert.ok(Math.abs(farewellTime(held)! - 2.05) < 1e-9);
+    const curb = farewellPose(start.round, 2), endWave = farewellPose(start.round, 4.5);
+    assert.equal(curb.x, endWave.x); assert.equal(curb.z, endWave.z);
+    const walk = farewellPose(start.round, 7), rest = farewellPose(start.round, FAREWELL.end);
+    assert.ok(curb.x < walk.x && walk.x < rest.x && curb.z < walk.z && walk.z < rest.z);
+    assert.ok(rest.z > 5.5 && Math.abs(rest.x - dock(start.round).x - 4.4) < 0.5);
+  }
 });

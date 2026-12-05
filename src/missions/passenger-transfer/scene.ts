@@ -7,7 +7,8 @@ import { createPerson } from '../../runtime/emergency-models.ts';
 import { createTownBench, createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
 import { createBus, createTaxi, createSuitcase, PALETTES } from './vehicles.ts';
 import { createTransferCamera, resizeTransferCamera } from './view.ts';
-import { stages, available, currentVehicle, isDoor, driveRoute, isFinalVisit, coachHasLeft, luggageAboard } from './domain/transit.ts';
+import { stages, available, currentVehicle, isDoor, driveRoute, isFinalVisit, coachHasLeft, luggageAboard, farewellTime } from './domain/transit.ts';
+import { farewellPose, stewardHome } from './domain/farewell.ts';
 import type { TransitState, Stage, Vehicle, Transfer } from './domain/transit.ts';
 import { dock, berth as vehicleBerth, waiting, suitcaseHome, cargoTarget, arrivalRoute, exitRoute, entrancePose, finalEntrancePose, pathPose, pathLength, passengerRoute, walkPose, seat, smooth, lerp, clamp, LENGTH, WIDTH, ROAD, STATION, TAXI_BAY, HOLDING_BAYS, BAY_DIVIDER, MAIN_PLATFORM, platformOutline, loadingOutline, holdingOutline, transferPair, finalVehicle, stowedLuggage } from './domain/terminal.ts';
 import type { Point, Position } from './domain/terminal.ts';
@@ -91,7 +92,11 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
     if (i >= 4) cylinder(person.root, 0.22, 0.07, [0, 1.16, 0], '#d1b489', 12);
     return person;
   });
-  const steward = createPerson(shapes, true); steward.root.scale.setScalar(0.86); scene.add(steward.root);
+  const steward = createPerson(shapes, true);
+  steward.root.name = 'transfer-steward';
+  box(steward.arm, [0.15, 0.08, 0.16], [0, -0.32, 0], '#526e6c');
+  box(steward.arm, [0.16, 0.19, 0.16], [0, -0.44, 0], '#fcf6dc');
+  scene.add(steward.root);
   const suitcase = createSuitcase(shapes); scene.add(suitcase.root);
   const confetti = Array.from({ length: 36 }, (_, n) => box(scene, [0.12, 0.14, 0.045], [0, 0, 0], ['#e6bd6c', '#9dbba3', '#d89983', '#b1a4c5'][n % 4]));
   const routeMaterial = new THREE.MeshBasicMaterial({ color: '#fff1c4' }), routeGeometry = new THREE.CircleGeometry(0.11, 8);
@@ -238,11 +243,20 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
         const shirt = ['#d5a37d', '#93b2a3', '#e3bc6a', '#b2a0c2', '#93b0bd', '#bf968a'][(id + s.round.cast) % 6];
         const torso = person.root.children.find(o => o instanceof THREE.Mesh && o.geometry.type === 'CylinderGeometry'); if (torso instanceof THREE.Mesh) torso.material = material(shirt);
       });
-      const guideHome = { x: d.x + 5.4, y: 0.16, z: 4.7 };
+      const guideHome = stewardHome(s.round);
       const guidePath = [guideHome, { x: d.x + 5.3, y: 0.16, z: 3.2 }, { x: d.x + 2.15, y: 0.16, z: 2.3 }];
-      const guiding = (s.phase === 'boarding' || s.phase === 'coach-boarding') && current === 'school', guide = guiding ? walkPose(guidePath, s.elapsed < 2.5 ? smooth(s.elapsed / 2.5) : 1 - smooth((s.elapsed - 2.5) / 1.7)) : { ...guideHome, yaw: -Math.PI / 2 };
-      steward.root.position.set(guide.x, guide.y, guide.z); steward.root.rotation.y = guide.yaw;
-      steward.arm.rotation.z = atLeast(s, 'celebrate') ? -2.1 + Math.sin(time * 4) * 0.3 : guiding ? -1.5 : -0.2;
+      const guiding = (s.phase === 'boarding' || s.phase === 'coach-boarding') && current === 'school';
+      const seconds = farewellTime(s), farewell = seconds === undefined ? undefined : farewellPose(s.round, seconds);
+      const guide = farewell ?? (guiding ? walkPose(guidePath, s.elapsed < 2.5 ? smooth(s.elapsed / 2.5) : 1 - smooth((s.elapsed - 2.5) / 1.7)) : guideHome);
+      const stride = farewell?.stride ?? 0;
+      steward.root.position.set(guide.x, guideHome.y + Math.abs(stride) * 0.035, guide.z); steward.root.rotation.y = guide.yaw;
+      steward.arm.rotation.z = farewell?.arm ?? (guiding ? -1.5 : -0.2);
+      steward.arm.rotation.x = stride * 0.32;
+      steward.legs.forEach((leg, i) => {
+        const swing = (i ? stride : -stride) * 0.52;
+        leg.rotation.x = swing;
+        leg.position.z = -0.19 * Math.sin(swing);
+      });
       const b = bagPose(s); suitcase.root.position.set(b.x, b.y, b.z); suitcase.root.rotation.set(b.tilt, b.yaw, 0, 'YXZ'); suitcase.color(palette.case);
       suitcase.root.visible = atLeast(s, 'unloading') && !coachHasLeft(s) && !atLeast(s, 'celebrate');
       if (s.phase === 'unloading') {
@@ -253,7 +267,7 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
       const eligible = available(s), chosen = s.phase === 'choose' && eligible.length === 2 && !preferred ? undefined : preferred && eligible.includes(preferred) ? preferred : eligible[0], path = chosen && !isDoor(s) && s.phase !== 'luggage' ? s.phase === 'choose' ? arrivalRoute(s.round, chosen) : driveRoute(s, chosen) : undefined;
       const length = path ? pathLength(path) : 0;
       markers.forEach((m, n) => { m.visible = !!path && n * 0.5 < length; if (path && m.visible) { const p = pathPose(path, n * 0.5 / length); m.position.set(p.x, 0.065, p.z); } });
-      confetti.forEach((p, n) => { p.visible = atLeast(s, 'celebrate'); const t = (time * 0.22 + n / 36) % 1; p.position.set(d.x + Math.sin(n * 5) * 8, 7 - t * 6, 3 + Math.cos(n * 7) * 3); p.rotation.set(time, n, time + n); p.scale.setScalar(Math.sin(t * Math.PI)); });
+      confetti.forEach((p, n) => { p.visible = s.phase === 'complete'; const t = (time * 0.22 + n / 36) % 1; p.position.set(d.x + Math.sin(n * 5) * 8, 7 - t * 6, 3 + Math.cos(n * 7) * 3); p.rotation.set(time, n, time + n); p.scale.setScalar(Math.sin(t * Math.PI)); });
       renderer.render(scene, camera);
     },
   };

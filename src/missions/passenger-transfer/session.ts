@@ -11,7 +11,7 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { acquireMusicControls } from '../../runtime/mission-music.ts';
-import { createTransit, chooseRound, validRound, stages, available, currentVehicle, isDoor, isDriving, grab, drive, moveLuggage, release, advance, progress } from './domain/transit.ts';
+import { createTransit, chooseRound, validRound, stages, available, currentVehicle, isDoor, isDriving, grab, drive, moveLuggage, release, advance, progress, canFinish } from './domain/transit.ts';
 import type { Stage, TransitState, Vehicle } from './domain/transit.ts';
 import { companion, finalVehicle } from './domain/terminal.ts';
 import type { TransferScene } from './scene.ts';
@@ -46,14 +46,16 @@ export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome:
     function update(next: TransitState) {
       narration.update(next);
       if (next === state) return;
-      if (next.phase !== state.phase) {
+      const phaseChanged = next.phase !== state.phase, justFinished = canFinish(next) && !canFinish(state);
+      if (phaseChanged) {
         const tune = transferMusic(next.phase);
         if (tune !== transferMusic(state.phase)) music.restart(tune);
         if (next.phase === 'choose') preferred = undefined;
         audio.play(next.phase === 'complete' ? 'complete' : next.phase === 'loading' ? 'luggage' : next.phase.endsWith('-exit') ? 'depart' : next.phase.endsWith('-door') ? 'parked' : 'door');
-        if (next.phase === 'complete' && !dev) persistence.markCompleted();
-        state = next; save();
-      } else state = next;
+      }
+      if (justFinished && !dev) persistence.markCompleted();
+      state = next;
+      if (phaseChanged || justFinished) save();
     }
     interface Held { phase: Stage; vehicle: Vehicle; value: number; origin: { x: number; y: number }; offset: { x: number; y: number }; vector: { x: number; y: number }; bagOffset: { x: number; z: number } }
     const pointer = bindPrimaryDrag<Held>(scene.canvas, {
@@ -123,7 +125,8 @@ export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome:
         b.style.top = `${v !== 'taxi' ? p.from.y - p.height / 2 - 32 : p.from.y + 10}px`;
         b.disabled = !eligible.includes(v); b.setAttribute('aria-pressed', String(preferred === v));
       });
-      app.querySelector<HTMLElement>('.finish-actions')!.hidden = state.phase !== 'complete'; app.querySelector<HTMLElement>('.transfer-finish')!.hidden = state.phase !== 'complete';
+      app.querySelector<HTMLElement>('.finish-actions')!.hidden = !canFinish(state);
+      app.querySelector<HTMLElement>('.transfer-finish')!.hidden = state.phase !== 'complete';
       scene.canvas.style.cursor = state.action === 'dragging' ? 'grabbing' : eligible.length ? 'grab' : 'default';
       app.querySelectorAll<HTMLElement>('[data-step]').forEach(node => { const v = node.dataset.step as Vehicle, done = v === 'bus' ? stages.indexOf(state.phase) >= stages.indexOf('transfer-entrance') : state.order.includes(v) || v === finalVehicle(state.round) && ['celebrate', 'complete'].includes(state.phase); node.dataset.state = done ? 'done' : choosing && eligible.includes(v) || currentVehicle(state) === v ? 'active' : 'upcoming'; });
       const shown = state.phase === 'choose' ? vehicle ?? currentVehicle(state) : currentVehicle(state), key = `${state.phase}:${shown}:${companion(state.round)}`;

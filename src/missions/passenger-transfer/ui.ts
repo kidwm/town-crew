@@ -1,6 +1,6 @@
 import { audioButtonsMarkup } from '../../app/audio-buttons.ts';
 import { voiceButtonMarkup } from '../../runtime/voice-controls.ts';
-import { stages, currentVehicle } from './domain/transit.ts';
+import { stages, currentVehicle, canFinish } from './domain/transit.ts';
 import type { Stage, TransitState, Vehicle, Round } from './domain/transit.ts';
 import { companion, finalVehicle } from './domain/terminal.ts';
 import { transferIcons } from '../../app/transfer-art.ts';
@@ -24,7 +24,9 @@ export function instruction(s: TransitState) {
   if (s.phase.endsWith('-arrival')) return `把${name}拖到發亮的${currentVehicle(s) === 'taxi' ? '專屬載客區' : '停靠位'}`;
   if (s.phase.endsWith('-door')) return `沿箭頭拉開${name}的車門`;
   if (s.phase.endsWith('-exit')) return `拖${name}往前出發`;
+  if (s.phase === 'coach-departure') return `末班${name}出發了！`;
   if (s.phase.endsWith('-departure')) return '等車子離站，再接下一組乘客';
+  if (s.phase === 'celebrate' && canFinish(s)) return '站務員走回候車亭';
   if (s.phase === 'coach-entrance') return `${name}開進來，準備接${currentVehicle(s) === 'school' ? '學童' : '旅客'}`;
   const boarding = currentVehicle(s) === 'school' ? '學童沿月台上車，坐好再出發' : currentVehicle(s) === 'coach' ? '旅客上車，準備出遊' : '居民上車，準備回家';
   const descriptions: Partial<Record<Stage, string>> = { intro: '公車、計程車、校車、遊覽車，一起接送', unloading: '下車後，沿月台走到候車區', 'transfer-entrance': `${vehicleNames[companion(s.round)]}開進等候位，計程車進入專屬區`, choose: s.order.length ? '換另一台來接乘客吧' : '兩台都可以，拖一台先接人', boarding, luggage: '把行李拖進打開的行李艙', loading: '放好行李，再讓旅客上車', 'coach-boarding': boarding, celebrate: '站務員向大家揮手說再見', complete: '每一位乘客都搭上車了！' };
