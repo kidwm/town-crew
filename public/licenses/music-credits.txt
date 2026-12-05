@@ -7,12 +7,11 @@ GeneralUser GS 音色庫
 作者網站 https://www.schristiancollins.com/generaluser
 隨附授權全文 GeneralUser-GS.txt
 
-《快樂的農夫》
-Robert Schumann, Fröhlicher Landmann, von der Arbeit zurückkehrend, Op. 68 No. 10
-MIDI 排譜 Philippe Hézaine（Mutopia Project，依 Peters 版）。
-原始排譜 https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=659
-小小城市隊改配鋼琴聲部、力度與低音，並加入樂句標記。原排譜與遊戲改編 MIDI 均採 CC BY-SA 2.5。
-授權 https://creativecommons.org/licenses/by-sa/2.5/
+《獅王進行曲》
+Camille Saint-Saëns, Le Carnaval des animaux, I. Introduction et Marche royale du Lion
+原譜由 Durand 於 1922 年出版，見北德州大學音樂圖書館館藏第 3–4 頁。
+https://digital.library.unt.edu/ark:/67531/metadc1457800/m1/16/
+小小城市隊節選弦樂主題，改配鋼琴伴奏與半音獅吼，製作遊戲 MIDI。
 
 遊戲自製鋼琴
 泛音與衰減參數參考 Alexander Holm 的 Salamander Grand Piano 取樣量測，演奏時由程式合成波形。

@@ -13,7 +13,7 @@ export const sampleRate = 48000;
 const instruments: Record<Tune, Lead> = {
   'eine-kleine-nachtmusik': 'strings', 'clock-andante': 'wood', traumerei: 'piano', 'canon-in-d': 'piano',
   'william-tell-finale': 'strings', 'ode-to-joy': 'horn', 'marche-militaire': 'horn', 'minuet-in-g': 'wood',
-  'flight-of-the-bumblebee': 'strings', 'anvil-chorus': 'horn', barcarolle: 'strings', 'happy-farmer': 'piano',
+  'flight-of-the-bumblebee': 'strings', 'anvil-chorus': 'horn', barcarolle: 'strings', 'royal-march-of-the-lion': 'strings',
   'la-rejouissance': 'horn', 'shepherds-song': 'strings',
   'alla-turca': 'piano', 'twinkle-variations': 'piano', 'figaro-overture': 'strings',
   'minute-waltz': 'piano', 'fur-elise': 'bell', 'maidens-prayer': 'bell', 'bahn-frei': 'wood',

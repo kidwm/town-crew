@@ -36,13 +36,18 @@ test('passenger pickups open with Chopin’s piano motif and the left hand enter
   assert.ok(chords.every(n => n.program === 0 && n.velocity < lead[0].velocity));
 });
 
-test('mountain work opens with the low piano melody of The Happy Farmer over soft bass pulses', () => {
-  assert.equal(openingMusic['mountain-clearance'], 'happy-farmer');
-  const phrases = score('happy-farmer');
-  const lead = phrases[0].notes.filter(n => n.channel === 0);
-  assert.deepEqual(lead.slice(0, 8).map(n => n.pitch), [48, 53, 57, 60, 53, 58, 62, 65]);
-  assert.ok(phrases.every(p => p.notes.every(n => n.bass ? n.program === 43 : n.program === 0)));
-  assert.ok(phrases[0].notes.filter(n => n.bass || n.channel === 2).every(n => n.velocity < lead[0].velocity));
+test('mountain clearance opens with the lion march, a piano roar and the returning strings', () => {
+  const tune = openingMusic['mountain-clearance'];
+  assert.equal(tune, 'royal-march-of-the-lion');
+  const phrases = score(tune);
+  assert.equal(phrases.length, 4);
+  const pitches = (phrase: typeof phrases[number], channel: number) =>
+    phrase.notes.filter(n => n.channel === channel).map(n => n.pitch);
+  const theme = [57, 64, 64, 64, 66, 64, 62, 64];
+  assert.deepEqual(pitches(phrases[0], 0).slice(0, 8), theme);
+  assert.deepEqual(pitches(phrases[2], 1).slice(0, 15), [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 51, 50]);
+  assert.deepEqual(pitches(phrases[3], 0).slice(0, 8), theme.map(p => p + 12));
+  assert.ok(phrases.every(p => p.notes.every(n => n.program === (n.channel === 0 ? 48 : 0))));
 });
 
 test('the house canon opens with piano and answers two bars later with softer strings', () => {

@@ -22,10 +22,10 @@ test('every cue routes its MIDI parts through the intended synthesizer', () => {
     assert.ok(phrases.every(p => p.live.every(n => n.bass && n.program !== 0)));
   }
   const expected = {
-    piano: ['alla-turca', 'happy-farmer', 'minute-waltz', 'traumerei', 'twinkle-variations'],
+    piano: ['alla-turca', 'minute-waltz', 'traumerei', 'twinkle-variations'],
     strings: ['barcarolle', 'eine-kleine-nachtmusik', 'flight-of-the-bumblebee', 'william-tell-finale'],
     horn: ['la-rejouissance', 'marche-militaire', 'ode-to-joy'],
-    'piano+strings': ['canon-in-d'],
+    'piano+strings': ['canon-in-d', 'royal-march-of-the-lion'],
     'horn+strings': ['figaro-overture', 'shepherds-song'],
     'bell+horn': ['anvil-chorus'],
     wood: ['bahn-frei', 'clock-andante', 'minuet-in-g'],

@@ -25,6 +25,7 @@ for (const pattern of ['spread', 'cluster']) for (const layout of [0, 1]) {
     const direct = p => touch ? move(p) : page.mouse.move(p.x, p.y);
     const startDrive = async () => { const h = await hinted(page); await down(h.from); await direct(h.to); };
     await wait('push'); await expect(app).toHaveAttribute('data-pattern', pattern); await expect(app).toHaveAttribute('data-layout', String(layout));
+    await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', 'royal-march-of-the-lion');
     const initialPalette = await app.getAttribute('data-palette');
     expect(initialPalette).toMatch(/^[0-3]$/);
     await expect(app).toHaveAttribute('data-work-order', 'rocks-first');

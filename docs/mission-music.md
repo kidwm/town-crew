@@ -17,7 +17,7 @@
 | 警察查獲通緝身分、陪同上車 | [林姆斯基－高沙可夫《大黃蜂的飛行》](../public/music/flight-of-the-bumblebee.mid) · 54.9 秒 | 第三輛車的查驗畫面顯示「資料相符 · 通緝身分」時即刻起奏。依聲樂譜排練號 156 至 160 取材，將下行半音階、同音反覆、高低聲部應答及結尾上行跑句改編為 64 小節，固定每分鐘 140 拍。等待偵防車、開門與陪同上車期間循環，兩人都進車、側門開始關閉時恢復《G 大調小步舞曲》。[《薩爾坦沙皇的故事》聲樂譜](https://s9.imslp.org/files/imglnks/usimg/f/f0/IMSLP29126-PMLP03170-Rimsky_Saltan_vs_Act3_Tableau1_FlightOfBb.pdf) |
 | 碼頭進港、搬貨與運送 | [威爾第《鐵砧合唱》](../public/music/anvil-chorus.mid) · 37 秒 | 取《遊唱詩人》的打鐵合唱，以圓號與低音帶出工作步伐，在第二、四拍加入輕敲聲，配合吊車與堆高機搬貨。[H. Werner 鋼琴編曲掃描](https://archive.org/download/b10000616/b10000616.pdf#page=3) |
 | 碼頭任務完成 | [奧芬巴哈《船歌》](../public/music/barcarolle.mid) · 34 秒 | 取《霍夫曼的故事》船歌的唱段旋律，裝船、卸船兩條路線都在貨船或貨車送達、進入完成畫面時換曲，以搖曳的六八拍收尾。[McIntyre 鋼琴版歷史樂譜，第 3 頁](https://s9.imslp.org/files/imglnks/usimg/d/d6/IMSLP422065-PMLP06710-b10001001.pdf#page=3) |
-| 山路搶通 | [舒曼《快樂的農夫》](../public/music/happy-farmer.mid) · 48 秒 | 《少年曲集》Op. 68 第 10 首。自製鋼琴奏出左手的低音域主題，右手輕和弦與三角波低音配合推土、鏟料的步伐。依 Philippe Hézaine 的 Peters 版 MIDI 改配聲部、力度、低音與樂句標記，保留每分鐘 100 拍。[Mutopia 排譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=659) · [遊戲改編 MIDI 同採 CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) |
+| 山路搶通清障 | [聖桑《獅王進行曲》](../public/music/royal-march-of-the-lion.mid) · 34 秒 | 節選《動物狂歡節》第一曲的行進主題。弦樂領奏，鋼琴低音與反拍和弦陪著工程車清障。第九小節由鋼琴以半音上下行模仿獅吼，最後四小節由弦樂高八度帶回主題。每分鐘 114 拍，共 16 小節。[Durand 總譜，第 3–4 頁](https://digital.library.unt.edu/ark:/67531/metadc1457800/m1/16/) |
 | 山路重新開放 | [貝多芬《田園交響曲》第五樂章〈牧人之歌〉](../public/music/shepherds-song.mid) · 32 秒 | 清掃車收工、進入開放山路階段時接入第 9 小節的弦樂主題，第一個 8 秒樂句陪等候的小車通過，第二句陪山區小巴與工程隊揮手。從第 8 秒即可重玩或回選關，小巴在第 16 秒離場，留下時配樂繼續演奏。[CCARH 總譜，第 114–115 頁](https://s9.imslp.org/files/imglnks/usimg/d/d3/IMSLP28600-PMLP01595-beethoven-sym-6-ccarh.pdf#page=114) |
 | 乘客轉運站接客 | [蕭邦《小狗圓舞曲》](../public/music/minute-waltz.mid) · 39 秒 | 取 Op. 64 No. 1 開頭 36 小節，以鋼琴奏出打轉的旋律，第五小節加入三拍子低音與輕和弦，陪伴乘客上下車。固定每分鐘 168 個四分音符，收在降 D 大調主音。依 Magnus Lewis-Smith 維護的公版排譜改編。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=483) |
 | 乘客轉運站末班車離站 | [莫札特《小星星變奏曲》](../public/music/twinkle-variations.mid) · 37 秒 | 最後一班遊覽車或校車正式駛離時進入鋼琴主題，再接 K. 265 第一變奏開頭八小節，陪伴站務員揮手。[鋼琴譜，第 1、2 頁](https://ks15.imslp.org/files/imglnks/usimg/0/04/IMSLP228371-WIMA.53e2-W.A.Moz.Ah_vous_dirai-je-Maman.pdf) |
@@ -36,7 +36,7 @@
 
 ## 音源、播放與離線
 
-21 份遊戲樂譜位於 public/music，合計約 37.9 KiB。各曲依上表標示的公版樂譜或授權 MIDI 編曲，遊戲依樂譜即時產生音訊，由 Web Audio 混音。旋律與低音分別使用 MIDI channel 0、1。《卡農》、《鐵砧合唱》與《費加洛婚禮》序曲分別使用 channel 2 加入弦樂應答、金屬敲擊與圓號，〈牧人之歌〉後半段也以圓號輕聲伴奏。《小狗圓舞曲》的左手和弦也放在 channel 2，以較輕的鋼琴音量襯托旋律。音色依 MIDI program change 選擇。每首採固定速度，用 `phrase` marker 指定預排與交班邊界，曲尾休止也計入循環。正式版 PWA 預快取樂譜、樂句合成 worker 及共用 SF3 音色庫，安裝完成後首次進入任何關卡即可離線演奏。
+21 份遊戲樂譜位於 public/music，合計約 36.3 KiB。各曲依上表標示的公版樂譜或授權 MIDI 編曲，遊戲依樂譜即時產生音訊，由 Web Audio 混音。旋律與低音分別使用 MIDI channel 0、1。《卡農》、《鐵砧合唱》與《費加洛婚禮》序曲分別使用 channel 2 加入弦樂應答、金屬敲擊與圓號，〈牧人之歌〉後半段也以圓號輕聲伴奏。《小狗圓舞曲》的左手和弦也放在 channel 2，以較輕的鋼琴音量襯托旋律。《獅王進行曲》在 channel 0 使用弦樂，channel 1、2 由鋼琴演奏。音色依 MIDI program change 選擇。每首採固定速度，用 `phrase` marker 指定預排與交班邊界，曲尾休止也計入循環。正式版 PWA 預快取樂譜、樂句合成 worker 及共用 SF3 音色庫，安裝完成後首次進入任何關卡即可離線演奏。
 
 鋼琴由自製合成器按琴鍵、力度與同音連擊產生琴槌起音、弦的泛音與止音。七個音域的泛音強弱及衰減參數取自對 Alexander Holm《Salamander Grand Piano》的量測，遊戲只帶數值。《小狗圓舞曲》右手快速短音提早抬鍵、強化起音，左手和弦與《夢幻曲》使用一般延音。[參考錄音](https://github.com/Tonejs/audio/tree/master/salamander) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 
@@ -44,7 +44,7 @@
 
 弦樂與圓號由 SpessaSynth 讀取 GeneralUser GS 取樣，共用 SF3 保留 bank 0 的 Fast Strings（48）與 French Horns（60），共 613,252 bytes。[SpessaSynth 核心](https://github.com/spessasus/spessasynth_core) · [SF3 來源](https://github.com/spessasus/SpessaSynth/tree/master/soundfonts) · [音色庫原作](https://github.com/mrbumpy409/GeneralUser-GS) · [音色授權](../public/licenses/GeneralUser-GS.txt)
 
-正式版隨附[配樂署名與來源](../public/licenses/music-credits.txt)，列明音色庫作者、節選的音色及《快樂的農夫》遊戲改編的授權。
+正式版隨附[配樂署名與來源](../public/licenses/music-credits.txt)，列明音色庫作者、節選的音色、鋼琴量測來源及《獅王進行曲》的原譜。
 
 播放器在獨立 worker 按需合成與混合各聲部，以 48 kHz 單聲道交給同一個音樂增益節點。每句播放時預備下一句，已產生的樂句在當次選關頁或關卡內重用。第一個含弦樂或圓號的樂句才初始化 SpessaSynth 和讀取 SF3。核心與 Vorbis 解碼器使用 [Apache 2.0](../public/licenses/SpessaSynth-Apache-2.0.txt)，fflate 使用 [MIT](../public/licenses/fflate-MIT.txt)。
 
@@ -54,7 +54,7 @@
 
 已用內建瀏覽器從選關卡片進入兩關，確認各自開始《小狗圓舞曲》與《G 大調小步舞曲》。警察關目前依查驗結果及陪同上車進度換曲，詳見上方配樂表。轉運站末班接送車駛離時換成《小星星變奏曲》，完成畫面繼續播放，按「再玩一次」便回到《小狗圓舞曲》。
 
-## 山路新曲與木琴、鐘聲驗證
+## 山路舊版《快樂的農夫》與木琴、鐘聲驗證
 
 內建瀏覽器在停止正式版預覽伺服器後重載選關，確認修路、警察、列車、清潔、碼頭與山路六關都能從卡片啟奏。另在山路清掃階段核對《快樂的農夫》，觀察清掃車收工進入通車動畫後接〈牧人之歌〉。木琴與鐘聲沿用試聽時相對於三角波低音的音量，音色庫增加 78,932 bytes。
 
