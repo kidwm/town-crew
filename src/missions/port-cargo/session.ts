@@ -1,5 +1,5 @@
 import { acquireMusicControls } from '../../runtime/mission-music.ts';
-import { openingMusic } from '../../runtime/music-catalog.ts';
+import { openingMusic, type Tune } from '../../runtime/music-catalog.ts';
 import { acquireVoiceControls } from '../../runtime/voice-controls.ts';
 import { voicePlan } from './domain/narration.ts';
 import voiceAssets from './voice-assets.json' with { type: 'json' };
@@ -11,12 +11,16 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { createPort, chooseRound, missionStages, isCraneStage, forkCount, available, grab, drive, moveLoad, release, advance, progress, smooth } from './domain/port.ts';
+import { createPort, chooseRound, missionStages, isCraneStage, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
 import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
 export const createPortAudio = (context?: AudioContext) => createAudio({ arrival: [262, 330, 392], parked: [440, 660], pickup: [392, 494], depart: [330, 440], complete: [523, 659, 784, 1047] }, context);
-const portMusic = (phase: Stage) => phase === 'complete' ? 'barcarolle' : openingMusic['port-cargo'];
+function portMusic(state: PortState) {
+  const shipUnderway = state.phase === 'ship-transport' && state.haul > 0;
+  return shipUnderway || state.phase === 'departure' || state.phase === 'arrival' || state.phase === 'complete'
+    ? 'barcarolle' : openingMusic['port-cargo'];
+}
 
 export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () => void, fresh = false, persistence = portPersistence) {
   const params = new URLSearchParams(location.search), requested = params.get('stage'), direction = params.get('direction') === 'load' ? 'load' : 'unload';
@@ -34,7 +38,12 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
     const hint = yield* Effect.acquireRelease(Effect.sync(() => createDragHint(app.querySelector<HTMLElement>('.world')!)), value => Effect.sync(() => value.dispose()));
     let previous = performance.now(), time = 0, muted = persistence.isMuted();
     const unlockAudio = createAudioUnlocker('port-cargo', audio, events.signal, dev);
-    const music = yield* acquireMusicControls(app, audio.musicContext, portMusic(state.phase), persistence, muted, unlockAudio, events.signal);
+    let tune: Tune = portMusic(state);
+    const music = yield* acquireMusicControls(app, audio.musicContext, tune, persistence, muted, unlockAudio, events.signal);
+    function restartMusic() {
+      tune = portMusic(state);
+      music.restart(tune);
+    }
     music.preload('barcarolle');
     const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal, onStatus: music.voiceStatus });
     yield* Effect.addFinalizer(() => Effect.sync(save));
@@ -46,11 +55,13 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
       const checkpoint = next.phase !== state.phase || next.action !== state.action || next.unloaded.length !== state.unloaded.length || next.loaded.length !== state.loaded.length;
       if (next.phase !== state.phase) audio.play(next.phase === 'complete' ? 'complete' : ['transport', 'ship-transport', 'departure'].includes(next.phase) ? 'depart' : 'parked');
       else if (next.action !== state.action && ['picking', 'hoisting', 'lowering'].includes(next.action)) audio.play('pickup');
-      if (next.phase === 'complete' && state.phase !== 'complete') {
-        music.restart(portMusic(next.phase));
-        if (!dev) persistence.markCompleted();
+      if (tune !== 'barcarolle' && portMusic(next) === 'barcarolle') {
+        tune = 'barcarolle';
+        music.restart(tune);
       }
-      state = next; if (checkpoint) save();
+      const finished = canFinish(next) && !canFinish(state);
+      if (finished && !dev) persistence.markCompleted();
+      state = next; if (checkpoint || finished) save();
     }
     const pointer = bindPrimaryDrag<{ phase: Stage; cargo: boolean; origin: { x: number; y: number }; offset: { x: number; y: number } }>(scene.canvas, {
       start(event) {
@@ -69,7 +80,7 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
       end(held, cancelled) { if (state.phase === held.phase) update(release(state, cancelled)); save(); },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); state = createPort('boat', dev ? chooseRound(state.round) : persistence.newRound(state.round)); music.restart(portMusic(state.phase)); narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createPort('boat', dev ? chooseRound(state.round) : persistence.newRound(state.round)); restartMusic(); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(b => b.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(b => b.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
@@ -80,7 +91,7 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
     }, options);
     const stage = app.querySelector<HTMLSelectElement>('#stage'), layout = app.querySelector<HTMLSelectElement>('#layout'), palette = app.querySelector<HTMLSelectElement>('#palette'), directionControl = app.querySelector<HTMLSelectElement>('#direction');
     if (directionControl) directionControl.value = state.round.direction;
-    const reset = () => { pointer.cancel(); state = createPort(stage!.value as Stage, { layout: Number(layout!.value) as 0 | 1, palette: Number(palette!.value), direction: directionControl!.value === 'load' ? 'load' : 'unload' }); music.restart(portMusic(state.phase)); narration.restart(state); save(); };
+    const reset = () => { pointer.cancel(); state = createPort(stage!.value as Stage, { layout: Number(layout!.value) as 0 | 1, palette: Number(palette!.value), direction: directionControl!.value === 'load' ? 'load' : 'unload' }); restartMusic(); narration.restart(state); save(); };
     [stage, layout, palette, directionControl].forEach(node => node?.addEventListener('change', reset, options)); app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
     app.querySelector('.loading')!.remove();
@@ -110,10 +121,10 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
       const outgoing = state.round.direction === 'load';
       label('.house-instruction', narration.text() ?? instruction(state)); label('.house-detail', isCraneStage(state) || state.phase === 'crane-exit' ? outgoing ? `裝上貨船 · ${state.loaded.length} / 2` : `卸貨到岸 · ${state.unloaded.length} / 2` : state.phase === 'forklift' || state.phase === 'forklift-exit' ? `${outgoing ? '卸車到岸' : '裝好物資'} · ${forkCount(state)} / 2` : outgoing ? '裝船送出去 · 平板車 → 碼頭 → 貨船' : '卸船送進城 · 貨船 → 碼頭 → 平板車');
       app.querySelectorAll<HTMLElement>('[data-cargo-status]').forEach(node => { const id = Number(node.dataset.cargoStatus) as Cargo; node.dataset.done = String(state.loaded.includes(id)); node.querySelector('b')!.textContent = state.loaded.includes(id) ? '✓' : state.unloaded.includes(id) ? '↓' : ''; });
-      app.querySelector<HTMLElement>('.finish-actions')!.hidden = state.phase !== 'complete';
+      app.querySelector<HTMLElement>('.finish-actions')!.hidden = !canFinish(state);
       const arrival = app.querySelector<HTMLElement>(outgoing ? '.port-boat-arrival' : '.port-truck-arrival')!;
-      app.querySelectorAll<HTMLElement>('.port-arrival').forEach(node => { node.hidden = node !== arrival || !['arrival', 'complete'].includes(state.phase); });
-      const elapsed = state.phase === 'complete' ? 6 : state.elapsed;
+      app.querySelectorAll<HTMLElement>('.port-arrival').forEach(node => { node.hidden = node !== arrival || state.phase !== 'arrival' || canFinish(state); });
+      const elapsed = state.elapsed;
       arrival.querySelector(outgoing ? '.port-arrival-boat' : '.port-arrival-truck')!.setAttribute('transform', `translate(${35 - (1 - smooth(elapsed / 2)) * 145} ${outgoing ? 82 : 80})`);
       arrival.querySelector('.port-arrival-boxes')!.setAttribute('opacity', String(smooth((elapsed - 2) / 1.5)));
       arrival.querySelector(outgoing ? '.boat-cargo' : '.freight-cargo')!.setAttribute('opacity', String(1 - smooth((elapsed - 2) / 1.5)));
@@ -127,7 +138,7 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
         if (stage) { stage.innerHTML = stageOptions(state.round.direction); stage.value = state.phase; label('.dev-intro', outgoing ? '平板車 → 兩趟卸車 → 兩次吊裝 → 貨船' : '貨船 → 兩次吊卸 → 兩趟叉運 → 平板車'); }
         displayed = displayKey;
       }
-      app.querySelectorAll<HTMLElement>('[data-step]').forEach((node, n) => { const done = n === 0 ? state.boat === 1 && state.truck === 1 : n === 1 ? state.unloaded.length === 2 : n === 2 ? state.loaded.length === 2 : state.haul === 1; node.dataset.state = active === n && state.phase !== 'complete' ? 'active' : done ? 'done' : 'upcoming'; });
+      app.querySelectorAll<HTMLElement>('[data-step]').forEach((node, n) => { const done = n === 0 ? state.boat === 1 && state.truck === 1 : n === 1 ? state.unloaded.length === 2 : n === 2 ? state.loaded.length === 2 : state.haul === 1; node.dataset.state = active === n && !canFinish(state) ? 'active' : done ? 'done' : 'upcoming'; });
       scene.canvas.style.cursor = state.action === 'dragging' ? 'grabbing' : info ? 'grab' : 'default';
       if (dev) { label('#phase', phaseName(state.phase, state.round.direction)); label('#action', state.action); layout!.value = String(state.round.layout); palette!.value = String(state.round.palette); directionControl!.value = state.round.direction; }
     }

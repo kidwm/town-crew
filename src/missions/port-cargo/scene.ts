@@ -1,4 +1,4 @@
-import { BOAT_START, TRUCK_START } from './domain/port.ts';
+import { BARCAROLLE_PHRASE, BOAT_START, DEPARTURE_SECONDS, FERRY_ENTRANCE, TRUCK_START, farewellTime } from './domain/port.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import * as THREE from 'three';
@@ -7,7 +7,7 @@ import { createCrane, createFlatbed, link } from '../../runtime/construction-mod
 import { createPerson } from '../../runtime/emergency-models.ts';
 import { createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
-import { cargoBoatOutline, createCargoBoat, createForklift, createPalletCargo } from './vehicles.ts';
+import { cargoBoatOutline, createCargoBoat, createPassengerFerry, createForklift, createPalletCargo } from './vehicles.ts';
 import { DECK, QUAY, ROAD_Z, SHIP_Z, LOAD_HEIGHT, EMPTY_HOOK_HEIGHT, FORK_OFFSET, LOADING_APPROACH, HAUL_END, SHIP_HAUL_END, TRUCK_SLOTS, missionStages, stageIndex, isCraneStage, craneSource, craneTarget, craneLandingHeight, forkSource, forkDestination, forkHeight, forkLoadingDuration, available, forkPose, forkRoute, pickupYaw, quayYaw, mirror, mix, smooth, clamp, distance, pathLength, loweringDuration, exitDistance } from './domain/port.ts';
 import { nearCraneHook, CRANE_PICKUP_SCREEN_RADIUS, CRANE_ATTACH_SECONDS, CRANE_RELEASE_SECONDS } from '../../runtime/crane-control.ts';
 import type { PortState, Cargo, Point } from './domain/port.ts';
@@ -69,6 +69,7 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
   for (const x of [-3.75, 2.65]) box(parking, [0.06, 0.02, 2.36], [x, 0.058, ROAD_Z], '#fff0c7');
   const boat = createCargoBoat(shapes), truck = createFlatbed(shapes, false), crane = createCrane(shapes), forklift = createForklift(shapes);
   crane.root.position.set(-4.6, 0, -1); site.add(boat.root, truck.root, crane.root, forklift.root);
+  const ferry = createPassengerFerry(shapes); site.add(ferry.root);
   const cargo = [createPalletCargo(shapes, 0), createPalletCargo(shapes, 1)]; cargo.forEach(c => site.add(c.root));
   const sling = [0, 1].map(() => cylinder(site, 0.023, 1, [0, 0, 0], '#647c70', 8));
   const mooring = [0, 1].map(() => cylinder(site, 0.026, 1, [0, 0, 0], '#9c947b', 8));
@@ -94,8 +95,8 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
     const q = mirror(s.round, p), r = canvas.getBoundingClientRect(); camera.updateMatrixWorld(true);
     const v = new THREE.Vector3(q.x, y, q.z).project(camera); return { x: (v.x + 1) * r.width / 2, y: (1 - v.y) * r.height / 2 };
   }
-  const boatX = (s: PortState) => s.phase === 'ship-transport' ? SHIP_HAUL_END * s.haul : s.phase === 'departure' ? (s.round.direction === 'load' ? SHIP_HAUL_END : 0) + (exitDistance(camera.right) - (s.round.direction === 'load' ? SHIP_HAUL_END : 0)) * smooth(s.elapsed / 3.6) : BOAT_START * (1 - s.boat);
-  const truckX = (s: PortState) => s.round.direction === 'load' ? s.phase === 'forklift-exit' ? -exitDistance(camera.right) * smooth(s.elapsed / 3.5) : stageIndex(s) > 3 ? -exitDistance(camera.right) : TRUCK_START * (1 - s.truck) : s.phase === 'transport' ? HAUL_END * s.haul : s.phase === 'departure' ? HAUL_END - (exitDistance(camera.right) + HAUL_END) * smooth(s.elapsed / 3.6) : stageIndex(s) > 7 ? -exitDistance(camera.right) : TRUCK_START * (1 - s.truck);
+  const boatX = (s: PortState) => s.phase === 'ship-transport' ? SHIP_HAUL_END * s.haul : s.phase === 'departure' ? (s.round.direction === 'load' ? SHIP_HAUL_END : 0) + (exitDistance(camera.right) - (s.round.direction === 'load' ? SHIP_HAUL_END : 0)) * smooth(s.elapsed / DEPARTURE_SECONDS) : BOAT_START * (1 - s.boat);
+  const truckX = (s: PortState) => s.round.direction === 'load' ? s.phase === 'forklift-exit' ? -exitDistance(camera.right) * smooth(s.elapsed / 3.5) : stageIndex(s) > 3 ? -exitDistance(camera.right) : TRUCK_START * (1 - s.truck) : s.phase === 'transport' ? HAUL_END * s.haul : s.phase === 'departure' ? HAUL_END - (exitDistance(camera.right) + HAUL_END) * smooth(s.elapsed / DEPARTURE_SECONDS) : stageIndex(s) > 7 ? -exitDistance(camera.right) : TRUCK_START * (1 - s.truck);
   function cargoPose(s: PortState, id: Cargo) {
     const index = s.loaded.indexOf(id), outgoing = s.round.direction === 'load';
     if (index >= 0) return outgoing ? { ...DECK[index], x: DECK[index].x + boatX(s), y: 0.62 } : { ...TRUCK_SLOTS[index], x: TRUCK_SLOTS[index].x + truckX(s), y: 1.24 };
@@ -263,6 +264,17 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
         c.root.rotation.y = cargoYaw(s, n as Cargo, f.yaw);
       });
       mooring.forEach((m, n) => { m.visible = s.boat === 1 && i < sequence.indexOf('departure') && (s.phase !== 'ship-transport' || s.haul === 0); link(m, new THREE.Vector3(n ? 2.4 : -3.5, 0.7, -4.65), new THREE.Vector3(n ? 4 : -5, 0.5, -3.32)); });
+      const farewell = farewellTime(s);
+      const crossing = (farewell - FERRY_ENTRANCE) / (2 * BARCAROLLE_PHRASE - FERRY_ENTRANCE);
+      ferry.root.visible = crossing > 0 && crossing < 1;
+      if (ferry.root.visible) {
+        const centre = s.round.layout ? 3.5 : -3.5;
+        ferry.root.position.set(centre + (1 - 2 * crossing) * (camera.right * 1.1 + 6), -0.28 + 0.035 * Math.sin(farewell * 2.4), -10.1);
+        ferry.passengers.forEach((person, i) => {
+          const raised = smooth((farewell - BARCAROLLE_PHRASE - i * 0.18) / 0.8);
+          person.arm.rotation.z = 0.12 + raised * (2.4 + 0.4 * Math.sin(4.1 * farewell + i));
+        });
+      }
       workers.forEach(p => { p.arm.rotation.z = s.phase === 'complete' || s.phase === 'arrival' ? -2 + Math.sin(time * 3) * 0.2 : -0.2; });
       waves.forEach((w, n) => {
         const t = (time / 12 + n * 0.137) % 1, fade = Math.sin(t * Math.PI);

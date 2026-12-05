@@ -133,6 +133,7 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 黃色吊車、綠色材料平板車 | 沿用／共用：[construction-models.ts](../src/runtime/construction-models.ts) | 從蓋房子原模型抽出；原關卡保留 `vehicles.ts` 重新匯出。黃色吊車與六輪平板車的幾何、配色、比例、活動零件、車輛 hitbox 維持原樣；吊車暴露原吊鉤物件供兩關一致抓取。平板車可不建立材料面板，由碼頭顯示兩箱物資。 |
 | 工程底盤與連桿助手 | 沿用／共用：同檔 · `createConstructionChassis`、`link` | 原蓋房子車體與連桿計算原樣抽出；蓋房子的砂石車、水泥車仍用相同底盤，未整併救援或修路底盤。 |
 | 沿岸小貨船 | 新增：[port-cargo/vehicles.ts](../src/missions/port-cargo/vehicles.ts) · `createCargoBoat`、`cargoBoatOutline` | 低多邊形船殼、尖船艏、開放甲板、側端駕駛艙、窗戶、桅桿與防撞輪胎；四種船色。依運貨方向空船進場或保留可見的兩個甲板貨箱；裝船後載箱離港，不是巨型貨櫃船。靠岸泊位沿用同一船殼輪廓描虛線，到位淡出。 |
+| 港內客船 | [port-cargo/vehicles.ts](../src/missions/port-cargo/vehicles.ts) · `createPassengerFerry` | 沿用小貨船船殼輪廓及居民模型，另配客艙側窗、紅屋頂、欄杆與救生圈。三位乘客在外側航道向碼頭工人揮手。 |
 | 堆高機 | 新增：同檔 · `createForklift` | 四輪、配重、護頂架、座椅、方向盤、雙立柱升降架與兩支活動貨叉；駕駛沿用制服人物。移動低位叉運；卸船局裝車，裝船局抬高貨叉卸車，同一模型自動升高／插入／退出／降叉。 |
 | 棧板物資箱 | 原碼頭模型現抽為共用：[pallet-cargo.ts](../src/runtime/pallet-cargo.ts) · `createPalletCargo`；碼頭保留匯出入口 | 底部木條與可插入的空隙、貨箱、固定條；四面食物蘋果／玩具積木圖樣，轉向後仍可辨識。船上、懸吊、碼頭、叉上與車上共用同一份模型；卸放時轉向對準側面進叉方向。省略貨物身分時建立無圖樣的半透明落點變體，僅提示下一個卸放位置並隨落地淡出。 |
 | 碼頭人員與駕駛 | 沿用／既有變體：[emergency-models.ts](../src/runtime/emergency-models.ts) · `createPerson` | 原居民／制服人物與揮手手臂，駕駛以同模型調整顯示比例與位置。未新增另一套人物輪廓。 |

@@ -31,6 +31,39 @@ export function createCargoBoat(shapes: Shapes) {
   const hit = shapes.hitbox(root, [8.3, 2.5, 3.5], [0.2, 0.8, 0]);
   return { root, hit, color(index: number) { hull.material = shapes.material(SHIP_COLORS[index]); } };
 }
+export function createPassengerFerry(shapes: Shapes) {
+  const root = new THREE.Group();
+  root.name = 'port-passenger-ferry';
+  const { box, material } = shapes;
+  const hull = new THREE.Mesh(new THREE.ExtrudeGeometry(cargoBoatOutline(), {
+    depth: 0.65, bevelSize: 0.12, bevelThickness: 0.1, bevelSegments: 1, steps: 1,
+  }), material('#407583'));
+  hull.rotation.x = -Math.PI / 2;
+  root.add(hull);
+  box(root, [6.2, 0.14, 2.85], [-0.55, 0.74, 0], '#f0ddad');
+  box(root, [4.9, 1.05, 1.65], [-0.85, 1.33, 0.12], '#f7e9c9');
+  for (const z of [-0.73, 0.97]) {
+    for (let i = 0; i < 5; i++) box(root, [0.66, 0.59, 0.04], [-2.75 + i * 0.89, 1.44, z], '#76a8b1');
+  }
+  box(root, [5.15, 0.16, 2.14], [-0.85, 1.95, 0.1], '#ca755c');
+  for (const z of [-1.45, 1.45]) {
+    for (const x of [-3.1, -1.8, -0.5, 0.8, 2.1]) box(root, [0.07, 0.48, 0.07], [x, 0.99, z], '#fcf3d7');
+    box(root, [5.4, 0.08, 0.08], [-0.5, 1.24, z], '#fff6dc');
+  }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.075, 8, 16), material('#e1975f'));
+  ring.position.set(-2.4, 0.68, -1.67);
+  root.add(ring);
+  const passengers = [-1.4, 0.2, 1.65].map((x, i) => {
+    const person = createPerson(shapes);
+    person.root.position.set(x, 0.82, -1.06);
+    person.root.rotation.y = Math.PI;
+    person.root.scale.setScalar(i === 1 ? 0.85 : 1.02);
+    root.add(person.root);
+    return person;
+  });
+  root.rotation.y = Math.PI;
+  return { root, passengers };
+}
 export { createPalletCargo } from '../../runtime/pallet-cargo.ts';
 export function createForklift(shapes: Shapes) {
   const root = new THREE.Group(); root.name = 'port-forklift';

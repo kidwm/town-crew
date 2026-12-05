@@ -1,7 +1,7 @@
 import { audioButtonsMarkup } from '../../app/audio-buttons.ts';
 import { voiceButtonMarkup } from '../../runtime/voice-controls.ts';
 import { boatIcon, craneIcon, forkIcon, freightIcon } from '../../app/port-art.ts';
-import { missionStages, isCraneStage } from './domain/port.ts';
+import { missionStages, canFinish, isCraneStage } from './domain/port.ts';
 import type { Stage, Direction, PortState } from './domain/port.ts';
 export const names: Record<Stage, string> = { boat: '貨船 · 靠岸送物資', truck: '平板車 · 到碼頭接貨', unload: '吊車 · 卸貨到岸上', 'crane-exit': '吊車收妥，讓出搬運區', forklift: '堆高機 · 搬貨裝車', 'forklift-exit': '堆高機 · 收工離開', transport: '平板車 · 送貨進城', departure: '貨船 · 完成卸貨離港', arrival: '小鎮收到物資了！', complete: '碼頭搬貨完成，謝謝你！', 'crane-ready': '吊車 · 準備裝船', 'load-ship': '吊車 · 把物資裝上船', 'ship-transport': '貨船 · 送貨到對岸' };
 const outgoingNames: Partial<Record<Stage, string>> = { boat: '空貨船 · 靠岸接物資', truck: '平板車 · 把物資送到碼頭', forklift: '堆高機 · 卸車搬到岸上', 'forklift-exit': '堆高機收工，讓吊車來幫忙', 'crane-exit': '吊車收妥，貨船準備出發', departure: '貨船 · 載著物資出發', arrival: '對岸小鎮收到物資了！' };
@@ -11,6 +11,7 @@ export const stepIndex = (s: PortState) => s.phase === 'boat' || s.phase === 'tr
 export const vehicleIcon = (s: PortState) => s.phase === 'boat' || s.phase === 'ship-transport' || s.round.direction === 'load' && ['departure', 'arrival', 'complete'].includes(s.phase) ? boatIcon : s.phase === 'truck' ? freightIcon : iconsFor(s.round.direction)[stepIndex(s)];
 export const stageOptions = (direction: Direction) => missionStages(direction).map(p => `<option value="${p}">${phaseName(p, direction)}</option>`).join('');
 export function instruction(s: PortState) {
+  if (s.phase === 'arrival' && canFinish(s)) return '客船經過了，一起揮揮手！';
   if (isCraneStage(s)) return s.action === 'hoisting' ? '掛好貨箱，吊車幫你抬高' : s.action === 'unhooking' ? '放好貨箱，收回吊鉤' : s.action === 'lowering' ? s.round.direction === 'load' ? '對準了，吊車幫你放到船上' : '對準了，吊車幫你放好' : s.craneAttached ? s.round.direction === 'load' ? '拖吊鉤或貨箱，到船上的光圈' : '拖吊鉤或貨箱，到碼頭光圈' : s.round.direction === 'load' ? '把吊鉤拖到任一岸上貨箱' : '把吊鉤拖到任一船上貨箱';
   if (s.round.direction === 'load') {
     if (s.phase === 'forklift') return s.action === 'picking' ? '抬高貨叉取貨，退出車側再降下來' : s.action === 'loading' ? '輕輕放在岸上，退出貨叉' : s.action === 'returning' ? '堆高機退出，準備下一箱' : s.carrying ? '拖堆高機，把貨箱放到碼頭光圈' : '把堆高機拖到車上任一貨箱前';
