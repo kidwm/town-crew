@@ -122,6 +122,15 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
     await page.locator('.menu-intro h1').click();
     await expect(page.getByRole('button', { name: '背景音樂' })).toHaveAttribute('data-tune', openingMusic.menu);
     await expect(page.locator('.music-toggle')).toHaveAttribute('data-renderer', 'worker');
+    await page.getByRole('button', { name: '聽配樂' }).click();
+    const player = page.getByRole('dialog', { name: '關卡配樂' });
+    await expect(player.locator('.record-row')).toHaveCount(Object.keys(musicTitles).length);
+    await player.getByRole('button', { name: /^大黃蜂的飛行/ }).click();
+    await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', 'flight-of-the-bumblebee');
+    await player.getByRole('button', { name: '暫停' }).click();
+    await expect(player.getByText('已暫停')).toBeVisible();
+    await player.getByRole('button', { name: '關閉播放器' }).click();
+    await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', openingMusic.menu);
     for (const mission of missions) {
       await page.locator(`.mission-card[data-mission="${mission}"]`).click();
       await expect(page.locator('#app')).toHaveAttribute('data-mission', mission);

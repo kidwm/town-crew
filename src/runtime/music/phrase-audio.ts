@@ -52,6 +52,10 @@ export function createPhraseAudio(createWorker = () => new Worker(new URL('./wor
       }
     },
     retry() { for (const [phrase, state] of cache) if (state === 'fallback') cache.delete(phrase); },
+    release(phrases: Arrangement[]) {
+      for (const phrase of phrases) cache.delete(phrase);
+      for (const [id, job] of jobs) if (phrases.includes(job.phrase)) jobs.delete(id);
+    },
     dispose() { try { shutdown(); } finally { cache.clear(); } },
   };
 }

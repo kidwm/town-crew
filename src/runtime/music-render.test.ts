@@ -112,7 +112,10 @@ test('render jobs share cached audio, fall back on failure, retry, and ignore re
   assert.equal(audio.prepare(phrase, ctx), buffer);
   const another = arrangement('traumerei')[0];
   audio.prepare(another, ctx);
-  audio.dispose();
+  audio.release([another]);
   thread.onmessage({ data: { id: jobs[2].id, samples: new Float32Array(128) } });
+  assert.equal(audio.prepare(another, ctx), 'pending');
+  audio.dispose();
+  thread.onmessage({ data: { id: jobs[3].id, samples: new Float32Array(128) } });
   assert.equal(stopped, true); assert.equal(copies, 1);
 });

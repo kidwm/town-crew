@@ -1,0 +1,89 @@
+.music-sprites { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.menu-audio .record-launch {
+  width: auto; padding: 0 15px; display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid #bdceb7; border-radius: 24px; background: #e2ebd9; color: #34604f;
+  font-size: 15px; font-weight: 650; white-space: nowrap;
+}
+.record-launch svg, .record-button svg, .record-disc svg { width: 24px; height: 24px; }
+.record-panel {
+  color: #294c53; background: #fffdf5; padding: 0; width: min(964px, 95vw); max-height: 94dvh;
+  border: 1px solid #f6f5e8; border-radius: 27px; box-shadow: 0 12px 40px #21352c33; overflow: auto;
+}
+.record-panel::backdrop { background: #304c434d; }
+.record-panel h2, .record-panel h3, .record-panel p { margin: 0; }
+.record-panel svg { display: block; pointer-events: none; }
+.record-head { display: flex; align-items: center; gap: 17px; padding: 18px 26px; border-bottom: 1px solid #dce2d4; }
+.record-head h2 { font-size: 28px; }
+.record-disc, .record-button {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
+  border-radius: 50%; border: 1px solid #d7e0d0; background: #f1f3e8; color: #34604f;
+}
+.record-disc { background: #e6eddc; border-color: transparent; }
+.record-head button { margin-inline-start: auto; }
+.record-layout { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); padding: 20px 24px 26px; }
+.record-now { padding-right: 24px; border-right: 1px solid #dce2d4; min-width: 0; }
+.record-cover { height: 212px; border-radius: 17px; background: #f0eadb; display: grid; place-items: center; }
+.record-album { position: relative; width: min(87%, 257px); aspect-ratio: 1.45; }
+.record-vinyl { position: absolute; right: 0; top: 5%; width: 64%; height: auto; }
+.record-sleeve { position: absolute; left: 2%; top: 2%; height: 94%; aspect-ratio: 1; padding: 3px; background: #ead8ae; transform: rotate(-4deg); box-shadow: 2px 3px 6px #263f3b45; }
+.record-sleeve svg, .record-thumb svg { width: 100%; height: 100%; }
+.record-info { padding: 17px 7px 0; }
+.record-status { display: flex; gap: 7px; align-items: center; color: #34604f; font-size: 12px; font-weight: 650; }
+.record-status svg, .record-eq svg { width: 16px; height: 16px; }
+.record-info h3 { font-size: clamp(24px, 3.3vw, 40px); line-height: 1.2; margin: 8px 0 6px; }
+.record-info p, .record-times, .record-library header span, .record-row small, .record-row time { color: #60736a; }
+.record-info p { font-size: 15px; }
+.record-time { padding: 16px 7px 0; }
+.record-time input {
+  width: 100%; height: 24px; margin: 0; appearance: none; cursor: pointer;
+  background: linear-gradient(to right, #34604f var(--progress, 0%), #d9dfd0 var(--progress, 0%)) center / 100% 4px no-repeat;
+}
+.record-time input::-webkit-slider-thumb { appearance: none; width: 11px; height: 11px; background: #34604f; border-radius: 50%; }
+.record-time input::-moz-range-thumb { width: 11px; height: 11px; background: #34604f; border-radius: 50%; border: 0; }
+.record-times { display: flex; justify-content: space-between; font-size: 12px; font-variant-numeric: tabular-nums; }
+.record-controls { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 13px 9px 3px; }
+.record-controls [data-action=previous] svg { transform: scaleX(-1); }
+.record-controls [data-action=play] { width: 58px; height: 58px; background: #34604f; color: #fffdf5; border-color: #34604f; }
+.record-controls :is([data-action=shuffle], [data-action=repeat]) { color: #7e847e; background: #f6f6ed; }
+.record-controls :is([aria-pressed=true], [data-on=true]) { color: #00543a; }
+.record-library { min-width: 0; min-height: 0; padding-left: 21px; display: flex; flex-direction: column; }
+.record-library header { display: flex; justify-content: space-between; align-items: center; padding: 0 11px 10px; }
+.record-library h3 { font-size: 19px; }
+.record-library header span, .record-row time { font-size: 13px; }
+.record-rows { min-height: 0; max-height: 420px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b5c5ad transparent; }
+.record-row {
+  width: 100%; padding: 7px 11px; min-height: 60px; display: flex; align-items: center; gap: 11px;
+  font: inherit; text-align: left; color: inherit; background: transparent; border: 1px solid transparent; border-bottom-color: #e8e9dc;
+}
+.record-row[aria-current=true] { border: 1px solid #bccfb2; border-radius: 12px; background: #e4edda; color: #34604f; }
+.record-thumb { width: 40px; height: 40px; border-radius: 7px; overflow: hidden; flex: none; }
+.record-description { flex: 1; min-width: 0; }
+.record-description b, .record-description small { display: block; }
+.record-description b { font-size: 16px; line-height: 1.25; }
+.record-description small { font-size: 12px; margin-top: 2px; }
+.record-eq { visibility: hidden; }.record-row[aria-current=true] .record-eq { visibility: visible; }
+.record-panel :focus-visible, .record-launch:focus-visible { outline: 3px solid #2c797e; outline-offset: 2px; }
+.record-row:focus-visible { outline-offset: -3px; }
+@media (max-width: 650px) {
+  .menu-brand { gap: 8px; }.menu-audio .record-launch { padding: 0 10px; gap: 4px; font-size: 14px; }
+  .menu-brand strong { white-space: nowrap; }.record-launch svg { width: 19px; height: 19px; }
+  .record-panel[open] { display: flex; flex-direction: column; position: fixed; inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 100%; height: min(695px, 95dvh); max-height: 95dvh; border-radius: 24px 24px 0 0; padding: 15px 0 env(safe-area-inset-bottom); overflow: hidden; }
+  .record-panel::before { content: ''; position: absolute; top: 8px; left: calc(50% - 23px); width: 46px; height: 4px; border-radius: 2px; background: #c7d0c1; }
+  .record-head { padding: 8px 19px 12px; gap: 12px; }.record-head h2 { font-size: 24px; }
+  .record-disc { width: 36px; height: 36px; }
+  .record-layout { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 0; }
+  .record-now { display: grid; grid-template-columns: 40% minmax(0, 1fr); align-items: center; gap: 0 16px; padding: 14px 20px 12px; border: 0; }
+  .record-cover { height: 108px; }.record-info { padding: 0; }.record-info h3 { font-size: clamp(21px, 6.8vw, 31px); }.record-info p { font-size: 13px; }
+  .record-time, .record-controls { grid-column: 1 / -1; }.record-time { padding: 7px 2px 0; }.record-controls { padding: 7px 9px 0; }
+  .record-library { border-top: 1px solid #dce2d4; padding: 12px 12px 0; flex: 1; }.record-rows { flex: 1; max-height: none; }
+  .record-row { min-height: 56px; }.record-description b { font-size: 15px; }
+}
+@media (max-width: 365px) {
+  .menu-brand strong { font-size: 14px; }.menu-brand { gap: 5px; }.menu-audio .record-launch { padding: 0 7px; }
+  .town-menu { padding-inline: 12px; }
+}
+@media (max-height: 550px) {
+  .record-cover { height: 78px; }.record-album { height: 87%; width: auto; }
+  .record-head { padding-block: 5px; }.record-info { padding-top: 4px; }
+  .record-rows { max-height: 57dvh; }
+}

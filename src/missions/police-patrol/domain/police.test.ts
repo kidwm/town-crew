@@ -2,9 +2,26 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPolice, chooseRound, resumePolice, stages, jobs, grab, drive, release, advance, available, routes, pathPose, vehiclePose, inspectedPose, boardingRoute, inspectionWalk, vanDoorSide, direction, duration, inspectionKind, recoveryPose, crewStatus, CHECKPOINT } from './police.ts';
 import type { PoliceState, Vehicle, Round } from './police.ts';
-import { officerPose, inspectionCheckVisible, WANTED_CHECK_START } from './police.ts';
+import { officerPose, inspectionCheckVisible, WANTED_CHECK_START, escortingSuspect, WANTED_MATCH_AT, CREW_ABOARD_AT } from './police.ts';
 const round: Round = { layout: 0, color: 0, traffic: 'taxi-first' };
 const tick = (s: PoliceState, seconds: number) => { for (let i = 0; i < seconds * 60; i++) s = advance(s, 1 / 60); return s; };
+test('escort music follows the confirmed match and ends when the last officer is aboard, including restored progress', () => {
+  for (const phase of stages) {
+    const state = createPolice(phase, round);
+    assert.equal(escortingSuspect(state), ['van-arrival', 'van', 'door', 'boarding'].includes(phase), phase);
+  }
+  for (const checked of [0, 1, 2]) {
+    const state = createPolice('inspect', round, 'bike1', checked);
+    for (const elapsed of [WANTED_CHECK_START, WANTED_MATCH_AT - 0.001, WANTED_MATCH_AT, 4]) {
+      const restored = resumePolice({ ...state, elapsed })!;
+      assert.equal(escortingSuspect(restored), checked === 2 && elapsed >= WANTED_MATCH_AT);
+    }
+  }
+  const boarding = createPolice('boarding', round);
+  for (const elapsed of [0, CREW_ABOARD_AT - 0.001, CREW_ABOARD_AT, 2.7]) {
+    assert.equal(escortingSuspect(resumePolice({ ...boarding, elapsed })!), elapsed < CREW_ABOARD_AT);
+  }
+});
 test('officer walks from standby before checking the wanted car and continuously escorts and boards', () => {
   for (const layout of [0, 1]) {
     const r = { ...round, layout }, s = createPolice('inspect', r, 'bike0', 2);

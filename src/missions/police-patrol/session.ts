@@ -13,12 +13,13 @@ import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts'
 import { createChoiceMarkers } from './choice-markers.ts';
 import { choosingBike, createBikeHintClock, advanceBikeHint } from './domain/choice-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { createPolice, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
+import { createPolice, escortingSuspect, WANTED_MATCH_AT, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
 import type { Stage, Vehicle, PoliceState, Bike } from './domain/police.ts';
 import type { PoliceScene } from './scene.ts';
 import { mountPoliceUI, names, instruction, doorIcon, towIcon, inspectionIcons } from './ui.ts';
 import { patrolIcon, bikeIcon, vanIcon } from '../../app/police-art.ts';
 export const createPoliceAudio = (context?: AudioContext) => createAudio({ arrival: [440, 554, 440], parked: [440, 660], depart: [392, 523], complete: [523, 659, 784, 1047] }, context);
+const policeTheme = (state: PoliceState) => escortingSuspect(state) ? 'flight-of-the-bumblebee' : openingMusic['police-patrol'];
 export function createPoliceSession(app: HTMLDivElement, dev: boolean, onHome: () => void, fresh = false, persistence = policePersistence) {
   const params = new URLSearchParams(location.search), query = params.get('stage'), phase: Stage = dev && !fresh && stages.includes(query as Stage) ? query as Stage : 'intro';
   const devKey = `town-crew:police:dev:v1:${location.search}`;
@@ -35,25 +36,22 @@ export function createPoliceSession(app: HTMLDivElement, dev: boolean, onHome: (
     const choices = yield* Effect.acquireRelease(Effect.sync(() => createChoiceMarkers(app.querySelector<HTMLElement>('.world')!)), value => Effect.sync(() => value.dispose()));
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let previous = performance.now(), time = 0, muted = persistence.isMuted(), preferred: Vehicle = 'bike0';
-    let guardMusicPlayed = state.work.guard > 0;
     let bikeHint = createBikeHintClock(state.round.layout), choiceSize = '';
     const unlockAudio = createAudioUnlocker('police-patrol', audio, events.signal, dev);
-    const music = yield* acquireMusicControls(app, audio.musicContext, openingMusic['police-patrol'], persistence, muted, unlockAudio, events.signal);
+    const music = yield* acquireMusicControls(app, audio.musicContext, policeTheme(state), persistence, muted, unlockAudio, events.signal);
     music.preload('flight-of-the-bumblebee');
+    music.preload(openingMusic['police-patrol']);
     const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal, onStatus: music.voiceStatus });
     yield* Effect.addFinalizer(() => Effect.sync(save));
     audio.setMuted(muted);
     const unlock = () => {
       unlockAudio(); music.retry(); narration.unlock();
-      if (!guardMusicPlayed) music.preload('flight-of-the-bumblebee');
+      if (!escortingSuspect(state)) music.preload('flight-of-the-bumblebee');
     };
     function update(next: PoliceState) {
       narration.update(next);
       if (next === state) return;
-      if (!guardMusicPlayed && state.phase === 'guard' && next.work.guard > 0) {
-        guardMusicPlayed = true;
-        music.playOnce('flight-of-the-bumblebee');
-      }
+      if (policeTheme(next) !== policeTheme(state)) music.restart(policeTheme(next));
       if (next.phase !== state.phase) audio.play(next.phase === 'complete' ? 'complete' : next.phase === 'transport' ? 'depart' : 'parked');
       if (next.phase === 'complete' && state.phase !== 'complete' && !dev) persistence.markCompleted();
       state = next;
@@ -77,7 +75,7 @@ export function createPoliceSession(app: HTMLDivElement, dev: boolean, onHome: (
       end(held, cancelled) { if (state.phase === held.phase && state.active === held.vehicle) update(release(state, cancelled)); save(); },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); state = createPolice('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); preferred = 'bike0'; bikeHint = createBikeHintClock(state.round.layout); guardMusicPlayed = state.work.guard > 0; music.restart(); narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createPolice('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); preferred = 'bike0'; bikeHint = createBikeHintClock(state.round.layout); music.restart(policeTheme(state)); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(b => b.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(b => b.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
@@ -87,7 +85,7 @@ export function createPoliceSession(app: HTMLDivElement, dev: boolean, onHome: (
       unlock(); muted = false; persistence.setMuted(false); audio.setMuted(false); music.setMasterMuted(false); narration.setMuted(false); syncSound(); narration.replay();
     }, options);
     const select = app.querySelector<HTMLSelectElement>('#stage'), layout = app.querySelector<HTMLSelectElement>('#layout'), bike = app.querySelector<HTMLSelectElement>('#lead-bike'), traffic = app.querySelector<HTMLSelectElement>('#traffic'), inspection = app.querySelector<HTMLSelectElement>('#inspection');
-    const reset = () => { pointer.cancel(); state = createPolice(select!.value as Stage, { ...state.round, layout: Number(layout!.value), traffic: traffic!.value as PoliceState['round']['traffic'] }, bike!.value as Bike, Number(inspection!.value)); bikeHint = createBikeHintClock(state.round.layout); guardMusicPlayed = state.work.guard > 0; music.restart(); narration.restart(state); save(); };
+    const reset = () => { pointer.cancel(); state = createPolice(select!.value as Stage, { ...state.round, layout: Number(layout!.value), traffic: traffic!.value as PoliceState['round']['traffic'] }, bike!.value as Bike, Number(inspection!.value)); bikeHint = createBikeHintClock(state.round.layout); music.restart(policeTheme(state)); narration.restart(state); save(); };
     select?.addEventListener('change', reset, options); layout?.addEventListener('change', reset, options); bike?.addEventListener('change', reset, options); traffic?.addEventListener('change', reset, options); inspection?.addEventListener('change', reset, options); app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
     app.querySelector('.loading')!.remove();
@@ -133,8 +131,8 @@ export function createPoliceSession(app: HTMLDivElement, dev: boolean, onHome: (
         }
         const belowCaption = caption.getBoundingClientRect().bottom - scene.canvas.getBoundingClientRect().top + check.offsetHeight + 12;
         check.style.left = `${p.x}px`; check.style.top = `${Math.max(p.y, belowCaption)}px`;
-        check.dataset.matched = String(wanted && state.elapsed >= 3.5); label('.check-symbol', state.elapsed >= 3.5 ? '✓' : '⋯');
-        label('.check-label', wanted ? state.elapsed >= 3.5 ? '資料相符 · 通緝身分' : '查驗身分' : state.elapsed >= 2.1 ? '查驗完成 · 請通行' : '車輛查驗中');
+        check.dataset.matched = String(wanted && state.elapsed >= WANTED_MATCH_AT); label('.check-symbol', state.elapsed >= WANTED_MATCH_AT ? '✓' : '⋯');
+        label('.check-label', wanted ? state.elapsed >= WANTED_MATCH_AT ? '資料相符 · 通緝身分' : '查驗身分' : state.elapsed >= 2.1 ? '查驗完成 · 請通行' : '車輛查驗中');
       }
       app.querySelector<HTMLElement>('.finish-actions')!.hidden = state.phase !== 'complete'; app.querySelector<HTMLElement>('.police-arrival')!.hidden = state.phase !== 'complete';
       scene.canvas.style.cursor = state.action === 'dragging' ? 'grabbing' : eligible.length ? 'grab' : 'default';

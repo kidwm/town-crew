@@ -13,7 +13,7 @@ function score(tune: Tune) {
 test('shipped MIDI arrangements retain melody, bass, handoff markers and a bounded loop', () => {
   for (const tune of tracks) {
     const phrases = score(tune);
-    assert.ok(tune === 'flight-of-the-bumblebee' ? phrases.length === 1 : phrases.length >= 3, tune);
+    assert.ok(phrases.length >= 3, tune);
     for (const phrase of phrases) {
       assert.ok(phrase.duration > 0 && phrase.duration < 16);
       assert.ok(phrase.notes.some(n => !n.bass) && phrase.notes.some(n => n.bass));
@@ -104,7 +104,7 @@ function graph() {
 test('handoff follows the audio clock, ducking leaves cues alone and stops cancel queued voices', async () => {
   const { context, starts, stops, levels } = graph();
   const player = createMusicPlayer(() => context as unknown as AudioContext, async id => score(id), {
-    prepare: phrase => phrase.rendered.length ? {} as AudioBuffer : undefined, dispose() {}, retry() {},
+    prepare: phrase => phrase.rendered.length ? {} as AudioBuffer : undefined, dispose() {}, retry() {}, release() {},
   });
   player.setTune('fur-elise'); await Promise.resolve(); player.frame();
   assert.equal(player.current(), 'fur-elise');
@@ -135,29 +135,40 @@ test('missing music can retry, and a score arriving after disposal never starts'
   player.frame(); assert.equal(starts.length, 0);
 });
 
-test('motorcycle cue plays once and returns to the patrol tune, including after interruption', async () => {
+test('the extended arrest theme loops while waiting, resumes on unmute and yields immediately when everyone boards', async () => {
   const { context } = graph();
   const player = createMusicPlayer(() => context as unknown as AudioContext, async id => score(id), {
-    prepare: phrase => phrase.rendered.length ? {} as AudioBuffer : undefined, dispose() {}, retry() {},
+    prepare: phrase => phrase.rendered.length ? {} as AudioBuffer : undefined, dispose() {}, retry() {}, release() {},
   });
   const patrol = openingMusic['police-patrol'], bee = 'flight-of-the-bumblebee';
   assert.equal(patrol, 'minuet-in-g');
   player.setTune(patrol); player.preload(bee); await Promise.resolve(); player.frame();
   assert.equal(player.current(), patrol);
-  player.playOnce(bee); assert.equal(player.current(), bee);
+  player.restart(bee); player.frame(); assert.equal(player.current(), bee);
   context.currentTime = 1; player.frame(); assert.equal(player.current(), bee);
-  context.currentTime = score(bee)[0].duration; player.frame(); assert.equal(player.current(), patrol);
-  player.playOnce(bee); player.setHidden(true); player.setHidden(false); player.frame();
-  assert.equal(player.current(), patrol);
-  player.setMuted(true); player.playOnce(bee); player.setMuted(false); player.frame();
-  assert.equal(player.current(), patrol); player.dispose();
+  const phrases = score(bee);
+  const length = phrases.reduce((sum, phrase) => sum + phrase.duration, 0);
+  assert.equal(phrases.length, 16);
+  assert.ok(length > 54 && length < 56);
+  assert.equal(new Set(phrases.map(p => p.notes.filter(n => !n.bass).map(n => n.pitch).join(','))).size, phrases.length);
+  let clock = 0.015;
+  for (const phrase of phrases.slice(0, -1)) {
+    clock += phrase.duration; context.currentTime = clock - 0.05;
+    player.frame(); assert.equal(player.current(), bee);
+  }
+  context.currentTime = length; player.frame(); assert.equal(player.current(), bee);
+  player.setHidden(true); player.setHidden(false); player.frame(); assert.equal(player.current(), bee);
+  player.setMuted(true); player.frame(); assert.equal(player.current(), undefined);
+  player.setMuted(false); player.frame(); assert.equal(player.current(), bee);
+  player.restart(patrol); player.frame(); assert.equal(player.current(), patrol);
+  player.dispose();
 });
 
 test('worker audio enters on the music clock and a late phrase cannot play through mute or restart', async () => {
   const { context, starts, stops } = graph();
   let ready = false;
   const player = createMusicPlayer(() => context as unknown as AudioContext, async id => score(id), {
-    prepare: () => ready ? {} as AudioBuffer : 'pending', dispose() {}, retry() {},
+    prepare: () => ready ? {} as AudioBuffer : 'pending', dispose() {}, retry() {}, release() {},
   });
   player.setTune('minute-waltz'); await Promise.resolve(); player.frame();
   assert.equal(player.current(), undefined);
@@ -168,4 +179,39 @@ test('worker audio enters on the music clock and a late phrase cannot play throu
   ready = false; player.restart('traumerei'); await Promise.resolve(); player.frame();
   assert.deepEqual(stops, [-1]); assert.equal(player.current(), undefined);
   player.dispose(); ready = true; player.frame(); assert.equal(starts.length, 1);
+});
+
+test('menu auditions seek, pause, end once on the audio clock and release the selected song', async () => {
+  const { context, starts } = graph();
+  const offsets: number[] = [];
+  const bufferSource = context.createBufferSource;
+  const ctx = { ...context, createBufferSource() {
+    const source = bufferSource();
+    return { ...source, start(time: number, offset: number) { offsets.push(offset); source.start(time); } };
+  } };
+  let releases = 0;
+  const player = createMusicPlayer(() => ctx as unknown as AudioContext, async id => score(id), {
+    prepare: () => ({} as AudioBuffer), retry() {}, dispose() {}, release() { releases++; },
+  });
+  player.setTune(openingMusic.menu);
+  const tune = 'flight-of-the-bumblebee';
+  const duration = score(tune).reduce((s, p) => s + p.duration, 0);
+  player.audition(tune, duration - 1, true); await Promise.resolve(); player.frame();
+  assert.ok(Math.abs(offsets[0] - (score(tune).at(-1)!.duration - 1)) < 1e-6);
+  ctx.currentTime = 0.5;
+  const position = player.auditionStatus()!.position;
+  assert.ok(position > duration - 0.55 && position < duration - 0.5);
+  player.audition(tune, position, false);
+  ctx.currentTime = 2; const count = starts.length;
+  player.frame(); assert.equal(starts.length, count); assert.equal(player.auditionStatus()?.position, position);
+  player.audition(tune, position, true); player.frame(); ctx.currentTime = 2.2;
+  player.setHidden(true); const hiddenAt = player.auditionStatus()!.position;
+  ctx.currentTime = 20; assert.equal(player.auditionStatus()?.position, hiddenAt);
+  player.setHidden(false); player.frame();
+  ctx.currentTime = 20.1; assert.equal(player.auditionStatus()?.ended, false);
+  ctx.currentTime = 21; player.frame(); assert.equal(player.auditionStatus()?.ended, true);
+  const endedCount = starts.length; ctx.currentTime = 30; player.frame(); assert.equal(starts.length, endedCount);
+  player.endAudition(); player.frame(); assert.equal(player.current(), openingMusic.menu);
+  assert.equal(player.auditionStatus(), undefined); assert.equal(releases, 1);
+  player.dispose();
 });

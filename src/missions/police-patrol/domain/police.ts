@@ -44,6 +44,13 @@ export const boardingRoute = (r: Round) => route(r, [[-0.58, 6.1], [-0.58, 4.55]
 // This walk happens before the van arrives; the waiting area is on its near side.
 export const inspectionWalk = (r: Round) => route(r, [[-3.2, -0.9], [-0.4, -0.6], [-0.4, 6.1], [-0.58, 6.1]]);
 export const WANTED_CHECK_START = 2.9;
+export const WANTED_MATCH_AT = 3.5;
+export const CREW_ABOARD_AT = 2.15;
+export function escortingSuspect(s: PoliceState) {
+  if (s.phase === 'inspect') return s.checked === 2 && s.elapsed >= WANTED_MATCH_AT;
+  if (s.phase === 'boarding') return s.elapsed < CREW_ABOARD_AT;
+  return s.phase === 'van-arrival' || s.phase === 'van' || s.phase === 'door';
+}
 export const inspectionCheckVisible = (s: PoliceState) => s.phase === 'inspect' && s.elapsed >= (s.checked === 2 ? WANTED_CHECK_START : 1.5) && s.elapsed <= (s.checked === 2 ? 4.3 : 2.9);
 /** The same saved clock drives approach, escort and boarding; stage changes never relocate the officer. */
 export function officerPose(s: PoliceState) {

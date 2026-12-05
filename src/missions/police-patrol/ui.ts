@@ -1,6 +1,6 @@
 import { audioButtonsMarkup } from '../../app/audio-buttons.ts';
 import { voiceButtonMarkup } from '../../runtime/voice-controls.ts';
-import { stages, inspectionKind, WANTED_CHECK_START } from './domain/police.ts';
+import { stages, inspectionKind, WANTED_MATCH_AT, WANTED_CHECK_START } from './domain/police.ts';
 import type { Stage, PoliceState } from './domain/police.ts';
 import { patrolIcon, bikeIcon, vanIcon } from '../../app/police-art.ts';
 import { icons as trafficIcons } from '../../app/traffic-vehicle-art.ts';
@@ -14,7 +14,7 @@ export const names: Record<Stage, string> = { intro: '準備臨檢', setup: '警
 export function instruction(s: PoliceState) {
   if (s.phase === 'guard') return s.selected ? '繼續把這台重機拖到出口' : '選一台重機，拖到出口';
   if (s.phase === 'inspect' && s.checked === 2 && s.elapsed < WANTED_CHECK_START) return s.elapsed < 1.5 ? '小客車停好，準備接受檢查' : '警員走到車旁，準備查驗';
-  const instructions: Record<Stage, string> = { intro: '警察隊，一起準備臨檢', setup: '把警車拖到臨檢車位', 'bikes-arrival': '兩台重機來了，先停好車', guard: '選一台重機，拖到出口警戒位', inspect: s.checked < 2 ? `${inspectionKind(s) === 'taxi' ? '計程車' : '載貨平板車'} · ${s.elapsed < 2.1 ? '停好接受檢查' : '查驗完成，放行'}` : s.elapsed < 3.5 ? '小客車停妥，警員查驗身分' : '查到通緝資料，準備接送', 'van-arrival': '偵防車來了，準備接人', van: '把偵防車拖到前方接送位', door: '沿箭頭拉開側滑門', boarding: '警員陪同上車，再關好車門', lead: '重機先到前方帶路', transport: '拖偵防車，出發回警局', 'tow-arrival': '偵防車先離開，拖吊車來接手', tow: '把拖吊車往後拖，對準小客車', 'tow-load': '拉上平板，固定好小客車', depart: '車隊離場，恢復道路通行', complete: '完成押送，道路恢復通行！' };
+  const instructions: Record<Stage, string> = { intro: '警察隊，一起準備臨檢', setup: '把警車拖到臨檢車位', 'bikes-arrival': '兩台重機來了，先停好車', guard: '選一台重機，拖到出口警戒位', inspect: s.checked < 2 ? `${inspectionKind(s) === 'taxi' ? '計程車' : '載貨平板車'} · ${s.elapsed < 2.1 ? '停好接受檢查' : '查驗完成，放行'}` : s.elapsed < WANTED_MATCH_AT ? '小客車停妥，警員查驗身分' : '查到通緝資料，準備接送', 'van-arrival': '偵防車來了，準備接人', van: '把偵防車拖到前方接送位', door: '沿箭頭拉開側滑門', boarding: '警員陪同上車，再關好車門', lead: '重機先到前方帶路', transport: '拖偵防車，出發回警局', 'tow-arrival': '偵防車先離開，拖吊車來接手', tow: '把拖吊車往後拖，對準小客車', 'tow-load': '拉上平板，固定好小客車', depart: '車隊離場，恢復道路通行', complete: '完成押送，道路恢復通行！' };
   return instructions[s.phase];
 }
 export const doorIcon = vanIcon.replace('</svg>', '<path d="M39 12h29v33H39Z" fill="#405b6b"/><path d="M18 12h28v33H18Z" fill="#627c8e" stroke="#a5b8bd" stroke-width="2"/><path d="M22 16h20v15H22Z" fill="#b4d6d4"/></svg>');

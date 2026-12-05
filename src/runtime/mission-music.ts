@@ -25,16 +25,28 @@ export function createMusicPlayer(context: () => AudioContext | undefined, load 
   const loading = new Set<Tune>(), voices = new Set<AudioScheduledSourceNode>();
   let wanted: Tune | undefined, playing: Tune | undefined, nextPhrase = 0, nextTime = 0;
   const waves = new Map<keyof typeof colors, PeriodicWave>();
-  let oneShot: Tune | undefined;
   let renderer: 'worker' | 'oscillator' | 'fallback' | undefined;
   let bus: GainNode | undefined, hidden = false, muted = false, ducked = false, failed = false;
+  // The menu can borrow this same audio graph for a single, seekable pass.
+  let preview: { tune: Tune; offset: number; running: boolean; origin?: number; scheduledTo: number; last: boolean } | undefined;
+  const unavailable = new Set<Tune>();
+  function position() {
+    if (!preview) return 0;
+    if (preview.origin === undefined) return preview.offset;
+    return Math.max(preview.offset, Math.min(preview.scheduledTo, (context()?.currentTime ?? 0) - preview.origin));
+  }
   function stop() {
+    if (preview) {
+      preview.offset = position();
+      preview.origin = undefined;
+      preview.last = false;
+    }
     const output = bus, scheduled = [...voices];
     bus = undefined; voices.clear();
-    oneShot = undefined; playing = undefined; renderer = undefined; nextPhrase = 0; nextTime = 0;
+    playing = undefined; renderer = undefined; nextPhrase = 0; nextTime = 0;
     releaseAll([() => output?.disconnect(), ...scheduled.map(voice => () => voice.stop())]);
   }
-  function preload(tune: Tune) {
+  function preload(tune: Tune, warmOpening = true) {
     if (requests.signal.aborted) return;
     if (scores.has(tune) || loading.has(tune)) return;
     loading.add(tune);
@@ -43,11 +55,24 @@ export function createMusicPlayer(context: () => AudioContext | undefined, load 
       const phrases = arrange(tune, score);
       scores.set(tune, phrases);
       const ctx = context();
-      if (!muted && !hidden && ctx?.state === 'running') audio.prepare(phrases[0], ctx);
-    }).catch(() => { /* Optional music. A later gesture can retry. */ })
+      if (warmOpening && (!preview || preview.tune === tune) && !muted && !hidden && ctx?.state === 'running') audio.prepare(phrases[0], ctx);
+    }).catch(() => { if (!requests.signal.aborted) unavailable.add(tune); })
       .finally(() => loading.delete(tune));
   }
   function setTune(tune: Tune) { wanted = tune; preload(tune); }
+  function leavePreview() {
+    const completed = preview && scores.get(preview.tune);
+    if (completed && preview?.tune !== wanted) audio.release(completed);
+    preview = undefined;
+  }
+  function audition(tune: Tune, offset: number, running: boolean) {
+    stop();
+    if (preview?.tune !== tune) leavePreview();
+    preview = { tune, offset, scheduledTo: offset, running, last: false };
+    unavailable.delete(tune);
+    failed = false;
+    preload(tune, false);
+  }
   function sound(ctx: AudioContext, note: ScoreNote, start: number, output: GainNode, instrument: keyof typeof colors) {
     const voice = ctx.createOscillator(), envelope = ctx.createGain();
     function disconnect() { voice.disconnect(); envelope.disconnect(); voices.delete(voice); }
@@ -77,15 +102,24 @@ export function createMusicPlayer(context: () => AudioContext | undefined, load 
   }
   const level = () => ducked ? 0.035 : 0.12;
   function frame() {
-    if (muted || hidden || failed || requests.signal.aborted || !wanted) return;
+    if (muted || hidden || failed || requests.signal.aborted || !wanted || (preview && (!preview.running || preview.last))) return;
     const ctx = context();
     if (ctx?.state !== 'running' || ctx.currentTime + 0.12 < nextTime) return;
     // Schedule one complete phrase on the audio clock. Slow frames never replay missed phrases.
-    const requested = oneShot ?? wanted;
+    const requested = preview?.tune ?? wanted;
     const tune = scores.has(requested) ? requested : playing;
     if (!tune) return;
     const phrases = scores.get(tune)!;
-    const index = tune === playing ? nextPhrase : 0;
+    let index = tune === playing ? nextPhrase : 0;
+    let skip = 0;
+    if (preview && !playing) {
+      skip = preview.offset;
+      while (index + 1 < phrases.length && skip >= phrases[index].duration) {
+        skip -= phrases[index].duration;
+        index++;
+      }
+      if (skip >= phrases[index].duration - 1e-7) { preview.last = true; nextTime = ctx.currentTime; return; }
+    }
     const phrase = phrases[index];
     try {
       const prepared = audio.prepare(phrase, ctx);
@@ -96,25 +130,41 @@ export function createMusicPlayer(context: () => AudioContext | undefined, load 
         const source = ctx.createBufferSource();
         source.buffer = prepared;
         source.onended = () => { voices.delete(source); source.disconnect(); };
-        try { source.connect(bus); source.start(start); voices.add(source); }
+        try { source.connect(bus); source.start(start, skip); voices.add(source); }
         catch (error) { source.disconnect(); throw error; }
       }
       const live = prepared === 'fallback' ? [...phrase.live, ...phrase.rendered] : phrase.live;
-      for (const note of live) sound(ctx, note, start + note.at, bus, note.instrument);
+      for (const note of live) {
+        const elapsed = Math.max(0, skip - note.at);
+        if (elapsed < note.length) sound(ctx, elapsed ? { ...note, length: note.length - elapsed } : note,
+          start + Math.max(0, note.at - skip), bus, note.instrument);
+      }
       renderer = prepared === 'fallback' ? 'fallback' : prepared ? 'worker' : 'oscillator';
       playing = tune;
-      nextTime = start + phrase.duration;
+      nextTime = start + phrase.duration - skip;
       nextPhrase = (index + 1) % phrases.length;
-      if (nextPhrase === 0) oneShot = undefined;
-      const following = scores.get(oneShot ?? wanted);
-      if (following) audio.prepare(following[following === phrases ? nextPhrase : 0], ctx);
+      if (preview) {
+        const from = preview.origin === undefined ? preview.offset : preview.scheduledTo;
+        preview.origin = start - from;
+        preview.scheduledTo = from + phrase.duration - skip;
+        preview.last = nextPhrase === 0;
+      }
+      const following = scores.get(requested);
+      if (following && !preview?.last) audio.prepare(following[following === phrases ? nextPhrase : 0], ctx);
     } catch { failed = true; stop(); }
   }
   return {
     setTune, preload, frame, current: () => playing, renderer: () => renderer,
-    playOnce(tune: Tune) {
-      if (muted || hidden || failed || requests.signal.aborted || context()?.state !== 'running' || !scores.has(tune)) return;
-      stop(); oneShot = tune; frame();
+    audition,
+    endAudition() {
+      stop(); leavePreview(); failed = false;
+      if (wanted) preload(wanted);
+    },
+    auditionStatus() {
+      if (!preview) return;
+      return { position: position(), duration: scores.get(preview.tune)?.reduce((seconds, phrase) => seconds + phrase.duration, 0),
+        ended: preview.last && (context()?.currentTime ?? 0) >= nextTime,
+        audible: !!playing && context()?.state === 'running', error: failed || unavailable.has(preview.tune) };
     },
     retry() { failed = false; audio.retry(); if (wanted) setTune(wanted); },
     setMuted(value: boolean) { muted = value; if (value) stop(); },
@@ -141,11 +191,14 @@ export function acquireMusicControls(app: HTMLElement, context: () => AudioConte
       player.setMuted(masterMuted || musicMuted);
       button.setAttribute('aria-pressed', String(!musicMuted && (!awaitingGesture || masterMuted)));
     }
+    function setMusicMuted(value: boolean) {
+      musicMuted = value;
+      preferences.setMusicMuted(value); sync();
+    }
     sync(); player.setHidden(document.hidden); player.setTune(tune);
     button.addEventListener('click', () => {
       if (awaitingGesture && !musicMuted && !masterMuted) { unlock(); player.retry(); return; }
-      musicMuted = !musicMuted;
-      preferences.setMusicMuted(musicMuted); sync();
+      setMusicMuted(!musicMuted);
       if (!musicMuted) { unlock(); player.retry(); }
     }, options);
     document.addEventListener('visibilitychange', () => player.setHidden(document.hidden), options);
@@ -153,7 +206,8 @@ export function acquireMusicControls(app: HTMLElement, context: () => AudioConte
     window.addEventListener('pageshow', () => player.setHidden(document.hidden), options);
     let displayed: Tune | undefined;
     return {
-      restart: (next: Tune = tune) => player.restart(next), preload: player.preload, playOnce: player.playOnce, retry: player.retry, setTune: player.setTune, voiceStatus: player.voiceStatus,
+      restart: (next: Tune = tune) => player.restart(next), preload: player.preload, retry: player.retry, setTune: player.setTune, voiceStatus: player.voiceStatus,
+      audition: player.audition, endAudition: player.endAudition, auditionStatus: player.auditionStatus,
       frame() {
         if (awaitingGesture && context()?.state === 'running') { awaitingGesture = false; sync(); }
         player.frame();
@@ -167,6 +221,7 @@ export function acquireMusicControls(app: HTMLElement, context: () => AudioConte
         button.dataset.tune = current ?? '';
       },
       setMasterMuted(value: boolean) { masterMuted = value; sync(); },
+      setMusicMuted,
     };
   });
 }

@@ -12,7 +12,7 @@ import { createTownTree, createTownHouse, createTownBench } from '../../runtime/
 import { createMotorcycle, createDetectiveVan } from './vehicles.ts';
 import { createTrafficCone } from '../../runtime/traffic-cone.ts';
 import { createRoadBarrier } from '../../runtime/road-barrier.ts';
-import { route, pathPose, pathLength, vehiclePose, inspectedPose, inspectionKind, recoveryPose, CHECKPOINT, workPath, inspectionWalk, boardingRoute, officerPose, vanDoorSide, available, job, direction, at, smooth, PALETTE } from './domain/police.ts';
+import { route, pathPose, pathLength, vehiclePose, inspectedPose, inspectionKind, recoveryPose, CHECKPOINT, workPath, inspectionWalk, boardingRoute, WANTED_MATCH_AT, CREW_ABOARD_AT, officerPose, vanDoorSide, available, job, direction, at, smooth, PALETTE } from './domain/police.ts';
 import type { PoliceState, Vehicle, Point } from './domain/police.ts';
 import { createPoliceCamera, fitPoliceCamera, policeExitDistance, policeChoiceMarker } from './view.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
@@ -162,7 +162,7 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
       police.pose('#eee8d5', pose(s, 'police').distance, time, false, false);
       bikes.forEach((b, n) => b.pose(pose(s, n ? 'bike1' : 'bike0').distance, time, s.active === `bike${n}` || s.phase === 'bikes-arrival' || s.phase === 'lead' || s.phase === 'depart', i >= at('inspect') && i < at('lead')));
       van.pose(pose(s, 'van').distance, time, true);
-      const opening = s.phase === 'door' ? w.door : s.phase === 'boarding' ? 1 - smooth((t - 2.15) / 0.65) : 0;
+      const opening = s.phase === 'door' ? w.door : s.phase === 'boarding' ? 1 - smooth((t - CREW_ABOARD_AT) / 0.65) : 0;
       van.open(opening, vanDoorSide(s.round));
       const inspected = inspectedPose(s, exit), kind = inspectionKind(s), recovering = i >= at('tow-load'), recovery = recoveryPose(s, exit);
       for (const [car, id] of [[taxi, 'taxi'], [freight, 'freight']] as const) {
@@ -174,7 +174,7 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
       const car = recovering ? recovery.car : { ...inspected, y: 0.07, pitch: 0 };
       suspectCar.root.position.set(car.x, car.y, car.z); suspectCar.root.rotation.set(0, car.yaw, 0); suspectCar.root.rotateZ(car.pitch);
       suspectCar.pose(PALETTE[s.round.color], recovering ? recovery.amount * 5.05 : inspected.distance, time, false, false);
-      const exitDoor = s.phase === 'inspect' && s.checked === 2 ? smooth((t - 3.5) / 0.3) * (1 - smooth((t - 4.3) / 0.3)) : 0;
+      const exitDoor = s.phase === 'inspect' && s.checked === 2 ? smooth((t - WANTED_MATCH_AT) / 0.3) * (1 - smooth((t - 4.3) / 0.3)) : 0;
       suspectCar.openDoors(exitDoor, d);
       tow.pose(recovery.lowered, recovery.secured); tow.beacon(time, true);
       tow.roll(pose(s, 'tow').distance * (s.phase === 'depart' ? 1 : -1));
@@ -194,7 +194,7 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
       if (s.phase === 'boarding') {
         const path = boardingRoute(s.round);
         person = pathPose(path, smooth(t / 1.8));
-        suspect.root.visible = t < 1.8; officer.root.visible = t < 2.15;
+        suspect.root.visible = t < 1.8; officer.root.visible = t < CREW_ABOARD_AT;
       }
       const step = s.phase === 'boarding' ? smooth((t - 1.2) / 0.6) * 0.65 : 0;
       suspect.root.position.set(person.x, step, person.z); officer.root.position.set(companion.x, companion.y, companion.z);

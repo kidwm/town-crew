@@ -45,14 +45,19 @@ for (const layout of [0, 1]) {
     await expect(app).toHaveAttribute('data-checked', '1');
     await expect(app).toHaveAttribute('data-inspection', layout ? 'taxi' : 'freight');
     await page.reload(); await expect(app).toHaveAttribute('data-checked', '1');
+    const music = page.locator('.music-toggle');
+    if (await music.getAttribute('aria-pressed') === 'false') await music.click();
+    await expect(music).toHaveAttribute('data-tune', 'minuet-in-g');
     await expect(app).toHaveAttribute('data-checked', '2');
     await expect(app).toHaveAttribute('data-inspection', 'wanted');
     await page.locator('.police-check[data-matched="true"]').waitFor({ state: 'visible' });
     const checkBox = await page.locator('.police-check').boundingBox(), captionBox = await page.locator('.house-caption').boundingBox();
     expect(checkBox.y).toBeGreaterThanOrEqual(captionBox.y + captionBox.height + 8);
+    await expect(music).toHaveAttribute('data-tune', 'flight-of-the-bumblebee');
     await wait('van-arrival', 'working'); await expect(page.locator('.drag-hint')).toBeHidden();
     await page.reload(); await wait('van'); await expect(app).toHaveAttribute('data-action', 'ready'); await up();
     await go('door');
+    await expect(music).toHaveAttribute('data-tune', 'flight-of-the-bumblebee');
     const door = await hinted(), grip = { x: door.from.x, y: door.from.y + 44 };
     await down(grip); await expect(app).toHaveAttribute('data-action', 'dragging'); await up(); await wait('door');
     expect(JSON.parse(await app.getAttribute('data-work')).door).toBe(0);
@@ -62,6 +67,7 @@ for (const layout of [0, 1]) {
     await start(); await expect(app).toHaveAttribute('data-phase', 'boarding'); await up();
     await page.reload(); await wait('transport'); await expect(app).toHaveAttribute('data-selected', selected);
     await go('tow');
+    await expect(music).toHaveAttribute('data-tune', 'minuet-in-g');
     await expect(page.locator('[data-crew="van"]')).toHaveAttribute('data-state', 'done');
     const tow = await hinted(); await down(tow.from); await move({ x: (tow.from.x + tow.to.x) / 2, y: (tow.from.y + tow.to.y) / 2 });
     await expect.poll(async () => JSON.parse(await app.getAttribute('data-work')).recover).toBeGreaterThan(0.01);
