@@ -8,6 +8,27 @@ async function waitForOfflineReady(page) {
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 }
 
+test('music links open a paused player and round-trip through menu history', async ({ page }) => {
+  const player = page.getByRole('dialog', { name: '關卡配樂' });
+  const close = player.getByRole('button', { name: '關閉播放器' });
+  await page.goto('/#music');
+  await expect(player.getByRole('button', { name: '播放', exact: true })).toBeVisible();
+  await page.reload();
+  await expect(player).toBeVisible();
+  await close.click();
+  await expect(page).toHaveURL(/#menu$/);
+  await page.getByRole('button', { name: '聽配樂' }).click();
+  await expect(page).toHaveURL(/#music$/);
+  await expect(player.getByText('播放中', { exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(player).toBeHidden();
+  await page.goForward();
+  await expect(player.getByRole('button', { name: '播放', exact: true })).toBeVisible();
+  await close.press('Escape');
+  await expect(page).toHaveURL(/#menu$/);
+  await expect(player).toBeHidden();
+});
+
 test('install manifest and all home-screen icons are valid', async ({ page, browserName }) => {
   await page.goto('/');
   const manifest = await page.evaluate(async () => {

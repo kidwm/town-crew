@@ -4,6 +4,7 @@ import { loadMissionModule, missionFailureMessage } from './runtime/mission-life
 import { createAudio } from './runtime/audio.ts';
 import { mountMenu } from './app/menu.ts';
 import { runMenuMusic } from './app/menu-music.ts';
+import { musicPlayerHash } from './app/music-player.ts';
 import type { MissionId } from './app/progress.ts';
 import { createMissionEntryAudio } from './app/mission-entry-audio.ts';
 import { clearProgress, isMuted, isMusicMuted } from './app/progress.ts';
@@ -20,7 +21,7 @@ let fromMenu = false;
 const events = new AbortController();
 const entryAudio = createMissionEntryAudio(dev);
 function route(): MissionId | undefined {
-  if (location.hash === '#menu') return;
+  if (location.hash === '#menu' || location.hash === musicPlayerHash) return;
   if (location.hash === '#rail-transfer') return 'rail-transfer';
   if (location.hash === '#house-build') return 'house-build';
   if (location.hash === '#road-repair') return 'road-repair';
@@ -41,10 +42,12 @@ function route(): MissionId | undefined {
   if (dev) return params.get('mission') === 'fire-rescue' ? 'fire-rescue' : params.get('mission') === 'house-build' ? 'house-build' : 'road-repair';
 }
 function home() { location.hash = 'menu'; }
+let requestedMission: MissionId | undefined;
 function show() {
+  const mission = route();
+  requestedMission = mission;
   return navigation.show(isCurrent => Effect.gen(function* () {
     for (const key of Object.keys(app.dataset)) delete app.dataset[key];
-    const mission = route();
     const takeAudioContext = yield* entryAudio.acquire(mission);
     document.body.dataset.dev = String(dev && !!mission);
     if (!mission) {
@@ -200,7 +203,8 @@ function show() {
   }));
 }
 window.addEventListener('hashchange', event => {
-  if (event.newURL === location.href) void show();
+  // The player is a view of the mounted menu and shares its unlocked audio context.
+  if (event.newURL === location.href && (requestedMission !== undefined || route() !== undefined)) void show();
 }, { signal: events.signal });
 void show();
 if (import.meta.hot) {

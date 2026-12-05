@@ -5,6 +5,7 @@ import sprites from './music-player-art.svg?raw';
 import './music-player.css';
 
 type Transport = Pick<ReturnType<typeof createMusicPlayer>, 'audition' | 'endAudition' | 'auditionStatus'>;
+export const musicPlayerHash = '#music';
 const repeatModes: RepeatMode[] = ['off', 'all', 'one'];
 const repeatNames = { off: '不循環', all: '全部循環', one: '單曲循環' };
 const icon = (id: string) => `<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#record-${id}"/></svg>`;
@@ -105,11 +106,33 @@ export function mountMusicPlayer(app: HTMLElement, music: Transport, muted: () =
     if (status.textContent !== description) status.textContent = description;
     if (!dragging) clock(state.position);
   }
+  function open(start: boolean) {
+    if (dialog.open) return;
+    dialog.showModal();
+    if (start) unlock();
+    select(list.current(), start); refresh();
+  }
+  function close() {
+    if (!dialog.open) return;
+    dialog.close(); playing = false; music.endAudition(); launch.focus();
+  }
+  function syncLocation() {
+    if (location.hash === musicPlayerHash) open(false);
+    else close();
+  }
+  function dismiss() {
+    close();
+    if (location.hash !== musicPlayerHash) return;
+    if (history.state?.musicFromMenu) history.back();
+    else history.replaceState(history.state, '', '#menu');
+  }
   launch.addEventListener('click', () => {
-    dialog.showModal(); unlock(); select(list.current(), true); refresh();
+    history.pushState({ ...history.state, musicFromMenu: true }, '', musicPlayerHash);
+    open(true);
   }, options);
-  button('close').addEventListener('click', () => dialog.close(), options);
-  dialog.addEventListener('close', () => { playing = false; music.endAudition(); launch.focus(); }, options);
+  button('close').addEventListener('click', dismiss, options);
+  dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); }, options);
+  window.addEventListener('hashchange', syncLocation, options);
   rows.addEventListener('click', event => {
     const row = (event.target as Element).closest<HTMLButtonElement>('.record-row');
     if (!row) return;
@@ -135,5 +158,6 @@ export function mountMusicPlayer(app: HTMLElement, music: Transport, muted: () =
   }, options);
   slider.addEventListener('pointercancel', () => { dragging = false; refresh(); }, options);
   modes();
+  syncLocation();
   return refresh;
 }

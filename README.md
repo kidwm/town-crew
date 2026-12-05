@@ -1,6 +1,6 @@
 # Town Crew · 小小城市隊
 
-**Play:** [小小城市隊](https://town-crew.pages.dev)
+**Play:** [小小城市隊](https://town-crew.pages.dev) · [關卡配樂播放器](https://town-crew.pages.dev/#music)
 
 Repair a road, build a two-storey home, help the fire brigade, clear a traffic collision, help the police team, move cargo at the dock, clear a mountain road, help passengers transfer, help the sanitation crew, and help rail passengers transfer in ten replayable town missions,
 using Vite, TypeScript, Three.js and Effect **4.0.5**. The game runs in the browser with mouse or single-touch
