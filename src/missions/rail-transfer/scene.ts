@@ -5,9 +5,11 @@ import { createShapes } from '../../runtime/geometry.ts';
 import { createResident } from '../../runtime/resident.ts';
 import { createPerson } from '../../runtime/emergency-models.ts';
 import { createTownBench, createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
+import { createMaintenanceTrain, createFreightTrain } from './service-trains.ts';
+import { freightStop } from './domain/service-arrival.ts';
 import { createTrain, palettes } from './vehicles.ts';
 import { createRailCamera, resizeRailCamera } from './view.ts';
-import { available, trains, type RailState, type Train } from './domain/rail.ts';
+import { available, departureSeconds, finaleTime, smooth, trains, type RailState, type Train } from './domain/rail.ts';
 import { bay, boardingRoute, destinationTrain, doorPoint, seatPoint, sourceTrain, trainPose, transferRoute, waitingPoint, walkPose, WIDTH, type Point } from './domain/station.ts';
 import { CAB_TIP, carSegments, profiles } from './domain/formation.ts';
 interface Screen { x: number; y: number }
@@ -95,6 +97,7 @@ export const createRailScene = (host: HTMLElement, makeRenderer = () => new THRE
     const hits = ray.intersectObjects(eligible.map(t => models[t].root), true);
     return eligible.find(t => hits.some(h => { for (let parent: THREE.Object3D | null = h.object; parent; parent = parent.parent) if (parent === models[t].root) return true; return false; }));
   }
+  let workTrains: ReturnType<typeof createMaintenanceTrain>[] | undefined;
   function render(s: RailState, time: number) {
     for (const t of trains) {
       const p = trainPose(s, t, outside()), b = bay(s.round, t), model = models[t];
@@ -116,7 +119,26 @@ export const createRailScene = (host: HTMLElement, makeRenderer = () => new THRE
       person.legs.forEach((leg, n) => { leg.rotation.x = walking ? Math.sin(time * 9 + id + n * Math.PI) * 0.48 : !leftSource || onDestination ? -0.9 : 0; });
       person.arm.rotation.z = 0;
     }
-    const celebrating = ['celebrate', 'complete'].includes(s.phase); steward.arm.rotation.z = celebrating ? -1.2 + Math.sin(time * 5) * 0.25 : -0.12;
+    const seconds = finaleTime(s);
+    const serviceTime = seconds ?? -1;
+    if (serviceTime >= departureSeconds && !workTrains) {
+      workTrains = [createMaintenanceTrain(shapes), createFreightTrain(shapes)];
+      scene.add(...workTrains.map(train => train.root));
+    }
+    if (workTrains) for (const train of workTrains) train.render(s.round, serviceTime, camera.right);
+    const lastTrain = s.selected ?? s.order.at(-1);
+    if (seconds !== undefined && lastTrain) {
+      const side = bay(s.round, lastTrain).side;
+      const lookBack = smooth((seconds - departureSeconds) / 0.8);
+      steward.root.rotation.y = side * (1.3 * smooth(seconds / 0.5) + (Math.PI - 1.3) * lookBack);
+      steward.arm.rotation.z = -0.12 + smooth(seconds / 0.6) * (1 - lookBack) * (2.3 + 0.24 * Math.sin(seconds * 7));
+    } else { steward.root.rotation.y = 0; steward.arm.rotation.z = -0.12; }
+    if (seconds !== undefined && seconds >= freightStop) {
+      const salute = smooth((seconds - freightStop) / 0.32);
+      steward.root.rotation.y = Math.PI - bay(s.round, 'regional').side * 0.8 * salute;
+      steward.arm.rotation.z = -0.12 + 2.5 * salute;
+    }
+    const celebrating = seconds !== undefined && seconds >= freightStop;
     confetti.forEach((m, i) => { m.visible = celebrating; if (celebrating) { m.position.set(Math.sin(i * 2.4) * 6, 3.5 + ((i * 0.37 - time * 0.8) % 3 + 3) % 3, 0.3 + Math.cos(i * 1.3) * 3); m.rotation.set(time + i, i, time * 0.7); } });
     renderer.render(scene, camera);
   }

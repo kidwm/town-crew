@@ -9,6 +9,18 @@ export const palettes = [
   { 'high-speed': '#bd967d', regional: '#b7b88b', metro: '#a6a4c4', tram: '#8ab4b7' },
 ];
 
+/** Paired steel axles with the same gauge and wheel radius on passenger and service trains. */
+export function addRailBogie(shapes: Shapes, car: THREE.Group, bx: number, wheels: THREE.Group[]) {
+  const { box, cylinder } = shapes;
+  box(car, [0.72, 0.2, 1.4], [bx, 0.28, 0], '#64787b');
+  for (const offset of [-0.2, 0.2]) for (const z of [-0.72, 0.72]) {
+    const wheel = new THREE.Group(); wheel.position.set(bx + offset, 0.25, z); car.add(wheel);
+    cylinder(wheel, 0.25, 0.12, [0, 0, 0], '#65797d', 10).rotation.x = Math.PI / 2;
+    cylinder(wheel, 0.13, 0.14, [0, 0, 0], '#b3beb7', 10).rotation.x = Math.PI / 2;
+    box(wheel, [0.05, 0.3, 0.15], [0, 0, 0], '#8e9f9b'); wheels.push(wheel);
+  }
+}
+
 /** A real multi-car consist. Local +X is the inward cab; the scene mirrors X for the opposite bank. */
 export function createTrain(shapes: Shapes, kind: Train) {
   const root = new THREE.Group(); root.name = `rail-${kind}`;
@@ -85,13 +97,7 @@ export function createTrain(shapes: Shapes, kind: Train) {
     box(car, [length - 0.1, tram ? 0.1 : 0.22, WIDTH - 0.22], [centre, 0.33, 0], '#5a6f74');
     const axleInset = Math.min(0.75, length * 0.24);
     for (const bx of [rear + axleInset, front - axleInset]) {
-      box(car, [0.72, 0.2, 1.4], [bx, 0.28, 0], '#64787b');
-      for (const offset of [-0.2, 0.2]) for (const z of [-0.72, 0.72]) {
-        const wheel = new THREE.Group(); wheel.position.set(bx + offset, 0.25, z); car.add(wheel);
-        cylinder(wheel, 0.25, 0.12, [0, 0, 0], '#65797d', 10).rotation.x = Math.PI / 2;
-        cylinder(wheel, 0.13, 0.14, [0, 0, 0], '#b3beb7', 10).rotation.x = Math.PI / 2;
-        box(wheel, [0.05, 0.3, 0.15], [0, 0, 0], '#8e9f9b'); wheels.push(wheel);
-      }
+      addRailBogie(shapes, car, bx, wheels);
     }
     for (const z of [-side, side]) {
       const openings = z > 0 ? segment.doors.filter(x => x - spec.doorWidth / 2 > rear && x + spec.doorWidth / 2 < front) : [];

@@ -392,8 +392,13 @@ input[type='range'] { width: 100%; display: block; margin: 14px 0 0; accent-colo
 .rail-world .badge-icon { display: flex; width: 72px; }
 .rail-world .badge-icon svg { min-width: 0; width: 100%; }
 .rail-world .drag-hint { filter: drop-shadow(0 2px 2px #52684e80); }
-.rail-finish { position: absolute; left: 50%; top: 20%; transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; color: #5b8067; white-space: nowrap; }
-.rail-finish > span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #fff8df; font-size: 38px; }
+.rail-world .house-detail:empty { display: none; }
+@media (max-height: 510px) {
+  #app:is([data-phase="celebrate"], [data-phase="complete"]) .rail-world :is(.masthead, .mission-badge) { display: none; }
+  #app:is([data-phase="celebrate"], [data-phase="complete"]) .rail-world .voice-caption {
+    top: 9px; left: 12px; right: 235px; justify-content: flex-start;
+  }
+}
 @media (max-width: 760px) {
   .rail-world .mission-badge { bottom: 75px; left: 14px; padding: 9px 12px; max-width: calc(100% - 28px); }
   .rail-world .mission-badge strong { font-size: 12px; }
@@ -404,5 +409,4 @@ input[type='range'] { width: 100%; display: block; margin: 14px 0 0; accent-colo
   .rail-world .finish-actions button { min-width: 112px; padding: 10px 12px; font-size: 14px; }
   .rail-choice-ring > span { padding: 2px 7px; font-size: 10px; }
   .rail-source, .rail-goal { width: 30px; height: 30px; }
-  .rail-finish { font-size: 14px; }
 }

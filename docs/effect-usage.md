@@ -157,7 +157,7 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 | [山路](../src/missions/mountain-clearance/persistence.ts) | 4 | 700 ms | 6 | mountain | [startup](../src/missions/mountain-clearance/startup.ts)；本局與上一局摘要保存小巴配色，重玩避開上一色。保留 workOrder、loaderDocked、部分鏟料與抬升。預錄語音依挖斗載石、鏟裝機載土與停妥狀態選句。清掃車收工、進入通車階段時接〈牧人之歌〉。 | 共用 |
 | [轉運站](../src/missions/passenger-transfer/persistence.ts) | 4 | 700 ms | 6 | transfer | [startup](../src/missions/passenger-transfer/startup.ts)；同行車、部分開門／行駛、行李及自動時鐘。依同行車與接送順序播報操作，開門、裝妥與坐好後提供語音回饋。末班接送車正式離站時由《小狗圓舞曲》接《小星星變奏曲》。離站滿 4.5 秒即記錄徽章與 v4 進度，允許重玩或回選關；續玩依原自動時鐘接回候車亭。 | 共用 |
 | [清潔隊](../src/missions/sanitation/persistence.ts) | 2 | 700 ms | 6 | sanitation | [startup](../src/missions/sanitation/startup.ts)；接棒次序／回收組合、兩種升桶、空桶／貨物與單向清掃；上一回合 key v2。語音依實際車種及桶別選句，掛妥、收妥、倒空與清掃完成後才播報回饋。《給愛麗絲》在垃圾車交班後於樂句邊界接《少女的祈禱》。 | 共用 |
-| [列車轉乘](../src/missions/rail-transfer/persistence.ts) | 1 | 700 ms | 6 | rail | [startup](../src/missions/rail-transfer/startup.ts)；四車任選兩班先到共六組、兩組獨立順序；部分行駛／滑門與終點續接，取消保留工作且不提交；原 city／outbound 完整 v1 仍有效，上一回合 key v1。語音依可選班次與實際車種切換，乘客坐好的回饋只在目的地列車完成上客後播放。第四班列車正式離站時接《費加洛婚禮》序曲。 | 共用 |
+| [列車轉乘](../src/missions/rail-transfer/persistence.ts) | 1 | 700 ms | 6 | rail | [startup](../src/missions/rail-transfer/startup.ts)；四車任選兩班先到共六組、兩組獨立順序；部分行駛／滑門與終點續接，取消保留工作且不提交；原 city／outbound 完整 v1 仍有效，上一回合 key v1。語音依可選班次與實際車種切換，乘客坐好的回饋只在目的地列車完成上客後播放。第四班列車正式離站時接《費加洛婚禮》序曲。維修車與貨運列車的位置依目前 v1 配置與前景時鐘還原，完成後依本局出車順序排列車圖。滿 6 秒立即記錄徽章與進度，續玩或解除靜音時依演出秒數接入對應樂句。 | 共用 |
 
 ## 維護與新增關卡清單
 

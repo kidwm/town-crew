@@ -11,15 +11,14 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { available, advance, chooseRound, createRail, drive, grab, progress, release, stages, validRound, origins, destinations, trains, type RailState, type Direction, type Stage, type Train } from './domain/rail.ts';
+import { available, advance, canFinish, chooseRound, createRail, drive, finaleTime, grab, progress, release, stages, validRound, origins, destinations, type RailState, type Direction, type Stage, type Train } from './domain/rail.ts';
 import { createGesture, gestureValue, type RailGesture } from './domain/gesture.ts';
 import type { RailScene } from './scene.ts';
 import { mountRailUI, instruction, names } from './ui.ts';
 import { railIcons, railNames } from '../../app/rail-art.ts';
 export const createRailAudio = (context?: AudioContext) => createAudio({ parked: [440, 660], door: [523, 659], depart: [392, 523], complete: [523, 659, 784, 1047] }, context);
 function railMusic(state: RailState) {
-  const lastDeparture = state.phase === 'departure' && state.order.length === trains.length - 1;
-  return lastDeparture || state.phase === 'celebrate' || state.phase === 'complete' ? 'figaro-overture' : openingMusic['rail-transfer'];
+  return finaleTime(state) !== undefined ? 'figaro-overture' : openingMusic['rail-transfer'];
 }
 
 export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () => void, fresh = false, persistence = railPersistence) {
@@ -44,13 +43,16 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
     function update(next: typeof state) {
       narration.update(next);
       if (next === state) return;
-      if (next.phase !== state.phase) {
+      const phaseChanged = next.phase !== state.phase, justFinished = canFinish(next) && !canFinish(state);
+      if (phaseChanged) {
         const tune = railMusic(next);
         if (tune !== railMusic(state)) music.restart(tune);
         audio.play(next.phase === 'complete' ? 'complete' : next.phase === 'exit' ? 'depart' : next.phase === 'door' ? 'parked' : 'door');
-        if (next.phase === 'complete' && !dev) persistence.markCompleted();
-        state = next; choiceTime = 0; save();
-      } else state = next;
+        choiceTime = 0;
+      }
+      if (justFinished && !dev) persistence.markCompleted();
+      state = next;
+      if (phaseChanged || justFinished) save();
     }
     interface Held extends RailGesture { phase: Stage }
     const pointer = bindPrimaryDrag<Held>(scene.canvas, {
@@ -85,10 +87,14 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
     app.querySelector('.loading')!.remove();
     const goal = app.querySelector<HTMLElement>('.rail-goal')!, source = app.querySelector<HTMLElement>('.rail-source')!;
     const label = (selector: string, text: string) => { const node = app.querySelector(selector); if (node && node.textContent !== text) node.textContent = text; };
-    let displayed = '';
+    const steps = app.querySelector<HTMLElement>('.mission-steps')!;
+    const stepNodes = [...steps.querySelectorAll<HTMLElement>('[data-step]')];
+    let displayed = '', stepOrder = '';
+
     function animate(now: number) {
-      music.frame();
-      const dt = document.hidden ? 0 : Math.min((now - previous) / 1000, 0.1); previous = now; time += dt; update(advance(state, dt));
+      const elapsed = document.hidden ? 0 : Math.max(0, (now - previous) / 1000);
+      const dt = Math.min(elapsed, 0.1); previous = now; time += dt; update(advance(state, elapsed));
+      music.frame(state.phase === 'complete' ? undefined : finaleTime(state));
       const held = pointer.context(); if (held && (held.phase !== state.phase || state.action !== 'dragging')) pointer.cancel();
       scene.render(state, time);
       const eligible = available(state);
@@ -111,13 +117,24 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
         const target = scene.task(state, t).from; node.dataset.x = String(target.x); node.dataset.y = String(target.y);
       });
       app.dataset.phase = state.phase; app.dataset.action = state.action; app.dataset.direction = state.round.direction; app.dataset.layout = String(state.round.layout); app.dataset.palette = String(state.round.palette); app.dataset.vehicle = state.selected ?? ''; app.dataset.order = state.order.join(','); app.dataset.travel = String(state.travel); app.dataset.door = String(state.door);
-      label('.house-instruction', narration.text() ?? instruction(state)); label('.house-detail', `${origins(state.round).map(t => railNames[t]).join('・')} → ${destinations(state.round).map(t => railNames[t]).join('・')}`);
+      label('.house-instruction', narration.text() ?? instruction(state)); label('.house-detail', finaleTime(state) !== undefined ? '' : `${origins(state.round).map(t => railNames[t]).join('・')} → ${destinations(state.round).map(t => railNames[t]).join('・')}`);
       const value = Math.round(progress(state) * 100); app.querySelector<HTMLElement>('.progress > span')!.style.width = `${value}%`; app.querySelector('.progress')!.setAttribute('aria-valuenow', String(value));
-      app.querySelectorAll<HTMLElement>('[data-step]').forEach(node => { const t = node.dataset.step as Train; node.dataset.state = state.order.includes(t) ? 'done' : state.selected === t || eligible.includes(t) ? 'active' : 'upcoming'; });
-      app.querySelector<HTMLElement>('.finish-actions')!.hidden = state.phase !== 'complete'; app.querySelector<HTMLElement>('.rail-finish')!.hidden = state.phase !== 'complete';
+      const recap = state.phase === 'complete';
+      const orderKey = recap ? state.order.join(',') : '';
+      if (orderKey !== stepOrder) {
+        const ordered = recap ? [...stepNodes].sort((a, b) =>
+          state.order.indexOf(a.dataset.step as Train) - state.order.indexOf(b.dataset.step as Train)) : stepNodes;
+        steps.append(...ordered);
+        steps.setAttribute('aria-label', recap ? '本局發車順序：' + state.order.map(t => railNames[t]).join('、') : '高速鐵路、區間鐵路、捷運、輕軌');
+        steps.dataset.recap = String(recap);
+        stepOrder = orderKey;
+      }
+      stepNodes.forEach(node => { const t = node.dataset.step as Train; node.dataset.state = state.order.includes(t) ? 'done' : state.selected === t || eligible.includes(t) ? 'active' : 'upcoming'; });
+      app.querySelector<HTMLElement>('.finish-actions')!.hidden = !canFinish(state);
       scene.canvas.style.cursor = state.action === 'dragging' ? 'grabbing' : eligible.length ? 'grab' : 'default';
-      const title = state.selected ? `${railNames[state.selected]} · ${names[state.phase]}` : names[state.phase], key = `${state.phase}:${state.selected}:${state.round.direction}`;
-      if (displayed !== key) { label('#vehicle-name', title); app.querySelector('.badge-icon')!.innerHTML = state.selected ? railIcons[state.selected] : eligible.length ? eligible.map(t => railIcons[t]).join('') : railIcons['high-speed']; displayed = key; }
+      const badgeTrain = state.selected ?? state.order.at(-1);
+      const title = state.selected ? `${railNames[state.selected]} · ${names[state.phase]}` : names[state.phase], key = `${state.phase}:${badgeTrain}:${state.round.direction}`;
+      if (displayed !== key) { label('#vehicle-name', title); app.querySelector('.badge-icon')!.innerHTML = state.selected ? railIcons[state.selected] : eligible.length ? eligible.map(t => railIcons[t]).join('') : railIcons[badgeTrain ?? 'high-speed']; displayed = key; }
       if (dev) { if (select) select.value = state.phase; if (layout) layout.value = String(state.round.layout); if (palette) palette.value = String(state.round.palette); if (direction) direction.value = state.round.direction; if (visit) visit.value = String(Math.min(3, state.order.length)); label('#phase', names[state.phase]); label('#action', state.action); }
     }
     narration.start();

@@ -9,6 +9,18 @@ export interface RailState {
   version: 1; phase: Stage; round: Round; order: Train[]; selected: Train | null;
   action: 'ready' | 'dragging' | 'auto'; travel: number; door: number; aim: number; elapsed: number; dwell: number; moved: boolean;
 }
+// The shipped Figaro MIDI has a 294118 μs quarter note. The horn entrance and closing chord also cue the station finale.
+const figaroBeat = 0.294118;
+export const departureSeconds = 3.8;
+export const figaroDownbeats = [16, 24, 32, 40].map(beat => beat * figaroBeat);
+export const finaleSeconds = 44 * figaroBeat;
+export const lastDeparture = (s: RailState) => s.phase === 'departure' && s.order.length === trains.length - 1;
+export function finaleTime(s: RailState) {
+  if (lastDeparture(s)) return s.elapsed;
+  if (s.phase === 'celebrate') return departureSeconds + s.elapsed;
+  if (s.phase === 'complete') return finaleSeconds;
+}
+export const canFinish = (s: RailState) => (finaleTime(s) ?? 0) + 1e-9 >= 6;
 export const clamp = (n: number) => Math.max(0, Math.min(1, n));
 export const smooth = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
 const arrivalPairs: Record<Direction, readonly [Train, Train]> = {
@@ -21,7 +33,7 @@ export const destinations = (r: Pick<Round, 'direction'>): Train[] => trains.fil
 export const pair = (s: RailState) => s.order.length < 2 ? origins(s.round) : destinations(s.round);
 export const isOrigin = (s: RailState, t: Train) => origins(s.round).includes(t);
 export const automatic = (p: Stage) => ['intro', 'entrance', 'passengers', 'closing', 'departure', 'celebrate'].includes(p);
-export const duration = (s: RailState) => (({ intro: 0.9, entrance: 3.6, passengers: isOrigin(s, s.selected ?? origins(s.round)[0]) ? 7 : 3.8, closing: 0.8, departure: 3.8, celebrate: 2.2 } as Partial<Record<Stage, number>>)[s.phase] ?? 0);
+export const duration = (s: RailState) => (({ intro: 0.9, entrance: 3.6, passengers: isOrigin(s, s.selected ?? origins(s.round)[0]) ? 7 : 3.8, closing: 0.8, departure: departureSeconds, celebrate: finaleSeconds - departureSeconds } as Partial<Record<Stage, number>>)[s.phase] ?? 0);
 export function validRound(value: unknown): value is Round {
   if (!value || typeof value !== 'object') return false;
   const r = value as Round;
@@ -67,6 +79,15 @@ export function release(s: RailState, cancelled = false): RailState {
   return { ...s, action: 'ready', aim: s.phase === 'door' ? s.door : s.travel, dwell: 0, moved: false };
 }
 export function advance(s: RailState, delta: number): RailState {
+  // Music advances in real time between foreground frames, including a slow render.
+  if (lastDeparture(s) || s.phase === 'celebrate') {
+    if (!(delta > 0) || !Number.isFinite(delta)) return s;
+    const elapsed = s.elapsed + delta;
+    if (elapsed + 1e-9 < duration(s)) return { ...s, elapsed };
+    if (s.phase === 'celebrate') return next(s, 'complete');
+    const arrival = next(s, 'celebrate', { order: [...s.order, s.selected!], selected: null });
+    return advance(arrival, elapsed - departureSeconds);
+  }
   const dt = Math.max(0, Math.min(0.1, delta));
   if (['dragging', 'auto'].includes(s.action) && ['approach', 'exit'].includes(s.phase)) {
     const travel = s.travel + Math.max(-dt * 1.4, Math.min(dt * 1.4, s.aim - s.travel));
@@ -83,7 +104,7 @@ export function advance(s: RailState, delta: number): RailState {
   if (s.phase === 'closing') return next(current, 'exit', { door: 0 });
   if (s.phase === 'departure') {
     const order = [...s.order, s.selected!];
-    return next(current, order.length === 4 ? 'celebrate' : order.length === 2 ? 'entrance' : 'choose', { order, selected: null, door: 0 });
+    return next(current, order.length === 2 ? 'entrance' : 'choose', { order, selected: null, door: 0 });
   }
   return next(current, 'complete');
 }

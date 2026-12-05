@@ -220,3 +220,26 @@ test('menu auditions seek, pause, end once on the audio clock and release the se
   assert.equal(player.auditionStatus(), undefined); assert.equal(releases, 1);
   player.dispose();
 });
+
+test('scored scenes enter the current phrase after a late start or unmute, then continue looping', async () => {
+  const { context } = graph(), offsets: number[] = [];
+  const ctx = { ...context, createBufferSource: () => ({ connect() {}, disconnect() {}, stop() {},
+    start(_when: number, offset: number) { offsets.push(offset); },
+  }) };
+  let ready = false;
+  const player = createMusicPlayer(() => ctx as unknown as AudioContext, async id => score(id), {
+    prepare: () => ready ? {} as AudioBuffer : 'pending', retry() {}, release() {}, dispose() {},
+  });
+  const tune = 'figaro-overture', phrases = score(tune);
+  player.setTune(tune); await Promise.resolve(); player.frame(0);
+  ready = true;
+  const chord = phrases.slice(0, -1).reduce((end, p) => end + p.duration, 0);
+  player.frame(chord + 0.1);
+  assert.ok(Math.abs(offsets[0] - 0.1) < 1e-6);
+  player.setMuted(true); player.setMuted(false);
+  player.frame(chord + 0.5);
+  assert.ok(Math.abs(offsets[1] - 0.5) < 1e-6);
+  ctx.currentTime += phrases.at(-1)!.duration;
+  player.frame(); assert.equal(offsets[2], 0);
+  player.dispose();
+});

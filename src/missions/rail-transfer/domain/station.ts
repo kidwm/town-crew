@@ -1,4 +1,4 @@
-import { destinations, origins, smooth, type RailState, type Round, type Train } from './rail.ts';
+import { departureSeconds, destinations, origins, smooth, type RailState, type Round, type Train } from './rail.ts';
 export interface Point { x: number; y: number; z: number }
 import { profiles } from './formation.ts';
 export { WIDTH } from './formation.ts';
@@ -13,7 +13,7 @@ export function trainPose(s: RailState, t: Train, outside = 22) {
   let x = b.waitX, visible = !s.order.includes(t) && s.phase !== 'intro' && (first || second);
   if (s.phase === 'entrance' && first === !second) x = b.side * (outside + (Math.abs(b.waitX) - outside) * smooth((s.elapsed - (t === (second ? destinations(s.round) : origins(s.round))[1] ? 0.35 : 0)) / 3.15));
   if (s.selected === t) {
-    x = s.phase === 'approach' ? b.waitX + (b.x - b.waitX) * s.travel : s.phase === 'exit' ? b.x + b.side * 1.7 * s.travel : s.phase === 'departure' ? b.side * (Math.abs(b.x) + 1.7 + (outside - Math.abs(b.x) - 1.7) * smooth(s.elapsed / 3.8)) : b.x;
+    x = s.phase === 'approach' ? b.waitX + (b.x - b.waitX) * s.travel : s.phase === 'exit' ? b.x + b.side * 1.7 * s.travel : s.phase === 'departure' ? b.side * (Math.abs(b.x) + 1.7 + (outside - Math.abs(b.x) - 1.7) * smooth(s.elapsed / departureSeconds)) : b.x;
   }
   if (['celebrate', 'complete'].includes(s.phase)) visible = false;
   return { x, y: 0.08, z: b.z, visible, direction: s.selected === t && ['exit', 'departure'].includes(s.phase) ? b.side : -b.side };

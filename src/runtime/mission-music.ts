@@ -101,7 +101,7 @@ export function createMusicPlayer(context: () => AudioContext | undefined, load 
     } catch (error) { disconnect(); throw error; }
   }
   const level = () => ducked ? 0.035 : 0.12;
-  function frame() {
+  function frame(sceneSeconds?: number) {
     if (muted || hidden || failed || requests.signal.aborted || !wanted || (preview && (!preview.running || preview.last))) return;
     const ctx = context();
     if (ctx?.state !== 'running' || ctx.currentTime + 0.12 < nextTime) return;
@@ -112,13 +112,20 @@ export function createMusicPlayer(context: () => AudioContext | undefined, load 
     const phrases = scores.get(tune)!;
     let index = tune === playing ? nextPhrase : 0;
     let skip = 0;
-    if (preview && !playing) {
-      skip = preview.offset;
+    // A scored scene supplies its foreground clock. A late render, unmute or reload can
+    // enter mid-phrase; normal background music still uses the queued phrase boundary.
+    const catchUp = !preview && sceneSeconds !== undefined && tune === wanted && (!playing || nextTime < ctx.currentTime);
+    if ((preview && !playing) || catchUp) {
+      skip = preview ? preview.offset : sceneSeconds!;
+      index = 0;
       while (index + 1 < phrases.length && skip >= phrases[index].duration) {
         skip -= phrases[index].duration;
         index++;
       }
-      if (skip >= phrases[index].duration - 1e-7) { preview.last = true; nextTime = ctx.currentTime; return; }
+      if (skip >= phrases[index].duration - 1e-7) {
+        if (preview) { preview.last = true; nextTime = ctx.currentTime; }
+        return;
+      }
     }
     const phrase = phrases[index];
     try {
@@ -208,9 +215,9 @@ export function acquireMusicControls(app: HTMLElement, context: () => AudioConte
     return {
       restart: (next: Tune = tune) => player.restart(next), preload: player.preload, retry: player.retry, setTune: player.setTune, voiceStatus: player.voiceStatus,
       audition: player.audition, endAudition: player.endAudition, auditionStatus: player.auditionStatus,
-      frame() {
+      frame(sceneSeconds?: number) {
         if (awaitingGesture && context()?.state === 'running') { awaitingGesture = false; sync(); }
-        player.frame();
+        player.frame(sceneSeconds);
         const current = player.current();
         const renderer = player.renderer();
         if (displayed === current && button.dataset.renderer === renderer) return;

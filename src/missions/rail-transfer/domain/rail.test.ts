@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, available, chooseRound, createRail, drive, grab, release, resumeRail, stages, directions, origins, destinations, type RailState, type Train } from './rail.ts';
+import { readFileSync } from 'node:fs';
+import { readScore } from '../../../runtime/midi-score.ts';
+import { canFinish, figaroDownbeats, finaleTime, finaleSeconds, advance, available, chooseRound, createRail, drive, grab, release, resumeRail, stages, directions, origins, destinations, type RailState, type Train } from './rail.ts';
 import { CAB_TIP } from './formation.ts';
 import { bay, boardingRoute, destinationTrain, doorPoint, sourceTrain, trainPose, transferRoute, waitingPoint, walkPose, WIDTH } from './station.ts';
 function ticks(s: RailState, seconds: number) { for (let i = 0; i < Math.ceil(seconds * 100); i++) s = advance(s, 0.01); return s; }
@@ -17,7 +19,7 @@ for (const direction of directions) for (const layout of [0, 1] as const) for (c
       assert.deepEqual(grab(s, t), s, 'a held pointer cannot start the next action');
       s = ticks(s, 8); assert.equal(s.phase, 'exit'); assert.equal(s.door, 0);
       s = perform(s, t); assert.equal(s.phase, 'departure');
-      s = ticks(s, visit === 1 ? 7.5 : visit === 3 ? 6.1 : 4);
+      s = ticks(s, visit === 1 ? 7.5 : visit === 3 ? finaleSeconds + 0.1 : 4);
       assert.deepEqual(s.order, chosen); assert.ok(resumeRail(s));
     }
     assert.equal(s.phase, 'complete'); assert.equal(new Set(chosen).size, 4);
@@ -127,4 +129,30 @@ test('all six unordered incoming pairs are sampled with an independent mirrored 
     const round = chooseRound(undefined, () => samples.shift()!);
     assert.equal(round.direction, direction); assert.equal(round.layout, layout);
   }
+});
+
+test('last departure carries real order, visible time and the six-second checkpoint through a reload', () => {
+  const start = { ...createRail('departure', undefined, 3), order: ['regional', 'high-speed', 'tram'] as Train[], selected: 'metro' as const };
+  const leaving = advance(start, 3.76);
+  assert.equal(leaving.phase, 'departure');
+  for (const seconds of [3.81, 4.72, 5.9999, 6, 7.1, 9.42, 11.77, finaleSeconds]) {
+    const arrival = advance(leaving, seconds - leaving.elapsed);
+    assert.equal(arrival.phase, seconds < finaleSeconds ? 'celebrate' : 'complete');
+    assert.deepEqual(arrival.order, ['regional', 'high-speed', 'tram', 'metro']);
+    assert.ok(Math.abs(finaleTime(arrival)! - seconds) < 1e-7);
+    assert.equal(canFinish(arrival), seconds >= 6);
+    assert.deepEqual(resumeRail(arrival), arrival);
+  }
+  assert.equal(finaleTime(createRail('departure', undefined, 2)), undefined);
+});
+
+test('station finale cues align with the shipped Figaro score, from the horn entrance to the final chord', () => {
+  const phrases = readScore(readFileSync(new URL('../../../../public/music/figaro-overture.mid', import.meta.url)));
+  let elapsed = 0;
+  const starts = phrases.map(phrase => { const start = elapsed; elapsed += phrase.duration; return start; });
+  assert.equal(starts.length - 2, figaroDownbeats.length);
+  for (const [i, downbeat] of figaroDownbeats.entries()) assert.ok(Math.abs(starts[i + 2] - downbeat) < 1e-6);
+  assert.ok(phrases[2].notes.some(n => n.at === 0 && n.program === 60));
+  assert.ok(phrases.at(-1)!.notes.some(n => n.at === 0 && n.pitch === 74));
+  assert.ok(Math.abs(elapsed - finaleSeconds) < 1e-6);
 });

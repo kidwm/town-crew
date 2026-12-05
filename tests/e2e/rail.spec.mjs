@@ -41,8 +41,16 @@ for (const direction of directions) for (const layout of [0, 1]) {
       await wait('exit'); await run();
       await wait('departure');
       await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', visit === 3 ? 'figaro-overture' : 'bahn-frei');
-      if (visit === 3) await wait('complete');
-      else await wait('choose');
+      if (visit === 3) {
+        await wait('celebrate');
+        await expect(page.locator('.house-instruction')).toHaveText('維修車進站了');
+        await expect(page.locator('.finish-actions')).toBeVisible();
+        await expect(app).toHaveAttribute('data-phase', 'celebrate');
+        await expect(page.locator('.house-instruction')).toHaveText('貨運列車載著貨櫃進站了');
+        await wait('complete');
+        const recap = page.locator('.mission-steps[data-recap="true"] [data-step]');
+        expect(await recap.evaluateAll(nodes => nodes.map(node => node.dataset.step))).toEqual(order);
+      } else await wait('choose');
       await expect(app).toHaveAttribute('data-order', order.slice(0, visit + 1).join(','));
     }
     await page.getByRole('button', { name: '回到選關', exact: true }).last().click();

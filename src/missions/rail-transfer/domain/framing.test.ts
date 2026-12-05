@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Effect } from 'effect';
 import { framingHarness, framingSizes } from '../../../../tests/helpers/framing.ts';
+import { serviceArrival, freightEntrance, freightStop } from './service-arrival.ts';
 import { createRailScene } from '../scene.ts';
-import { available, createRail, directions, type Stage } from './rail.ts';
+import { advance, available, createRail, departureSeconds, directions, finaleSeconds, type Stage } from './rail.ts';
 
 test('rail fixed view keeps the operating cab, doors and passenger routes visible while long consists extend outside at six viewport sizes', async t => {
   const h = framingHarness(t);
@@ -34,6 +35,38 @@ test('rail fixed view keeps the operating cab, doors and passenger routes visibl
         scene.render(createRail('entrance', { direction, layout, palette: 0, cast: 0 }, visit), 0);
         const incoming = h.bounds(`rail-${departure.selected}`);
         assert.ok(incoming.max.x < -1 || incoming.min.x > 1, 'the entire long consist starts outside the frame');
+      }
+    }
+  })));
+});
+
+test('work trains park on opposite corners and the freight train stops on the Figaro chord in both layouts', async t => {
+  const h = framingHarness(t);
+  await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
+    const scene = yield* createRailScene(h.host, h.make);
+    for (const [width, height] of [...framingSizes, [320, 568], [740, 360]]) {
+      h.resize(width, height);
+      for (const layout of [0, 1] as const) {
+        const start = createRail('departure', { layout, direction: 'outbound', palette: 1, cast: 0 }, 3);
+        for (const [kind, arrival, stop] of [['maintenance', departureSeconds, freightEntrance], ['freight', freightEntrance, freightStop]] as const) {
+          const pose = (time: number) => serviceArrival(kind, start.round, time, h.camera().right);
+          scene.render(advance(start, arrival), 0);
+          const entered = h.bounds('rail-' + kind);
+          assert.ok(!pose(arrival - 0.001).visible && pose(arrival).visible);
+          assert.ok(entered.max.x < -1 || entered.min.x > 1);
+          assert.ok(Math.abs(pose(arrival + 0.5).x) < Math.abs(pose(arrival).x));
+          assert.ok(Math.abs(pose(stop - 0.01).x) > Math.abs(pose(stop).x));
+          assert.ok(!pose(stop - 0.001).stopped && pose(stop).stopped);
+          assert.deepEqual(pose(stop), pose(finaleSeconds));
+          scene.render(advance(start, stop), 0);
+          h.visible('rail-' + kind);
+          assert.ok(Math.abs(pose(stop).x) > 2.76, 'nose stops before the end buffer');
+        }
+        const maintenance = h.bounds('rail-maintenance'), freight = h.bounds('rail-freight');
+        assert.ok(maintenance.max.y < freight.min.y, 'maintenance train occupies the lower row');
+        assert.ok(layout ? freight.max.x < maintenance.min.x : maintenance.max.x < freight.min.x,
+          'parked trains occupy opposite sides in either layout');
+        h.visible('rail-container-wagon');
       }
     }
   })));

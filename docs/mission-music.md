@@ -24,7 +24,7 @@
 | 垃圾車清潔隊 | [貝多芬《給愛麗絲》](../public/music/fur-elise.mid) · 26 秒 | 垃圾車出勤時用柔和的電子鐘聲演奏，取開頭至 A 小調收束處。採用 Stelios Samelis 的公版排譜。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931) |
 | 清潔隊交班後 | [巴達捷芙斯卡《少女的祈禱》](../public/music/maidens-prayer.mid) · 23 秒 | 垃圾車完成交班，在下一個樂句邊界切換。兩種接棒次序共用這首歌。取 Michael Bednarek 釋為公版的 MIDI 中引子後八小節，簡化八度與低音和弦。[原始檔及授權](https://commons.wikimedia.org/wiki/File:A_Maiden%27s_Prayer.mid) |
 | 列車轉乘 | [愛德華・史特勞斯《讓路！》](../public/music/bahn-frei.mid) · 17 秒 | 取鐵路題材快速波卡《Bahn frei!》Op. 45 的舞曲主題，輕快短音配合列車發車。依作曲家鋼琴版簡編。[Spina 1874 年版掃描](https://s9.imslp.org/files/imglnks/usimg/d/da/IMSLP114334-PMLP233329-Strauss_Album_Spina_Band_1_02_scan.pdf) |
-| 第四班列車離站 | [莫札特《費加洛婚禮》序曲](../public/music/figaro-overture.mid) · 13 秒 | 最後一班列車正式駛離時，弦樂以開頭的弱奏音型起步；約 4.7 秒後圓號加入齊奏，完成畫面以 D 大調和弦收束。[第一小提琴分譜，第 1 頁](https://s9.imslp.org/files/imglnks/usimg/a/a9/IMSLP683006-PMLP3845-Mozart_Marriage_of_Figaro%2C_K.492_B.H._-_Violins_I.pdf#page=1) |
+| 第四班列車離站 | [莫札特《費加洛婚禮》序曲](../public/music/figaro-overture.mid) · 13 秒 | 最後一班列車正式駛離時，弦樂以開頭的弱奏音型起步。圓號加入時前排維修車亮燈，第 6 秒可重玩或回選關。約第 7.06 秒貨運列車從斜對面的後排進場，第 11.76 秒配合 D 大調收尾和弦停妥。[第一小提琴分譜，第 1 頁](https://s9.imslp.org/files/imglnks/usimg/a/a9/IMSLP683006-PMLP3845-Mozart_Marriage_of_Figaro%2C_K.492_B.H._-_Violins_I.pdf#page=1) |
 
 ## 選關播放器
 
