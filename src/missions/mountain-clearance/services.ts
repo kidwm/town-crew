@@ -18,7 +18,7 @@ export function createMountainPersistence(
   development: DevelopmentStore = createDevelopmentStore(storage),
 ) {
   let previousRound: Round | undefined;
-  const roundKey = 'town-crew:mountain:last-round:v1';
+  const roundKey = 'town-crew:mountain:last-round:v2';
   function rememberRound(round: Round) {
     previousRound = { ...round }; storage.writeJson(roundKey, previousRound);
   }

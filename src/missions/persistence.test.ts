@@ -47,6 +47,15 @@ import type { TransferScene } from './passenger-transfer/scene.ts';
 const audio = () => ({ musicContext: () => undefined, setMuted() {}, setSpraying() {}, unlock: async () => {}, play() {}, dispose: async () => {} });
 const scene = () => ({ canvas: new Element() });
 const app = () => new Element() as unknown as HTMLDivElement;
+test('mountain rejects missing and out-of-range shuttle colors in current snapshots', () => {
+  const state = mountain.createMountain('reopen');
+  for (const palette of [undefined, null, -1, 4, 0.5, '1']) {
+    const snapshot = { ...state, round: { ...state.round, palette } };
+    assert.ok(Result.isFailure(decodeMountainSnapshot(snapshot, 'palette')));
+    assert.equal(mountain.resumeMountain(snapshot), undefined);
+  }
+});
+
 const adapters = {
   'rail-transfer': { decode: decodeRailSnapshot, resume: rail.resumeRail, states: () => rail.stages.flatMap(stage => rail.directions.flatMap(direction => ([0, 1] as const).flatMap(layout => [0, 1, 2, 3].map(visit => rail.createRail(stage, { direction, layout, palette: 1, cast: 2 }, visit))))), create: createRailSession, connect: (session: ReturnType<typeof createRailSession>) => session.connect(scene() as unknown as RailScene, audio()) },
   sanitation: { decode: decodeSanitationSnapshot, resume: sanitation.resumeSanitation, states: () => sanitation.stages.flatMap(stage => ([0, 1] as const).map(layout => sanitation.createSanitation(stage, { layout, palette: 2, cast: 1 }))), create: createSanitationSession, connect: (session: ReturnType<typeof createSanitationSession>) => session.connect(scene() as unknown as SanitationScene, audio()) },
@@ -55,7 +64,7 @@ const adapters = {
   'traffic-rescue': { decode: decodeTrafficSnapshot, resume: traffic.resumeTraffic, states: () => traffic.stages.flatMap(stage => ([0, 1] as const).map(first => traffic.createTraffic(stage, [1, 3], first ? ['wheel-lift', 'flatbed'] : ['flatbed', 'wheel-lift'], first))), create: createTrafficSession, connect: (session: ReturnType<typeof createTrafficSession>) => session.connect(scene() as unknown as TrafficScene, audio()) },
   'police-patrol': { decode: decodePoliceSnapshot, resume: police.resumePolice, states: () => police.stages.flatMap(stage => [0, 1].flatMap(layout => (['bike0', 'bike1'] as const).flatMap(selected => (['taxi-first', 'freight-first'] as const).flatMap(traffic => (stage === 'inspect' ? [0, 1, 2] : [0]).flatMap(checked => { const state = police.createPolice(stage, { layout, color: 2, traffic }, selected, checked); const times = stage === 'inspect' && checked === 2 ? [2.2, 4.7] : stage === 'boarding' ? [1.2] : ['bikes-arrival', 'van-arrival'].includes(stage) ? [0.9] : []; return [state, ...times.map(elapsed => ({ ...state, elapsed }))]; }))))), create: createPoliceSession, connect: (session: ReturnType<typeof createPoliceSession>) => session.connect(scene() as unknown as PoliceScene, audio()) },
   'port-cargo': { decode: decodePortSnapshot, resume: port.resumePort, states: () => (['load', 'unload'] as const).flatMap(direction => port.missionStages(direction).flatMap(stage => ([0, 1] as const).map(layout => port.createPort(stage, { direction, layout, palette: 2 })))), create: createPortSession, connect: (session: ReturnType<typeof createPortSession>) => session.connect(scene() as unknown as PortScene, audio()) },
-  'mountain-clearance': { decode: decodeMountainSnapshot, resume: mountain.resumeMountain, states: () => (['rocks-first', 'soil-first'] as const).flatMap(order => mountain.stages.flatMap(stage => (['spread', 'cluster'] as const).flatMap(pattern => ([0, 1] as const).map(layout => mountain.createMountain(stage, { pattern, layout }, order))))), create: createMountainSession, connect: (session: ReturnType<typeof createMountainSession>) => session.connect(scene() as unknown as MountainScene, audio()) },
+  'mountain-clearance': { decode: decodeMountainSnapshot, resume: mountain.resumeMountain, states: () => (['rocks-first', 'soil-first'] as const).flatMap(order => mountain.stages.flatMap(stage => (['spread', 'cluster'] as const).flatMap(pattern => ([0, 1] as const).map(layout => mountain.createMountain(stage, { pattern, layout, palette: 0 }, order))))), create: createMountainSession, connect: (session: ReturnType<typeof createMountainSession>) => session.connect(scene() as unknown as MountainScene, audio()) },
   'passenger-transfer': { decode: decodeTransitSnapshot, resume: transit.resumeTransit, states: () => transit.stages.flatMap(stage => (['school', 'coach'] as const).flatMap(companion => ([0, 1] as const).map(layout => transit.createTransit(stage, { layout, companion, palette: 1, cast: 2 })))), create: createTransferSession, connect: (session: ReturnType<typeof createTransferSession>) => session.connect(scene() as unknown as TransferScene, audio()) },
 };
 function storage(t: TestContext, data: Map<string, string>) {

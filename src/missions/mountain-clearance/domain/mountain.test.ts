@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { createMountain, stages, chooseRound, rocks, cargo, grab, drive, moveLoader, moveBucket, release, advance, resumeMountain, progress, BED, HOME, PIVOT, ARM_Z, SWEEP_Z, GUARDRAIL_Z, soilPoint } from './mountain.ts';
+import { createMountain, stages, chooseRound, rocks, cargo, grab, drive, moveLoader, moveBucket, release, advance, resumeMountain, progress, canFinish, BED, HOME, PIVOT, ARM_Z, SWEEP_Z, GUARDRAIL_Z, soilPoint } from './mountain.ts';
 import type { MountainState, Round } from './mountain.ts';
 import { reachable, elbow, BOOM, STICK } from '../../../runtime/excavator-arm.ts';
 import { createShapes } from '../../../runtime/geometry.ts';
@@ -20,7 +20,7 @@ const restored = (s: MountainState) => { const next = resumeMountain(JSON.parse(
 const orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
 for (const pattern of ['spread', 'cluster'] as const) for (const layout of [0, 1] as const) for (const order of orders) for (const soilOrder of [[0, 1], [1, 0]] as const) {
   test(`${pattern}/${layout}: two pushes, soil ${soilOrder}, child-selected rocks ${order}, hauling and sweeping reopen the road`, () => {
-    const round: Round = { pattern, layout };
+    const round: Round = { pattern, layout, palette: 0 };
     let s = tick(createMountain('intro', round), 1.4); assert.equal(s.phase, 'push');
     s = tick(drive(grab(s), 1), 2.9); assert.equal(s.motion, 'push-return');
     s = tick(restored(s), 1.7); assert.equal(s.pushIndex, 1); assert.equal(s.action, 'ready');
@@ -49,18 +49,42 @@ for (const pattern of ['spread', 'cluster'] as const) for (const layout of [0, 1
     s = tick(release(drive(grab(s), 1)), 3.5); assert.equal(s.phase, 'truck-exit');
     s = tick(restored(s), 4.4); assert.equal(s.phase, 'sweep');
     s = tick(release(drive(grab(s), 1)), 5); assert.equal(s.phase, 'sweeper-exit');
-    s = tick(restored(s), 8.5); assert.equal(s.phase, 'complete'); assert.equal(progress(s), 1);
+    s = until(restored(s), s => s.phase === 'complete'); assert.equal(progress(s), 1);
     assert.deepEqual(restored(s).round, round); assert.equal(tick(s, 10), s);
   });
 }
+test('the first reopening phrase earns the finish choices and the shuttle continues through the second', () => {
+  let s = tick(createMountain('reopen'), 7.9);
+  assert.equal(canFinish(s), false);
+  s = tick(restored(s), 0.2);
+  assert.equal(canFinish(s), true);
+  assert.equal(s.phase, 'reopen');
+  s = tick(restored(s), 7.8);
+  assert.equal(s.phase, 'reopen');
+  s = tick(s, 0.2);
+  assert.equal(s.phase, 'complete');
+  assert.equal(canFinish(restored(s)), true);
+});
 test('every development stage produces a valid independent save and later work cannot happen early', () => {
-  for (const stage of stages) { const s = createMountain(stage, { pattern: 'cluster', layout: 1 }); assert.deepEqual(restored(s).round, s.round); if (s.action === 'auto') assert.equal(grab(s), s); }
+  for (const stage of stages) { const s = createMountain(stage, { pattern: 'cluster', layout: 1, palette: 0 }); assert.deepEqual(restored(s).round, s.round); if (s.action === 'auto') assert.equal(grab(s), s); }
   const s = createMountain('intro'); assert.equal(moveBucket(s, BED), s); assert.equal(drive(s, 1), s);
 });
 test('new rounds change the main rock distribution while layout is chosen independently', () => {
-  let previous: Round = { pattern: 'spread', layout: 0 };
+  let previous: Round = { pattern: 'spread', layout: 0, palette: 0 };
   for (const random of [() => 0, () => 0.99]) for (let i = 0; i < 8; i++) { const next = chooseRound(previous, random); assert.notEqual(next.pattern, previous.pattern); assert.equal(next.layout, random() < 0.5 ? 0 : 1); previous = next; }
 });
+test('the shuttle can start in every color and replay can reach exactly the other three', () => {
+  const palettes = [0, 1, 2, 3];
+  const first = palettes.map(i => chooseRound(undefined, () => (i + 0.5) / 4).palette);
+  assert.deepEqual(first, palettes);
+  for (const palette of palettes) {
+    const round: Round = { pattern: 'spread', layout: 0, palette };
+    const remaining = [0, 1, 2].map(i => chooseRound(round, () => (i + 0.5) / 3).palette);
+    assert.deepEqual(remaining.sort(), palettes.filter(i => i !== palette));
+    assert.equal(restored(tick(createMountain('reopen', round), 9)).round.palette, palette);
+  }
+});
+
 test('cancelled or released partial driving retains pushed soil, cargo and cleaned road across reload', () => {
   for (const phase of ['push', 'haul', 'sweep'] as const) {
     let s = tick(drive(grab(createMountain(phase)), 0.55), 1.1);
@@ -96,7 +120,7 @@ test('malformed and contradictory saves cannot skip work, duplicate stones or re
 });
 test('every rock and truck target preserves the original fixed arm lengths, including carried heights', () => {
   const distance = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-  for (const pattern of ['spread', 'cluster'] as const) for (const p of [...rocks({ pattern, layout: 0 }), BED, HOME, cargo(0), cargo(1), cargo(2)]) for (const y of [0.85, 4.2]) {
+  for (const pattern of ['spread', 'cluster'] as const) for (const p of [...rocks({ pattern }), BED, HOME, cargo(0), cargo(1), cargo(2)]) for (const y of [0.85, 4.2]) {
     const target = { ...p, y }, end = reachable(target, PIVOT), joint = elbow(target, PIVOT);
     assert.ok(distance(end, target) < 0.001); assert.ok(Math.abs(distance(PIVOT, joint) - BOOM) < 0.001); assert.ok(Math.abs(distance(joint, end) - STICK) < 0.001);
   }
@@ -169,7 +193,7 @@ test('parking ends the driving gesture and waits for a separate upward lift, pre
   s = until(restored(s), s => s.motion === 'loader-return'); assert.deepEqual(s.soilLoaded, [1]);
 });
 test('current loader progress retains docking and elapsed time; version 2 is rejected', () => {
-  const state = createMountain('load-soil', { layout: 0, pattern: 'cluster' }, 'soil-first');
+  const state = createMountain('load-soil', { layout: 0, pattern: 'cluster', palette: 0 }, 'soil-first');
   const full = { ...state, soilLoaded: [0], loaderSelected: 1 as const, loaderCarrying: true, loaderTravel: 0.45 };
   assert.deepEqual(resumeMountain(full), full);
   const pouring = { ...state, action: 'auto' as const, motion: 'loader-tip' as const, loaderSelected: 0 as const, loaderCarrying: true, loaderDocked: true, loaderTravel: 1, elapsed: 1.7 };
@@ -195,7 +219,7 @@ test('passing the nearer pile does not commit it before choosing the farther pil
 test('obsolete mountain versions and missing work order are rejected without migration', () => {
   for (const phase of ['push', 'truck-arrival', 'excavate', 'haul', 'complete'] as const) {
     const state = createMountain(phase);
-    for (const version of [1, 2]) assert.equal(resumeMountain({ ...state, version }), undefined);
+    for (const version of [1, 2, 3]) assert.equal(resumeMountain({ ...state, version }), undefined);
     const { workOrder, ...incomplete } = state;
     assert.equal(resumeMountain(incomplete), undefined);
   }
@@ -219,14 +243,14 @@ test('loader full body and raised bucket clear boulders, parked truck, other soi
   const bounds = (root: THREE.Object3D) => { const boxes: THREE.Box3[] = []; root.traverse(o => { if (o instanceof THREE.Mesh && o.visible && !Array.isArray(o.material) && o.material.colorWrite) boxes.push(new THREE.Box3().setFromObject(o)); }); return boxes; };
   for (const layout of [0, 1] as const) for (const pattern of ['spread', 'cluster'] as const) for (const workOrder of ['rocks-first', 'soil-first'] as const) {
     const side = layout ? -1 : 1; site.scale.x = side; truck.root.position.set(HAUL_START, 0.04, ARM_Z); site.updateMatrixWorld(true);
-    const obstacleBoxes = obstacles.flatMap(o => bounds(o)), truckBoxes = bounds(truck.root), pileBoxes = piles.map(pile => bounds(pile)), rockBoxes = (workOrder === 'rocks-first' ? [cargo(0), cargo(1), cargo(2)] : rocks({ layout, pattern })).map(p => new THREE.Box3(new THREE.Vector3(p.x * side - 0.57, p.y - 0.57, p.z - 0.57), new THREE.Vector3(p.x * side + 0.57, p.y + 0.57, p.z + 0.57)));
+    const obstacleBoxes = obstacles.flatMap(o => bounds(o)), truckBoxes = bounds(truck.root), pileBoxes = piles.map(pile => bounds(pile)), rockBoxes = (workOrder === 'rocks-first' ? [cargo(0), cargo(1), cargo(2)] : rocks({ pattern })).map(p => new THREE.Box3(new THREE.Vector3(p.x * side - 0.57, p.y - 0.57, p.z - 0.57), new THREE.Vector3(p.x * side + 0.57, p.y + 0.57, p.z + 0.57)));
     for (const id of [0, 1] as const) for (const secondTrip of [false, true]) {
-      const base: MountainState = { ...createMountain('load-soil', { layout, pattern }, workOrder), soilLoaded: secondTrip ? [(1 - id) as 0 | 1] : [], loaderSelected: id };
+      const base: MountainState = { ...createMountain('load-soil', { layout, pattern, palette: 0 }, workOrder), soilLoaded: secondTrip ? [(1 - id) as 0 | 1] : [], loaderSelected: id };
       const states: MountainState[] = [];
       for (const loaderCarrying of [false, true]) for (let n = 0; n <= 60; n++) states.push({ ...base, loaderCarrying, loaderTravel: n / 60 });
       for (let n = 0; n <= 60; n++) states.push({ ...base, loaderCarrying: true, loaderDocked: true, loaderTravel: n / 60 });
       for (const [motion, seconds] of [['loader-scoop', SCOOP_SECONDS], ['loader-park', PARK_SECONDS], ['loader-tip', TIP_SECONDS], ['loader-return', secondTrip ? 1.4 : RETURN_SECONDS]] as const) for (let n = 0; n <= 60; n++) states.push({ ...base, soilLoaded: motion === 'loader-return' ? [...base.soilLoaded, id] : base.soilLoaded, loaderCarrying: motion === 'loader-tip' || motion === 'loader-park', loaderDocked: motion === 'loader-tip', loaderTravel: motion === 'loader-tip' || motion === 'loader-park' ? 1 : 0, motion, elapsed: n / 60 * seconds });
-      for (const phase of ['loader-arrival', 'loader-exit'] as const) for (let n = 0; n <= 30; n++) states.push({ ...createMountain(phase, { layout, pattern }, workOrder), elapsed: n / 30 * (phase === 'loader-arrival' ? 2 : 2.7) });
+      for (const phase of ['loader-arrival', 'loader-exit'] as const) for (let n = 0; n <= 30; n++) states.push({ ...createMountain(phase, { layout, pattern, palette: 0 }, workOrder), elapsed: n / 30 * (phase === 'loader-arrival' ? 2 : 2.7) });
       for (const s of states) {
         const p = loaderPose(s); loader.root.position.set(p.point.x, 0.04, p.point.z); loader.root.rotation.y = p.heading; loader.pose(p.lift, p.tilt, p.fill, 0); site.updateMatrixWorld(true);
         for (const box of bounds(loader.root)) {
@@ -263,7 +287,7 @@ test('real bulldozer footprints clear rocks and guardrail throughout side-on pus
     for (const s of poses) {
       const pose = bulldozerPose(s, 22.4); dozer.root.rotation.y = pose.heading; dozer.root.position.set(pose.point.x, 0.04, pose.point.z); dozer.pose(pose.lift);
       const bounds = visibleBounds(dozer.root); assert.ok(bounds.max.z < GUARDRAIL_Z, `${s.phase}/${s.elapsed}: guardrail clearance`);
-      for (const p of rocks({ pattern, layout: layout as 0 | 1 })) { const rock = new THREE.Box3(new THREE.Vector3(p.x * side - 0.57, 0, p.z - 0.57), new THREE.Vector3(p.x * side + 0.57, 1.3, p.z + 0.57)); assert.ok(!bounds.intersectsBox(rock)); }
+      for (const p of rocks({ pattern })) { const rock = new THREE.Box3(new THREE.Vector3(p.x * side - 0.57, 0, p.z - 0.57), new THREE.Vector3(p.x * side + 0.57, 1.3, p.z + 0.57)); assert.ok(!bounds.intersectsBox(rock)); }
     }
     truck.root.position.set(HAUL_START, 0.04, ARM_Z); const truckBounds = visibleBounds(truck.root);
     sweeper.root.position.set(0, 0.04, SWEEP_Z); const sweepBounds = visibleBounds(sweeper.root);

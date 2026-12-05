@@ -1,9 +1,52 @@
 import * as THREE from 'three';
 import type { Shapes } from '../../runtime/geometry.ts';
-import { pushPoint, PUSH_HEADING, mix, smooth } from './domain/mountain.ts';
+import { pushPoint, PUSH_HEADING, mix, smooth, REOPEN_SECONDS } from './domain/mountain.ts';
 import type { MountainState } from './domain/mountain.ts';
 import { link } from '../../runtime/emergency-models.ts';
 import { createBoulder } from '../../runtime/rocks.ts';
+import { createBus } from '../../runtime/passenger-bus.ts';
+import { createResident } from '../../runtime/resident.ts';
+
+/** Follow the bend from the outer lane onto the cleared section. */
+export function mountainLane(x: number) {
+  const bend = Math.max(0, Math.min(1, (Math.abs(x) - 8) / 4));
+  return { z: 0.3 - 1.5 * smooth(bend), heading: Math.atan(Math.sign(x) * 2.25 * bend * (1 - bend)) };
+}
+
+export function createMountainShuttle(shapes: Shapes) {
+  const bus = createBus(shapes, 'bus');
+  bus.root.scale.set(0.84, 1, 0.92);
+  const shoulders = [-2.04, -0.22].map((x, i) => {
+    const rider = createResident(shapes, i, i === 0 ? '#ce815c' : '#9887b4');
+    const shoulder = new THREE.Group();
+    shoulder.position.copy(rider.arm.position); shoulder.position.y += 0.2;
+    rider.root.add(shoulder); shoulder.attach(rider.arm);
+    const hand = shapes.cylinder(shoulder, 0.096, 0.12, [0, -0.45, 0.035], '#e6b594', 10);
+    hand.scale.z = 0.7;
+    rider.legs.forEach(leg => { leg.rotation.x = -1.1; });
+    rider.root.position.set(x, 0.99, 0.95);
+    const hair = shapes.cylinder(rider.root, 0.18, 0.11, [0, 1.12, 0], i === 0 ? '#765d4d' : '#5e504a', 12);
+    hair.rotation.z = i === 0 ? -0.08 : 0.08;
+    bus.root.add(rider.root);
+    return shoulder;
+  });
+  function render(t: number, edge: number, color: string) {
+    bus.root.visible = t > 4 && t < REOPEN_SECONDS;
+    if (!bus.root.visible) return;
+    // Ease to a greeting beside the crew, then carry on around the bend.
+    const greetingX = 3;
+    const x = t < 11 ? -edge + (greetingX + edge) * smooth((t - 4) / 7)
+      : greetingX + (edge - greetingX) * smooth((t - 12) / (REOPEN_SECONDS - 12));
+    const lane = mountainLane(x);
+    bus.root.position.set(x, 0.04, lane.z); bus.root.rotation.y = lane.heading;
+    bus.pose(x + edge, t, 0, color);
+    shoulders.forEach((arm, i) => {
+      const wave = smooth((t - 7.5 - i * 0.35) / 0.8) * (1 - smooth((t - 13.5) / 1.4));
+      arm.rotation.z = wave * (2.55 + 0.45 * Math.sin((t - 8) * 6 + i));
+    });
+  }
+  return { root: bus.root, render };
+}
 
 /** Retreat behind both soil strips before changing lanes or leaving the road. */
 export function bulldozerPose(s: MountainState, exit: number) {

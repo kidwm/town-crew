@@ -11,7 +11,8 @@ import { createPerson } from '../../runtime/emergency-models.ts';
 import { createTownTree } from '../../runtime/town-scenery.ts';
 import { createTrafficCone } from '../../runtime/traffic-cone.ts';
 import { createRoadBarrier } from '../../runtime/road-barrier.ts';
-import { createBulldozer, bulldozerPose, createLoader, createSoilPile } from './vehicles.ts';
+import { PASSENGER_PALETTES } from '../../runtime/passenger-palettes.ts';
+import { createBulldozer, bulldozerPose, createLoader, createSoilPile, createMountainShuttle, mountainLane } from './vehicles.ts';
 import { stageOrder, rocks, cargo, smooth, mix, canGrab, PUSH_Z, PUSH_HEADING, pushPoint, soilPoint, ARM_Z, BED, CARRY_HEIGHT, HAUL_START, HAUL_END, SWEEP_START, SWEEP_END, SWEEP_Z, GUARDRAIL_Z, BARRIER_X, CONE_X } from './domain/mountain.ts';
 import { loaderPose, soilRemaining, soilInTruck, POUR_START, POUR_END, LOADER_DOCK } from './domain/loader.ts';
 import type { SoilId } from './domain/loader.ts';
@@ -63,6 +64,7 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
   const dozer = createBulldozer(shapes), loader = createLoader(shapes), excavator = createExcavatorModel(shapes), truck = createDumpTruck(shapes, true), sweeper = createSweeper(shapes), car = createCar(shapes);
   [dozer.root, loader.root, excavator.root, truck.root, sweeper.root, car.root].forEach(v => site.add(v)); truck.cargo.visible = false;
   car.root.scale.setScalar(0.72);
+  const shuttle = createMountainShuttle(shapes); site.add(shuttle.root);
   const workers = [createPerson(shapes, true), createPerson(shapes, true)]; workers.forEach((w, i) => { w.root.position.set(6.7 + i * 0.85, 0, -6.3); site.add(w.root); });
   const boulders = [0, 1, 2].map(i => { const b = createBoulder(shapes, 0.57, i); site.add(b); return b; });
   const soil = PUSH_Z.map((_, row) => { const root = createSoilPile(shapes, row); site.add(root); return root; });
@@ -209,11 +211,17 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
       const sweepX = s.phase === 'sweeper-arrival' ? SWEEP_START - (1 - smooth(t / 2)) * exit() : s.phase === 'sweeper-exit' ? SWEEP_END + (exit() - SWEEP_END) * smooth(t / 2.2) : SWEEP_START + (SWEEP_END - SWEEP_START) * s.swept;
       sweeper.root.position.set(sweepX, 0.04, SWEEP_Z); sweeper.roll(sweepX); sweeper.brush(time, s.phase === 'sweep' && s.action !== 'ready'); sweeper.beacon(time, false);
       const reopened = s.phase === 'reopen' || s.phase === 'complete', opening = s.phase === 'complete' ? 1 : reopened ? smooth(t / 1) : 0;
-      barriers.forEach(b => { b.position.z = -0.55 - opening * 6.6; }); cones.forEach(c => { c.visible = !reopened || t < 0.9; });
+      barriers.forEach(b => { b.position.z = -0.55 - opening * 6.6; }); cones.forEach(c => { c.visible = !reopened || (s.phase === 'reopen' && t < 0.9); });
       const u = s.phase === 'complete' ? 1 : s.phase === 'reopen' ? smooth((t - 1.2) / 4.8) : 0;
-      const carDistance = exit() + 10, carX = -10 + carDistance * u, carZ = Math.abs(carX) > 11 ? -1.2 : Math.abs(carX) > 8 ? -1.2 + (11 - Math.abs(carX)) * 0.5 : 0.3;
-      car.root.position.set(carX, 0.04, carZ); car.root.rotation.y = Math.abs(carX) > 8 && Math.abs(carX) < 11 ? carX < 0 ? -Math.atan(0.5) : Math.atan(0.5) : 0; car.pose('#d99679', u * carDistance, time, false, false);
-      workers.forEach((w, i) => { w.arm.rotation.z = reopened ? -2.1 + Math.sin(time * 3 + i) * 0.25 : -0.2; });
+      const carDistance = exit() + 10, carX = -10 + carDistance * u, lane = mountainLane(carX);
+      car.root.position.set(carX, 0.04, lane.z); car.root.rotation.y = lane.heading; car.pose('#d99679', u * carDistance, time, false, false);
+      shuttle.render(s.phase === 'reopen' ? t : 0, exit(), PASSENGER_PALETTES[s.round.palette].bus);
+      workers.forEach((w, i) => {
+        const greetCar = smooth(t - i * 0.2) * (1 - smooth((t - 4.5) / 1.2));
+        const greetBus = smooth((t - 8.8 - i * 0.3) / 0.8) * (1 - smooth((t - 14) / 1.5));
+        const wave = s.phase === 'reopen' ? greetCar + greetBus : 0;
+        w.arm.rotation.z = -0.2 + wave * (2.6 + Math.sin(t * 5 + i) * 0.4);
+      });
       dust.forEach((d, i) => {
         d.visible = (s.phase === 'push' || s.phase === 'sweep') && s.action !== 'ready'; const u = (time * 0.8 + i / 12) % 1;
         d.position.set(s.phase === 'push' ? p.x + Math.cos(PUSH_HEADING) * 2 + Math.sin(i * 4) * 0.6 : sweepX + 0.6, 0.25 + u * 0.55, s.phase === 'push' ? p.z - Math.sin(PUSH_HEADING) * 2 + Math.cos(i * 4) * 0.6 : SWEEP_Z + Math.sin(i * 3)); d.scale.setScalar(Math.sin(u * Math.PI));

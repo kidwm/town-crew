@@ -86,7 +86,7 @@ test('port cues distinguish both cargo directions, attached hooks and carrying f
   }
 });
 
-coverage(mountain, (['rocks-first', 'soil-first'] as const).flatMap(order => ([0, 1] as const).flatMap(layout => mountainStages.map(p => createMountain(p, { layout, pattern: 'spread' }, order)))), mountainStages, s => s.action === 'ready');
+coverage(mountain, (['rocks-first', 'soil-first'] as const).flatMap(order => ([0, 1] as const).flatMap(layout => mountainStages.map(p => createMountain(p, { layout, pattern: 'spread', palette: 0 }, order)))), mountainStages, s => s.action === 'ready');
 
 test('mountain loader cues follow pickup, docking and delivery', () => {
   const m = createMountain('load-soil');

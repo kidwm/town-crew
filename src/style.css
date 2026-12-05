@@ -14,6 +14,10 @@
 .mountain-grip { border-style: solid; width: 46px; height: 46px; background: #fff5c214; box-shadow: 0 0 0 3px #82602599; }
 .mountain-grip[hidden] { display: none; }
 .mountain-world .drag-hint { filter: drop-shadow(0 2px 2px #42523b90); }
+@media (orientation: landscape) and (max-height: 460px) {
+  .mountain-world .finish-actions { bottom: 66px; padding: 6px 10px; gap: 8px; }
+  .mountain-world .finish-actions button { min-height: 40px; padding: 6px 12px; }
+}
 @media (max-width: 650px) {
   .mountain-world .mission-badge { bottom: 75px; left: 14px; padding: 9px 12px; }
   .mountain-world .mission-badge strong { font-size: 13px; }

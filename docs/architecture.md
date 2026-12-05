@@ -225,8 +225,8 @@ width and whole-vehicle lengths in either layout. Town arrival derives SVG anima
 the saved clock. `runtime/construction-models.ts` preserves the original house chassis,
 crane and flatbed; the flatbed's optional panels default to the original house cargo.
 
-The mountain mission owns a version-3 snapshot and two rock distributions with two
-mirrored layouts. New rounds alternate distribution and independently choose layout;
+The mountain mission owns a version-4 snapshot and two rock distributions with two
+mirrored layouts. New rounds alternate distribution, independently choose layout, and draw a shuttle color from the transfer bus palettes, excluding the previous color;
 soil and rock loading orders are independent child choices. Both soil strips and their bulldozer routes are
 horizontal within the fixed camera view, exposing the blade and moving soil from the side. A first
 push retreats behind both strips before changing lanes and accepting another
@@ -240,7 +240,7 @@ clock, so interruptions cannot duplicate material. Loader approach, selected pil
 full bucket, parked state, partial lift, ordered soil IDs and automatic clocks persist.
 `loaderDocked` separates driving from raising; `loaderTravel` measures the active leg
 or lift fraction. Parking consumes the pointer and accepts only a fresh upward drag.
-Only complete version-3 saves resume, including their explicit work order; versions 1/2
+Only complete version-4 mountain saves resume, including their work order and shuttle palette. Versions 1–3
 start fresh. New rounds use rock-first order. `stageOrder` supplies the renderer and snapshot validator
 with the appropriate sequence, including vehicle handoffs and progress icons.
 After the first pour the loader waits beside the remaining pile; after the last pour
@@ -254,8 +254,8 @@ ownership. Bucket/load positions, ordered rock IDs, soil fractions, hauling, cle
 and animation clocks persist; uncommitted dwell and pointer targets are cleared.
 In new rounds the truck arrives before the excavator, the excavator leaves before
 the loader arrives, and the loader leaves before manual hauling. The truck departs
-before the sweeper. The six-second reopening clock moves
-barriers before passing traffic and resumes across reload. Development saves are
+before the sweeper. The 16-second reopening clock moves
+barriers before the car and shuttle pass. Replay becomes available at eight seconds. Reload restores the clock and shuttle color. Development saves are
 separate and configuration selectors retain the current stage.
 `runtime/excavator-model.ts` preserves the original road renderer while pure fixed-arm
 math lives in `runtime/excavator-arm.ts`; `runtime/sweeper.ts` preserves the original

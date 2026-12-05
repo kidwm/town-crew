@@ -12,7 +12,7 @@ for (const pattern of ['spread', 'cluster']) for (const layout of [0, 1]) {
     const touch = info.project.name === 'tablet-touch', id = touch ? 1 - layout : layout;
     if (touch) await page.setViewportSize({ width: 390, height: 844 });
     await page.clock.install();
-    await page.addInitScript(state => { if (!sessionStorage.getItem('town-crew:play:v1:mountain-clearance')) sessionStorage.setItem('town-crew:play:v1:mountain-clearance', JSON.stringify(state)); }, createMountain('load-soil', { pattern, layout }));
+    await page.addInitScript(state => { if (!sessionStorage.getItem('town-crew:play:v1:mountain-clearance')) sessionStorage.setItem('town-crew:play:v1:mountain-clearance', JSON.stringify(state)); }, createMountain('load-soil', { pattern, layout, palette: 0 }));
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.goto('/#mountain-clearance');
     const app = page.locator('#app'), { wait, down, move, up } = await fireControls(page, touch);

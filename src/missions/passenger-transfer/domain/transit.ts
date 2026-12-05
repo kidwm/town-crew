@@ -1,3 +1,4 @@
+import { choosePassengerPalette, validPassengerPalette } from '../../../runtime/passenger-palettes.ts';
 import { arrivalRoute, exitRoute, pathLength, suitcaseHome, cargoTarget, clamp, ENTRANCE, FINAL_ENTRANCE_SECONDS, companion, finalVehicle, transferPair } from './terminal.ts';
 import type { Round, Vehicle, Transfer, Position } from './terminal.ts';
 export type { Round, Vehicle, Transfer, Position } from './terminal.ts';
@@ -15,11 +16,11 @@ const unit = (v: unknown): v is number => typeof v === 'number' && Number.isFini
 export function validRound(v: unknown): v is Round {
   if (!v || typeof v !== 'object') return false;
   const r = v as Round;
-  return (r.layout === 0 || r.layout === 1) && Number.isInteger(r.palette) && r.palette >= 0 && r.palette < 4 && Number.isInteger(r.cast) && r.cast >= 0 && r.cast < 3 && (r.companion === undefined || r.companion === 'school' || r.companion === 'coach');
+  return (r.layout === 0 || r.layout === 1) && validPassengerPalette(r.palette) && Number.isInteger(r.cast) && r.cast >= 0 && r.cast < 3 && (r.companion === undefined || r.companion === 'school' || r.companion === 'coach');
 }
 export function chooseRound(previous?: Round, random = Math.random): Round {
   const draw = (n: number) => Math.min(n - 1, Math.max(0, Math.floor(random() * n)));
-  return { layout: previous ? previous.layout === 0 ? 1 : 0 : draw(2) as 0 | 1, palette: previous ? (previous.palette + 1 + draw(3)) % 4 : draw(4), cast: draw(3), companion: draw(2) ? 'coach' : 'school' };
+  return { layout: previous ? previous.layout === 0 ? 1 : 0 : draw(2) as 0 | 1, palette: choosePassengerPalette(previous?.palette, random), cast: draw(3), companion: draw(2) ? 'coach' : 'school' };
 }
 const index = (p: Stage) => stages.indexOf(p);
 export const isFinalVisit = (s: TransitState) => s.phase.startsWith('coach-') || (s.phase === 'luggage' || s.phase === 'loading') && s.selected === null || s.phase === 'celebrate' || s.phase === 'complete';

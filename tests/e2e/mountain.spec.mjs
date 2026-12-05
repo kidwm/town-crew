@@ -15,7 +15,7 @@ for (const pattern of ['spread', 'cluster']) for (const layout of [0, 1]) {
     if (touch) await page.setViewportSize({ width: 390, height: 844 });
     await page.clock.install();
     await page.addInitScript(({ pattern, layout }) => {
-      if (!sessionStorage.getItem('town-crew:mountain:last-round:v1')) sessionStorage.setItem('town-crew:mountain:last-round:v1', JSON.stringify({ pattern: pattern === 'spread' ? 'cluster' : 'spread', layout }));
+      if (!sessionStorage.getItem('town-crew:mountain:last-round:v2')) sessionStorage.setItem('town-crew:mountain:last-round:v2', JSON.stringify({ pattern: pattern === 'spread' ? 'cluster' : 'spread', layout, palette: 2 }));
       Math.random = () => layout ? 0.8 : 0.2;
     }, { pattern, layout });
     page.on('pageerror', e => errors.push(e.message));
@@ -25,6 +25,8 @@ for (const pattern of ['spread', 'cluster']) for (const layout of [0, 1]) {
     const direct = p => touch ? move(p) : page.mouse.move(p.x, p.y);
     const startDrive = async () => { const h = await hinted(page); await down(h.from); await direct(h.to); };
     await wait('push'); await expect(app).toHaveAttribute('data-pattern', pattern); await expect(app).toHaveAttribute('data-layout', String(layout));
+    const initialPalette = await app.getAttribute('data-palette');
+    expect(initialPalette).toMatch(/^[0-3]$/);
     await expect(app).toHaveAttribute('data-work-order', 'rocks-first');
     await expect(page.locator('.mission-steps')).toHaveAttribute('aria-label', '推土機、挖土機、鏟裝機、砂石車、清掃車');
     await page.screenshot({ path: info.outputPath('mountain-push.png') });
@@ -115,12 +117,22 @@ for (const pattern of ['spread', 'cluster']) for (const layout of [0, 1]) {
     const cleaned = await app.getAttribute('data-work'); await page.reload(); await wait('sweep'); await expect(app).toHaveAttribute('data-work', cleaned);
     await startDrive(); await wait('reopen', 'auto'); await up();
     await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', 'shepherds-song');
-    await page.reload(); await wait('complete', 'auto');
+    await expect(page.locator('.finish-actions')).toBeHidden();
+    await expect(page.locator('.finish-actions')).toBeVisible({ timeout: 14000 });
+    await expect(app).toHaveAttribute('data-phase', 'reopen');
+    await page.reload(); await wait('reopen', 'auto');
+    await expect(app).toHaveAttribute('data-palette', initialPalette);
+    await expect(page.locator('.finish-actions')).toBeVisible();
+    await wait('complete', 'auto');
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100'); await page.screenshot({ path: info.outputPath('mountain-complete.png') });
     await page.reload(); await wait('complete', 'auto'); await page.locator('.finish-home').click();
     await expect(page.locator('.mountain-clearance .completed-mark')).toBeVisible(); await expect(page.locator('canvas')).toHaveCount(0);
     await page.getByRole('button', { name: '山路搶通', exact: true }).click(); await wait('push'); await expect(app).toHaveAttribute('data-pattern', pattern === 'spread' ? 'cluster' : 'spread');
+    const secondPalette = await app.getAttribute('data-palette');
+    expect(secondPalette).toMatch(/^[0-3]$/);
+    expect(secondPalette).not.toBe(initialPalette);
     await page.getByRole('button', { name: '重新開始山路搶通任務' }).click(); await wait('push'); await expect(app).toHaveAttribute('data-pattern', pattern); await expect(page.locator('canvas')).toHaveCount(1);
+    await expect(app).not.toHaveAttribute('data-palette', secondPalette);
     expect(errors).toEqual([]);
   });
 }

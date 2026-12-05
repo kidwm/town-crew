@@ -1,3 +1,4 @@
+import { choosePassengerPalette, validPassengerPalette } from '../../../runtime/passenger-palettes.ts';
 import { reachable } from '../../../runtime/excavator-arm.ts';
 import type { Point } from '../../../runtime/excavator-arm.ts';
 import { ARM_Z, PIVOT, HOME, BED, CARRY_HEIGHT, DWELL, smooth, mix } from './site.ts';
@@ -11,32 +12,41 @@ export type WorkOrder = 'rocks-first' | 'soil-first';
 export const stageOrder = (order: WorkOrder) => order === 'rocks-first' ? stages : soilFirstStages;
 export type Stage = typeof stages[number];
 export type Pattern = 'spread' | 'cluster';
-export interface Round { pattern: Pattern; layout: 0 | 1 }
-export const DEFAULT_ROUND: Round = { pattern: 'spread', layout: 0 };
-export function rocks(round: Round): Point[] {
+export interface Round { pattern: Pattern; layout: 0 | 1; palette: number }
+export const DEFAULT_ROUND: Round = { pattern: 'spread', layout: 0, palette: 0 };
+export function rocks(round: Pick<Round, 'pattern'>): Point[] {
   return (round.pattern === 'spread' ? [[-1.7, -2.35], [0.25, -1.9], [2.05, -2.5]] : [[-1.45, -2.4], [0.05, -2.5], [1.65, -2.1]]).map(([x, z]) => ({ x, y: 0.65, z }));
 }
 export function cargo(slot: number): Point { return { x: slot === 2 ? 2.4 : 1.8 + slot * 1.2, y: slot === 2 ? 3.08 : 2.1, z: ARM_Z }; }
 export function validRound(value: unknown): value is Round {
   if (!value || typeof value !== 'object') return false;
-  const r = value as Round; return ['spread', 'cluster'].includes(r.pattern) && [0, 1].includes(r.layout);
+  const r = value as Round; return ['spread', 'cluster'].includes(r.pattern) && [0, 1].includes(r.layout) && validPassengerPalette(r.palette);
 }
 export function chooseRound(previous?: Round, random = Math.random): Round {
   const draw = () => Math.max(0, Math.min(0.999999, random()));
-  return { pattern: previous ? previous.pattern === 'spread' ? 'cluster' : 'spread' : draw() < 0.5 ? 'spread' : 'cluster', layout: draw() < 0.5 ? 0 : 1 };
+  return {
+    pattern: previous ? previous.pattern === 'spread' ? 'cluster' : 'spread' : draw() < 0.5 ? 'spread' : 'cluster',
+    layout: draw() < 0.5 ? 0 : 1,
+    palette: choosePassengerPalette(previous?.palette, random),
+  };
 }
 export interface MountainState extends LoaderState {
-  version: 3; workOrder: WorkOrder; round: Round; phase: Stage; action: 'ready' | 'dragging' | 'auto';
+  version: 4; workOrder: WorkOrder; round: Round; phase: Stage; action: 'ready' | 'dragging' | 'auto';
   motion: 'none' | 'lift' | 'unload' | 'return' | 'push-return' | 'drive-finish' | 'loader-finish' | 'loader-scoop' | 'loader-park' | 'loader-tip' | 'loader-return';
   elapsed: number; pushes: [number, number]; pushIndex: 0 | 1; haul: number; swept: number;
   delivered: number[]; carried: number | null; bucket: Point; from: Point; target: Point;
   desired: number; aimed: number | null; dwell: number;
 }
 const manual = (phase: Stage) => ['push', 'load-soil', 'excavate', 'haul', 'sweep'].includes(phase);
+export const REOPEN_PHRASE_SECONDS = 8;
+export const REOPEN_SECONDS = 2 * REOPEN_PHRASE_SECONDS;
+export function canFinish(s: MountainState) {
+  return s.phase === 'complete' || (s.phase === 'reopen' && s.elapsed >= REOPEN_PHRASE_SECONDS);
+}
 export function createMountain(phase: Stage = 'intro', round: Round = DEFAULT_ROUND, workOrder: WorkOrder = 'rocks-first'): MountainState {
   const order = stageOrder(workOrder), index = order.indexOf(phase);
   const bucket = { ...HOME };
-  return { version: 3, workOrder, round: { ...round }, phase, action: manual(phase) ? 'ready' : 'auto', motion: 'none', elapsed: 0,
+  return { version: 4, workOrder, round: { ...round }, phase, action: manual(phase) ? 'ready' : 'auto', motion: 'none', elapsed: 0,
     soilLoaded: index > order.indexOf('load-soil') ? [0, 1] : [], loaderSelected: null, loaderCarrying: false, loaderDocked: false, loaderTravel: 0,
     pushes: index > order.indexOf('push') ? [1, 1] : [0, 0], pushIndex: index > order.indexOf('push') ? 1 : 0,
     haul: index > order.indexOf('haul') ? 1 : 0, swept: index > order.indexOf('sweep') ? 1 : 0,
@@ -147,7 +157,7 @@ export function advance(s: MountainState, delta: number): MountainState {
     if (elapsed < 1) return { ...s, elapsed, bucket };
     return s.delivered.length === 3 ? phase({ ...s, bucket: { ...HOME }, target: { ...HOME } }, 'excavator-exit') : { ...s, action: 'ready', motion: 'none', bucket: { ...HOME }, target: { ...HOME }, elapsed: 0 };
   }
-  const transitions: Partial<Record<Stage, [number, Stage]>> = { intro: [1.3, 'push'], 'dozer-exit': [2.7, 'truck-arrival'], 'truck-arrival': [2.2, s.workOrder === 'rocks-first' ? 'excavator-arrival' : 'loader-arrival'], 'loader-arrival': [2, 'load-soil'], 'loader-exit': [2.7, s.workOrder === 'rocks-first' ? 'haul' : 'excavator-arrival'], 'excavator-arrival': [2.2, 'excavate'], 'excavator-exit': [2.5, s.workOrder === 'rocks-first' ? 'loader-arrival' : 'haul'], 'truck-exit': [2.2, 'sweeper-arrival'], 'sweeper-arrival': [2, 'sweep'], 'sweeper-exit': [2.2, 'reopen'], reopen: [6, 'complete'] };
+  const transitions: Partial<Record<Stage, [number, Stage]>> = { intro: [1.3, 'push'], 'dozer-exit': [2.7, 'truck-arrival'], 'truck-arrival': [2.2, s.workOrder === 'rocks-first' ? 'excavator-arrival' : 'loader-arrival'], 'loader-arrival': [2, 'load-soil'], 'loader-exit': [2.7, s.workOrder === 'rocks-first' ? 'haul' : 'excavator-arrival'], 'excavator-arrival': [2.2, 'excavate'], 'excavator-exit': [2.5, s.workOrder === 'rocks-first' ? 'loader-arrival' : 'haul'], 'truck-exit': [2.2, 'sweeper-arrival'], 'sweeper-arrival': [2, 'sweep'], 'sweeper-exit': [2.2, 'reopen'], reopen: [REOPEN_SECONDS, 'complete'] };
   const transition = transitions[s.phase];
   return transition && elapsed >= transition[0] ? phase(s, transition[1]) : { ...s, elapsed };
 }
@@ -159,7 +169,7 @@ export function resumeMountain(value: unknown): MountainState | undefined {
   const s = value as MountainState;
   const fraction = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1;
   const point = (p: unknown): p is Point => !!p && typeof p === 'object' && ['x', 'y', 'z'].every(k => typeof (p as Record<string, unknown>)[k] === 'number' && Number.isFinite((p as Record<string, number>)[k]) && Math.abs((p as Record<string, number>)[k]) < 40);
-  if (s.version !== 3 || !['rocks-first', 'soil-first'].includes(s.workOrder) || !validRound(s.round) || !stages.includes(s.phase) || !['ready', 'dragging', 'auto'].includes(s.action) || !['none', 'lift', 'unload', 'return', 'push-return', 'drive-finish', 'loader-finish', 'loader-scoop', 'loader-park', 'loader-tip', 'loader-return'].includes(s.motion)) return;
+  if (s.version !== 4 || !['rocks-first', 'soil-first'].includes(s.workOrder) || !validRound(s.round) || !stages.includes(s.phase) || !['ready', 'dragging', 'auto'].includes(s.action) || !['none', 'lift', 'unload', 'return', 'push-return', 'drive-finish', 'loader-finish', 'loader-scoop', 'loader-park', 'loader-tip', 'loader-return'].includes(s.motion)) return;
   if (!Array.isArray(s.pushes) || s.pushes.length !== 2 || !s.pushes.every(fraction) || ![0, 1].includes(s.pushIndex) || !fraction(s.haul) || !fraction(s.swept)) return;
   if (!Array.isArray(s.delivered) || s.delivered.some(n => !Number.isInteger(n) || n < 0 || n > 2) || new Set(s.delivered).size !== s.delivered.length) return;
   if (s.carried !== null && (!Number.isInteger(s.carried) || s.carried < 0 || s.carried > 2 || s.delivered.includes(s.carried))) return;

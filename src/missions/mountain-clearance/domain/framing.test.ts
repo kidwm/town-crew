@@ -12,7 +12,7 @@ test('mountain retains raised tools and whole vehicles through mirrored cleanup 
     for (const size of framingSizes) {
       h.resize(size[0], size[1]);
       for (const layout of [0, 1] as const) for (const pattern of ['spread', 'cluster'] as const) {
-        const round = { layout, pattern };
+        const round = { layout, pattern, palette: 0 };
         for (const phase of ['haul', 'sweep'] as const) for (let n = 0; n <= 10; n++) {
           const s = createMountain(phase, round); s[phase === 'haul' ? 'haul' : 'swept'] = n / 10;
           scene.render(s, 0); h.visible(phase === 'haul' ? 'dump-truck' : 'street-sweeper'); assert.ok(resumeMountain(s));
