@@ -8,7 +8,8 @@ import { createShapes } from '../../runtime/geometry.ts';
 import { createAmbulance, createStretcher, createPerson, createOfficer, link } from '../../runtime/emergency-models.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
 import { createCar, createTowTruck, createWheelLiftTruck, createWheelYoke, createSweeper } from './vehicles.ts';
-import { CARS, CONES, PATIENT, DEBRIS, PALETTE, TOW_LANE, AMBULANCE_LANE, REOPEN_PASS_START, reopeningCarX, towDirection, towType, stages, goals, goalPoint, isDriving, driveEnd, mix, smooth } from './domain/traffic.ts';
+import { CARS, CONES, PATIENT, DEBRIS, PALETTE, TOW_LANE, AMBULANCE_LANE, REOPEN_PASS_START, REOPEN_ACTIONS, REOPEN_END, reopeningCarX, towDirection, towType, stages, goals, goalPoint, isDriving, driveEnd, mix, smooth } from './domain/traffic.ts';
+import { createTaxiPickup } from './taxi-pickup.ts';
 import { towingPose, towedCarPose, CAR_AXLE, CAR_WHEEL } from './domain/towing.ts';
 import type { TrafficState, Point } from './domain/traffic.ts';
 const vector = (p: Point) => new THREE.Vector3(p.x, p.y, p.z);
@@ -41,6 +42,7 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
   }
   const bench = createTownBench(shapes); bench.position.set(1, 0, -7); scene.add(bench);
   const cars = [createCar(shapes), createCar(shapes)], police = createCar(shapes, true), flatbed = createTowTruck(shapes), wheelLift = createWheelLiftTruck(shapes), sweeper = createSweeper(shapes), ambulance = createAmbulance(shapes), passing = createCar(shapes);
+  const pickup = createTaxiPickup(shapes, camera); scene.add(pickup.root);
   cars.forEach((car, i) => { car.root.name = `traffic-car-${i}`; });
   [police, flatbed, wheelLift, sweeper, ambulance, passing, ...cars].forEach(v => scene.add(v.root));
   const cones = CONES.map(() => createTrafficCone(shapes)), looseCone = createTrafficCone(shapes); cones.forEach(c => scene.add(c)); scene.add(looseCone);
@@ -53,6 +55,7 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
   const cable = cylinder(scene, 0.04, 1, [0, 0, 0], '#627d7a');
   const stretcher = createStretcher(shapes); scene.add(stretcher.root);
   const residents = [createPerson(shapes), createPerson(shapes)], officer = createOfficer(shapes), medic = createPerson(shapes, true);
+  residents[1].root.name = 'traffic-taxi-passenger';
   [...residents, officer, medic].forEach(p => scene.add(p.root));
   // Make uniforms distinct while keeping the shared character silhouette.
   medic.root.traverse(o => { if (!(o instanceof THREE.Mesh)) return; if (o.material === material('#d3a968') || o.material === material('#efd27d')) o.material = material('#f1ebd6'); else if (o.material === material('#f1e5ad')) o.material = material('#85b4a3'); });
@@ -115,7 +118,8 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
       const closing = s.phase === 'reopen' ? smooth(t / 1) : s.phase === 'complete' ? 1 : 0;
       const policeX = s.phase === 'police' ? s.truckX - entry : -7 + (s.phase === 'reopen' ? -18 * smooth((t - 1) / 1.6) : 0);
       police.root.visible = index >= 1 && s.phase !== 'complete'; police.root.position.set(policeX, 0, AMBULANCE_LANE - (index >= 3 ? 3 : s.phase === 'cones' && working && s.cones.every(Boolean) ? 3 * smooth(t / 0.75) : 0)); police.pose('#f0e8d5', policeX, time, true, false);
-      officer.root.visible = index >= 2; officer.root.position.set(-4, 0.1, -6.4); officer.arm.rotation.z = s.phase === 'complete' ? -2.1 + Math.sin(time * 4) * 0.3 : -0.4;
+      officer.root.visible = index >= 2; officer.root.position.set(-4, 0.1, -6.4); officer.arm.rotation.z = s.phase === 'reopen' && t >= 12
+        ? -0.4 - smooth((t - 12) / 0.6) * (1.7 - Math.sin(t * 4) * 0.3) : s.phase === 'complete' ? -2.1 + Math.sin(time * 4) * 0.3 : -0.4;
       cameraProp.visible = s.phase === 'cones' && working && s.cones.every(Boolean); flash.visible = t > 0.25 && t < 0.45;
       const rig = towingPose(s), towVisible = ['tow-arrival', 'hook', 'tow-exit'].includes(s.phase);
       const attached = rig.departing || rig.loading && t >= 3.6;
@@ -161,10 +165,18 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
         if (i === 0 && s.phase === 'stretcher' && working) p.root.position.copy(vector(mix(waiting, { ...s.handle, y: 0.9 }, smooth(t))));
         p.arm.rotation.z = s.phase === 'complete' ? -2.1 + Math.sin(time * 3) * 0.3 : -0.2;
       });
+      pickup.root.visible = false;
+      if (s.phase === 'reopen' || s.phase === 'complete') {
+        pickup.render(s.phase === 'complete' ? REOPEN_END : t, residents[1]);
+      } else {
+        const resident = residents[1];
+        resident.root.rotation.y = 0; resident.root.scale.y = 1;
+        for (const leg of resident.legs) leg.rotation.x = 0;
+      }
       medic.root.visible = s.phase === 'stretcher' || s.phase === 'boarding'; medic.root.position.set(stretcher.root.position.x, 0.1, stretcher.root.position.z - 0.85);
       if (s.phase === 'boarding' && working && t > 0.6) medic.root.visible = false;
       parking.visible = ['police', 'ambulance', 'sweeper'].includes(s.phase); parking.position.set(driveEnd(s), 0.06, drivingZ(s)); parking.scale.x = s.phase === 'police' ? 0.6 : 1;
-      passing.root.visible = s.phase === 'reopen' && t > REOPEN_PASS_START; const passX = reopeningCarX(t); passing.root.position.set(passX, 0, 0); passing.pose('#91b7a2', passX, time, false, false);
+      passing.root.visible = s.phase === 'reopen' && t > REOPEN_PASS_START && t < REOPEN_ACTIONS; const passX = reopeningCarX(t); passing.root.position.set(passX, 0, 0); passing.pose('#91b7a2', passX, time, false, false);
       confetti.forEach((p, i) => { p.visible = s.phase === 'complete'; const u = (time * 0.25 + i / confetti.length) % 1; p.position.set(Math.sin(i * 5) * 8, 8 - u * 7, Math.cos(i * 7) * 4); p.rotation.set(time, i, time + i); p.scale.setScalar(Math.sin(u * Math.PI)); });
       renderer.render(scene, camera);
     },

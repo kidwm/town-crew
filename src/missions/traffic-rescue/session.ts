@@ -11,7 +11,7 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, SETTLE_SECONDS, DEBRIS, towDirection, towType, REOPEN_PASS_START } from './domain/traffic.ts';
+import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, SETTLE_SECONDS, DEBRIS, towDirection, towType, canFinishTraffic, REOPEN_PASS_START } from './domain/traffic.ts';
 import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
 import type { TrafficScene } from './scene.ts';
 import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from './ui.ts';
@@ -49,10 +49,14 @@ export function createTrafficSession(app: HTMLDivElement, dev: boolean, onHome: 
       if (next.phase === 'reopen' && state.elapsed < REOPEN_PASS_START && next.elapsed >= REOPEN_PASS_START) audio.play('depart');
       if (next.phase !== state.phase) {
         audio.play(next.phase === 'complete' ? 'complete' : next.phase === 'tow-exit' ? 'connected' : 'arrival');
-        if (next.phase === 'complete' && !dev) persistence.markCompleted();
       } else if (next.cleaned > state.cleaned) audio.play('sweep');
       else if (next.action === 'working' && state.action === 'dragging') audio.play('connected');
+      const justOpened = canFinishTraffic(next) && !canFinishTraffic(state);
       state = next;
+      if (justOpened) {
+        if (!dev) persistence.markCompleted();
+        save();
+      }
     }
     const pointer = bindPrimaryDrag<{ phase: Stage; plane: number; offset: Point; origin: { x: number; y: number }; screen: { x: number; y: number }; goal?: Goal; settle: number }>(scene.canvas, {
       start(event) {
@@ -90,11 +94,13 @@ export function createTrafficSession(app: HTMLDivElement, dev: boolean, onHome: 
     select?.addEventListener('change', resetStage, options); app.querySelector('.reset-stage')?.addEventListener('click', resetStage, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
     app.querySelector('.loading')!.remove(); const targets = app.querySelector<HTMLElement>('.traffic-targets')!;
-    let targetKey = '', displayed: Stage | undefined;
+    let targetKey = '', displayed: Stage | undefined, displayedDone = false;
     function label(selector: string, text: string) { const node = app.querySelector(selector); if (node && node.textContent !== text) node.textContent = text; }
     function animate(now: number) {
-      music.frame();
-      const dt = document.hidden ? 0 : Math.min((now - previous) / 1000, 0.1); previous = now; time += dt; update(advance(state, dt));
+      const elapsed = document.hidden ? 0 : Math.max(0, (now - previous) / 1000);
+      const dt = Math.min(elapsed, 0.1); previous = now; time += dt;
+      update(advance(state, elapsed));
+      music.frame(state.phase === 'reopen' ? state.elapsed : undefined);
       let held = pointer.context();
       if (held && (held.phase !== state.phase || state.action !== 'dragging')) { pointer.cancel(); held = undefined; }
       if (held && !isDriving(state)) {
@@ -114,13 +120,15 @@ export function createTrafficSession(app: HTMLDivElement, dev: boolean, onHome: 
       label('.house-detail', towing ? `送去修理 · ${state.towed.filter(Boolean).length} / 2` : state.phase === 'sweep' ? `道路清掃 · ${Math.round(state.cleaned / DEBRIS.length * 100)}%` : '');
       app.querySelectorAll<HTMLElement>('[data-car]').forEach((node, i) => { node.style.color = PALETTE[state.colors[i]]; node.dataset.done = String(state.towed[i]); node.querySelector('b')!.textContent = state.towed[i] ? '✓' : '○'; });
       app.querySelector<HTMLElement>('.traffic-tally')!.hidden = stages.indexOf(state.phase) < 3 || stages.indexOf(state.phase) > stages.indexOf('sweep');
-      app.querySelector<HTMLElement>('.finish-actions')!.hidden = state.phase !== 'complete';
+      app.querySelector<HTMLElement>('.finish-actions')!.hidden = !canFinishTraffic(state);
       scene.canvas.style.cursor = state.action === 'dragging' ? 'grabbing' : state.action === 'ready' && state.phase !== 'complete' ? 'grab' : 'default';
-      if (displayed !== state.phase) {
+      const done = canFinishTraffic(state);
+      if (displayed !== state.phase || done !== displayedDone) {
+        displayedDone = done;
         const index = stages.indexOf(state.phase), active = index < 3 ? 0 : index < stages.indexOf('sweeper') ? 1 : index < stages.indexOf('ambulance') ? 2 : 3;
         label('#vehicle-name', towing ? (towType(state) === 'flatbed' ? '平板拖吊車' : '吊掛拖吊車') + (state.phase === 'hook' ? ' · 接好小客車' : state.phase === 'tow-exit' ? ' · 送去修理' : '來了') : names[state.phase]);
         app.querySelector('.badge-icon')!.innerHTML = towing && towType(state) === 'wheel-lift' ? liftIcon : Object.values(icons)[active];
-        app.querySelectorAll<HTMLElement>('[data-step]').forEach((node, i) => { node.dataset.state = state.phase === 'complete' || i < active ? 'done' : i === active ? 'active' : 'upcoming'; });
+        app.querySelectorAll<HTMLElement>('[data-step]').forEach((node, i) => { node.dataset.state = done || i < active ? 'done' : i === active ? 'active' : 'upcoming'; });
         if (select) select.value = state.phase; displayed = state.phase;
       }
       if (dev) { label('#phase', names[state.phase]); label('#action', state.action); }

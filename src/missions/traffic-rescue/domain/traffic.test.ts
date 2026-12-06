@@ -1,8 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createTraffic, chooseColors, resumeTraffic, grab, drive, accept, release, advance, goals, progress, moveHandle, driveEnd, DEBRIS, stages, chooseTowTypes, towDirection, towHome, towType, chooseFirstTow, reopeningCarX, REOPEN_PASS_START, durations } from './traffic.ts';
+import { createTraffic, chooseColors, resumeTraffic, grab, drive, accept, release, advance, goals, progress, moveHandle, driveEnd, DEBRIS, stages, chooseTowTypes, towDirection, towHome, towType, chooseFirstTow, reopeningCarX, REOPEN_PASS_START, REOPEN_ACTIONS, REOPEN_END, canFinishTraffic } from './traffic.ts';
+import { readFileSync } from 'node:fs';
+import { readScore } from '../../../runtime/midi-score.ts';
+import { decodeTrafficSnapshot } from '../persistence.ts';
 import type { TrafficState, Stage, Goal, TowPair } from './traffic.ts';
-function settle(s: TrafficState) { for (let i = 0; i < 220 && (s.action === 'working' || s.action === 'entering'); i++) s = advance(s, 0.1); return s; }
+function settle(s: TrafficState) { for (let i = 0; i < 300 && (s.action === 'working' || s.action === 'entering'); i++) s = advance(s, 0.1); return s; }
 function driving(s: TrafficState) { return settle(drive(grab(s), driveEnd(s))); }
 function place(s: TrafficState, goal: Goal) { return settle(accept(grab(s), goal)); }
 function complete(order: [Goal, Goal], pair: TowPair, firstTow: 0 | 1) {
@@ -118,7 +121,7 @@ test('obsolete traffic version 2 and tow-choice saves are rejected', () => {
 });
 
 test('reopening uses road-repair pacing and cannot finish while the car is still crossing', () => {
-  const start = REOPEN_PASS_START, end = durations.reopen!;
+  const start = REOPEN_PASS_START, end = REOPEN_ACTIONS;
   assert.equal(end - start, 6.6);
   assert.equal(reopeningCarX(start), -22); assert.ok(Math.abs(reopeningCarX(start + 3.3)) < 1e-10);
   assert.equal(reopeningCarX(end), 22);
@@ -127,4 +130,22 @@ test('reopening uses road-repair pacing and cannot finish while the car is still
   assert.deepEqual(resumeTraffic(mid), mid); assert.equal(settle(mid).phase, 'complete');
   assert.equal(resumeTraffic({ ...mid, version: 2, elapsed: start + 0.7 }), undefined);
   assert.equal(resumeTraffic({ ...mid, version: 2, elapsed: 4.1 }), undefined);
+});
+
+test('the first passing car unlocks replay; taxi boarding resumes through the second MIDI phrase', () => {
+  const [first, second] = readScore(readFileSync(new URL('../../../../public/music/la-rejouissance.mid', import.meta.url)));
+  assert.ok(Math.abs(first.duration - REOPEN_ACTIONS) < 0.04);
+  assert.ok(Math.abs(first.duration + second.duration - REOPEN_END) < 1e-6);
+  const start = createTraffic('reopen');
+  assert.equal(canFinishTraffic(advance(start, REOPEN_ACTIONS - 0.001)), false);
+  for (const t of [REOPEN_ACTIONS, 12.5, 14.4, 17.8]) {
+    const at = advance(start, t);
+    assert.ok(canFinishTraffic(at));
+    const result = decodeTrafficSnapshot(at, 'play');
+    assert.equal(result._tag, 'Success');
+    if (result._tag === 'Success') assert.deepEqual(result.success, at);
+    assert.equal(advance(at, REOPEN_END - t + 0.00001).phase, 'complete');
+  }
+  assert.equal(resumeTraffic({ ...start, elapsed: REOPEN_END + 1 }), undefined);
+  assert.equal(resumeTraffic({ ...createTraffic('police'), elapsed: 13 }), undefined);
 });

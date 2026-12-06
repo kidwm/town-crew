@@ -168,7 +168,7 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 
 | 物件 | 分類與來源 | 保留或新增內容 |
 | --- | --- | --- |
-| 計程車 | 既有變體：[car.ts](../src/runtime/car.ts)、[taxi.ts](../src/runtime/taxi.ts) · `createTaxi`；轉運站保留匯出入口 | 沿用原可開門小客車、透明車窗、中空乘坐艙與四輪，採 1.1 倍；新增黃色配色、車頂燈、棋盤腰線及後座。`openDoors` 新增可選側別與只開後門，預設仍開四門，蓋房子保持原樣。 |
+| 計程車 | 既有變體：[car.ts](../src/runtime/car.ts)、[taxi.ts](../src/runtime/taxi.ts) · `createTaxi`；乘客轉運站、小小警察隊及交通救援共用，轉運站保留匯出入口 | 沿用原可開門小客車、透明車窗、中空乘坐艙與四輪，採 1.1 倍；新增黃色配色、車頂燈、棋盤腰線及後座。`openDoors` 新增可選側別與只開後門，預設仍開四門，蓋房子保持原樣。 |
 | 公車 | 沿用：[passenger-bus.ts](../src/runtime/passenger-bus.ts) · `createBus(shapes, 'bus')` | 平車頭、低乘客艙、連續側窗、寬折門、座椅、中央走道、入口階梯與站牌式車頭／側面識別；四組柔和配色。乘客從實際門洞下車，不採工程卡車底盤。 |
 | 校車 | 沿用：[passenger-bus.ts](../src/runtime/passenger-bus.ts) · `createBus(shapes, 'school')` | 黃色長車頭、深色腰線、較短客艙、窄折門、階梯與隨開門展開的停車指示臂。與公車／遊覽車共用客艙建構基礎，但車頭、比例及辨識零件不同。 |
 | 遊覽車 | 沿用：[passenger-bus.ts](../src/runtime/passenger-bus.ts) · `createBus(shapes, 'coach')` | 高客艙、大側窗、乘客前門、下方中空行李艙與可掀側艙門，四組配色。行李平放後進入真正的艙內，旅客走階梯上車。 |

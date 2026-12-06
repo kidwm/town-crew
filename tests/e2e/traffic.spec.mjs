@@ -70,6 +70,8 @@ test('traffic crew controls the scene, tows both colours, sweeps and transports 
   await go(); await wait('stretcher'); await up(); await page.screenshot({ path: info.outputPath('stretcher.png') });
   await place('patient'); await wait('boarding'); await up(); await place('ambulance'); await wait('reopen', 'working'); await up();
   await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', 'la-rejouissance');
+  await expect(page.locator('.finish-actions')).toBeVisible({ timeout: 16000 });
+  await expect(app).toHaveAttribute('data-phase', 'reopen');
   await wait('complete');
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100'); await page.screenshot({ path: info.outputPath('complete.png') });
   await page.reload(); await wait('complete'); await page.locator('.finish-home').click(); await expect(page.locator('canvas')).toHaveCount(0);

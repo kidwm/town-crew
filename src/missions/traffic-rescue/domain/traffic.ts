@@ -97,11 +97,15 @@ export function release(s: TrafficState, cancelled: boolean, goal?: Goal): Traff
 }
 export const REOPEN_PASS_START = 2.6;
 const PASS_FROM = -22, PASS_TO = 22, PASS_DURATION = passingDuration(PASS_FROM, PASS_TO);
+export const REOPEN_ACTIONS = REOPEN_PASS_START + PASS_DURATION;
+// The pickup and the first two phrases of the shipped MIDI span 32½ quarter notes.
+export const REOPEN_END = 32.5 * 0.555556;
+export const canFinishTraffic = (s: TrafficState) => s.phase === 'complete' || (s.phase === 'reopen' && s.elapsed >= REOPEN_ACTIONS);
 export const reopeningCarX = (elapsed: number) => passingCarX(elapsed - REOPEN_PASS_START, PASS_FROM, PASS_TO);
-export const durations: Partial<Record<Stage, number>> = { collision: 3.8, police: 0.5, cones: 0.75, 'tow-arrival': 2, hook: 4.5, 'tow-exit': 1.5, sweeper: 0.5, sweep: 2, ambulance: 0.7, stretcher: 1.4, boarding: 1.2, departure: 3.2, reopen: REOPEN_PASS_START + PASS_DURATION };
+export const durations: Partial<Record<Stage, number>> = { collision: 3.8, police: 0.5, cones: 0.75, 'tow-arrival': 2, hook: 4.5, 'tow-exit': 1.5, sweeper: 0.5, sweep: 2, ambulance: 0.7, stretcher: 1.4, boarding: 1.2, departure: 3.2, reopen: REOPEN_END };
 export function advance(s: TrafficState, dt: number): TrafficState {
   if (!Number.isFinite(dt) || dt <= 0 || !['entering', 'working'].includes(s.action)) return s;
-  const elapsed = s.elapsed + Math.min(dt, 0.1), waiting = { ...s, elapsed };
+  const elapsed = s.elapsed + (s.phase === 'reopen' ? dt : Math.min(dt, 0.1)), waiting = { ...s, elapsed };
   if (elapsed < (s.action === 'entering' ? 1.2 : durations[s.phase] ?? Infinity)) return waiting;
   if (s.action === 'entering') return { ...s, action: 'ready', elapsed: 0 };
   switch (s.phase) {
@@ -127,6 +131,7 @@ export function advance(s: TrafficState, dt: number): TrafficState {
   }
 }
 export function progress(s: TrafficState) {
+  if (canFinishTraffic(s)) return 1;
   const values: Record<Stage, number> = { collision: 0, police: 0.04, cones: 0.08, 'tow-arrival': 0.18, hook: 0.2, 'tow-exit': 0.31, sweeper: 0.58, sweep: 0.62, ambulance: 0.8, stretcher: 0.85, boarding: 0.9, departure: 0.94, reopen: 0.97, complete: 1 };
   return values[s.phase] + (['tow-arrival', 'hook', 'tow-exit'].includes(s.phase) ? s.towed.filter(Boolean).length * 0.2 : s.phase === 'sweep' ? s.cleaned / DEBRIS.length * 0.15 : s.phase === 'cones' ? s.cones.filter(Boolean).length * 0.03 : 0);
 }
@@ -136,7 +141,7 @@ export function resumeTraffic(value: unknown): TrafficState | undefined {
   const index = stages.indexOf(phase), sweep = stages.indexOf('sweep'), towing = ['tow-arrival', 'hook', 'tow-exit'].includes(phase);
   const boolPair = (v: unknown): v is [boolean, boolean] => Array.isArray(v) && v.length === 2 && v.every(x => typeof x === 'boolean');
   if (s.version !== 3 || index < 0 || s.firstTow !== 0 && s.firstTow !== 1) return;
-  if (!['ready', 'dragging', 'entering', 'working'].includes(s.action) || !Number.isFinite(s.elapsed) || s.elapsed < 0 || s.elapsed > 10) return;
+  if (!['ready', 'dragging', 'entering', 'working'].includes(s.action) || !Number.isFinite(s.elapsed) || s.elapsed < 0 || s.elapsed > (phase === 'reopen' ? REOPEN_END : 10)) return;
   if (!Array.isArray(s.colors) || s.colors.length !== 2 || s.colors.some(c => !Number.isInteger(c) || c < 0 || c >= PALETTE.length) || s.colors[0] === s.colors[1]) return;
   if (!boolPair(s.cones) || !boolPair(s.towed) || ![null, 0, 1].includes(s.selected) || !Number.isInteger(s.cleaned) || s.cleaned < 0 || s.cleaned > DEBRIS.length) return;
   if (!s.handle || ![s.handle.x, s.handle.y, s.handle.z, s.truckX].every(Number.isFinite) || s.truckX < -11 || s.truckX > 11 || Math.abs(s.handle.x) > 11 || Math.abs(s.handle.z) > 6.5 || s.handle.y < 0 || s.handle.y > 2) return;

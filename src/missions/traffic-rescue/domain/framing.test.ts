@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Effect } from 'effect';
 import { framingHarness, framingSizes } from '../../../../tests/helpers/framing.ts';
 import { createTrafficScene } from '../scene.ts';
-import { createTraffic, towType, towDirection, driveEnd, resumeTraffic } from './traffic.ts';
+import { createTraffic, towType, towDirection, driveEnd, resumeTraffic, REOPEN_ACTIONS, REOPEN_END } from './traffic.ts';
 import { driveWorldX, driveStateX } from './drive-view.ts';
 
 test('both tow rigs retain the complete loaded body and inverse drag through the early handoff', async t => {
@@ -30,6 +30,28 @@ test('both tow rigs retain the complete loaded body and inverse drag through the
         const s = createTraffic(phase); s.action = 'ready';
         for (const x of [s.truckX, driveEnd(s)]) { s.truckX = x; scene.render(s, 0); h.visible(phase === 'ambulance' ? 'ambulance' : 'street-sweeper'); }
       }
+    }
+  })));
+});
+
+test('the taxi reaches the curb, takes the waiting resident and clears the left edge on the phrase', async t => {
+  const h = framingHarness(t);
+  await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
+    const scene = yield* createTrafficScene(h.host, h.make);
+    const render = (elapsed: number) => scene.render({ ...createTraffic('reopen'), elapsed }, elapsed);
+    for (const [w, height] of [...framingSizes, [740, 360], [2560, 1080]]) {
+      h.resize(w, height);
+      render(REOPEN_ACTIONS);
+      assert.ok(h.bounds('transfer-taxi').min.x > 0.999);
+      for (const s of [12, 13, 14.45, 16]) {
+        render(s); h.visible('transfer-taxi'); h.visible('traffic-taxi-passenger');
+      }
+      const car = h.worldBounds('transfer-taxi'), seated = h.worldBounds('traffic-taxi-passenger');
+      assert.ok(car.containsBox(seated));
+      render(REOPEN_END - 0.03); assert.ok(h.bounds('transfer-taxi').max.x > -1);
+      render(REOPEN_END - 0.00001); assert.ok(h.bounds('transfer-taxi').max.x < -0.999);
+      scene.render(createTraffic('collision'), 0);
+      render(7); h.visible('traffic-taxi-passenger');
     }
   })));
 });

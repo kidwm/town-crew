@@ -318,6 +318,12 @@ input[type='range'] { width: 100%; display: block; margin: 14px 0 0; accent-colo
 @media (prefers-reduced-motion: reduce) { .hospital-van, .hospital-wave { animation: none; } }
 
 .traffic-targets { position: absolute; inset: 0; pointer-events: none; }
+@media (max-height: 510px) and (orientation: landscape) {
+  #app:is([data-phase="reopen"], [data-phase="complete"]) .traffic-world .masthead { display: none; }
+  #app:is([data-phase="reopen"], [data-phase="complete"]) .traffic-world .voice-caption {
+    top: 9px; left: 12px; right: 235px; justify-content: flex-start;
+  }
+}
 .traffic-world .progress { width: 205px; }
 .traffic-tally { position: absolute; right: 30px; bottom: 110px; display: flex; gap: 8px; pointer-events: none; }
 .traffic-tally[hidden] { display: none; }
