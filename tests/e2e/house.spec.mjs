@@ -291,13 +291,25 @@ test('garage arrival parks, unloads and walks home automatically, with reload du
   await page.addInitScript(state => {
     if (sessionStorage.getItem('arrival-fixture')) return;
     sessionStorage.setItem('town-crew:play:v1:house-build', JSON.stringify(state)); sessionStorage.setItem('arrival-fixture', '1');
-  }, createHouse('decorate', round));
+  }, { ...createHouse('crane-two', round), placed: 6, action: 'leaving' });
   async function mounted() {
     await expect(page.locator('canvas')).toHaveCount(1); await expect(page.locator('.loading')).toHaveCount(0);
     await page.clock.runFor(32);
   }
   await page.goto('/#house-build'); await mounted();
   const app = page.locator('#app');
+  const music = page.locator('.music-toggle');
+  async function expectTune(tune) {
+    await expect.poll(async () => {
+      await page.clock.runFor(16);
+      return music.getAttribute('data-tune');
+    }).toBe(tune);
+  }
+  await page.getByRole('button', { name: '再聽一次提示' }).click({ force: true });
+  await expectTune('traumerei');
+  await expect(app).toHaveAttribute('data-arrival', 'waiting');
+  await page.clock.runFor(3400);
+  await expectTune('canon-in-d');
   await expect(app).toHaveAttribute('data-arrival', 'driving');
   await expect(page.locator('.finish-actions')).toBeHidden();
   async function at(seconds, name) {
@@ -306,15 +318,16 @@ test('garage arrival parks, unloads and walks home automatically, with reload du
     await page.screenshot({ path: info.outputPath(`${name}.png`) });
   }
   await at(2.5, 'arrival-turn');
+  await expect(music).toHaveAttribute('data-tune', 'canon-in-d');
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
   const before = await page.evaluate(() => JSON.parse(sessionStorage.getItem('town-crew:play:v1:house-build')));
   await page.reload(); await mounted();
   expect(Math.abs(Number(await app.getAttribute('data-arrival-time')) - before.elapsed)).toBeLessThan(0.05);
   await expect(app).toHaveAttribute('data-layout', String(round.layout));
-  const music = page.locator('.music-toggle');
   await page.getByRole('button', { name: '再聽一次提示' }).click({ force: true });
+  await expectTune('canon-in-d');
   await at(4.4, 'parked-open-doors'); await expect(app).toHaveAttribute('data-arrival', 'parked');
-  await expect(music).toHaveAttribute('data-tune', 'traumerei');
+  await expect(music).toHaveAttribute('data-tune', 'canon-in-d');
   await at(5.1, 'family-unloading'); await expect(app).toHaveAttribute('data-arrival', 'unloading');
   await expect(music).toHaveAttribute('data-tune', 'canon-in-d');
   await at(7.2, 'walking-to-door'); await expect(page.locator('.finish-actions')).toBeHidden();

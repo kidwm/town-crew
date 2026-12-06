@@ -8,7 +8,7 @@ export const trackInfo = {
   'traumerei': { composer: '舒曼', scene: '蓋房子 · 施工', artwork: 'house-build', seconds: 86 },
   'canon-in-d': { composer: '帕海貝爾', scene: '蓋房子 · 搬進新家', artwork: 'house-build', seconds: 40 },
   'william-tell-finale': { composer: '羅西尼', scene: '消防隊 · 出勤救援', artwork: 'fire-rescue', seconds: 18 },
-  'ode-to-joy': { composer: '貝多芬', scene: '消防隊 · 任務完成', artwork: 'fire-rescue', seconds: 42 },
+  'ode-to-joy': { composer: '貝多芬', scene: '消防隊 · 平安獲救', artwork: 'fire-rescue', seconds: 42 },
   'marche-militaire': { composer: '舒伯特', scene: '交通救援隊 · 出勤', artwork: 'traffic-rescue', seconds: 36 },
   'la-rejouissance': { composer: '韓德爾', scene: '交通救援隊 · 恢復通車', artwork: 'traffic-rescue', seconds: 43 },
   'minuet-in-g': { composer: '佩措爾德', scene: '小小警察隊 · 巡邏', artwork: 'police-patrol', seconds: 58 },

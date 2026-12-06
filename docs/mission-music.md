@@ -7,10 +7,10 @@
 | 選關標題 | [莫札特《小夜曲》](../public/music/eine-kleine-nachtmusik.mid) · 33 秒 | 用 K. 525 第一樂章的弦樂齊奏召集小隊，取第一小提琴與低音。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=900) |
 | 修馬路 | [海頓《時鐘交響曲》第二樂章](../public/music/clock-andante.mid) · 23 秒 | 用規律的低音對應壓路機與施工節奏，依總譜的行板開頭改寫雙聲部。[總譜，第 19 頁](https://s9.imslp.org/files/imglnks/usimg/d/d3/IMSLP28926-PMLP07581-haydn-sym-101-ccarh.pdf#page=19) |
 | 修馬路完工通車 | [莫札特《土耳其進行曲》](../public/music/alla-turca.mid) · 18 秒 | 壓路機收工、道路開放時以 K. 331 終樂章的 A 大調疊句開場，第二句伴隨載貨小卡車從對向車道駛過修好的路，約 8.89 秒車尾出框。第 4.8 秒可重玩或回選關。中段穿插小調動機再回到大調。取自 Rune Zedeler 與 Chris Sawer 維護的公版 MIDI，旋律簡化為單音。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108) |
-| 蓋房子施工與家人抵達 | [舒曼《夢幻曲》](../public/music/traumerei.mid) · 86 秒 | 《兒時情景》Op. 15 第 7 首。以柔和的鋼琴音色保留弱起和舒展的旋律，陪伴吊裝、組屋，直到家人的車停妥。取自 Ying-Chun Liu 的公版排譜。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=504) |
-| 家人下車、搬進新家 | [帕海貝爾《D 大調卡農》](../public/music/canon-in-d.mid) · 40 秒 | 家人開始下車時鋼琴奏出主題，弦樂晚兩小節模仿旋律，伴著家人走到門前並延續至完成畫面。[Seiffert 校訂譜，第 3 頁](https://s9.imslp.org/files/imglnks/usimg/e/e1/IMSLP44549-PMLP04611-Pachelbel-KanonundGigueFS.pdf#page=3) |
+| 蓋房子施工 | [舒曼《夢幻曲》](../public/music/traumerei.mid) · 86 秒 | 《兒時情景》Op. 15 第 7 首。以柔和的鋼琴音色保留弱起和舒展的旋律，陪伴吊裝、組屋，直到房屋完工。取自 Ying-Chun Liu 的公版排譜。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=504) |
+| 家人開車抵達、搬進新家 | [帕海貝爾《D 大調卡農》](../public/music/canon-in-d.mid) · 40 秒 | 家人的車開始進場時鋼琴奏出主題。約 6.15 秒後弦樂模仿旋律，伴著家人走到門前。入住演出共 10 秒，完成後繼續演奏。[Seiffert 校訂譜，第 3 頁](https://s9.imslp.org/files/imglnks/usimg/e/e1/IMSLP44549-PMLP04611-Pachelbel-KanonundGigueFS.pdf#page=3) |
 | 消防出勤、滅火及救援 | [羅西尼《威廉・泰爾》序曲終段](../public/music/william-tell-finale.mid) · 18 秒 | 取終段的短短長音型，速度放緩至每分鐘 106 拍，以輕弦與低音維持出勤步伐。[李斯特鋼琴改編譜，第 19 頁](https://s9.imslp.org/files/imglnks/usimg/e/ec/IMSLP01097-Gioacchino_Rossini_-_William_Tell_Overture_%28Liszt_Transcription%29.pdf#page=19) |
-| 消防任務完成 | [貝多芬《快樂頌》](../public/music/ode-to-joy.mid) · 42 秒 | 以溫和的圓號音色演奏第九號交響曲終樂章主題，救護車離場、畫面進入「大家都平安了！」時奏起。取自 Peter Chubb 的公版排譜。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=528) |
+| 消防救援平安落地與送醫 | [貝多芬《快樂頌》](../public/music/ode-to-joy.mid) · 42 秒 | 以溫和的圓號音色演奏第九號交響曲終樂章主題，居民和小貓都平安落地、雲梯開始收回時奏起，陪伴救護車接送並延續到完成畫面。取自 Peter Chubb 的公版排譜。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=528) |
 | 交通救援隊 | [舒伯特《軍隊進行曲》第一首](../public/music/marche-militaire.mid) · 36 秒 | 取 D. 733 第一首的四手聯彈主題，以清楚的行進拍點配合車隊分工。採用 Ph. Raynaud 的公版排譜。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1545) |
 | 交通救援恢復通車 | [韓德爾《皇家煙火》〈歡慶〉](../public/music/la-rejouissance.mid) · 43 秒 | 救護車離場、警員開始收錐時，用銅管奏出主題的弱起與反覆短音，第一句伴小車通過。第二句黃計程車靠站接走居民，車尾約在第 18.06 秒出框。取 Cyprien Lecourt 的公版排譜，將旋律與低音移到 D 大調。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1864) |
 | 小小警察隊巡邏與查驗 | [佩措爾德《G 大調小步舞曲》](../public/music/minuet-in-g.mid) · 58 秒 | 以木琴和低音陪伴巡邏與逐車查驗。採用 Allen Garvin 的公版排譜 BWV Anh. 114。[Mutopia 樂譜與 MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75) |
@@ -49,6 +49,13 @@
 播放器在獨立 worker 按需合成與混合各聲部，以 48 kHz 單聲道交給同一個音樂增益節點。每句播放時預備下一句，已產生的樂句在當次選關頁或關卡內重用。第一個含弦樂或圓號的樂句才初始化 SpessaSynth 和讀取 SF3。核心與 Vorbis 解碼器使用 [Apache 2.0](../public/licenses/SpessaSynth-Apache-2.0.txt)，fflate 使用 [MIT](../public/licenses/fflate-MIT.txt)。
 
 播放旁白時，配樂增益從 0.12 降到 0.035，約低 11 dB；旁白結束後漸回。切到背景、關閉配樂或總靜音時會清除已排音符。恢復時從當前主題開頭演奏，回到選關會釋放關卡音訊；清潔隊中途讀檔依當前工作車選曲。所有權與清理見 [Effect 音效契約](effect-usage.md#音效)。
+
+## 入住與消防收梯的換曲驗證
+
+用內建瀏覽器開啟正式建置，從交接前的存檔接續遊戲，核對演出階段與實際排程的曲目。
+
+- 蓋房子：吊車收工時仍奏《夢幻曲》。這次實測在家人的車進場約 0.12 秒時排入《卡農》的音符。車輛進場途中重載並啟用音訊後仍奏《卡農》，一路延續到停車、下車、走到門前。
+- 消防隊：第一位獲救者落地後仍奏《威廉・泰爾》序曲終段。分別讓居民和小貓最後獲救，兩次都在第二位落地、雲梯開始收回時換成《快樂頌》。進入救護車接送階段後重載並啟用音訊，仍奏《快樂頌》。
 
 ## 轉運站與警察隊換曲驗證
 

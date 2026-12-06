@@ -15,7 +15,7 @@ import { mountFireUI, names, icons, goalNames } from './ui.ts';
 import { createFireNarration } from './narration.ts';
 import { fireInstructionId, fireLines } from './domain/narration.ts';
 
-const fireMusic = (stage: Stage) => stage === 'complete' ? 'ode-to-joy' : openingMusic['fire-rescue'];
+const fireMusic = (stage: Stage) => stages.indexOf(stage) >= stages.indexOf('stowing') ? 'ode-to-joy' : openingMusic['fire-rescue'];
 
 export function createFireSession(app: HTMLDivElement, dev: boolean, onHome: () => void, fresh = false, persistence = firePersistence) {
   const query = new URLSearchParams(location.search).get('stage');
@@ -49,8 +49,8 @@ export function createFireSession(app: HTMLDivElement, dev: boolean, onHome: () 
         if (next.phase === 'ground-fire') audio.play('connected');
         if (['ladder-arrival', 'ambulance', 'departure'].includes(next.phase)) audio.play('depart');
         if (next.phase === 'rescue') audio.play('cat');
+        if (next.phase === 'stowing') music.restart(fireMusic(next.phase));
         if (next.phase === 'complete') {
-          music.restart(fireMusic(next.phase));
           audio.play('complete');
           if (!dev) persistence.markCompleted();
         }

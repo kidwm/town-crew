@@ -89,17 +89,25 @@ test('fire brigade extinguishes, rescues both floors in either order, and transp
       await expect(app).toHaveAttribute('data-action', 'ready');
       await expect(app).toHaveAttribute('data-rescued', '1');
       await up(); await page.reload(); await wait('rescue');
+      await page.getByRole('button', { name: '再聽一次提示' }).click();
+      await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', 'william-tell-finale');
       await expect(app).toHaveAttribute(`data-${order[0]}`, 'true');
       await expect(page.locator('.fire-target')).toHaveCount(1);
-    } else await up();
+    } else {
+      await up();
+      await wait('stowing', 'working');
+      await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', 'ode-to-joy');
+    }
   }
   await wait('ambulance');
+  await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', 'ode-to-joy');
   const parking = await gesture(page, 'right');
   await down(parking.from); await move(parking.to); await wait('stretcher'); await up();
   await page.screenshot({ path: info.outputPath('stretcher.png') });
   await dragGoal('patient'); await wait('boarding'); await up();
   await page.screenshot({ path: info.outputPath('boarding.png') });
   await dragGoal('ambulance', 'right'); await wait('complete'); await up();
+  await expect(page.locator('.music-toggle')).toHaveAttribute('data-tune', 'ode-to-joy');
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
   await expect(page.locator('.hospital-arrival')).toBeVisible();
   await page.screenshot({ path: info.outputPath('complete.png') });

@@ -16,7 +16,7 @@ import { icons as roadIcons } from '../road-repair/ui.ts';
 import { createHouse, grab, release, dragGravel, moveChute, drive, moveLoad, advance, progress, stages, PARTS, partFor, isCrane, isDelivery } from './domain/house.ts';
 import { advanceCraneSettle, CRANE_SETTLE_SECONDS } from './domain/crane-target.ts';
 import { chooseRound, validRound, DEFAULT_ROUND, ROOF_TYPES, ROOF_NAMES, HOUSE_PALETTES } from './domain/round.ts';
-import { ARRIVAL, arrivalTime, arrivalStep, garageBuild } from './domain/arrival.ts';
+import { arrivalTime, arrivalStep, garageBuild } from './domain/arrival.ts';
 import { housePlan } from './round-card.ts';
 import type { ScreenPoint } from './domain/crane-target.ts';
 import type { HouseState, Stage, Point } from './domain/house.ts';
@@ -33,7 +33,7 @@ const names: Record<Stage, string> = { gravel: '砂石車 · 鋪好基底', conc
 const instructions: Record<Stage, string> = { gravel: '按住車斗前端，往上拉', concrete: '把出料口拖到任一光圈，三區都填滿', 'delivery-one': '按住車子，往右拖到停車位', 'crane-one': '把材料拖到房子上，吊車幫你放好', 'delivery-two': '按住車子，往右拖到停車位', 'crane-two': '把材料拖到房子上，吊車幫你放好', 'roof-color': '吊車正在吊起屋頂', decorate: '歡迎入住！', complete: '歡迎搬進新家！' };
 function iconFor(phase: Stage) { return phase === 'gravel' ? icons.gravel : phase === 'concrete' ? icons.concrete : phase.startsWith('delivery') ? icons.flatbed : icons.crane; }
 
-const houseMusic = (state: HouseState) => arrivalTime(state) >= ARRIVAL.exit ? 'canon-in-d' : openingMusic['house-build'];
+const houseMusic = (state: HouseState) => arrivalTime(state) >= 0 ? 'canon-in-d' : openingMusic['house-build'];
 
 export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: () => void, fresh = false, persistence = housePersistence) {
   const params = new URLSearchParams(location.search), query = params.get('stage');
