@@ -26,9 +26,10 @@ for (const direction of directions) for (const layout of [0, 1]) {
       // Both real train bodies remain available even when the other hand is demonstrating.
       await down(from); await up(); await wait('choose');
       await down(from); await expect(app).toHaveAttribute('data-vehicle', order[visit]);
-      // During a held gesture the demonstration is hidden; read the visible destination.
-      const goal = await page.locator('.rail-goal').boundingBox();
-      await move({ x: goal.x + goal.width / 2, y: goal.y + goal.height / 2 }); await up();
+      // The selected train always approaches the central concourse.
+      await expect(page.locator('.rail-goal')).toBeHidden();
+      const canvas = await page.locator('canvas').boundingBox();
+      await move({ x: canvas.x + canvas.width / 2, y: from.y }); await up();
       await wait('door'); await expect(app).toHaveAttribute('data-vehicle', order[visit]);
       if (visit === 0) {
         const door = await hinted(); await down(door.from); await move({ x: door.from.x + (door.to.x - door.from.x) * 0.4, y: door.from.y }); await cancel();
@@ -72,7 +73,10 @@ test('rail reduced motion keeps both trains selectable and uses a stationary han
   await page.waitForTimeout(2600); await expect(hand).toHaveAttribute('transform', initial);
   const ring = page.locator('[data-choice="regional"]'), from = await ring.evaluate(el => ({ x: Number(el.dataset.x), y: Number(el.dataset.y) }));
   await down(from); await expect(page.locator('#app')).toHaveAttribute('data-vehicle', 'regional');
-  const goal = await page.locator('.rail-goal').boundingBox(); await move({ x: goal.x + goal.width / 2, y: goal.y + goal.height / 2 }); await up(); await wait('door');
+  await expect(page.locator('.rail-goal')).toBeHidden();
+  const canvas = await page.locator('canvas').boundingBox();
+  await move({ x: canvas.x + canvas.width / 2, y: from.y }); await up(); await wait('door');
+  await expect(page.locator('.rail-goal')).toBeVisible();
 });
 
 for (const travel of [0.75, 0.99, 1]) test(`rail interrupted tram departure at ${travel} can resume after reload`, async ({ page }, info) => {

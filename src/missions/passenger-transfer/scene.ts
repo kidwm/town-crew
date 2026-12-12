@@ -1,3 +1,4 @@
+import { createParkingBay, parkingGrip } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import * as THREE from 'three';
@@ -46,11 +47,8 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
     for (const z of [-1.45, 1.45]) box(site, [HOLDING_BAYS.length, 0.025, 0.07], [x, 0.05, HOLDING_BAYS.z + z], '#eee5c7');
     for (const end of [-1, 1]) box(site, [0.07, 0.025, 2.9], [x + end * HOLDING_BAYS.length / 2, 0.05, HOLDING_BAYS.z], '#eee5c7');
   }
-  for (const z of [TAXI_BAY.z - 1, TAXI_BAY.z + 1]) box(site, [4.5, 0.025, 0.07], [TAXI_BAY.centreX, 0.05, z], '#efd18b');
-  for (const x of [TAXI_BAY.centreX - 2.25, TAXI_BAY.centreX + 2.25]) box(site, [0.07, 0.025, 2], [x, 0.05, TAXI_BAY.z], '#efd18b');
-  // Large-vehicle loading and waiting spaces remain identifiable between arrivals.
-  for (const z of [-1.45, 1.45]) box(site, [8, 0.025, 0.07], [0, 0.05, z], '#eee5c7');
-  for (const x of [-4, 4]) box(site, [0.07, 0.025, 2.9], [x, 0.05, 0], '#eee5c7');
+  const taxiBay = createParkingBay(site, 'taxi-parking', 4.5, 2.14, TAXI_BAY.centreX, 0.075, TAXI_BAY.z);
+  const busBay = createParkingBay(site, 'bus-parking', 8, 2.98, 0, 0.075, 0);
   const dividerX = (BAY_DIVIDER.left + BAY_DIVIDER.right) / 2, dividerZ = (BAY_DIVIDER.back + BAY_DIVIDER.front) / 2;
   box(site, [BAY_DIVIDER.right - BAY_DIVIDER.left, 0.2, BAY_DIVIDER.front - BAY_DIVIDER.back], [dividerX, 0.055, dividerZ], '#e7dcc0');
   box(site, [0.8, 0.3, 1.3], [dividerX, 0.3, dividerZ], '#b4c49c');
@@ -101,9 +99,7 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
   const confetti = Array.from({ length: 36 }, (_, n) => box(scene, [0.12, 0.14, 0.045], [0, 0, 0], ['#e6bd6c', '#9dbba3', '#d89983', '#b1a4c5'][n % 4]));
   const routeMaterial = new THREE.MeshBasicMaterial({ color: '#fff1c4' }), routeGeometry = new THREE.CircleGeometry(0.11, 8);
   const markers = Array.from({ length: 110 }, () => { const m = new THREE.Mesh(routeGeometry, routeMaterial); m.rotation.x = -Math.PI / 2; scene.add(m); return m; });
-  const berth = new THREE.Group(); site.add(berth);
-  for (const z of [-1.45, 1.45]) for (let x = -3.4; x <= 3.4; x += 0.55) box(berth, [0.3, 0.03, 0.06], [x, 0.065, z], '#fff0c3');
-  for (const x of [-3.75, 3.75]) for (let z = -1.35; z <= 1.35; z += 0.5) box(berth, [0.06, 0.03, 0.28], [x, 0.065, z], '#fff0c3');
+
   const resize = yield* Effect.acquireRelease(Effect.sync(() => new ResizeObserver(() => {
     const r = host.getBoundingClientRect(); if (!r.width || !r.height) return;
     resizeTransferCamera(camera, r.width / r.height); renderer.setSize(r.width, r.height);
@@ -198,7 +194,15 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
   function choice(s: TransitState, v: Transfer) {
     const p = vehiclePose(s, v), from = screen(p, 1);
     const corners = [-1, 1].flatMap(x => [-1, 1].map(z => screen({ x: p.x + x * (LENGTH[v] / 2 + 0.2), z: p.z + z * (WIDTH[v] / 2 + 0.15) }, 0.2)));
-    return { from, width: Math.max(...corners.map(c => c.x)) - Math.min(...corners.map(c => c.x)) + 12, height: Math.max(28, Math.max(...corners.map(c => c.y)) - Math.min(...corners.map(c => c.y)) + 20) };
+    const width = Math.max(...corners.map(c => c.x)) - Math.min(...corners.map(c => c.x)) + 12;
+    const height = Math.max(28, Math.max(...corners.map(c => c.y)) - Math.min(...corners.map(c => c.y)) + 20);
+    // Keep both grips and the taxi's short approach free. On short screens
+    // move the bus button beside its ring, clear of the caption above it.
+    const above = from.y - height / 2 - 32;
+    const beside = v !== 'taxi' && above < 172;
+    const x = beside ? from.x + width / 2 + 68 : from.x;
+    const y = v === 'taxi' ? from.y + height / 2 + 34 : beside ? from.y : above;
+    return { from, width, height, button: { x: Math.max(64, Math.min(canvas.clientWidth - 64, x)), y } };
   }
   return { canvas, task, choice, hit, target, world, nearCargo,
     hint(s: TransitState, preferred?: Vehicle): DragHint | undefined {
@@ -208,12 +212,23 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
       const t = task(s, vehicle), path = t.kind === 'drive' ? s.phase === 'choose' ? arrivalRoute(s.round, vehicle) : driveRoute(s, vehicle) : undefined;
       let via: Screen[] | undefined;
       if (path) { let distance = 0; const length = pathLength(path); via = t.points.filter((_, i) => { if (i) distance += Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z); return i > 0 && i < path.length - 1 && distance > t.value * length + 0.05; }); }
+      if (path && !s.phase.endsWith('-exit')) {
+        const to = screen(vehicleBerth(s.round, vehicle), 0.5);
+        const from = parkingGrip(screen(vehiclePose(s, vehicle), 0.5), to);
+        return { from, to, via: via?.map(p => ({ x: p.x, y: p.y + to.y - t.to.y })), direction: to.x < from.x ? 'left' : 'right', label: vehicle === 'taxi' ? '拖計程車到專屬載客區' : '拖車子到大型車停靠區' };
+      }
       return { from: t.from, to: t.to, via, direction: Math.abs(t.to.y - t.from.y) > Math.abs(t.to.x - t.from.x) ? 'up' : t.to.x < t.from.x ? 'left' : 'right', label: t.kind === 'door' ? '沿箭頭拉開車門' : t.kind === 'luggage' ? '拖行李到遊覽車的行李艙' : '拖車子沿路線到目的地' };
     },
     render(s: TransitState, time: number, preferred?: Vehicle) {
       const d = dock(s.round), palette = PALETTES[s.round.palette], current = currentVehicle(s);
       site.position.x = d.x;
-      berth.visible = s.phase.endsWith('-arrival') && current !== 'taxi' || s.phase === 'choose';
+      const arrivals = s.phase === 'choose' ? available(s) : s.phase.endsWith('-arrival') ? [current] : [];
+      const selectedBay = current === 'taxi' ? taxiBay : busBay;
+      for (const marker of [taxiBay, busBay]) {
+        const active = arrivals.some(v => (v === 'taxi' ? taxiBay : busBay) === marker);
+        marker.update(time, active ? s.action === 'dragging' ? 'dragging' : 'ready'
+          : isDoor(s) && marker === selectedBay ? 'parked' : undefined);
+      }
       const poses = { bus: vehiclePose(s, 'bus'), taxi: vehiclePose(s, 'taxi'), school: vehiclePose(s, 'school'), coach: vehiclePose(s, 'coach') };
       for (const id of ['bus', 'taxi', 'school', 'coach'] as const) {
         const v = vehicles[id], p = poses[id]; v.root.position.set(p.x, 0.06, p.z); v.root.rotation.y = p.yaw; v.root.visible = p.visible;

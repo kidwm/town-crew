@@ -9,6 +9,7 @@ import { createAudioUnlocker } from '../../runtime/audio-unlock.ts';
 import { runFrameLoop } from '../../runtime/frame-loop.ts';
 import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
+import { parkingGrip } from '../../runtime/parking.ts';
 import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
 import { available, advance, canFinish, chooseRound, createRail, drive, finaleTime, grab, progress, release, stages, validRound, origins, destinations, type RailState, type Direction, type Stage, type Train } from './domain/rail.ts';
@@ -102,18 +103,23 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
       choiceTime += state.phase === 'choose' && !reduced.matches ? dt : 0;
       const train = state.selected ?? eligible[reduced.matches ? 0 : Math.floor(choiceTime / dragHintCycleLength({})) % Math.max(1, eligible.length)];
       const task = train && eligible.includes(train) ? scene.task(state, train) : undefined;
-      goal.hidden = !task; source.hidden = !task || state.phase === 'choose';
-      if (task) {
+      const approaching = state.phase === 'choose' || state.phase === 'approach';
+      const from = task && (approaching ? parkingGrip(task.from, task.to, 16) : task.from);
+      goal.hidden = !task || approaching;
+      source.hidden = !task || state.phase === 'choose';
+      if (task && !goal.hidden) {
         goal.style.left = `${task.to.x}px`; goal.style.top = `${task.to.y}px`; goal.dataset.kind = task.kind;
-        goal.querySelector('span')!.textContent = task.kind === 'door' ? '拉開' : state.phase === 'exit' ? '出發' : '靠站';
-        goal.setAttribute('aria-label', task.kind === 'door' ? '目的地：拉開列車車門' : state.phase === 'exit' ? '目的地：列車出發' : '目的地：列車停靠位');
-        source.style.left = `${task.from.x}px`; source.style.top = `${task.from.y}px`; source.dataset.train = task.train;
+        goal.querySelector('span')!.textContent = task.kind === 'door' ? '拉開' : '出發';
+        goal.setAttribute('aria-label', task.kind === 'door' ? '目的地：拉開列車車門' : '目的地：列車出發');
       }
-      hint.update(task && state.action !== 'dragging' ? { from: task.from, to: task.to, direction: task.to.x >= task.from.x ? 'right' : 'left', label: task.kind === 'door' ? '沿箭頭拉開列車車門' : `拖${railNames[task.train]}${state.phase === 'exit' ? '出發' : '靠站'}` } : undefined, time);
+      if (task && from && !source.hidden) {
+        source.style.left = `${from.x}px`; source.style.top = `${from.y}px`; source.dataset.train = task.train;
+      }
+      hint.update(task && from && state.action === 'ready' ? { from, to: task.to, direction: task.to.x >= from.x ? 'right' : 'left', label: task.kind === 'door' ? '沿箭頭拉開列車車門' : `拖${railNames[task.train]}${state.phase === 'exit' ? '出發' : '靠站'}` } : undefined, time);
       app.querySelectorAll<HTMLElement>('[data-choice]').forEach(node => {
         const t = node.dataset.choice as Train, b = scene.bounds(state, t); node.hidden = state.phase !== 'choose' || !eligible.includes(t);
         node.style.left = `${b.centre.x}px`; node.style.top = `${b.centre.y - b.height * 0.35}px`; node.style.width = `${b.width}px`; node.style.height = `${b.height}px`;
-        // Expose the real, visible body centre to CI without adding a second input surface.
+        // Expose the visible cab grip to CI without adding a second input surface.
         const target = scene.task(state, t).from; node.dataset.x = String(target.x); node.dataset.y = String(target.y);
       });
       app.dataset.phase = state.phase; app.dataset.action = state.action; app.dataset.direction = state.round.direction; app.dataset.layout = String(state.round.layout); app.dataset.palette = String(state.round.palette); app.dataset.vehicle = state.selected ?? ''; app.dataset.order = state.order.join(','); app.dataset.travel = String(state.travel); app.dataset.door = String(state.door);

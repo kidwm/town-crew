@@ -1,3 +1,4 @@
+import { createParkingBay, parkingGrip } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import * as THREE from 'three';
@@ -36,9 +37,12 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
   box(scene, [100, 0.1, 12], [0, 0, -0.4], '#a9ab9b');
   for (const z of [-7, 6.8]) box(scene, [100, 0.12, 2.3], [0, 0.025, z], '#e7dabe');
   for (let x = -30; x <= 30; x += 2.5) box(scene, [1.2, 0.015, 0.06], [x, 0.065, 2.8], '#f7edce');
-  for (const [z, width] of [[-5.2, 4.1], [4.3, 5.2]]) {
-    for (const side of [-1, 1]) box(scene, [0.06, 0.018, 1.95], [side * width / 2, 0.065, z], '#f7edce');
-  }
+  const stops = [
+    { phase: 'setup', next: 'bikes-arrival', marker: createParkingBay(scene, 'patrol-parking', 4.2, 2.3, 0, 0.1, 0) },
+    { phase: 'guard', next: 'inspect', marker: createParkingBay(scene, 'guard-parking', 3, 1.65, 0, 0.1, 0) },
+    { phase: 'van', next: 'door', marker: createParkingBay(scene, 'van-parking', 5.4, 2.55, 0, 0.1, 0) },
+    { phase: 'tow', next: 'tow-load', marker: createParkingBay(scene, 'tow-parking', 6.8, 2.95, 0, 0.1, 0) },
+  ] as const;
   const inspectionBay = new THREE.Group(); scene.add(inspectionBay);
   for (const x of [-3.3, 3.3]) box(inspectionBay, [0.06, 0.018, 2.4], [x, 0.065, CHECKPOINT.z], '#f7edce');
   const checkpoint = new THREE.Group(); scene.add(checkpoint);
@@ -143,7 +147,15 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
         const path = workPath(s, v), length = pathLength(path); let distance = 0;
         via = points.filter((_, i) => { if (i) distance += Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z); return i > 0 && i < path.length - 1 && distance > value * length + 0.05; });
       }
-      return { from, to, via, direction: to.x < from.x ? 'left' : 'right', label: s.phase === 'door' ? '沿箭頭拉開側滑門' : s.phase === 'guard' && !s.selected ? '兩台重機任選一台，按住車子拖到出口警戒位' : '按住車子，沿亮起的路線拖曳' };
+      if (key !== 'door' && key !== 'escort') {
+        // Both motorcycle routes end at the same guard position.
+        const end = screen(workPath(s, v).at(-1)!, 0.48);
+        const start = parkingGrip(screen(pose(s, v), 0.48), end, 16);
+        const bends = via?.map(p => ({ x: p.x, y: p.y + end.y - points.at(-1)!.y }));
+        return { from: start, to: end, via: bends, direction: end.x < start.x ? 'left' : 'right',
+          label: key === 'guard' && !s.selected ? '兩台重機任選一台，按住車子拖到出口警戒位' : '按住車子，沿亮起的路線拖曳' };
+      }
+      return { from, to, via, direction: to.x < from.x ? 'left' : 'right', label: s.phase === 'door' ? '沿箭頭拉開側滑門' : '按住車子，沿亮起的路線拖曳' };
     },
     render(s: PoliceState, time: number, preferred?: Vehicle, showRoute = true) {
       const i = at(s.phase), d = direction(s.round), w = s.work, complete = s.phase === 'complete', t = s.elapsed;
@@ -210,6 +222,13 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
       confetti.forEach((p, n) => { p.visible = complete; const u = (time * 0.25 + n / 30) % 1; p.position.set(Math.sin(n * 5) * 7, 7 - u * 6, Math.cos(n * 7) * 3); p.rotation.set(time, n, time + n); p.scale.setScalar(Math.sin(u * Math.PI)); });
       const eligible = available(s), selected = s.active ?? (preferred && eligible.includes(preferred) ? preferred : eligible[0]);
       const key = selected ? job(s, selected) : undefined, path = key && key !== 'door' ? workPath(s, selected!) : undefined;
+      for (const stop of stops) {
+        if (s.phase === stop.phase && path && key) {
+          const end = path.at(-1)!;
+          stop.marker.mesh.position.set(end.x, 0.1, end.z);
+          stop.marker.update(time, s.action === 'dragging' ? w[key] === 1 ? 'aligned' : 'dragging' : 'ready');
+        } else stop.marker.update(time, s.phase === stop.next ? 'parked' : undefined);
+      }
       const length = path ? pathLength(path) : 0;
       routeMarkers.forEach((marker, n) => {
         marker.visible = showRoute && !!path && n * 0.55 <= length;

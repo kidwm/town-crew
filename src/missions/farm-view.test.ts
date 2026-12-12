@@ -62,8 +62,12 @@ for (const [width, height] of [[1280, 720], [390, 844], [320, 568], [740, 360]])
           const make = (phase: Stage) => createFarm(phase, round, { cutFirst: row, baleFirst: row, loadFirst: row });
           scene.render(make('truck-in'), 1);
           const bay = world!.getObjectByName('grain-parking-bay')!;
-          assert.ok(bay.visible);
-          const paint = new THREE.Box3().setFromObject(bay);
+          assert.equal(bay.visible, false);
+          scene.render(make('park'), 1);
+          const marker = bay as THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+          const corners = marker.material.uniforms.corners.value as THREE.Vector2[];
+          const paint = new THREE.Box3().setFromPoints(corners.map(p => bay.localToWorld(new THREE.Vector3(p.x, p.y, 0))));
+          const surface = new THREE.Box3().setFromObject(bay);
           assert.ok(paint.min.y >= 0 && paint.max.y < 0.02, 'paint sits on the road surface');
           assert.ok(paint.min.z > road - 1.9 && paint.max.z < road + 1.9, 'both lines are inside the road edges');
           const centre = bay.getWorldPosition(new THREE.Vector3()).project(view!);
@@ -71,7 +75,7 @@ for (const [width, height] of [[1280, 720], [390, 844], [320, 568], [740, 360]])
             const parked = { ...make('park'), travel, aim: travel };
             scene.render(parked, 1);
             const task = scene.task(parked)!;
-            assert.ok(bay.visible && paint.equals(new THREE.Box3().setFromObject(bay)), 'the bay stays fixed while dragging');
+            assert.ok(bay.visible && surface.equals(new THREE.Box3().setFromObject(bay)), 'the bay stays fixed while dragging');
             assert.equal(task.goals[0].x, (1 + centre.x) * width / 2);
             assert.equal(task.goals[0].y, (1 - centre.y) * height / 2);
             const held = { ...task, phase: parked.phase, start: task.from, travel };

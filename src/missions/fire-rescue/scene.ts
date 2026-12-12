@@ -1,3 +1,4 @@
+import { createParkingBay, directParking, parkingGrip } from '../../runtime/parking.ts';
 import { fireLines, fireInstructionId } from './domain/narration.ts';
 import { driveWorldX, driveStateX } from './drive-view.ts';
 import { Effect } from 'effect';
@@ -114,9 +115,7 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
   const steam = FIRES.flatMap((p, index) => Array.from({ length: 3 }, (_, i) => {
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 6), steamMaterial); scene.add(mesh); return { mesh, p, index, i };
   }));
-  const parking = new THREE.Group(); scene.add(parking);
-  for (const z of [-1.3, 1.3]) box(parking, [6.2, 0.025, 0.09], [0, 0, z], '#fff2c8');
-  for (const x of [-3.1, 3.1]) box(parking, [0.09, 0.025, 2.6], [x, 0, 0], '#fff2c8');
+  const parking = createParkingBay(scene, 'fire-parking', 6.4, 2.96, 0, 0.04, 0);
   const confetti = Array.from({ length: 24 }, (_, i) => box(scene, [0.12, 0.13, 0.055], [0, 0, 0], ['#e6b66b', '#85b8ad', '#df9a80'][i % 3]));
   const ray = new THREE.Raycaster();
   const resize = yield* Effect.acquireRelease(Effect.sync(() => new ResizeObserver(() => {
@@ -178,7 +177,9 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
       if (s.action !== 'ready' || s.phase === 'complete') return;
       if (isDriving(s)) {
         const z = s.phase === 'dispatch' ? 2.3 : STREET_Z;
-        return { from: screen({ x: driveWorldX(s), y: 1.5, z }), to: screen({ x: s.phase === 'dispatch' ? ENGINE_STOP : STREET_STOP, y: 1.5, z }), direction: 'right', label: fireLines[fireInstructionId(s)] };
+        const cab = (x: number) => screen({ x: x + 1.7, y: 0.42, z });
+        const to = cab(s.phase === 'dispatch' ? ENGINE_STOP : STREET_STOP);
+        return { from: parkingGrip(cab(driveWorldX(s)), to), to, direction: 'right', label: fireLines[fireInstructionId(s)] };
       }
       if (isSpraying(s)) {
         const index = s.phase === 'roof-fire' ? 3 : s.fires.findIndex((heat, i) => i < 3 && heat > 0);
@@ -223,7 +224,8 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
       hoseCurve.points = [enginePort, new THREE.Vector3(enginePort.x - 0.5, 0.16, 3.7), new THREE.Vector3(hoseEnd.x + 0.5, 0.12, hoseEnd.z + 0.4), hoseEnd];
       hose.forEach((segment, i) => { segment.visible = connector.visible && engineExit === 0; if (segment.visible) link(segment, hoseCurve.getPoint(i / hose.length), hoseCurve.getPoint((i + 1) / hose.length)); });
       connector.visible &&= engineExit === 0;
-      parking.visible = isDriving(s); parking.position.set(s.phase === 'dispatch' ? ENGINE_STOP : STREET_STOP, 0.04, s.phase === 'dispatch' ? 2.3 : STREET_Z);
+      parking.update(time, directParking(isDriving(s), s.action));
+      parking.mesh.position.set(s.phase === 'dispatch' ? ENGINE_STOP : STREET_STOP, 0.04, s.phase === 'dispatch' ? 2.3 : STREET_Z);
       flameGroups.forEach(({ root, puddle }, i) => {
         root.visible = s.fires[i] > 0;
         root.scale.set(0.3 + s.fires[i] * 0.7, (0.25 + s.fires[i] * 0.75) * (0.92 + Math.sin(time * 6 + i) * 0.08), 0.3 + s.fires[i] * 0.7);

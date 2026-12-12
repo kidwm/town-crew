@@ -1,3 +1,4 @@
+import { createParkingBay } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import * as THREE from 'three';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
@@ -47,8 +48,10 @@ export const createRailScene = (host: HTMLElement, makeRenderer = () => new THRE
     const sign = box(group, [0.7, 0.5, 0.08], [9.8, floor + 1.45, 2.68], palettes[0][t]);
     // A small train-shaped silhouette is physical station decoration, alongside the matching SVG label.
     box(group, [0.43, 0.19, 0.09], [9.8, floor + 1.43, 2.74], '#fff0cb');
-    return [t, { group, sign }];
-  })) as Record<Train, { group: THREE.Group; sign: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial> }>;
+    // The near rim crosses the platform lip, clear of its safety stripe.
+    const parking = createParkingBay(group, 'rail-parking-' + t, profiles[t].headLength + 0.4, WIDTH + 0.76, 0, floor + 0.05, 0);
+    return [t, { group, sign, parking }];
+  })) as Record<Train, { group: THREE.Group; parking: ReturnType<typeof createParkingBay>; sign: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial> }>;
   const station = createTownHouse(shapes, '#efdfbf', '#a1b5a3'); station.position.set(0, 0, -7.9); station.scale.set(0.56, 0.42, 0.5); scene.add(station);
   for (const [x, z] of [[-11.8, -7.4], [11.8, -7.4], [-12.8, 8.7], [12.8, 8.7]]) {
     const tree = createTownTree(shapes); tree.position.set(x, 0, z); tree.scale.setScalar(0.5); scene.add(tree);
@@ -77,7 +80,12 @@ export const createRailScene = (host: HTMLElement, makeRenderer = () => new THRE
       return { train: t, kind: 'door' as const, value: s.door, from, to: { x: from.x - b.side * Math.max(72, canvas.clientWidth * 0.08) * (1 - s.door), y: from.y } };
     }
     const exit = s.phase === 'exit', value = s.phase === 'choose' ? 0 : s.travel;
-    return { train: t, kind: 'drive' as const, value, from: screen({ ...pose, x: pose.x - b.side * profiles[t].door, y: 1.1 }), to: screen({ x: (exit ? b.x + b.side * 1.7 : b.x) - b.side * profiles[t].door, y: 1.1, z: b.z }) };
+    if (!exit) {
+      const cab = (x: number) => screen({ x: x - b.side * (CAB_TIP - 0.9), y: 0.95, z: b.z });
+      const to = cab(b.x);
+      return { train: t, kind: 'drive' as const, value, from: cab(pose.x), to };
+    }
+    return { train: t, kind: 'drive' as const, value, from: screen({ ...pose, x: pose.x - b.side * profiles[t].door, y: 1.1 }), to: screen({ x: b.x + b.side * 1.7 - b.side * profiles[t].door, y: 1.1, z: b.z }) };
   }
   function bounds(s: RailState, t: Train) {
     const p = trainPose(s, t, outside()), bank = bay(s.round, t), cab = carSegments(t)[0];
@@ -99,8 +107,15 @@ export const createRailScene = (host: HTMLElement, makeRenderer = () => new THRE
   }
   let workTrains: ReturnType<typeof createMaintenanceTrain>[] | undefined;
   function render(s: RailState, time: number) {
+    const choices = s.phase === 'choose' ? available(s) : [];
     for (const t of trains) {
       const p = trainPose(s, t, outside()), b = bay(s.round, t), model = models[t];
+      const parking = platforms[t].parking;
+      parking.mesh.position.x = b.side * b.x - CAB_TIP + profiles[t].headLength / 2;
+      const arriving = s.phase === 'approach' && s.selected === t;
+      parking.update(time, choices.includes(t) ? 'ready'
+        : arriving ? s.action === 'ready' ? 'ready' : s.dwell > 0 ? 'aligned' : 'dragging'
+        : s.phase === 'door' && s.selected === t ? 'parked' : undefined);
       model.root.visible = p.visible; model.root.position.set(p.x, p.y, p.z); model.root.scale.x = -b.side; model.pose(-b.side * p.x, s.selected === t ? s.door : 0, s.round.palette, -b.side * p.direction);
       platforms[t].group.scale.x = b.side; platforms[t].group.position.z = b.z; platforms[t].sign.material = material(palettes[s.round.palette][t]);
     }

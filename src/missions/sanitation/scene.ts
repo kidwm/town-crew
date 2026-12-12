@@ -1,3 +1,4 @@
+import { createParkingBay, parkingGrip } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import * as THREE from 'three';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
@@ -34,7 +35,7 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
   box(site, [120, 0.18, 1.6], [0, 0, ROAD.far - 0.8], '#e2d7b9');
   box(site, [120, 0.18, 0.16], [0, 0.05, ROAD.far], '#f4ead0');
   for (let x = -60; x < 60; x += 3) box(site, [1.3, 0.02, 0.08], [x, 0.015, ROAD.center], '#f5edcf').name = 'road-center-line';
-  const bay = new THREE.Group(), parking = new THREE.Group(); site.add(bay); bay.add(parking);
+  const bay = new THREE.Group(); site.add(bay);
   const outline = bayOutline({ layout: 0 }).map(p => ({ x: p.x - shift({ layout: 0 }), z: p.z }));
   const shape = new THREE.Shape(); outline.forEach((p, i) => i ? shape.lineTo(p.x, -p.z) : shape.moveTo(p.x, -p.z)); shape.closePath();
   const geometry = new THREE.ShapeGeometry(shape); geometry.rotateX(-Math.PI / 2);
@@ -45,8 +46,7 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
     const curb = box(bay, [length, 0.18, 0.16], [(a.x + b.x) / 2, 0.05, (a.z + b.z) / 2], '#f4ead0'); curb.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
   }
   for (let x = -11; x < 12; x += 1.3) box(bay, [0.65, 0.025, 0.07], [x, 0.02, ROAD.near], '#f4ead0');
-  for (const z of [BAY_Z - 1.42, BAY_Z + 1.42]) for (let x = -2.9; x < 5; x += 0.8) box(parking, [0.4, 0.025, 0.06], [x, 0.02, z], '#f5dfab');
-  for (const x of [-3.1, 5.1]) for (let z = 0.25; z < 2.8; z += 0.75) box(parking, [0.06, 0.025, 0.35], [x, 0.02, z], '#f5dfab');
+  const parking = createParkingBay(bay, 'collection-parking', 8.2, 2.9, 1, 0.05, BAY_Z);
   const houses = [-8.5, -1.8, 5.6].map((x, i) => { const h = createTownHouse(shapes, ['#e2c6a2', '#c7d2b5', '#e2c9ad'][i]); h.scale.set(0.85, 0.58, 0.7); h.position.set(x, 0.1, -9.8); site.add(h); return h; });
   for (const x of [-11, 10.5]) { const tree = createTownTree(shapes); tree.scale.setScalar(0.8); tree.position.set(x, 0, -9.2); site.add(tree); }
   const bench = createTownBench(shapes); bench.scale.setScalar(0.55); bench.position.set(-5, 0.1, 7.0); site.add(bench);
@@ -131,11 +131,19 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
   }
   function hint(s: SanitationState): DragHint | undefined {
     if (s.action !== 'ready' || s.phase === 'complete') return;
+    if (s.phase.endsWith('-arrival')) {
+      const point = (f: number) => screen({ ...vehiclePoint(s.round, s.phase, s.travel + (1 - s.travel) * f), y: 0.48 });
+      const to = point(1), from = parkingGrip(point(0), to);
+      return { from, to, via: [point(0.33), point(0.66)], direction: 'right', label: '沿箭頭拖車到收運停車彎' };
+    }
     const t = task(s); return { via: driving(s) ? [0.33, 0.66].map(f => screen({ ...vehiclePoint(s.round, s.phase, s.travel + (1 - s.travel) * f), y: 1.3 })) : undefined, from: t.from, to: t.to, direction: t.kind === 'lift' ? 'up' : t.to.x < t.from.x ? 'left' : 'right', label: t.kind === 'lift' ? '向上拖桶，升高後自動翻桶倒入' : t.kind === 'drive' ? '沿箭頭拖車，放手就暫停' : Math.hypot(t.to.x - t.from.x, t.to.y - t.from.y) <= 28 ? '按住物品停一下，接著放好' : '拖物品到真正的收集位置' };
   }
   let previousPalette = -1, previousCast = -1;
   function render(s: SanitationState, time: number) {
-    bay.position.x = shift(s.round); parking.visible = s.phase.endsWith('-arrival'); const phase = index(s.phase, s.round), p = truckPoint(s), active = currentVehicle(s);
+    bay.position.x = shift(s.round);
+    parking.update(time, s.phase.endsWith('-arrival') ? s.action === 'dragging' ? 'dragging' : 'ready'
+      : ['bags', 'recycling', 'food-dock'].includes(s.phase) ? 'parked' : undefined);
+    const phase = index(s.phase, s.round), p = truckPoint(s), active = currentVehicle(s);
     for (const [id, v] of Object.entries(trucks)) { v.root.visible = id === active && phase < index('celebrate', s.round); if (v.root.visible) { v.root.position.set(p.x, p.y, p.z); v.root.rotation.y = p.heading; v.root.updateMatrixWorld(true); v.roll(p.x); v.beacon(time, s.action !== 'ready'); } }
     if (previousPalette !== s.round.palette) {
       const colors = ['#719d8c', '#789faa', '#83a790', '#8d9f79'];

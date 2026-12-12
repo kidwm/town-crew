@@ -7,7 +7,9 @@ import { createCrane, createFlatbed, link } from '../../runtime/construction-mod
 import { createPerson } from '../../runtime/emergency-models.ts';
 import { createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
-import { cargoBoatOutline, createCargoBoat, createPassengerFerry, createForklift, createPalletCargo } from './vehicles.ts';
+import { parkingGrip } from '../../runtime/parking.ts';
+import { createPortParking } from './parking.ts';
+import { createCargoBoat, createPassengerFerry, createForklift, createPalletCargo } from './vehicles.ts';
 import { DECK, QUAY, ROAD_Z, SHIP_Z, LOAD_HEIGHT, EMPTY_HOOK_HEIGHT, FORK_OFFSET, LOADING_APPROACH, HAUL_END, SHIP_HAUL_END, TRUCK_SLOTS, missionStages, stageIndex, isCraneStage, craneSource, craneTarget, craneLandingHeight, forkSource, forkDestination, forkHeight, forkLoadingDuration, available, forkPose, forkRoute, pickupYaw, quayYaw, mirror, mix, smooth, clamp, distance, pathLength, loweringDuration, exitDistance } from './domain/port.ts';
 import { nearCraneHook, CRANE_PICKUP_SCREEN_RADIUS, CRANE_ATTACH_SECONDS, CRANE_RELEASE_SECONDS } from '../../runtime/crane-control.ts';
 import type { PortState, Cargo, Point } from './domain/port.ts';
@@ -46,17 +48,7 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
     const house = createTownHouse(shapes); house.position.set(side * 10.5, 0.03, 1.6); house.scale.set(0.65, 0.52, 0.45); site.add(house);
     const tree = createTownTree(shapes); tree.position.set(side * 13, 0, 0.8); tree.scale.setScalar(0.65); site.add(tree);
   }
-  const berthMaterial = new THREE.MeshBasicMaterial({ color: '#fff0c7', transparent: true, opacity: 0.9, depthWrite: false });
-  const berth = new THREE.Group(); site.add(berth);
-  const berthPoints = cargoBoatOutline().getPoints().map(p => ({ x: p.x * 1.1, z: SHIP_Z - p.y * 1.12 }));
-  for (let i = 1; i < berthPoints.length; i++) {
-    const a = berthPoints[i - 1], b = berthPoints[i], length = distance(a, b);
-    for (let along = 0; along < length; along += 0.5) {
-      const dash = Math.min(0.32, length - along), p = mix(a, b, (along + dash / 2) / length);
-      const stroke = new THREE.Mesh(new THREE.BoxGeometry(dash, 0.01, 0.07), berthMaterial);
-      stroke.position.set(p.x, -0.435, p.z); stroke.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); berth.add(stroke);
-    }
-  }
+  const showParking = createPortParking(site);
   // The neutral preview shares the real pallet and box geometry, without supply symbols.
   const preview = createPalletCargo(shapes);
   const previewMaterial = new THREE.MeshBasicMaterial({ color: '#a3c1ad', transparent: true, opacity: 0.16, depthWrite: false });
@@ -64,9 +56,6 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
   const previewEdgeMaterial = new THREE.LineBasicMaterial({ color: '#7f9f90', transparent: true, opacity: 0.75, depthWrite: false });
   const previewEdges = new THREE.LineSegments(new THREE.EdgesGeometry(preview.crate.geometry), previewEdgeMaterial);
   previewEdges.position.copy(preview.crate.position); preview.root.add(previewEdges); site.add(preview.root);
-  const parking = new THREE.Group(); site.add(parking);
-  for (const z of [ROAD_Z - 1.18, ROAD_Z + 1.18]) box(parking, [6.4, 0.02, 0.06], [-0.55, 0.058, z], '#fff0c7');
-  for (const x of [-3.75, 2.65]) box(parking, [0.06, 0.02, 2.36], [x, 0.058, ROAD_Z], '#fff0c7');
   const boat = createCargoBoat(shapes), truck = createFlatbed(shapes, false), crane = createCrane(shapes), forklift = createForklift(shapes);
   crane.root.position.set(-4.6, 0, -1); site.add(boat.root, truck.root, crane.root, forklift.root);
   const ferry = createPassengerFerry(shapes); site.add(ferry.root);
@@ -228,12 +217,21 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
     hint(s: PortState): DragHint | undefined {
       if (s.action !== 'ready') return;
       const info = task(s); if (!info) return;
+      // Demonstrate from the bow or cab so the arrow lands inside the marking.
+      // On a short resume, move only the grip back to clear the drag threshold.
+      if (s.phase === 'boat' || s.phase === 'truck') {
+        const ship = s.phase === 'boat';
+        const to = screen(s, { x: ship ? 1.55 : -1.8, z: info.route[1].z }, ship ? 0.24 : 0.43);
+        const dx = info.from.x - info.to.x, dy = info.from.y - info.to.y;
+        const from = parkingGrip({ x: to.x + dx, y: to.y + dy }, to, 22);
+        return { from, to, direction: to.x < from.x ? 'left' : 'right', label: info.label };
+      }
       return { from: info.from, to: info.to, via: info.via, direction: info.to.x < info.from.x ? 'left' : 'right', label: info.label };
     },
     render(s: PortState, time: number) {
       const i = stageIndex(s), sequence = missionStages(s.round.direction), outgoing = s.round.direction === 'load'; site.scale.x = s.round.layout ? -1 : 1;
       boat.root.visible = i < sequence.indexOf('arrival'); boat.root.position.set(boatX(s), 0, SHIP_Z); boat.color(s.round.palette);
-      berth.visible = s.phase === 'boat'; berthMaterial.opacity = 0.9 * (1 - smooth(s.elapsed / 0.4));
+      showParking(s, time);
       preview.root.visible = isCraneStage(s) && s.craneAttached || outgoing && s.phase === 'forklift' && s.carrying;
       if (preview.root.visible) {
         const cranePlacement = isCraneStage(s), p = cranePlacement ? craneTarget(s) : forkDestination(s);
@@ -242,7 +240,7 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
         preview.root.position.set(p.x, cranePlacement ? craneLandingHeight(s) : 0.04, p.z); preview.root.rotation.y = outgoing ? 0 : quayYaw(s.unloaded.length);
         previewMaterial.opacity = 0.16 * fade; previewEdgeMaterial.opacity = 0.75 * fade;
       }
-      truck.root.visible = i <= sequence.indexOf(outgoing ? 'forklift-exit' : 'departure'); truck.root.position.set(truckX(s), 0.05, ROAD_Z); truck.roll(truckX(s)); parking.visible = s.phase === 'truck';
+      truck.root.visible = i <= sequence.indexOf(outgoing ? 'forklift-exit' : 'departure'); truck.root.position.set(truckX(s), 0.05, ROAD_Z); truck.roll(truckX(s));
       const craneLeaving = s.phase === 'crane-exit', craneWaiting = outgoing && i < sequence.indexOf('crane-ready'); crane.root.visible = i <= sequence.indexOf('crane-exit');
       crane.root.position.x = craneLeaving ? -4.6 - smooth((s.elapsed - 1.2) / 2.8) * (exitDistance(camera.right) - 4.6) : -4.6;
       crane.retract(craneWaiting ? 1 : s.phase === 'crane-ready' ? 1 - smooth(s.elapsed / 1.2) : craneLeaving ? smooth(s.elapsed / 1.2) : 0); crane.roll(crane.root.position.x + 4.6);

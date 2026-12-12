@@ -56,7 +56,8 @@ for (const layout of [0, 1]) {
     await expect(page.locator('.drag-hint')).toBeHidden();
     const first = Boolean(layout) === touch ? 'taxi' : companion, order = [first, first === 'taxi' ? companion : 'taxi'];
     await page.getByRole('button', { name: first === 'taxi' ? '先派計程車' : first === 'school' ? '先派校車' : '先派遊覽車', exact: true }).click();
-    await expect(page.locator('.transfer-goal')).toHaveText(first === 'taxi' ? '計程車載客區' : '大型車停靠區');
+    await expect(page.locator('.transfer-goal')).toBeHidden();
+    await expect(page.locator('.drag-hint')).toHaveAccessibleName(first === 'taxi' ? '拖計程車到專屬載客區' : '拖車子到大型車停靠區');
     await expect(page.locator('.transfer-choice-ring:not([hidden])')).toHaveCount(2);
     for (let n = 0; n < order.length; n++) {
       await go('transfer-door'); await expect(app).toHaveAttribute('data-vehicle', order[n]);

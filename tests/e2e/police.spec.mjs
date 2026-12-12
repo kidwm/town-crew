@@ -24,7 +24,7 @@ for (const layout of [0, 1]) {
     await expect(page.locator('.drag-hint')).toBeHidden();
     await page.reload(); await wait('guard');
     await expect(page.locator('.police-choices [data-bike]:visible')).toHaveCount(2);
-    await expect(page.locator('.police-target[data-goal="guard"]')).toHaveCount(1);
+    await expect(page.locator('.police-target')).toHaveCount(0);
     const initialHint = await app.getAttribute('data-hint-vehicle');
     await expect(app).toHaveAttribute('data-hint-vehicle', initialHint === 'bike0' ? 'bike1' : 'bike0');
     // Directly choose a bike, independently of the hand's current demonstration.

@@ -46,6 +46,8 @@ PWA 故障頁測試全站註冊控制器，不按關卡分列。歷史八關瀏�
 
 警察二選一提示另有純提示時鐘與六尺寸底圈／箭頭投影測試；police／development CI 維護輪播、直接抓另一台、點按取消、部分續玩、減少動態及提示清理案例。一般提示的實際驗證範圍與限制見[關卡設計紀錄](police-checkpoint-proposal.md#2026-10-28-提示實作與驗證)，不追加 Effect 採用歷史。
 
+十關停靠提示由[共用狀態測試](../src/runtime/parking.test.ts)、[八關投影](../src/missions/parking-view.test.ts)、[農場投影](../src/missions/farm-view.test.ts)及[碼頭投影](../src/missions/port-view.test.ts)核對，均由 `npm test` 收錄。實際操作與四邊取景見[十關停靠紀錄](mission-design.md#2026-12-12-十關停靠提示)。碼頭涵蓋兩種運貨方向、鏡射、抓取、對準、取消及減少動態。[碼頭 CI](../tests/e2e/port.spec.mjs)檢查船車停靠時隱藏圓圈，進入搬貨後恢復取貨提示。實際執行範圍見[碼頭停靠紀錄](mission-design.md#2026-12-12-碼頭停靠提示試做)。
+
 列車轉乘已加入上述三個共用 adapters、有效部分滑門 fixture、舊 version 0／矛盾完成 fixture、四個手動頁選單與正式／開發 CI 入口。`npm test` 的 domain glob 收錄新關兩個測試檔，正式 `testMatch` 包含 `rail.spec.mjs`；本機以內建瀏覽器驗證，沒有啟動 Playwright 套件。實際範圍見[第十關設計](rail-transfer.md)及[Effect 歷史](history/effect-adoption.md)，不把登記本身當作執行結果。
 
 農場收穫的三組 adapters、v1 部分夾運／v0／矛盾完成 fixture 及四個手動頁都已登記。`npm test` 收錄 [16 條流程及中斷測試](../src/missions/farm-harvest/domain/farm.test.ts)與[四尺寸投影](../src/missions/farm-view.test.ts)。瀏覽器 CI 包含[正式滑鼠與觸控](../tests/e2e/farm.spec.mjs)、[開發跳階](../tests/e2e/development.spec.mjs)、[語音](../tests/e2e/narration.spec.mjs)及[PWA](../tests/e2e/pwa.spec.mjs)。實跑項目見[農場紀錄](farm-harvest-proposal.md)。

@@ -1,3 +1,4 @@
+import { createParkingBay, parkingGrip } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import * as THREE from 'three';
@@ -61,6 +62,7 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
   }
   const barriers = BARRIER_X.map(x => { const root = createRoadBarrier(shapes); root.position.set(x, 0, -0.55); site.add(root); return root; });
   const cones = CONE_X.map(x => { const c = createTrafficCone(shapes); c.position.set(x, 0, 0.9); site.add(c); return c; });
+  const parking = createParkingBay(site, 'loader-parking', 4.45, 2.5, LOADER_DOCK.x - 0.45, 0.05, LOADER_DOCK.z);
   const dozer = createBulldozer(shapes), loader = createLoader(shapes), excavator = createExcavatorModel(shapes), truck = createDumpTruck(shapes, true), sweeper = createSweeper(shapes), car = createCar(shapes);
   [dozer.root, loader.root, excavator.root, truck.root, sweeper.root, car.root].forEach(v => site.add(v)); truck.cargo.visible = false;
   car.root.scale.setScalar(0.72);
@@ -113,7 +115,10 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
     return { from: screen({ x: SWEEP_START + (SWEEP_END - SWEEP_START) * s.swept, y: 1.2, z: SWEEP_Z }), to: screen({ x: SWEEP_END, y: 1.2, z: SWEEP_Z }), value: s.swept };
   }
   function goals(s: MountainState) {
-    if (s.phase === 'load-soil' && s.action !== 'auto') return s.loaderCarrying ? [{ id: s.loaderDocked ? 'raise' : 'dock', point: task(s).to }] : ([0, 1] as const).flatMap(id => s.soilLoaded.includes(id) || s.loaderSelected !== null && s.loaderTravel > 0 && s.loaderSelected !== id ? [] : [{ id: `soil-${id}`, point: screen(soilPoint(id)) }]);
+    if (s.phase === 'load-soil' && s.action !== 'auto') {
+      if (s.loaderCarrying) return s.loaderDocked ? [{ id: 'raise', point: task(s).to }] : [];
+      return ([0, 1] as const).flatMap(id => s.soilLoaded.includes(id) || s.loaderSelected !== null && s.loaderTravel > 0 && s.loaderSelected !== id ? [] : [{ id: `soil-${id}`, point: screen(soilPoint(id)) }]);
+    }
     if (s.phase !== 'excavate' || s.action === 'auto') return [];
     return s.carried !== null ? [{ id: 'bed', point: screen(BED) }] : rocks(s.round).flatMap((p, i) => s.delivered.includes(i) ? [] : [{ id: String(i), point: screen(p) }]);
   }
@@ -159,9 +164,13 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
     hint(s: MountainState): DragHint | undefined {
       if (!canGrab(s)) return;
       const t = task(s), dx = t.to.x - t.from.x, dy = t.to.y - t.from.y;
-      return { from: t.from, to: t.to, direction: dy < 0 && Math.abs(dy) > Math.abs(dx) ? 'up' : dx < 0 ? 'left' : 'right', label: s.phase === 'load-soil' ? s.loaderDocked ? '向上拖曳，抬高鏟斗倒料' : s.loaderCarrying ? '拖鏟裝機到車斗後方停好' : '拖鏟裝機到任一土堆' : s.phase === 'excavate' ? s.carried !== null ? '拖挖斗到砂石車車斗' : '拖挖斗到任一大石頭' : s.phase === 'push' ? '拖推土機，把土石推到旁邊' : '按住車子，沿箭頭拖曳' };
+      const from = s.phase === 'load-soil' && s.loaderCarrying && !s.loaderDocked ? parkingGrip(t.from, t.to) : t.from;
+      return { from, to: t.to, direction: dy < 0 && Math.abs(dy) > Math.abs(dx) ? 'up' : dx < 0 ? 'left' : 'right', label: s.phase === 'load-soil' ? s.loaderDocked ? '向上拖曳，抬高鏟斗倒料' : s.loaderCarrying ? '拖鏟裝機到車斗後方停好' : '拖鏟裝機到任一土堆' : s.phase === 'excavate' ? s.carried !== null ? '拖挖斗到砂石車車斗' : '拖挖斗到任一大石頭' : s.phase === 'push' ? '拖推土機，把土石推到旁邊' : '按住車子，沿箭頭拖曳' };
     },
     render(s: MountainState, time: number) {
+      const docking = s.phase === 'load-soil' && s.loaderCarrying && !s.loaderDocked;
+      parking.update(time, !docking ? undefined : s.motion === 'loader-park' ? 'parked'
+        : s.action === 'ready' ? 'ready' : s.dwell > 0 ? 'aligned' : 'dragging');
       roundSide = s.round.layout === 0 ? 1 : -1; site.scale.x = roundSide;
       const order = stageOrder(s.workOrder), index = order.indexOf(s.phase), at = (name: MountainState['phase']) => order.indexOf(name), t = s.elapsed;
       dozer.root.visible = index <= at('dozer-exit');

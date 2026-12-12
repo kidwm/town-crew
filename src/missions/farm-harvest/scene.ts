@@ -21,7 +21,8 @@ import {
   truckX,
 } from './domain/site.ts';
 import { createBale, createBaleLoader, createCombine, createTractor, createTrucks } from './vehicles.ts';
-import { createField, createGrainBay } from './field.ts';
+import { createParkingBay } from '../../runtime/parking.ts';
+import { createField } from './field.ts';
 
 import type { Point, Task } from './domain/gesture.ts';
 const half = Math.PI / 2;
@@ -55,7 +56,9 @@ export const createFarmScene = (host: HTMLElement, makeRenderer = () => new THRE
     const batches: THREE.InstancedMesh[] = [];
     yield* Effect.addFinalizer(() => Effect.sync(() => releaseAll(batches.map((m) => () => m.dispose()))));
     const field = createField(site, shapes, batches);
-    const grainBay = createGrainBay(site, shapes);
+    // At the stop the grain truck's chassis is centred 0.85 units towards the cab.
+    const parking = createParkingBay(site, 'grain-parking-bay', 5.2, 3.12, -0.85, 0.012, road);
+    const grainBay = parking.mesh;
     const combine = createCombine(shapes), tractor = createTractor(shapes), loader = createBaleLoader(shapes);
     const { truck, flat, straps, fill } = createTrucks(shapes);
     const bales = { near: createBale(shapes), far: createBale(shapes) };
@@ -102,7 +105,9 @@ export const createFarmScene = (host: HTMLElement, makeRenderer = () => new THRE
       combine.root.visible = !after(s, 'combine-out');
       tractor.root.visible = during('tractor-in', 'tractor-out');
       truck.root.visible = during('truck-in', 'truck-out');
-      grainBay.visible = during('truck-in', 'park');
+      parking.update(time, s.phase === 'park'
+        ? s.action === 'ready' ? 'ready' : s.travel === 1 && s.contact ? 'aligned' : 'dragging'
+        : s.phase === 'pipe' ? 'parked' : undefined);
       flat.root.visible = during('flat-in', 'depart');
       loader.root.visible = during('loader-in', 'loader-out');
       const load = segment(f('unload'), 0.04, 0.98);

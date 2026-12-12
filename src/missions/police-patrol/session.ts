@@ -108,9 +108,12 @@ export function createPoliceSession(app: HTMLDivElement, dev: boolean, onHome: (
       choices.update(marked.map(id => scene.choiceMarker(state, id)), choosing && reduced);
       const eligible = available(state), chosen = state.active ?? (eligible.includes(suggested) ? suggested : eligible[0]);
       app.dataset.hintVehicle = choosing && reduced ? '' : chosen ?? '';
-      const infos = (chosen ? [chosen] : []).map(v => scene.task(state, v));
-      const key = infos.map(t => t.key === 'guard' ? 'guard' : `${t.vehicle}:${t.key}`).join(',');
-      if (key !== targetKey) { targetHost.innerHTML = infos.map(t => `<div class="fire-target police-target" role="img" aria-label="目的地：${t.key === 'guard' ? '出口警戒位' : t.key === 'door' ? '打開側門' : t.vehicle === 'van' ? '偵防車' : t.vehicle === 'police' ? '警車' : '平板拖吊車'}" data-goal="${t.key === 'guard' ? 'guard' : t.vehicle}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="1"/></svg><span>${t.key === 'guard' ? '出口警戒位' : t.key === 'door' ? '拉開' : t.key === 'escort' ? '出發' : '停這裡'}</span></div>`).join(''); targetKey = key; }
+      const infos = chosen && (state.phase === 'door' || state.phase === 'transport') ? [scene.task(state, chosen)] : [];
+      const key = infos.map(t => t.key).join(',');
+      if (key !== targetKey) {
+        targetHost.innerHTML = infos.map(t => `<div class="fire-target police-target" role="img" aria-label="目的地：${t.key === 'door' ? '打開側門' : '偵防車出發'}" data-goal="${t.vehicle}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="1"/></svg><span>${t.key === 'door' ? '拉開' : '出發'}</span></div>`).join('');
+        targetKey = key;
+      }
       for (const info of infos) {
         const node = targetHost.firstElementChild as HTMLElement; node.style.left = `${info.to.x}px`; node.style.top = `${info.to.y}px`; node.dataset.ready = String(info.value === 1);
         node.querySelector('circle')!.style.strokeDashoffset = String(1 - Math.min(1, state.elapsed / 0.4));

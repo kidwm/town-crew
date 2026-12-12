@@ -37,7 +37,7 @@ for (const pattern of ['spread', 'cluster']) for (const layout of [0, 1]) {
         await page.reload(); await wait('load-soil'); await expect(app).toHaveAttribute('data-loader-selected', String(selected)); await expect(app).toHaveAttribute('data-loader-carrying', 'true');
       }
       await withPausedClock(page, async () => {
-        const carrying = await hinted(); await down(carrying.from); await direct(await centre('.mountain-dock'));
+        const carrying = await hinted(); await down(carrying.from); await direct(carrying.to);
         const route = loaderRoute({ ...createMountain('load-soil'), soilLoaded, loaderSelected: selected, loaderCarrying: true });
         await page.clock.runFor(Math.ceil(routeLength(route) / 4.8 * 1000) + PARK_SECONDS * 1000 + 600);
         await expect(app).toHaveAttribute('data-loader-docked', 'true'); await expect(app).toHaveAttribute('data-action', 'ready');

@@ -103,10 +103,12 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
       const dt = document.hidden ? 0 : Math.min((now - previous) / 1000, 0.1); previous = now; time += dt; update(advance(state, dt));
       const held = pointer.context(); if (held && (held.phase !== state.phase || state.action !== 'dragging')) pointer.cancel();
       scene.render(state, time); hint.update(scene.hint(state), time);
-      const info = scene.task(state); target.hidden = !info;
-      if (info) {
+      const info = scene.task(state);
+      const parking = state.phase === 'boat' || state.phase === 'truck';
+      target.hidden = !info || parking;
+      if (info && !parking) {
         target.style.left = `${info.to.x}px`; target.style.top = `${info.to.y}px`; target.dataset.ready = String(state.action === 'dragging' && state.elapsed > 0);
-        target.querySelector('span')!.textContent = isCraneStage(state) ? !state.craneAttached ? '吊起貨箱' : state.round.direction === 'load' ? '裝到船上' : '卸在這裡' : state.phase === 'forklift' ? state.carrying ? state.round.direction === 'load' ? '卸在這裡' : '裝到車上' : '叉起貨箱' : state.phase === 'transport' || state.phase === 'ship-transport' ? '出發' : '停這裡';
+        target.querySelector('span')!.textContent = isCraneStage(state) ? !state.craneAttached ? '吊起貨箱' : state.round.direction === 'load' ? '裝到船上' : '卸在這裡' : state.phase === 'forklift' ? state.carrying ? state.round.direction === 'load' ? '卸在這裡' : '裝到車上' : '叉起貨箱' : '出發';
         target.querySelector('circle')!.style.strokeDashoffset = String(1 - Math.min(1, state.elapsed / 0.4));
       }
       const availableSources = scene.sources(state), key = availableSources.map(p => p.id).join(',');

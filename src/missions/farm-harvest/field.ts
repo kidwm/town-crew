@@ -6,30 +6,6 @@ import { createCat, createDog } from '../../runtime/pets.ts';
 import { type FarmState, rows } from './domain/farm.ts';
 import { crop, depth, road } from './domain/site.ts';
 
-/** The truck stops at x=0. Its chassis is centred 0.85 units towards the cab. */
-export function createGrainBay(site: THREE.Group, { box }: Shapes) {
-  const bay = new THREE.Group();
-  bay.name = 'grain-parking-bay';
-  bay.position.set(-0.85, 0, road);
-  site.add(bay);
-  // Keep both layers of paint just above the wheel tracks and below the truck.
-  const pitch = 0.52;
-  for (const side of [-1, 1]) {
-    for (const alongRoad of [true, false]) {
-      const count = alongRoad ? 10 : 6;
-      const offset = side * (alongRoad ? 3 : 5) * pitch;
-      const stripe = (at: number, length: number, width: number, y: number, color: string) => {
-        const size = alongRoad ? [length, 0.006, width] : [width, 0.006, length];
-        const pos = alongRoad ? [at, y, offset] : [offset, y, at];
-        box(bay, size, pos, color).castShadow = false;
-      };
-      stripe(0, count * pitch + 0.2, 0.2, 0.004, '#998659');
-      for (let i = 0; i < count; i++) stripe((i + 0.5 - count / 2) * pitch, 0.34, 0.12, 0.012, '#fff9df');
-    }
-  }
-  return bay;
-}
-
 export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.InstancedMesh[]) {
   const { box, cylinder, material } = shapes;
   box(site, [240, 0.2, 240], [0, -0.18, 0], '#b0cc8d');

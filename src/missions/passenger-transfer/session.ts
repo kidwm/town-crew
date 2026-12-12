@@ -107,11 +107,11 @@ export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome:
       scene.render(state, time, preferred); hint.update(scene.hint(state, preferred), time);
       const eligible = available(state), choosing = state.phase === 'choose' && eligible.length === 2, vehicle = preferred && eligible.includes(preferred) ? preferred : choosing ? undefined : eligible[0];
       const t = vehicle ? scene.task(state, vehicle) : undefined;
-      goal.hidden = !t; grip.hidden = !t || t.kind === 'drive';
-      if (t) {
+      goal.hidden = !t || t.kind === 'drive' && !state.phase.endsWith('-exit'); grip.hidden = !t || t.kind === 'drive';
+      if (t && !goal.hidden) {
         goal.style.left = `${t.to.x}px`; goal.style.top = `${t.to.y}px`; goal.dataset.kind = t.kind; goal.dataset.ready = String(state.phase === 'luggage' && state.aim === 1);
-        goal.querySelector('span')!.textContent = t.kind === 'door' ? '拉開' : t.kind === 'luggage' ? '行李艙' : state.phase.endsWith('-exit') ? '出發' : t.vehicle === 'taxi' ? '計程車載客區' : '大型車停靠區';
-        goal.setAttribute('aria-label', t.kind === 'luggage' ? '目的地：遊覽車行李艙' : t.kind === 'door' ? '目的地：拉開車門' : state.phase.endsWith('-exit') ? '目的地：出發' : t.vehicle === 'taxi' ? '目的地：計程車專屬載客區' : '目的地：大型車停靠區');
+        goal.querySelector('span')!.textContent = t.kind === 'door' ? '拉開' : t.kind === 'luggage' ? '行李艙' : '出發';
+        goal.setAttribute('aria-label', t.kind === 'luggage' ? '目的地：遊覽車行李艙' : t.kind === 'door' ? '目的地：拉開車門' : '目的地：出發');
         grip.style.left = `${t.from.x}px`; grip.style.top = `${t.from.y}px`;
       }
       app.dataset.phase = state.phase; app.dataset.action = state.action; app.dataset.layout = String(state.round.layout); app.dataset.palette = String(state.round.palette); app.dataset.companion = companion(state.round); app.dataset.order = state.order.join(','); app.dataset.vehicle = currentVehicle(state); app.dataset.travel = String(state.travel); app.dataset.doors = JSON.stringify(state.doors); app.dataset.luggage = JSON.stringify(state.luggage); app.dataset.elapsed = String(state.elapsed);
@@ -121,8 +121,7 @@ export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome:
       picker.querySelectorAll<HTMLButtonElement>('button').forEach(b => {
         const v = b.dataset.vehicle as 'taxi' | 'school' | 'coach', p = scene.choice(state, v), ring = app.querySelector<HTMLElement>(`[data-choice="${v}"]`)!;
         b.hidden = !eligible.includes(v); ring.hidden = !choosing || !eligible.includes(v); ring.style.left = `${p.from.x}px`; ring.style.top = `${p.from.y}px`; ring.style.width = `${p.width}px`; ring.style.height = `${p.height}px`;
-        b.style.left = `${Math.max(64, Math.min(scene.canvas.clientWidth - 64, p.from.x + (v === 'taxi' ? p.width / 2 + 64 : 0)))}px`;
-        b.style.top = `${v !== 'taxi' ? p.from.y - p.height / 2 - 32 : p.from.y + 10}px`;
+        b.style.left = `${p.button.x}px`; b.style.top = `${p.button.y}px`;
         b.disabled = !eligible.includes(v); b.setAttribute('aria-pressed', String(preferred === v));
       });
       app.querySelector<HTMLElement>('.finish-actions')!.hidden = !canFinish(state);

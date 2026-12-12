@@ -49,7 +49,7 @@ test('mountain loader retains a full bucket through HMR, resumes pouring and exp
   await page.waitForFunction(element => !element.isConnected, world); await wait('load-soil');
   await expect(app).toHaveAttribute('data-loader-carrying', 'true'); await expect(app).toHaveAttribute('data-loader-selected', '1'); await expect(page.locator('canvas')).toHaveCount(1);
   await withPausedClock(page, async () => {
-    h = await hinted(); await down(h.from); const dock = await target('.mountain-dock'); await page.mouse.move(dock.x, dock.y); await up();
+    h = await hinted(); await down(h.from); await page.mouse.move(h.to.x, h.to.y); await up();
     const route = loaderRoute({ ...createMountain('load-soil'), loaderSelected: 1, loaderCarrying: true });
     await page.clock.runFor(Math.ceil(routeLength(route) / 4.8 * 1000) + PARK_SECONDS * 1000 + 80);
     await expect(app).toHaveAttribute('data-loader-docked', 'true');
@@ -558,12 +558,13 @@ for (const layout of [0, 1]) test(`police choice hints alternate complete demons
   await expect(page.locator('.loading')).toHaveCount(0); await page.clock.runFor(32);
   const app = page.locator('#app'), first = layout ? 'bike1' : 'bike0', second = layout ? 'bike0' : 'bike1';
   const shown = page.locator('.police-choices [data-bike]:visible');
-  const goal = await page.locator('.police-target[data-goal="guard"]').elementHandle();
+  const goal = page.locator('.police-target');
+  await expect(goal).toHaveCount(0);
   await expect(shown).toHaveCount(2); await expect(app).toHaveAttribute('data-hint-vehicle', first);
   await page.clock.runFor((layout ? 3650 : 2400) - 100);
   await expect(app).toHaveAttribute('data-hint-vehicle', first);
   await page.clock.runFor(150); await expect(app).toHaveAttribute('data-hint-vehicle', second);
-  expect(await goal.evaluate(node => node.isConnected)).toBe(true);
+  await expect(goal).toHaveCount(0);
   await page.clock.runFor((layout ? 2400 : 3650) - 150);
   await expect(app).toHaveAttribute('data-hint-vehicle', second);
   await page.clock.runFor(150); await expect(app).toHaveAttribute('data-hint-vehicle', first);

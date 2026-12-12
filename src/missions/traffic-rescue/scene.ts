@@ -1,3 +1,4 @@
+import { createParkingBay, directParking, parkingGrip } from '../../runtime/parking.ts';
 import { driveWorldX, driveStateX } from './domain/drive-view.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
@@ -69,9 +70,11 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
     return root;
   });
   const dust = Array.from({ length: 12 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 5), material('#dfd5b6')); scene.add(m); return m; });
-  const parking = new THREE.Group(); scene.add(parking);
-  for (const z of [-1.1, 1.1]) box(parking, [6.6, 0.035, 0.08], [0, 0, z], '#fff2c6');
-  for (const x of [-3.3, 3.3]) box(parking, [0.08, 0.035, 2.2], [x, 0, 0], '#fff2c6');
+  const parking = {
+    police: createParkingBay(scene, 'police-parking', 4.2, 2.35, 0, 0.06, AMBULANCE_LANE),
+    ambulance: createParkingBay(scene, 'ambulance-parking', 6.4, 2.96, 0, 0.06, AMBULANCE_LANE),
+    sweeper: createParkingBay(scene, 'sweeper-parking', 6.4, 4.65, 0, 0.06, 0),
+  };
   const confetti = Array.from({ length: 30 }, (_, i) => box(scene, [0.13, 0.13, 0.05], [0, 0, 0], ['#e5bc6b', '#89b8a7', '#db9a85'][i % 3]));
   const ray = new THREE.Raycaster();
   const resize = yield* Effect.acquireRelease(Effect.sync(() => new ResizeObserver(() => {
@@ -109,6 +112,11 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
     },
     dragHint(s: TrafficState): DragHint | undefined {
       if (s.action !== 'ready' || !(isDriving(s) || goals(s).length)) return;
+      if (s.phase in parking) {
+        const cab = (x: number) => screen({ x: x + (s.phase === 'police' ? 0.7 : 1.7), y: 0.4, z: drivingZ(s) });
+        const to = cab(driveEnd(s));
+        return { from: parkingGrip(cab(driveWorldX(s)), to), to, direction: 'right', label: '按住車子，沿箭頭慢慢拖' };
+      }
       const from = screen(visibleAnchor(s)), to = screen(isDriving(s) ? { ...anchor(s), x: driveWorldX(s, driveEnd(s)) } : goalPoint(goals(s)[0]));
       return { from, to, direction: isDriving(s) ? s.phase === 'tow-exit' && towDirection(s) < 0 ? 'left' : 'right' : s.phase === 'boarding' ? 'right' : 'up', label: isDriving(s) ? '按住車子，沿箭頭慢慢拖' : s.phase === 'hook' ? towType(s) === 'flatbed' ? '把掛鉤拖到想救的小客車' : '把托輪架拖到想救的小客車' : s.phase === 'cones' ? '把交通錐拖到輪廓' : '把擔架拖到光圈' };
     },
@@ -175,7 +183,10 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
       }
       medic.root.visible = s.phase === 'stretcher' || s.phase === 'boarding'; medic.root.position.set(stretcher.root.position.x, 0.1, stretcher.root.position.z - 0.85);
       if (s.phase === 'boarding' && working && t > 0.6) medic.root.visible = false;
-      parking.visible = ['police', 'ambulance', 'sweeper'].includes(s.phase); parking.position.set(driveEnd(s), 0.06, drivingZ(s)); parking.scale.x = s.phase === 'police' ? 0.6 : 1;
+      for (const [phase, marker] of Object.entries(parking)) {
+        if (phase === s.phase) marker.mesh.position.x = driveEnd(s);
+        marker.update(time, directParking(phase === s.phase, s.action));
+      }
       passing.root.visible = s.phase === 'reopen' && t > REOPEN_PASS_START && t < REOPEN_ACTIONS; const passX = reopeningCarX(t); passing.root.position.set(passX, 0, 0); passing.pose('#91b7a2', passX, time, false, false);
       confetti.forEach((p, i) => { p.visible = s.phase === 'complete'; const u = (time * 0.25 + i / confetti.length) % 1; p.position.set(Math.sin(i * 5) * 8, 8 - u * 7, Math.cos(i * 7) * 4); p.rotation.set(time, i, time + i); p.scale.setScalar(Math.sin(u * Math.PI)); });
       renderer.render(scene, camera);

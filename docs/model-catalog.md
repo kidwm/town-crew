@@ -35,6 +35,7 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 破損瀝青路面塊 | [rocks.ts](../src/runtime/rocks.ts) · `createAsphaltChunk` | 修馬路的待挖區、挖斗及清運車載料 | 新增扁平不規則路面塊，深灰瀝青表面、淺灰碎料斷面與裂紋；與天然石頭是不同模型，不覆蓋原模型。 |
 | 修路傾卸車 | [dump-truck.ts](../src/runtime/dump-truck.ts) · `createDumpTruck` | 修馬路的運料車、清運車及山路清運車 | 從原修路場景抽取，保留四輪、後鉸鏈車斗、車斗前端抓取點與原運料車配色。清運變體採綠色車頭、棕色空斗；修馬路加入舊路面載料並設為 0.72 倍，山路採整車原尺寸。 |
 | 工程底盤、材料平板車與吊車 | [construction-models.ts](../src/runtime/construction-models.ts) · `createConstructionChassis`、`createFlatbed`、`createCrane` | 蓋房子、碼頭搬貨、清潔隊 | 原蓋房子模型抽出，保留材質、幾何、六輪平板車、四輪吊車、支撐腳及吊索。`createFlatbed` 預設保留原三層材料面板；碼頭傳入 `false`，改由關卡顯示棧板貨箱。 |
+| 發光停靠框 | [parking.ts](../src/runtime/parking.ts) · `createParkingBay`、`createParkingMarker` | [十個手動停靠關卡](../PROJECT_PLAN.md#停靠提示實作順序) | 矩形車格與凸多邊形泊位共用同一套材質。暖黃虛線、對準後的薄荷綠實線和停妥淡出都由既有場景時鐘控制。 |
 | 基本形體、車輪與材質 | [geometry.ts](../src/runtime/geometry.ts) · `createShapes` | 九關 | `box`、`cylinder`、`wheel`、`material` 與透明 `hitbox`。共用基本形體不代表完整物件已共用。 |
 
 小貓與小狗也已放入共用 [pets.ts](../src/runtime/pets.ts)，外觀與使用比例見下方人物／道具表。
@@ -133,13 +134,14 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | --- | --- | --- |
 | 黃色吊車、綠色材料平板車 | 沿用／共用：[construction-models.ts](../src/runtime/construction-models.ts) | 從蓋房子原模型抽出；原關卡保留 `vehicles.ts` 重新匯出。黃色吊車與六輪平板車的幾何、配色、比例、活動零件、車輛 hitbox 維持原樣；吊車暴露原吊鉤物件供兩關一致抓取。平板車可不建立材料面板，由碼頭顯示兩箱物資。 |
 | 工程底盤與連桿助手 | 沿用／共用：同檔 · `createConstructionChassis`、`link` | 原蓋房子車體與連桿計算原樣抽出；蓋房子的砂石車、水泥車仍用相同底盤，未整併救援或修路底盤。 |
-| 沿岸小貨船 | 新增：[port-cargo/vehicles.ts](../src/missions/port-cargo/vehicles.ts) · `createCargoBoat`、`cargoBoatOutline` | 低多邊形船殼、尖船艏、開放甲板、側端駕駛艙、窗戶、桅桿與防撞輪胎；四種船色。依運貨方向空船進場或保留可見的兩個甲板貨箱；裝船後載箱離港，不是巨型貨櫃船。靠岸泊位沿用同一船殼輪廓描虛線，到位淡出。 |
+| 沿岸小貨船 | 新增：[port-cargo/vehicles.ts](../src/missions/port-cargo/vehicles.ts) · `createCargoBoat`、`cargoBoatOutline` | 低多邊形船殼、尖船艏、開放甲板、側端駕駛艙、窗戶、桅桿與防撞輪胎；四種船色。依運貨方向空船進場或保留可見的兩個甲板貨箱，裝船後載箱離港。 |
+| 船形泊位與平板車車格 | 沿用共用光框：[parking.ts](../src/missions/port-cargo/parking.ts) · `createPortParking` | 泊位沿用 `cargoBoatOutline`，車格依六輪平板車尺寸留邊。兩者使用相同的半透明發光平面，對準轉為實線，停妥淡出。只作視覺提示，不修改船車模型或碰撞範圍。 |
 | 港內客船 | [port-cargo/vehicles.ts](../src/missions/port-cargo/vehicles.ts) · `createPassengerFerry` | 沿用小貨船船殼輪廓及居民模型，另配客艙側窗、紅屋頂、欄杆與救生圈。三位乘客在外側航道向碼頭工人揮手。 |
 | 堆高機 | 新增：同檔 · `createForklift` | 四輪、配重、護頂架、座椅、方向盤、雙立柱升降架與兩支活動貨叉；駕駛沿用制服人物。移動低位叉運；卸船局裝車，裝船局抬高貨叉卸車，同一模型自動升高／插入／退出／降叉。 |
 | 棧板物資箱 | 原碼頭模型現抽為共用：[pallet-cargo.ts](../src/runtime/pallet-cargo.ts) · `createPalletCargo`；碼頭保留匯出入口 | 底部木條與可插入的空隙、貨箱、固定條；四面食物蘋果／玩具積木圖樣，轉向後仍可辨識。船上、懸吊、碼頭、叉上與車上共用同一份模型；卸放時轉向對準側面進叉方向。省略貨物身分時建立無圖樣的半透明落點變體，僅提示下一個卸放位置並隨落地淡出。 |
 | 碼頭人員與駕駛 | 沿用／既有變體：[emergency-models.ts](../src/runtime/emergency-models.ts) · `createPerson` | 原居民／制服人物與揮手手臂，駕駛以同模型調整顯示比例與位置。未新增另一套人物輪廓。 |
 | 背景房屋與樹木 | 沿用：[town-scenery.ts](../src/runtime/town-scenery.ts) | 原交通街景；房屋降低為 0.52 倍高度、0.65 倍寬、0.45 倍深，樹木採 0.65 倍；移到水岸兩端的陸地，讓前方卡車進出、船身與中央工作區保持可見。 |
-| 碼頭平台、水面、繫纜柱、防撞墊與繫纜 | 新增：[port-cargo/scene.ts](../src/missions/port-cargo/scene.ts) | 平台、水道及低矮碼頭配件；泊位繫纜接上船側，離港前撤除。取消常駐卸貨方框，改用棧板貨箱落點變體；船形虛線泊位只在靠岸時顯示。水面短波紋單向漂移並淡入淡出，船移動時帶短尾波，停船後逐漸消退。 |
+| 碼頭平台、水面、繫纜柱、防撞墊與繫纜 | 新增：[port-cargo/scene.ts](../src/missions/port-cargo/scene.ts) | 平台、水道及低矮碼頭配件；泊位繫纜接上船側，離港前撤除。取消常駐卸貨方框，改用棧板貨箱落點變體。水面短波紋單向漂移並淡入淡出，船移動時帶短尾波，停船後逐漸消退。 |
 | 吊裝吊帶、提示與紙花 | 沿用形體／效果做法：同檔、[drag-hint.ts](../src/runtime/drag-hint.ts) | 依現有圓柱連桿、小手、光圈及幾何紙花做法，狀態與動線由碼頭獨立控制。 |
 | 選關、四種運具圖示與城鎮收貨插圖 | 新增手寫 SVG：[port-art.ts](../src/app/port-art.ts)、[port-cargo/ui.ts](../src/missions/port-cargo/ui.ts) | 沿用柔和配色與既有 UI；進城平板車與對岸貨船兩種收貨動畫共用既有運具 SVG 與城鎮外觀，使用持久化時鐘，不新增另一個 3D 城鎮場景。 |
 
@@ -224,5 +226,5 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 平板貨車 | [六輪平板車](../src/runtime/construction-models.ts) | `createFlatbed(shapes, false)`，3.6 × 1.88 貨台加低止擋，兩個草捲中心在 −0.5 和 1.2，放妥才固定。 |
 | 夾草機 | [共用短車身](../src/runtime/skid-loader.ts)及[農具](../src/missions/farm-harvest/vehicles.ts) | 山路維持原鏟斗，農場使用同一組護框、輪胎、雙臂與液壓桿。改裝雙側弧形抱夾，車邊收起夾尖避讓。 |
 | 收割機、曳引機、圓捆機、草捲 | 新增於 [vehicles.ts](../src/missions/farm-harvest/vehicles.ts) | 珊瑚紅寬割台、撥禾輪、卸穀管，草綠大小輪曳引機與橘色拖掛、拾取輪、圓窗及可掀後蓋。直徑 1.45、寬 1.35 的稻草捲兩端有螺旋。 |
-| 水稻、稻茬、稻草、田埂與農路 | 新增於 [field.ts](../src/missions/farm-harvest/field.ts) | 依割台、車尾和拾取輪位置更新分批繪製的植株。稻穀貨車的虛線停車格貼合農路，隨場地鏡射。農夫是戴草帽的共用居民，沿用貓狗、房屋和樹。 |
+| 水稻、稻茬、稻草、田埂與農路 | 新增於 [field.ts](../src/missions/farm-harvest/field.ts) | 依割台、車尾和拾取輪位置更新分批繪製的植株。[稻穀貨車的發光車格](../src/missions/farm-harvest/scene.ts)貼合農路，隨場地鏡射。農夫是戴草帽的共用居民，沿用貓狗、房屋和樹。 |
 | 選關卡片、五車圖示 | [farm-art.ts](../src/app/farm-art.ts) | 選關插圖、任務徽章和底部進度圖卡共用手繪 SVG。 |

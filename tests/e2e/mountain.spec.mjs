@@ -70,7 +70,7 @@ for (const pattern of ['spread', 'cluster']) for (const layout of [0, 1]) {
         await page.clock.runFor(450); await page.screenshot({ path: info.outputPath(`mountain-loader-scooping-${id}.png`) });
       });
       await wait('load-soil'); await expect(app).toHaveAttribute('data-loader-carrying', 'true');
-      await direct(await centre(page.locator('.mountain-dock'))); await page.waitForTimeout(450);
+      await direct((await hinted(page)).to); await page.waitForTimeout(450);
       await expect(app).toHaveAttribute('data-soil-loaded', soilOrder.slice(0, n).join(',')); await expect(app).toHaveAttribute('data-loader-travel', '0'); await up();
       if (n === 0) {
         await page.reload(); await wait('load-soil'); await expect(app).toHaveAttribute('data-loader-carrying', 'true'); await expect(app).toHaveAttribute('data-loader-selected', String(id));
@@ -82,7 +82,7 @@ for (const pattern of ['spread', 'cluster']) for (const layout of [0, 1]) {
       }
       await withPausedClock(page, async () => {
         const remaining = 1 - Number(await app.getAttribute('data-loader-travel'));
-        h = await hinted(page); await down(h.from); await direct(await centre(page.locator('.mountain-dock'))); await up();
+        h = await hinted(page); await down(h.from); await direct(h.to); await up();
         const route = loaderRoute({ ...createMountain('load-soil'), soilLoaded: soilOrder.slice(0, n), loaderSelected: id, loaderCarrying: true });
         await page.clock.runFor(Math.ceil(routeLength(route) * remaining / 4.8 * 1000) + PARK_SECONDS * 1000 + 80);
         await expect(app).toHaveAttribute('data-loader-docked', 'true'); await expect(app).toHaveAttribute('data-action', 'ready');

@@ -44,6 +44,8 @@ for (const layout of [0, 1]) {
     async function startDrive() { const h = await hinted(); await down(h.from); await directMove(h.to); }
     async function go(next, action = 'ready') { await startDrive(); await wait(next, action); await up(); }
     await wait('boat'); await expect(app).toHaveAttribute('data-layout', String(layout)); await expect(app).toHaveAttribute('data-direction', 'unload');
+    await expect(page.locator('.port-target')).toBeHidden();
+    await page.screenshot({ path: info.outputPath('port-berth.png') });
     const palette = await app.getAttribute('data-palette');
     await down({ x: 14, y: 155 }); await up(); await wait('boat');
     const ship = await hinted(); await down(ship.from); await up(); await wait('boat');
@@ -52,7 +54,11 @@ for (const layout of [0, 1]) {
     await expect.poll(async () => JSON.parse(await app.getAttribute('data-work')).boat).toBeGreaterThan(0.05);
     await cancel(); await wait('boat'); const partial = await app.getAttribute('data-work');
     await page.reload(); await wait('boat'); await expect(app).toHaveAttribute('data-work', partial); await expect(app).toHaveAttribute('data-palette', palette);
-    await go('truck'); await go('unload');
+    await go('truck');
+    await expect(page.locator('.port-target')).toBeHidden();
+    await page.screenshot({ path: info.outputPath('port-parking.png') });
+    await go('unload');
+    await expect(page.locator('.port-target')).toBeVisible();
     await page.screenshot({ path: info.outputPath('port-crane.png') });
     const first = (layout + Number(touch)) % 2;
     await pickup(first);
@@ -133,8 +139,12 @@ for (const layout of [0, 1]) {
     const source = id => centre(page.locator(`.port-source[data-cargo="${id}"]`));
     const startDrive = async () => { const h = await hinted(); await down(h.from); await directMove(h.to); };
     await wait('boat'); await expect(app).toHaveAttribute('data-direction', 'load'); await expect(app).toHaveAttribute('data-layout', String(layout));
+    await expect(page.locator('.port-target')).toBeHidden();
     const palette = await app.getAttribute('data-palette');
-    await startDrive(); await wait('truck'); await up(); await startDrive(); await wait('forklift'); await up();
+    await startDrive(); await wait('truck'); await up();
+    await expect(page.locator('.port-target')).toBeHidden();
+    await startDrive(); await wait('forklift'); await up();
+    await expect(page.locator('.port-target')).toBeVisible();
     await expect(app).toHaveAttribute('data-unloaded', ''); await expect(app).toHaveAttribute('data-loaded', '');
     await page.screenshot({ path: info.outputPath('port-outgoing-truck.png') });
     const first = (layout + Number(touch)) % 2;

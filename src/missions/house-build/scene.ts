@@ -1,3 +1,4 @@
+import { createParkingBay, directParking, parkingGrip } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import * as THREE from 'three';
@@ -89,9 +90,7 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.83, 36), new THREE.MeshBasicMaterial({ color: '#fff2b4', side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.set(target.x, 0.185, target.z); site.add(ring); return ring;
   });
-  const parking = new THREE.Group(); site.add(parking);
-  for (const z of [3.86, 6.34]) box(parking, [6.2, 0.03, 0.08], [DELIVERY_STOP + 0.55, -0.04, z], '#fff1c7');
-  for (const x of [-2.05, 4.15]) box(parking, [0.08, 0.03, 2.5], [x, -0.04, 5.1], '#fff1c7');
+  const parking = createParkingBay(site, 'delivery-parking', 6.6, 2.76, DELIVERY_STOP + 0.55, -0.04, 5.1);
   const confetti = Array.from({ length: 28 }, (_, i) => box(site, [0.12, 0.12, 0.06], [0, 0, 0], ['#e8b964', '#85b5ac', '#d88770'][i % 3]));
   const residents = createResidents(shapes, site);
   const garage = createGarage(shapes, site);
@@ -133,7 +132,11 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
         const from = dump.grip.project(camera, canvas);
         return { from, to: { x: from.x, y: from.y - 80 }, direction: 'up', label: '按住車斗前端，往上拉' };
       }
-      if (isDelivery(state)) return { from: project(state.truckX, 1.5, 5.1), to: project(DELIVERY_STOP, 1.5, 5.1), direction: state.round.layout === 0 ? 'right' : 'left', label: `按住車子，往${state.round.layout === 0 ? '右' : '左'}拖到停車位` };
+      if (isDelivery(state)) {
+        const to = project(DELIVERY_STOP + 1.8, 0.4, 5.1);
+        const from = parkingGrip(project(state.truckX + 1.8, 0.4, 5.1), to);
+        return { from, to, direction: state.round.layout === 0 ? 'right' : 'left', label: `按住車子，往${state.round.layout === 0 ? '右' : '左'}拖到停車位` };
+      }
       if (isCrane(state)) {
         const from = hookScreen(), to = state.attached ? project(HOUSE.x, partFor(state.round, state.placed).base + 0.03, HOUSE.z) : pickupScreen(state);
         return { from, to, direction: to.x < from.x ? 'left' : 'right', label: state.attached ? '拖吊鉤或材料到房子上' : '拖吊鉤到車上的材料' };
@@ -238,7 +241,7 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
       const delivered = s.placed % 3;
       const carrying = s.attached && (s.action !== 'pickup' || s.elapsed >= CRANE_ATTACH_SECONDS);
       flatbed.cargo.forEach((cargo, i) => { cargo.visible = delivery || (s.action !== 'leaving' && i < (carrying ? 2 : 3) - delivered); });
-      parking.visible = delivery;
+      parking.update(time, directParking(delivery, s.action));
       const currentPart = Math.min(s.placed, 5), definition = partFor(s.round, currentPart);
       const load = new THREE.Vector3(s.load.x, definition.lift, s.load.z);
       if (s.action === 'pickup' && craneStage) {
