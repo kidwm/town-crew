@@ -238,15 +238,13 @@ Current version-3 soil-first saves remain valid; new rounds use the rock-first f
    waterway, pauses on release, then automatically moors at the actual berth;
    the outline fades as docking finishes.
 2. Drag the empty green material flatbed into the foreground loading bay.
-3. Drag the empty hook to either pallet box on the open deck. Holding there for
-   0.4 seconds, or releasing at the box, automatically attaches and raises it.
-   Start a new drag on the hook or suspended box toward the translucent pallet-box
-   preview on the quay. Only the next landing position is shown; the preview fades
-   as the real box lands. A 0.4-second hold or valid early release aligns and lowers
-   it automatically. Misses and cancellation preserve the hook or suspended box
-   at its current position. Choose either unloading order; the empty hook rises
-   after placement, ready for the next box. Both boxes must be ashore before the
-   crane stows and leaves.
+3. Drag the hook directly to either pallet on the deck. A clear hit starts
+   the lift immediately. Between boxes, the highlighted choice can be changed
+   by sliding toward the other box or accepted by lifting the finger.
+   Start a fresh drag on the hook or suspended box. Crossing the translucent
+   pallet on the quay starts automatic alignment and lowering. A miss or
+   cancellation keeps the horizontal position as the cable retracts. The
+   empty hook rises for the second box. Once both are ashore, the crane stows and leaves.
 4. Drag the forklift toward either pallet. The first pickup uses the outer
    side, then inserts horizontally and lifts with its side visible in either
    mirrored view. Pallets turn into position while unloading; symbols on all
@@ -389,13 +387,11 @@ All emergency vehicles leave before the final celebration.
    the outlet and stream with that region's centre. Holding the raised outlet
    above the region also works. Stopping or cancellation preserves partial filling.
 3. Drag the flatbed along the independent foreground lane into its parking bay. The direction follows this round's left/right site layout.
-4. Drag the empty hook to the next material on the flatbed. A 0.4-second hold or
-   valid release attaches and raises it automatically. Start a new drag on the
-   hook or hanging material toward the actual assembly
-   base or ghost outline; the site turns green and a short 0.4-second dwell
-   automatically aligns and lowers the load without releasing. Releasing at a
-   valid destination also works. Two L-shaped wall
-   sections and an upper floor slab complete the first storey.
+4. Drag the empty hook onto the materials on the flatbed. The crane attaches
+   and raises the top piece. Drag the hook or hanging material to the building's
+   base or ghost outline. The site flashes green and the crane aligns and lowers
+   the piece as soon as the drag reaches it. Two L-shaped wall sections and an
+   upper floor slab complete the first storey.
 5. A second flatbed delivery brings the second storey's two wall sections and roof.
    After installing both walls, drag the hook to pick up the coordinated-colour roof.
    Drag the hook or roof into place without a colour-selection screen or another confirmation.
@@ -423,10 +419,13 @@ with four vehicle types, two deliveries and six lifts. Reload retains the same h
 family, pet, colour and partial work in complete version-6 snapshots. Older versions start a fresh round.
 
 Crane loads travel above the completed structure before automatically lowering.
-Misses and cancelled placements retain the current hook or suspended material position. Taps and
-brief passes through the site do not install a load; a held finger cannot pick up
-the next part after automatic placement. Trucks use
-clear access routes; the flatbed travels forward on the road in front of the house.
+The grip spans 144 CSS pixels around the pulley and also accepts the cable
+and boom tip. The pulley grows on press and the cable extends as the player
+drags down. The hook and its load follow the drag, then glide into position
+on contact. Taps leave the load alone. Even a quick pass through the site
+counts, and each new lift requires a fresh drag. A miss or cancellation before
+contact retains the horizontal position while the cable retracts.
+Trucks use clear access routes. The flatbed travels forward on the road in front of the house.
 
 ## Repair the road
 
@@ -679,7 +678,7 @@ passes, complete missions, restart, and snapshot recovery. Road checks also cove
 ordered loading and hauling, cancelled/partial haul movement, rejection of obsolete cargo formats,
 exit clearance and waiting for the loaded cleanup truck to fully leave. House tests also cover
 all concrete pouring orders, partial delivery, cancelled placement, hook pickup and roof installation,
-current snapshot recovery and rejection of old formats, assembly target geometry, continuous placement dwell,
+current snapshot recovery and rejection of old formats, assembly outlines, fast swipes and offset grips,
 load clearance, garage construction between vehicle departures/arrivals, whole-car turning clearance and the family walking
 route. Arrival checks cover automatic completion, mid-animation reload and completed saves.
 Fire tests cover both rescue orders, continuous extinguishing, interruption,
@@ -693,7 +692,7 @@ all six tasks, inspection-index recovery, partial work and cancelled dwell, held
 isolation, alternating rounds, version-3 recovery and version-1/2 rejection. Actual-model
 checks cover vehicle/cone clearance, six viewport sizes, lowered ramps, tyre contact,
 loaded-car attachment and departures; four vehicle cards group the six tasks.
-Port rules cover both directions, both layouts and both independent cargo orders, early release, cancelled dwell, suspended cargo and partial driving, automatic reload, snapshot rejection, version-1/2 rejection, empty hook pickup, alternating directions, independent layouts, raised truck pickup, side-view quay pickup, shorter second pickup through the vacant bay, whole-forklift/cargo clearance and whole-vehicle departures across viewport widths.
+Port rules cover both directions, both layouts and both independent cargo orders, immediate crane hits, cancelled vehicle dwell, suspended cargo and partial driving, automatic reload, snapshot rejection, version-1/2 rejection, empty hook pickup, alternating directions, independent layouts, raised truck pickup, side-view quay pickup, shorter second pickup through the vacant bay, whole-forklift/cargo clearance and whole-vehicle departures across viewport widths.
 Mountain rules cover all four configurations and all six rock orders, fixed arm reach, actual vehicle footprints, partial driving/cleaning, cancelled dwell, automatic clocks, malformed saves and nonrepeating distributions. Browser checks follow all four configurations on mouse and portrait-phone touch, retain carried and truck-loaded rocks across reload, isolate held pointers, reopen the road, award badges and restart. Development checks cover carried rocks across reload/HMR and stage/configuration resets.
 The port browser suite follows both directions and layouts using visible hints on mouse and portrait-phone touch, preserves partial boat/fork work, suspended cargo and loaded boxes across reload, checks held-pointer isolation, completion and replay. Development checks include carried and suspended cargo across HMR/reload, direction switching and stage reset.
 The police browser suite is maintained for CI: both checkpoint directions on mouse
@@ -713,9 +712,9 @@ Concrete browser checks also drag directly to each ground-level region centre,
 verify the saved outlet aligns exactly, and reject pouring into later regions early.
 The crane browser checks also cover automatic placement on the real base, visible
 wall faces, continued holding, passing through the target, and cancellation.
-Brief passes and cancellation use Playwright's clock to keep 120 ms of contact
-below the 400 ms dwell, even when native input commands are slow on CI. Successful
-holds and complete missions run with the clock resumed.
+CI uses a paused clock to check that a clear hit starts automatic movement
+within a frame, even if the pointer continues past the target. Cancelling before
+contact preserves partial progress.
 Fire browser tests complete the mission using a desktop mouse and portrait-phone
 touch, choose opposite rescue orders, cancel/reload during extinguishing, restore
 the first completed rescue, verify held-pointer isolation, transport and replay.

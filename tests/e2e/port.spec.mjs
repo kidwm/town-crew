@@ -62,10 +62,11 @@ for (const layout of [0, 1]) {
     await page.screenshot({ path: info.outputPath('port-crane.png') });
     const first = (layout + Number(touch)) % 2;
     await pickup(first);
-    // A quick pass/cancellation at the real quay target cannot unload a pallet.
+    // Cancelling a small movement before reaching the quay keeps the box suspended.
     await withPausedClock(page, async () => {
-      const from = (await hinted()).from, to = await centre(page.locator('.port-target'));
-      await down(from); await directMove(to); await page.clock.runFor(120); await cancel(); await page.clock.runFor(32);
+      const { from } = await hinted();
+      await down(from); await directMove({ ...from, y: from.y + 6 }); await page.clock.runFor(120); await cancel(); await page.clock.runFor(32);
+      await expect(app).toHaveAttribute('data-action', 'ready');
       await expect(app).toHaveAttribute('data-unloaded', '');
     });
     await wait('unload'); await expect(app).toHaveAttribute('data-selected', String(first));
@@ -173,7 +174,8 @@ for (const layout of [0, 1]) {
     await directMove((await hinted()).to); await page.waitForTimeout(450);
     await expect(app).toHaveAttribute('data-loaded', ''); await up();
     await withPausedClock(page, async () => {
-      await down((await hinted()).from); await directMove(await centre(page.locator('.port-target'))); await page.clock.runFor(120); await cancel(); await page.clock.runFor(32);
+      const { from } = await hinted();
+      await down(from); await directMove({ ...from, y: from.y + 6 }); await page.clock.runFor(120); await cancel(); await page.clock.runFor(32);
       await expect(app).toHaveAttribute('data-loaded', '');
     });
     await wait('load-ship'); await expect(app).toHaveAttribute('data-selected', String(craneFirst));

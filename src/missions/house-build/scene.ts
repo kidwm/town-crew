@@ -5,14 +5,14 @@ import * as THREE from 'three';
 import { createShapes } from '../../runtime/geometry.ts';
 import { createDump, createMixer, createFlatbed, createCrane, link } from './vehicles.ts';
 import { HOUSE, PARTS, LOAD_HOME, EMPTY_HOOK_HEIGHT, pickupPoint, pickupHeight, POUR_TARGETS, DELIVERY_START, DELIVERY_STOP, isCrane, isDelivery, leavingDuration, smooth, partFor, pourIndex } from './domain/house.ts';
-import { nearCraneHook, nearCranePickup, CRANE_PICKUP_SCREEN_RADIUS, CRANE_ATTACH_SECONDS, CRANE_RELEASE_SECONDS } from '../../runtime/crane-control.ts';
+import { nearCraneHook, craneHint, HOOK_GRIP_HEIGHT, convexOutline, crossesOutline, strokeAt, screenDistance, type ScreenPoint, CRANE_ATTACH_SECONDS, CRANE_RELEASE_SECONDS } from '../../runtime/crane-control.ts';
 import type { HouseState, Point } from './domain/house.ts';
-import { CRANE_TARGET_RADIUS, convexOutline, craneTargetReached } from './domain/crane-target.ts';
-import type { ScreenPoint } from './domain/crane-target.ts';
+import { craneTargetReached } from './domain/crane-target.ts';
 import { siteX } from './domain/round.ts';
 import { createHouseParts } from './house-model.ts';
 import { createResidents } from './residents.ts';
 import { createGarage } from './garage.ts';
+import { createCraneFollow, craneDragPoint } from '../../runtime/crane-motion.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
 
 export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THREE.WebGLRenderer({ antialias: true })) => Effect.gen(function* () {
@@ -76,7 +76,7 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
   const home = createHouseParts(shapes, site);
   const { parts, ghosts } = home;
   const roofPickup = new THREE.Vector3(-0.55, 1.3, 5.1);
-  const loadHit = shapes.hitbox(site, [4.8, 2.8, 4], [0, 0, 0]);
+  const loadHit = shapes.hitbox(site, [5.2, 2.8, 4.4], [0, 0, 0]);
   const slingA = cylinder(site, 0.022, 1, [0, 0, 0], '#65796b', 8);
   const slingB = cylinder(site, 0.022, 1, [0, 0, 0], '#65796b', 8);
   const dump = createDump(shapes), mixer = createMixer(shapes), flatbed = createFlatbed(shapes), crane = createCrane(shapes);
@@ -104,7 +104,7 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
     const { width, height } = host.getBoundingClientRect(); if (!width || !height) return;
     // Roof lifts and the empty hook set the top edge; delivery sets the width.
     const aspect = width / height, view = Math.max(14, 22 / aspect);
-    camera.left = -view * aspect / 2; camera.right = view * aspect / 2; camera.top = view / 2 + 1.1; camera.bottom = -view / 2 + 1.1;
+    camera.left = -view * aspect / 2; camera.right = view * aspect / 2; camera.top = view / 2 + 1.68; camera.bottom = -view / 2 + 1.68;
     camera.updateProjectionMatrix(); renderer.setSize(width, height);
   })), value => Effect.sync(() => value.disconnect()));
   resize.observe(host);
@@ -112,14 +112,51 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
     const r = canvas.getBoundingClientRect(); camera.updateMatrixWorld(true);
     const v = p.clone().project(camera); return { x: (v.x + 1) * r.width / 2, y: (1 - v.y) * r.height / 2 };
   }
-  const hookScreen = () => projectPoint(crane.hook.getWorldPosition(new THREE.Vector3()));
-  const pickupScreen = (s: HouseState) => { const p = pickupPoint(s); return projectPoint(new THREE.Vector3(siteX(s.round, p.x), pickupHeight(s) + 0.3, p.z)); };
+  const follow = createCraneFollow(crane.grip);
+  const hookScreen = () => projectPoint(crane.grip.getWorldPosition(new THREE.Vector3()));
+  function craneDropTarget(s: HouseState) {
+    const project = (x: number, y: number, z: number) => projectPoint(new THREE.Vector3(siteX(s.round, x), y, z));
+    const corners = (p: Point, y: number, w: number, d: number) =>
+      [[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, z]) => project(p.x + x, y, p.z + z));
+    const pickup = !s.attached || s.action === 'pickup';
+    if (pickup) {
+      // Match the remaining stack on the rotated flatbed, including its sides.
+      const p = pickupPoint(s), top = pickupHeight(s) + 0.12;
+      const outline = convexOutline([1.18, top].flatMap(y => corners(p, y, 1.43, 0.85)));
+      return { ...project(p.x, top, p.z), footprint: outline, assembly: outline, raised: project(p.x, EMPTY_HOOK_HEIGHT + HOOK_GRIP_HEIGHT, p.z), pickup };
+    }
+    const part = partFor(s.round, s.placed);
+    const footprint = corners(HOUSE, part.base + 0.03, 2.4, 2);
+    const assembly = convexOutline([...footprint, ...corners(HOUSE, part.base + part.height, 2.4, 2)]);
+    return { ...project(HOUSE.x, part.base + 0.03, HOUSE.z), footprint, assembly, pickup,
+      raised: project(HOUSE.x, part.lift + part.height / 2, HOUSE.z) };
+  }
   return {
-    canvas,
-    cranePlane(s: HouseState, hook: boolean) { return hook ? crane.hook.getWorldPosition(new THREE.Vector3()).y : partFor(s.round, s.placed).lift + partFor(s.round, s.placed).height / 2; },
-    craneAim(s: HouseState, pointer: ScreenPoint, aim: Point) {
-      const r = canvas.getBoundingClientRect(), target = pickupScreen(s);
-      return !s.attached && Math.hypot(pointer.x - r.left - target.x, pointer.y - r.top - target.y) <= CRANE_PICKUP_SCREEN_RADIUS ? pickupPoint(s) : aim;
+    canvas, craneDropTarget, hookScreen,
+    craneAim(s: HouseState, grip: ScreenPoint, down: number) {
+      const part = partFor(s.round, s.placed);
+      const height = s.attached ? part.lift + part.height + 0.2 : EMPTY_HOOK_HEIGHT;
+      return craneDragPoint(camera, canvas, grip, down, !!s.round.layout, height,
+        s.attached ? part.lift - part.base : height - 0.6, s.attached ? -2.5 : -3.5, s.attached ? 2.2 : 5.7);
+    },
+    craneReached(s: HouseState, origin: ScreenPoint, previous: ScreenPoint, pointer: ScreenPoint, startHook: ScreenPoint, released = false) {
+      const r = canvas.getBoundingClientRect();
+      const local = (p: ScreenPoint) => ({ x: p.x - r.left, y: p.y - r.top });
+      const finger = { from: local(previous), to: local(pointer) };
+      const hook = strokeAt(previous, pointer, origin, startHook);
+      const target = craneDropTarget(s);
+      if (target.pickup) {
+        // The old high waypoint can sit halfway down a direct pull to the
+        // flatbed. Accept release there without intercepting a continuing pull.
+        return screenDistance(pointer, origin) >= 10 && (crossesOutline(finger, target.assembly, 16)
+          || crossesOutline(hook, target.assembly, 16) || released && screenDistance(hook.to, target.raised) <= 16);
+      }
+      const part = partFor(s.round, s.placed);
+      // The panel and hook travel together, including while the cable extends.
+      const center = projectPoint(new THREE.Vector3(0, part.lift + part.height / 2, 0));
+      const grip = projectPoint(new THREE.Vector3(0, part.lift + part.height + 0.2 + HOOK_GRIP_HEIGHT, 0));
+      const material = strokeAt(previous, pointer, origin, { x: startHook.x, y: startHook.y + center.y - grip.y });
+      return craneTargetReached(finger, hook, material, target, local(origin));
     },
     dragHint(state: HouseState): DragHint | undefined {
       if (state.action !== 'ready') return;
@@ -138,40 +175,16 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
         return { from, to, direction: state.round.layout === 0 ? 'right' : 'left', label: `按住車子，往${state.round.layout === 0 ? '右' : '左'}拖到停車位` };
       }
       if (isCrane(state)) {
-        const from = hookScreen(), to = state.attached ? project(HOUSE.x, partFor(state.round, state.placed).base + 0.03, HOUSE.z) : pickupScreen(state);
-        return { from, to, direction: to.x < from.x ? 'left' : 'right', label: state.attached ? '拖吊鉤或材料到房子上' : '拖吊鉤到車上的材料' };
+        const from = hookScreen(), to = craneDropTarget(state);
+        return craneHint(from, to, bounds.height / (camera.top - camera.bottom), state.attached ? '拖吊鉤或材料到房子上' : '拖吊鉤到車上的材料');
       }
-    },
-    craneDropTarget(state: HouseState, pointer?: ScreenPoint, origin?: ScreenPoint) {
-      const bounds = canvas.getBoundingClientRect();
-      const part = partFor(state.round, state.placed);
-      if (!state.attached) {
-        const target = pickupScreen(state);
-        const moved = !!pointer && !!origin && Math.hypot(pointer.x - origin.x, pointer.y - origin.y) >= 10;
-        const accepted = state.action === 'dragging' && moved && nearCranePickup(state.load, pickupPoint(state));
-        return { ...target, footprint: [], radius: CRANE_PICKUP_SCREEN_RADIUS, accepted };
-      }
-      camera.updateMatrixWorld(true);
-      const project = (x: number, y: number, z: number) => {
-        const point = new THREE.Vector3(siteX(state.round, x), y, z).project(camera);
-        return { x: (point.x + 1) * bounds.width / 2, y: (1 - point.y) * bounds.height / 2 };
-      };
-      const footprint = [[-2.4, -2], [2.4, -2], [2.4, 2], [-2.4, 2]].map(([x, z]) => project(HOUSE.x + x, part.base + 0.03, HOUSE.z + z));
-      const top = [[-2.4, -2], [2.4, -2], [2.4, 2], [-2.4, 2]].map(([x, z]) => project(HOUSE.x + x, part.base + part.height, HOUSE.z + z));
-      const target = project(HOUSE.x, part.base + 0.03, HOUSE.z);
-      const raised = project(HOUSE.x, part.lift + part.height / 2, HOUSE.z);
-      const accepted = state.action === 'dragging' && !!pointer && !!origin && craneTargetReached(
-        { x: pointer.x - bounds.left, y: pointer.y - bounds.top }, project(state.load.x, part.lift + part.height / 2, state.load.z),
-        { assembly: convexOutline([...footprint, ...top]), raised }, { x: origin.x - bounds.left, y: origin.y - bounds.top },
-      );
-      return { ...target, footprint, radius: CRANE_TARGET_RADIUS, accepted };
     },
     hit(x: number, y: number, state: HouseState) {
       setRay(x, y);
       if (isCrane(state)) {
         const r = canvas.getBoundingClientRect();
-        if (nearCraneHook({ x: x - r.left, y: y - r.top }, hookScreen())) return 'hook';
-        return state.attached && ray.intersectObject(loadHit).length > 0 ? 'load' : false;
+        if (nearCraneHook({ x: x - r.left, y: y - r.top }, hookScreen(), projectPoint(crane.tip.getWorldPosition(new THREE.Vector3())))) return 'hook';
+        return state.attached && (ray.intersectObject(loadHit).length > 0 || screenDistance({ x: x - r.left, y: y - r.top }, projectPoint(loadHit.getWorldPosition(new THREE.Vector3()))) <= 48) ? 'load' : false;
       }
       if (state.phase === 'gravel' && dump.grip.hit(x, y, camera, canvas)) return true;
       const target = state.phase === 'gravel' ? dump.hit : state.phase === 'concrete' ? chuteHit : isDelivery(state) ? flatbed.hit : isCrane(state) ? loadHit : undefined;
@@ -198,7 +211,7 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
       const index = nearest >= 0 ? nearest : pourIndex(state, aim);
       return index >= 0 ? { ...POUR_TARGETS[index] } : aim;
     },
-    render(s: HouseState, time: number) {
+    render(s: HouseState, time: number, cableDrop?: number) {
       site.scale.x = siteX(s.round, 1); home.update(s); residents.update(s, time); garage.update(s);
       const craneStage = isCrane(s), delivery = isDelivery(s), roofChoosing = s.phase === 'roof-color';
       const finishing = s.action === 'finishing';
@@ -243,6 +256,11 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
       flatbed.cargo.forEach((cargo, i) => { cargo.visible = delivery || (s.action !== 'leaving' && i < (carrying ? 2 : 3) - delivered); });
       parking.update(time, directParking(delivery, s.action));
       const currentPart = Math.min(s.placed, 5), definition = partFor(s.round, currentPart);
+      const alignment = s.action === 'pickup' ? s.elapsed / CRANE_ATTACH_SECONDS : s.action === 'placing' ? s.elapsed / 0.35 : undefined;
+      const { from, drop } = follow({
+        round: s.round, time, position: alignment === undefined ? s.load : s.from,
+        dragging: craneStage && s.action === 'dragging', cableDrop, alignment,
+      });
       const load = new THREE.Vector3(s.load.x, definition.lift, s.load.z);
       if (s.action === 'pickup' && craneStage) {
         // Lift above the parked transporter, then carry into the working plane.
@@ -252,8 +270,9 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
       }
       if (s.action === 'placing') {
         const align = smooth(s.elapsed / 0.35), lower = smooth((s.elapsed - 0.35) / 0.8);
-        load.set(s.from.x + (HOUSE.x - s.from.x) * align, definition.lift + (definition.base - definition.lift) * lower, s.from.z + (HOUSE.z - s.from.z) * align);
+        load.set(from.x + (HOUSE.x - from.x) * align, definition.lift + (definition.base - definition.lift) * lower, from.z + (HOUSE.z - from.z) * align);
       }
+      if (s.attached && s.action !== 'pickup') load.y -= drop;
       const holding = craneStage && s.attached && s.action !== 'leaving' && !finishing;
       parts.forEach((piece, i) => {
         piece.visible = i < s.placed || (holding && carrying && i === s.placed) || (roofChoosing && i === 5);
@@ -268,14 +287,20 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
         const fold = smooth(s.elapsed / 0.6);
         const stowed = crane.root.position.clone().add(new THREE.Vector3(-1.2, 1.8, 0));
         const lastLoad = new THREE.Vector3(HOUSE.x, definition.base, HOUSE.z).lerp(stowed, fold);
-        crane.aim(lastLoad, definition.height + (0.3 - definition.height) * fold);
+        crane.aim(lastLoad, definition.height + (0.3 - definition.height) * fold, (definition.lift - definition.base) * (1 - fold));
       } else if (holding) {
-        const gap = s.action === 'pickup' ? (EMPTY_HOOK_HEIGHT - pickupHeight(s) - definition.height - 0.2) * (1 - smooth(s.elapsed / CRANE_ATTACH_SECONDS)) : 0;
-        crane.aim(load, definition.height + gap);
+        const approach = s.action === 'pickup' ? 1 - smooth(s.elapsed / CRANE_ATTACH_SECONDS) : 0;
+        const gap = s.action === 'pickup' ? (EMPTY_HOOK_HEIGHT - pickupHeight(s) - definition.height - 0.2) * approach - drop : 0;
+        const aim = load.clone();
+        aim.x += (from.x - load.x) * approach;
+        aim.z += (from.z - load.z) * approach;
+        const extension = s.action === 'pickup' ? Math.max(0, EMPTY_HOOK_HEIGHT - (load.y + definition.height + gap + 0.2)) : definition.lift - load.y;
+        crane.aim(aim, definition.height + gap, extension);
       } else if ((craneStage && interactive) || s.action === 'unhooking') {
         const previous = partFor(s.round, Math.max(0, s.placed - 1)), start = previous.base + previous.height + 0.2;
-        const y = s.action === 'unhooking' ? start + (EMPTY_HOOK_HEIGHT - start) * smooth(s.elapsed / CRANE_RELEASE_SECONDS) : EMPTY_HOOK_HEIGHT;
-        crane.aim(new THREE.Vector3(s.load.x, y - 0.5, s.load.z), 0.3);
+        const released = s.action === 'unhooking' ? smooth(s.elapsed / CRANE_RELEASE_SECONDS) : 1;
+        const y = start + (EMPTY_HOOK_HEIGHT - start) * released;
+        crane.aim(new THREE.Vector3(s.load.x, y - 0.5 - drop, s.load.z), 0.3, drop + (previous.lift - previous.base) * (1 - released));
       } else crane.aim(new THREE.Vector3(-3.3, 2.2, -2.6), 0.3);
       slingA.visible = slingB.visible = holding && (s.action !== 'pickup' || s.elapsed >= CRANE_ATTACH_SECONDS);
       const hook = load.clone().add(new THREE.Vector3(0, definition.height + 0.2, 0));

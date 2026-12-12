@@ -17,7 +17,7 @@ test('crane accepts the assembly base without release and consumes only the curr
   const ready = () => expect(app).toHaveAttribute('data-action', 'ready');
   await ready();
   const rect = await page.locator('canvas').boundingBox(), aspect = rect.width / rect.height, height = Math.max(14, 22 / aspect);
-  const camera = new THREE.OrthographicCamera(-height * aspect / 2, height * aspect / 2, height / 2 + 1.1, -height / 2 + 1.1, 0.1, 300);
+  const camera = new THREE.OrthographicCamera(-height * aspect / 2, height * aspect / 2, height / 2 + 1.68, -height / 2 + 1.68, 0.1, 300);
   camera.position.set(32, 34.6, 70.5); camera.lookAt(0, 1.8, 0.5); camera.updateMatrixWorld(true);
   const project = (x, y, z) => {
     const p = new THREE.Vector3(x, y, z).project(camera);
@@ -49,24 +49,15 @@ test('crane accepts the assembly base without release and consumes only the curr
   await page.waitForTimeout(650);
   await expect(app).toHaveAttribute('data-action', 'dragging');
   await expect(app).toHaveAttribute('data-placed', '0');
-  // Passing through the destination does not install it after the finger leaves.
-  await withPausedClock(page, async () => {
-    await move(base); await page.clock.runFor(120); await move(outside);
-  });
-  await page.waitForTimeout(650);
-  await expect(app).toHaveAttribute('data-action', 'dragging');
-  await expect(app).toHaveAttribute('data-placed', '0');
-  await cancel(); await ready();
-  source = (await hinted()).from;
-  // Cancellation at an otherwise valid destination still cancels the dwell.
-  await withPausedClock(page, async () => {
-    await down(source); await move(base); await page.clock.runFor(120); await cancel();
-  });
-  await ready();
+  // Cancelling before reaching the building leaves the material suspended.
+  await move({ x: source.x - 28, y: source.y + 15 }); await cancel(); await ready();
   await expect(app).toHaveAttribute('data-placed', '0');
   source = (await hinted()).from;
-
-  await down(source); await move(base);
+  // Crossing the base and continuing out of it commits before the next frame.
+  await withPausedClock(page, async () => {
+    await down(source); await move(base); await move(outside); await page.clock.runFor(32);
+    await expect(app).toHaveAttribute('data-action', 'placing');
+  });
   await expect(app).toHaveAttribute('data-placed', '1');
   await ready();
   // The same held finger cannot grab the next load or repeatedly build parts.
@@ -104,7 +95,7 @@ for (const [name, mission, fixture, pickupAction] of [
     if (sessionStorage.getItem('hook-fixture')) return;
     sessionStorage.setItem(key, JSON.stringify(fixture)); sessionStorage.setItem('hook-fixture', '1');
   }, { key, fixture });
-  const app = page.locator('#app'), { down, move, up, cancel } = await fireControls(page, touch);
+  const app = page.locator('#app'), { down, move, cancel } = await fireControls(page, touch);
   const directMove = async p => touch ? move(p) : page.mouse.move(p.x, p.y);
   const hinted = async () => gesture(page, await page.locator('.drag-hint').getAttribute('data-direction'));
   async function mounted() {
@@ -115,10 +106,9 @@ for (const [name, mission, fixture, pickupAction] of [
   await expect(app).toHaveAttribute('data-attached', 'false');
   await page.screenshot({ path: info.outputPath(`${name}-empty-hook.png`) });
   let h = await hinted();
-  await down({ x: h.from.x + 34, y: h.from.y });
+  await down({ x: h.from.x + 62, y: h.from.y });
   await page.clock.runFor(32); await expect(app).toHaveAttribute('data-action', 'dragging');
-  const direction = h.to.x > h.from.x ? -1 : 1;
-  await directMove({ x: h.from.x + direction * 80, y: h.from.y + 20 });
+  await directMove({ x: h.from.x + 88, y: h.from.y - 40 });
   await page.clock.runFor(250); await cancel(); await page.clock.runFor(32);
   const position = await app.getAttribute('data-load');
   expect(JSON.parse(position)).not.toEqual(fixture.load);
@@ -126,11 +116,11 @@ for (const [name, mission, fixture, pickupAction] of [
   await expect(app).toHaveAttribute('data-action', 'ready'); await expect(app).toHaveAttribute('data-load', position);
   await expect(app).toHaveAttribute('data-attached', 'false');
 
-  // Passing over the source and cancelling does not attach; a fresh release does.
-  h = await hinted(); await down(h.from); await directMove(h.to); await page.clock.runFor(120); await cancel(); await page.clock.runFor(32);
-  await expect(app).toHaveAttribute('data-attached', 'false'); await expect(app).toHaveAttribute('data-action', 'ready');
-  h = await hinted(); await down(h.from); await directMove(h.to); await up(); await page.clock.runFor(180);
+  // A clear hit starts attachment within one frame. A late cancel cannot undo it.
+  h = await hinted(); await down(h.from); await directMove(h.to); await page.clock.runFor(32);
   await expect(app).toHaveAttribute('data-action', pickupAction); await expect(app).toHaveAttribute('data-attached', 'true');
+  await cancel(); await page.clock.runFor(120);
+  await expect(app).toHaveAttribute('data-action', pickupAction);
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
   const before = await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), key);
   await page.reload(); await mounted(); await expect(app).toHaveAttribute('data-action', pickupAction);

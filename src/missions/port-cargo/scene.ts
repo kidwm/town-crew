@@ -7,12 +7,13 @@ import { createShapes } from '../../runtime/geometry.ts';
 import { createCrane, createFlatbed, link } from '../../runtime/construction-models.ts';
 import { createPerson } from '../../runtime/emergency-models.ts';
 import { createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
+import { createCraneFollow, craneDragPoint } from '../../runtime/crane-motion.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
 import { parkingGrip } from '../../runtime/parking.ts';
 import { createPortParking } from './parking.ts';
 import { createCargoBoat, createPassengerFerry, createForklift, createPalletCargo } from './vehicles.ts';
-import { DECK, QUAY, ROAD_Z, SHIP_Z, LOAD_HEIGHT, EMPTY_HOOK_HEIGHT, FORK_OFFSET, LOADING_APPROACH, HAUL_END, SHIP_HAUL_END, TRUCK_SLOTS, missionStages, stageIndex, isCraneStage, craneSource, craneTarget, craneLandingHeight, forkSource, forkDestination, forkHeight, forkLoadingDuration, available, forkPose, forkRoute, pickupYaw, quayYaw, mirror, mix, smooth, clamp, distance, pathLength, loweringDuration, exitDistance } from './domain/port.ts';
-import { nearCraneHook, CRANE_PICKUP_SCREEN_RADIUS, CRANE_ATTACH_SECONDS, CRANE_RELEASE_SECONDS } from '../../runtime/crane-control.ts';
+import { DECK, QUAY, ROAD_Z, SHIP_Z, LOAD_HEIGHT, EMPTY_HOOK_HEIGHT, craneHome, FORK_OFFSET, LOADING_APPROACH, HAUL_END, SHIP_HAUL_END, TRUCK_SLOTS, missionStages, stageIndex, isCraneStage, craneSource, craneTarget, craneLandingHeight, forkSource, forkDestination, forkHeight, forkLoadingDuration, available, forkPose, forkRoute, pickupYaw, quayYaw, mirror, mix, smooth, clamp, distance, pathLength, loweringDuration, exitDistance } from './domain/port.ts';
+import { nearCraneHook, craneHint, HOOK_GRIP_HEIGHT, convexOutline, crossesOutline, crossesCircle, screenDistance, segmentDistance, strokeAt, CRANE_ATTACH_SECONDS, CRANE_RELEASE_SECONDS } from '../../runtime/crane-control.ts';
 import type { PortState, Cargo, Point } from './domain/port.ts';
 type Screen = { x: number; y: number };
 export type Task = { from: Screen; to: Screen; via: Screen[]; points: Screen[]; route: Point[]; value: number; id?: Cargo; label: string };
@@ -73,7 +74,7 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
   const resize = yield* Effect.acquireRelease(Effect.sync(() => new ResizeObserver(() => {
     const r = host.getBoundingClientRect(); if (!r.width || !r.height) return;
     const aspect = r.width / r.height, height = Math.max(15, 23 / aspect);
-    camera.left = -height * aspect / 2; camera.right = height * aspect / 2; camera.top = height / 2; camera.bottom = -height / 2;
+    camera.left = -height * aspect / 2; camera.right = height * aspect / 2; camera.top = height / 2 + 0.64; camera.bottom = -height / 2 + 0.64;
     camera.updateProjectionMatrix(); renderer.setSize(r.width, r.height);
   })), value => Effect.sync(() => value.disconnect()));
   resize.observe(host);
@@ -83,17 +84,22 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
   }
   const boatX = (s: PortState) => s.phase === 'ship-transport' ? SHIP_HAUL_END * s.haul : s.phase === 'departure' ? (s.round.direction === 'load' ? SHIP_HAUL_END : 0) + (exitDistance(camera.right) - (s.round.direction === 'load' ? SHIP_HAUL_END : 0)) * smooth(s.elapsed / DEPARTURE_SECONDS) : BOAT_START * (1 - s.boat);
   const truckX = (s: PortState) => s.round.direction === 'load' ? s.phase === 'forklift-exit' ? -exitDistance(camera.right) * smooth(s.elapsed / 3.5) : stageIndex(s) > 3 ? -exitDistance(camera.right) : TRUCK_START * (1 - s.truck) : s.phase === 'transport' ? HAUL_END * s.haul : s.phase === 'departure' ? HAUL_END - (exitDistance(camera.right) + HAUL_END) * smooth(s.elapsed / DEPARTURE_SECONDS) : stageIndex(s) > 7 ? -exitDistance(camera.right) : TRUCK_START * (1 - s.truck);
-  function cargoPose(s: PortState, id: Cargo) {
+  const follow = createCraneFollow(crane.grip);
+  const traverseAmount = (s: PortState) => s.lift === 1 ? smooth(s.elapsed / CRANE_ATTACH_SECONDS) : smooth((s.elapsed - 0.6) / 0.6);
+  function cargoPose(s: PortState, id: Cargo, from = s.load) {
     const index = s.loaded.indexOf(id), outgoing = s.round.direction === 'load';
     if (index >= 0) return outgoing ? { ...DECK[index], x: DECK[index].x + boatX(s), y: 0.62 } : { ...TRUCK_SLOTS[index], x: TRUCK_SLOTS[index].x + truckX(s), y: 1.24 };
     if (isCraneStage(s) && s.craneAttached && s.selected === id) {
       const target = craneTarget(s), landed = craneLandingHeight(s), sourceHeight = outgoing ? 0.04 : 0.62;
+      if (s.action === 'hoisting') return { ...craneSource(s, id), y: sourceHeight + (LOAD_HEIGHT - sourceHeight) * smooth(s.lift) };
       if (s.action === 'lowering' && loweringDuration(s) === 2) {
-        const raise = smooth(s.elapsed / 0.6), traverse = smooth((s.elapsed - 0.6) / 0.6), lower = smooth((s.elapsed - 1.2) / 0.8);
-        return { ...mix(s.load, target, traverse), y: (sourceHeight + (LOAD_HEIGHT - sourceHeight) * smooth(s.lift)) * (1 - raise) + LOAD_HEIGHT * raise - (LOAD_HEIGHT - landed) * lower };
+        const startLowering = s.lift === 1 ? CRANE_ATTACH_SECONDS : 1.2;
+        const raise = smooth(s.elapsed / 0.6), traverse = traverseAmount(s);
+        const lower = smooth((s.elapsed - startLowering) / (loweringDuration(s) - startLowering));
+        return { ...mix(from, target, traverse), y: (sourceHeight + (LOAD_HEIGHT - sourceHeight) * smooth(s.lift)) * (1 - raise) + LOAD_HEIGHT * raise - (LOAD_HEIGHT - landed) * lower };
       }
       const t = s.action === 'lowering' ? smooth(s.elapsed / 0.8) : 0;
-      return { ...mix(s.load, target, t), y: s.action === 'lowering' ? LOAD_HEIGHT * (1 - t) + landed * t : sourceHeight + (LOAD_HEIGHT - sourceHeight) * smooth(s.lift) };
+      return { ...mix(from, target, t), y: s.action === 'lowering' ? LOAD_HEIGHT * (1 - t) + landed * t : sourceHeight + (LOAD_HEIGHT - sourceHeight) * smooth(s.lift) };
     }
     if (s.phase === 'forklift' && s.selected === id && (s.carrying || s.action === 'picking') && (!outgoing || s.action !== 'picking' || s.elapsed >= 1.1)) {
       const p = forkPose(s); return { x: p.x - Math.sin(p.yaw) * FORK_OFFSET, z: p.z - Math.cos(p.yaw) * FORK_OFFSET, y: forkHeight(s) };
@@ -107,21 +113,23 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
     if (s.round.direction === 'load') return 0;
     if (s.unloaded.includes(id)) return pickupYaw(s, id);
     if (s.phase === 'unload' && s.selected === id && s.action === 'lowering') {
-      const turning = loweringDuration(s) === 2 ? smooth((s.elapsed - 0.6) / 0.6) : smooth(s.elapsed / 0.8);
+      const turning = loweringDuration(s) === 2 ? traverseAmount(s) : smooth(s.elapsed / 0.8);
       return quayYaw(s.unloaded.length) * turning;
     }
     return 0;
   }
   function task(s: PortState, candidate?: Cargo): Task | undefined {
-    if (!['ready', 'dragging'].includes(s.action)) return;
+    const flashing = (s.action === 'hoisting' || s.action === 'lowering') && s.elapsed < 0.32;
+    if (!flashing && !['ready', 'dragging'].includes(s.action)) return;
     const width = canvas.getBoundingClientRect().width;
     let route: Point[], value = 0, y = 1.25, id = candidate;
     let label = '', from: Screen, to: Screen;
     if (isCraneStage(s)) {
       id = s.selected ?? candidate ?? available(s)[0]; if (id === undefined) return;
       from = hookScreen();
-      const p = cargoPose(s, id); to = s.craneAttached ? screen(s, craneTarget(s), craneLandingHeight(s) + 0.56) : screen(s, p, p.y + 0.7);
-      return { id, from, to, route: [], points: [], via: [], value: s.elapsed / 0.4, label: s.craneAttached ? '拖吊鉤或貨箱到目的地光圈' : '拖吊鉤到任一貨箱，吊車幫你掛起來' };
+      const p = cargoPose(s, id), placing = s.craneAttached && s.action !== 'hoisting';
+      to = placing ? screen(s, craneTarget(s), craneLandingHeight(s) + 0.56) : screen(s, p, p.y + 0.7);
+      return { id, from, to, route: [], points: [], via: [], value: 0, label: placing ? '拖吊鉤或貨箱到目的地' : '拖吊鉤到任一貨箱，吊車幫你掛起來' };
     }
     if (s.phase === 'boat') { route = [{ x: BOAT_START, z: SHIP_Z }, { x: 0, z: SHIP_Z }]; value = s.boat; label = '拖貨船靠岸'; }
     else if (s.phase === 'truck') { route = [{ x: TRUCK_START - 2.1, z: ROAD_Z }, { x: -2.1, z: ROAD_Z }]; value = s.truck; label = '拖平板車停到碼頭'; }
@@ -141,8 +149,8 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
     const via = points.slice(1, -1).filter((_, i) => { traversed += distance(route[i], route[i + 1]); return traversed / length > value + 0.015; });
     return { id, from, to, points, via: s.phase === 'forklift' && !s.carrying ? [] : via, value, label, route };
   }
-  function hookScreen(): Screen {
-    const p = crane.hook.getWorldPosition(new THREE.Vector3()).project(camera), r = canvas.getBoundingClientRect();
+  function hookScreen(node: THREE.Object3D = crane.grip): Screen {
+    const p = node.getWorldPosition(new THREE.Vector3()).project(camera), r = canvas.getBoundingClientRect();
     return { x: (p.x + 1) * r.width / 2, y: (1 - p.y) * r.height / 2 };
   }
   function hit(x: number, y: number, s: PortState): Cargo | 'vehicle' | 'hook' | undefined {
@@ -151,11 +159,11 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
     scene.updateMatrixWorld(true); camera.updateMatrixWorld(true);
     ray.setFromCamera(new THREE.Vector2(p.x / r.width * 2 - 1, 1 - p.y / r.height * 2), camera);
     if (isCraneStage(s)) {
-      if (nearCraneHook(p, hookScreen())) return 'hook';
+      if (nearCraneHook(p, hookScreen(), hookScreen(crane.tip))) return 'hook';
       if (!s.craneAttached) return;
       const candidates = available(s).map(id => { const box = cargoPose(s, id); return { id, p: screen(s, box, box.y + 0.7), actual: ray.intersectObject(cargo[id].hit)[0] }; });
       const nearest = candidates.sort((a, b) => Math.hypot(p.x - a.p.x, p.y - a.p.y) - Math.hypot(p.x - b.p.x, p.y - b.p.y))[0];
-      if (nearest && (nearest.actual || Math.hypot(p.x - nearest.p.x, p.y - nearest.p.y) <= 34)) return nearest.id;
+      if (nearest && (nearest.actual || Math.hypot(p.x - nearest.p.x, p.y - nearest.p.y) <= 48)) return nearest.id;
       return;
     }
     const info = task(s); if (!info) return;
@@ -186,28 +194,82 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
     }
     return { value: value > 0.985 ? 1 : value, id };
   }
-  function loadTarget(s: PortState, pointer: Screen, adjusted: Screen): Point & { id?: Cargo } {
-    const finger = relative(pointer), object = relative(adjusted);
+  function pallet(s: PortState, p: Point, y: number, yaw: number) {
+    const outline = convexOutline([0, 1.2].flatMap(h => [[-1,-1], [-1,1], [1,-1], [1,1]].map(([i, j]) => {
+      const x = 0.65 * i, z = 0.68 * j;
+      return screen(s, { x: p.x + x * Math.cos(yaw) + z * Math.sin(yaw),
+        z: p.z - x * Math.sin(yaw) + z * Math.cos(yaw) }, y + h);
+    })));
+    const size = Math.max(...outline.map(v => v.x)) - Math.min(...outline.map(v => v.x));
+    return { outline, size, ...screen(s, p, y + 0.7) };
+  }
+  function sources(s: PortState) {
+    return available(s).map(id => {
+      const p = cargoPose(s, id);
+      return { id, ...pallet(s, p, p.y, s.round.direction === 'load' ? pickupYaw(s, id) : 0) };
+    });
+  }
+  function loadTarget(s: PortState, pointer: Screen, adjusted: Screen, previous: Screen, origin: Screen):
+    Point & { id?: Cargo | null; preview?: Cargo; drop?: number } {
+    const object = relative(adjusted), finger = { from: relative(previous), to: relative(pointer) };
+    const hook = strokeAt(previous, pointer, pointer, object);
+    const down = pointer.y - origin.y;
+    const drag = () => craneDragPoint(camera, canvas, object, down, !!s.round.layout,
+      s.craneAttached ? LOAD_HEIGHT + 1.4 : EMPTY_HOOK_HEIGHT,
+      s.craneAttached ? LOAD_HEIGHT - craneLandingHeight(s) : EMPTY_HOOK_HEIGHT - 0.6, -5.8, -1.35);
+    // Feedback begins at the first pixel. Keep the movement threshold for hits.
+    if (screenDistance(origin, pointer) < 10) return { ...drag(), id: null };
+    let preview: Cargo | undefined;
     if (!s.craneAttached) {
-      const id = available(s).sort((a, b) => {
-        const pa = cargoPose(s, a), pb = cargoPose(s, b), sa = screen(s, pa, pa.y + 0.7), sb = screen(s, pb, pb.y + 0.7);
-        return Math.hypot(finger.x - sa.x, finger.y - sa.y) - Math.hypot(finger.x - sb.x, finger.y - sb.y);
-      })[0];
-      const p = cargoPose(s, id), target = screen(s, p, p.y + 0.7);
-      if (Math.hypot(finger.x - target.x, finger.y - target.y) <= CRANE_PICKUP_SCREEN_RADIUS) return { ...craneSource(s, id), id };
+      const boxes = sources(s);
+      // With two choices an offset grip can send the hook across the other
+      // box first. Let the finger choose and keep ambiguous hits reversible.
+      for (const path of [finger, hook]) {
+        const [first, other] = [...boxes].sort((a, b) => screenDistance(path.to, a) - screenDistance(path.to, b));
+        if (!first) break;
+        const padding = other ? Math.max(8, (screenDistance(first, other) - first.size) / 2 + 6) : 16;
+        if (!crossesOutline(path, first.outline, padding)) continue;
+        const start = path === finger ? relative(origin) : { x: object.x + origin.x - pointer.x, y: object.y + origin.y - pointer.y };
+        if (screenDistance(start, first) < screenDistance(path.to, first) && screenDistance(start, first) < first.size) continue;
+        if (other) {
+          // Extend the gesture past the nearer box. On narrow screens an
+          // oblique drag to the far box can cross the near one's face.
+          const reach = Math.max(screenDistance(start, first), screenDistance(start, other)) / Math.max(1, screenDistance(start, path.to));
+          const ahead = { x: start.x + (path.to.x - start.x) * reach, y: start.y + (path.to.y - start.y) * reach };
+          const headingToOther = segmentDistance(other, start, ahead) + 2 < segmentDistance(first, start, ahead);
+          const between = screenDistance(path.to, other) - screenDistance(path.to, first) < 6;
+          if (path === hook || between || headingToOther) {
+            preview = first.id;
+            break;
+          }
+        }
+        return { ...craneSource(s, first.id), id: first.id };
+      }
+      if (preview === undefined) {
+        for (const box of boxes) {
+          const p = craneSource(s, box.id);
+          if (screenDistance(hook.to, screen(s, p, EMPTY_HOOK_HEIGHT + HOOK_GRIP_HEIGHT)) > box.size * 0.35) continue;
+          preview = box.id;
+          break;
+        }
+      }
+    } else {
+      const goal = craneTarget(s), landed = craneLandingHeight(s);
+      const target = pallet(s, goal, landed, s.round.direction === 'load' ? 0 : quayYaw(s.unloaded.length));
+      const center = screen(s, s.load, LOAD_HEIGHT + 0.7);
+      const cargoPath = strokeAt(previous, pointer, pointer, {
+        x: object.x, y: object.y + center.y - screen(s, s.load, LOAD_HEIGHT + 1.4 + HOOK_GRIP_HEIGHT).y,
+      });
+      if ([finger, hook, cargoPath].some(path => crossesOutline(path, target.outline, 14))
+        || crossesCircle(hook, screen(s, goal, LOAD_HEIGHT + 1.4 + HOOK_GRIP_HEIGHT), 16)) return goal;
     }
-    const goal = craneTarget(s), target = screen(s, goal, craneLandingHeight(s) + 0.56);
-    if (s.craneAttached && [finger, object].some(p => Math.hypot(p.x - target.x, p.y - target.y) < 36)) return goal;
-    const r = canvas.getBoundingClientRect(); camera.updateMatrixWorld(true);
-    ray.setFromCamera(new THREE.Vector2(object.x / r.width * 2 - 1, 1 - object.y / r.height * 2), camera);
-    const p = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -(s.craneAttached ? LOAD_HEIGHT + 1.4 : EMPTY_HOOK_HEIGHT)), new THREE.Vector3());
-    return p ? { x: s.round.layout ? -p.x : p.x, z: p.z } : s.load;
+    return { ...drag(), id: null, preview };
   }
   return {
     canvas, hit, task, driveTarget, loadTarget,
-    sources(s: PortState) {
+    sources(s: PortState): (Screen & { id: Cargo; size?: number })[] {
       if (s.action !== 'ready' && !(isCraneStage(s) && !s.craneAttached && s.action === 'dragging')) return [];
-      if (isCraneStage(s)) return s.craneAttached ? [] : available(s).map(id => { const p = cargoPose(s, id); return { id, ...screen(s, p, p.y + 0.7) }; });
+      if (isCraneStage(s)) return s.craneAttached ? [] : sources(s);
       if (s.phase === 'forklift' && !s.carrying) return available(s).map(id => ({ id, ...task(s, id)!.to }));
       return [];
     },
@@ -223,9 +285,10 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
         const from = parkingGrip({ x: to.x + dx, y: to.y + dy }, to, 22);
         return { from, to, direction: to.x < from.x ? 'left' : 'right', label: info.label };
       }
+      if (isCraneStage(s)) return craneHint(info.from, info.to, canvas.getBoundingClientRect().height / (camera.top - camera.bottom), info.label);
       return { from: info.from, to: info.to, via: info.via, direction: info.to.x < info.from.x ? 'left' : 'right', label: info.label };
     },
-    render(s: PortState, time: number) {
+    render(s: PortState, time: number, cableDrop?: number) {
       const i = stageIndex(s), sequence = missionStages(s.round.direction), outgoing = s.round.direction === 'load'; site.scale.x = s.round.layout ? -1 : 1;
       boat.root.visible = i < sequence.indexOf('arrival'); boat.root.position.set(boatX(s), 0, SHIP_Z); boat.color(s.round.palette);
       showParking(s, time);
@@ -241,20 +304,40 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
       const craneLeaving = s.phase === 'crane-exit', craneWaiting = outgoing && i < sequence.indexOf('crane-ready'); crane.root.visible = i <= sequence.indexOf('crane-exit');
       crane.root.position.x = craneLeaving ? -4.6 - smooth((s.elapsed - 1.2) / 2.8) * (exitDistance(camera.right) - 4.6) : -4.6;
       crane.retract(craneWaiting ? 1 : s.phase === 'crane-ready' ? 1 - smooth(s.elapsed / 1.2) : craneLeaving ? smooth(s.elapsed / 1.2) : 0); crane.roll(crane.root.position.x + 4.6);
-      const stowed = { x: crane.root.position.x + 0.5, z: -1.15, y: 1.1 }, idle = { x: -1.3, z: -3.2, y: EMPTY_HOOK_HEIGHT - 1.4 };
-      let raised = craneWaiting ? stowed : s.phase === 'crane-ready' ? { ...mix(stowed, idle, smooth(s.elapsed / 1.2)), y: 1.1 + smooth(s.elapsed / 1.2) * (EMPTY_HOOK_HEIGHT - 2.5) } : isCraneStage(s) ? s.craneAttached ? cargoPose(s, s.selected!) : { ...s.load, y: EMPTY_HOOK_HEIGHT - 1.4 } : idle;
-      if (s.action === 'hoisting') raised.y += (EMPTY_HOOK_HEIGHT - (outgoing ? 0.04 : 0.62) - 1.4) * (1 - smooth(s.elapsed / CRANE_ATTACH_SECONDS));
+      const alignment = s.action === 'hoisting' || s.action === 'lowering' ? s.elapsed / CRANE_ATTACH_SECONDS : undefined;
+      const { from, drop } = follow({
+        round: s.round, time, position: s.load,
+        dragging: isCraneStage(s) && s.action === 'dragging', cableDrop, alignment,
+      });
+      const stowed = { x: crane.root.position.x + 0.5, z: -1.15, y: 1.1 }, idle = { ...craneHome(s.round.direction), y: EMPTY_HOOK_HEIGHT - 1.4 };
+      let raised = craneWaiting ? stowed : idle;
+      if (s.phase === 'crane-ready') {
+        const t = smooth(s.elapsed / 1.2);
+        raised = { ...mix(stowed, idle, t), y: stowed.y + (idle.y - stowed.y) * t };
+      } else if (isCraneStage(s)) {
+        raised = s.craneAttached ? cargoPose(s, s.selected!, from) : { ...s.load, y: EMPTY_HOOK_HEIGHT - 1.4 };
+      }
+      if (s.action === 'hoisting') {
+        const t = smooth(s.elapsed / CRANE_ATTACH_SECONDS);
+        raised = { ...mix(from, raised, t), y: raised.y + (EMPTY_HOOK_HEIGHT - (outgoing ? 0.04 : 0.62) - 1.4) * (1 - t) };
+      }
       if (s.action === 'unhooking') raised.y = craneLandingHeight(s) + (EMPTY_HOOK_HEIGHT - 1.4 - craneLandingHeight(s)) * smooth(s.elapsed / CRANE_RELEASE_SECONDS);
       if (craneLeaving) {
         const t = smooth(s.elapsed / 1.2), landed = craneLandingHeight(s);
         raised = { ...mix(s.load, stowed, t), y: landed + (stowed.y - landed) * t };
       }
-      crane.aim(new THREE.Vector3(raised.x, raised.y + 0.9, raised.z), 0.3);
+      raised.y -= drop;
+      const extension = s.action === 'lowering' ? LOAD_HEIGHT - raised.y :
+        s.action === 'hoisting' ? Math.max(0, EMPTY_HOOK_HEIGHT - 1.4 - raised.y) :
+        s.action === 'unhooking' || craneLeaving ? (LOAD_HEIGHT - craneLandingHeight(s)) * (1 - smooth(s.elapsed / (craneLeaving ? 1.2 : CRANE_RELEASE_SECONDS))) : drop;
+      crane.aim(new THREE.Vector3(raised.x, raised.y + 0.9, raised.z), 0.3, extension);
       sling.forEach((m, n) => { m.visible = isCraneStage(s) && s.craneAttached && (s.action !== 'hoisting' || s.elapsed >= CRANE_ATTACH_SECONDS); link(m, new THREE.Vector3(raised.x, raised.y + 1.4, raised.z), new THREE.Vector3(raised.x + (n ? 0.45 : -0.45), raised.y + 1.15, raised.z)); });
       const f = forkPose(s, exitDistance(camera.right)); forklift.root.visible = i <= sequence.indexOf('forklift-exit'); forklift.root.position.set(f.x, 0.02, f.z); forklift.root.rotation.y = f.yaw;
       forklift.pose(forkHeight(s), s.forkTravel * (s.selected !== null && s.phase === 'forklift' && s.action !== 'returning' ? pathLength(forkRoute(s)) : 0));
       cargo.forEach((c, n) => {
-        const p = cargoPose(s, n as Cargo); c.root.visible = !s.loaded.includes(n as Cargo) || (outgoing ? boat.root.visible : truck.root.visible);
+        const suspended = s.craneAttached && n === s.selected && s.action !== 'hoisting';
+        const p = suspended ? raised : cargoPose(s, n as Cargo);
+        c.root.visible = !s.loaded.includes(n as Cargo) || (outgoing ? boat.root.visible : truck.root.visible);
         c.root.position.set(p.x, p.y, p.z);
         c.root.rotation.y = cargoYaw(s, n as Cargo, f.yaw);
       });

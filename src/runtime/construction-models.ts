@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { HOOK_GRIP_HEIGHT } from './crane-control.ts';
 import type { Shapes } from './geometry.ts';
 
 // Original house-building vehicles; mission rules stay with each mission.
@@ -60,9 +61,25 @@ export function createCrane(shapes: Shapes) {
   box(root, [1.05, 0.8, 1.35], [0.7, 1.7, 0], '#e7b55b');
   const boom = box(root, [0.37, 1, 0.4], [0, 0, 0], '#e7b24f');
   const inset = box(root, [0.18, 1, 0.2], [0, 0, 0], '#f7d998');
-  const rope = cylinder(root, 0.025, 1, [0, 0, 0], '#566e68', 8);
-  const hook = cylinder(root, 0.13, 0.25, [0, 0, 0], '#6c8172', 8);
-  return { root, hook,
+  const rope = cylinder(root, 0.035, 1, [0, 0, 0], '#485a58', 8);
+  const tip = cylinder(root, 0.16, 0.34, [0, 0, 0], '#d49532', 12);
+  const hook = new THREE.Group();
+  hook.name = 'crane-hook';
+  root.add(hook);
+  // Grow around the grip on press, keeping both the pointer and sling anchored.
+  const grip = new THREE.Group(), block = new THREE.Group();
+  grip.position.y = HOOK_GRIP_HEIGHT; block.position.y = -HOOK_GRIP_HEIGHT;
+  hook.add(grip); grip.add(block);
+  const curve = new THREE.CatmullRomCurve3([
+    [0, 0.54], [0, 0.37], [-0.15, 0.23], [-0.15, 0.06], [0, -0.02], [0.17, 0.04], [0.22, 0.18],
+  ].map(([x, y]) => new THREE.Vector3(x, y, 0)));
+  const steel = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.082, 8, false), shapes.material('#304652'));
+  block.add(steel);
+  box(block, [0.46, 0.25, 0.29], [0, 0.51, 0], '#f2a326');
+  for (const [radius, depth, color] of [[0.31, 0.32, '#ffbd32'], [0.155, 0.35, '#69513a'], [0.077, 0.37, '#fff1b0']] as const) {
+    cylinder(block, radius, depth, [0, 0.68, 0], color, 16).rotation.x = Math.PI / 2;
+  }
+  return { root, hook, grip, tip,
     retract(progress: number) {
       for (const { beam, legs } of supports) {
         beam.scale.z = 1 - progress * 0.5;
@@ -73,12 +90,15 @@ export function createCrane(shapes: Shapes) {
       }
     },
     roll(distance: number) { wheels.forEach(wheel => { wheel.rotation.z = -distance / 0.48; }); },
-    aim(load: THREE.Vector3, height: number) {
-    const top = load.clone().sub(root.position).add(new THREE.Vector3(0, height + 0.85, 0));
-    const pivot = new THREE.Vector3(0.4, 1.8, 0);
-    const mid = pivot.clone().lerp(top, 0.56);
-    link(boom, pivot, mid); link(inset, mid, top);
-    const end = top.clone().add(new THREE.Vector3(0, -0.65, 0));
-    link(rope, top, end); hook.position.copy(end);
-  } };
+    aim(load: THREE.Vector3, height: number, extension = 0) {
+      const end = load.clone().sub(root.position).add(new THREE.Vector3(0, height + 0.2, 0));
+      const top = end.clone().add(new THREE.Vector3(0, 1.33 + extension, 0));
+      const pivot = new THREE.Vector3(0.4, 1.8, 0);
+      const mid = pivot.clone().lerp(top, 0.56);
+      link(boom, pivot, mid); link(inset, mid, top);
+      tip.position.copy(top); tip.rotation.x = Math.PI / 2;
+      link(rope, top, end.clone().add(new THREE.Vector3(0, 0.85, 0)));
+      hook.position.copy(end);
+    },
+  };
 }

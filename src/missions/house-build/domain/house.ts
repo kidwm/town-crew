@@ -26,10 +26,11 @@ export const partFor = (round: HouseRound, index: number) => {
 export const LOAD_HOME: Point = { x: -3.1, z: -0.4 };
 export const HOOK_HOME: Point = { x: -3.3, z: -2.6 }, EMPTY_HOOK_HEIGHT = 6;
 export const HOUSE_PICKUP_SECONDS = CRANE_ATTACH_SECONDS + 1.25;
-export const pickupPoint = (s: HouseState): Point => ({ x: s.placed === 5 ? -0.55 : 0.75, z: 5.1 });
-export const pickupHeight = (s: HouseState) => s.placed === 5 ? 1.3 : 1.85;
 export const DELIVERY_START = -6;
 export const DELIVERY_STOP = 0.5;
+// The flatbed faces the opposite way at the stop. Each pickup removes the top panel.
+export const pickupPoint = (_s: HouseState): Point => ({ x: DELIVERY_STOP - 0.25, z: 5.1 });
+export const pickupHeight = (s: HouseState) => 1.3 + (2 - s.placed % 3) * 0.28;
 export interface HouseState {
   version: 6; round: HouseRound; phase: Stage; action: Action; elapsed: number; attached: boolean;
   gravel: number; pours: number[]; chute: Point; placed: number;

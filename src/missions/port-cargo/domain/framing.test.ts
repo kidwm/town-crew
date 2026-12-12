@@ -24,7 +24,7 @@ test('port keeps the whole hull, transporter and crane inside both mirrored manu
         }
         const s = createPort(direction === 'load' ? 'load-ship' : 'unload', round);
         s.selected = 0; s.craneAttached = true; s.lift = 1;
-        for (const load of [{ x: -1.8, z: -5.8 }, { x: 4.3, z: -1.35 }]) { s.load = load; scene.render(s, 0); h.visible('mobile-crane'); h.visible('port-pallet-0'); }
+        for (const load of [{ x: -1.8, z: -5.8 }, { x: 4.3, z: -5.8 }, { x: 4.3, z: -1.35 }, { x: -1.8, z: -1.35 }]) { s.load = load; scene.render(s, 0); h.visible('mobile-crane'); h.visible('port-pallet-0'); }
       }
     }
   })));

@@ -224,20 +224,26 @@ input[type='range'] { width: 100%; display: block; margin: 14px 0 0; accent-colo
 .house-plan { position: absolute; top: 91px; left: 30px; width: 94px; padding: 9px 10px 7px; border: 1px solid #fff8; border-radius: 16px; background: #fff9e8cf; text-align: center; pointer-events: none; }
 .house-plan svg { display: block; width: 100%; height: auto; }
 .house-plan span { display: block; margin-top: 3px; font-size: 10px; color: #647d6c; }
-.crane-target { position: absolute; transform: translate(-50%, -50%); border: 3px solid #fff5cb; border-radius: 50%; background: #ffefb566; box-shadow: 0 0 0 5px #fff5cb33; color: #9b793e; pointer-events: none; }
+.crane-target { position: absolute; transform: translate(-50%, -50%); border: 3px dashed #fff6cf; border-radius: 50%; box-shadow: 0 0 0 4px #fff5cb33; pointer-events: none; }
 .crane-target[hidden] { display: none; }
-.crane-target svg { position: absolute; inset: 18px; width: calc(100% - 36px); height: calc(100% - 36px); fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.crane-target-check { display: none; }
+.crane-target[data-pickup='true'], .port-world .port-target[data-pickup='true'] { border: 0; box-shadow: none; }
 .crane-footprint { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .crane-footprint[hidden] { display: none; }
 .crane-footprint polygon { fill: #fff0b32b; stroke: #fff5cc; stroke-width: 4; stroke-linejoin: round; stroke-dasharray: 10 7; }
 .crane-footprint[data-ready='true'] polygon { fill: #a5d29145; stroke: #e3ffbd; stroke-dasharray: none; }
-.crane-target .crane-target-progress { inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); transform: rotate(-90deg); stroke: #729e68; stroke-width: 5; }
-.crane-target-progress circle { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.crane-target[data-ready='true'] { border-color: #f4ffdc; background: #88bd88db; box-shadow: 0 0 0 5px #b8e29b70; color: #fffced; }
-.crane-target[data-ready='true'] .crane-target-arrow { display: none; }
-.crane-target[data-ready='true'] .crane-target-check { display: block; }
-.crane-drop-label { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); padding: 5px 10px; border-radius: 20px; background: #fff9e9ec; color: #687e59; white-space: nowrap; font-size: 11px; }
+.crane-target[data-ready='true'], .port-source[data-preview='true'] { border-color: #e3ffbd; border-style: solid; box-shadow: 0 0 0 4px #5e976c99; }
+
+.port-world .port-target[data-crane='true'] > * { display: none; }
+.port-source[data-preview='true'] { background: #b5f5a42b; }
+.drag-hint[data-crane='true'] { filter: drop-shadow(0 1px 1.5px #553e24a8); }
+.drag-hint[data-crane='true'] .drag-hint-origin { fill: none; stroke: #fffbde; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 14 11; stroke-dashoffset: -5.5; }
+.drag-hint[data-crane='true'] .drag-hint-touch { display: none; }
+.drag-hint[data-crane='true'] .drag-hint-hand path { transform: scale(.82); }
+.drag-hint[data-crane='true'] .drag-hint-line { stroke-width: 3; stroke-linecap: butt; }
+@media (prefers-reduced-motion: reduce) {
+  .drag-hint[data-crane='true'] .drag-hint-hand { display: none; }
+}
+
 .house-steps { gap: 8px; }
 .house-world .progress { width: 200px; }
 .finish-actions { position: absolute; bottom: 125px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 18px; border: 1px solid #fff8; border-radius: 24px; padding: 16px 22px; background: #fff9e8ed; box-shadow: 0 6px 24px #3f634b19; }
@@ -487,4 +493,30 @@ input[type='range'] { width: 100%; display: block; margin: 14px 0 0; accent-colo
   .world .mission-steps { bottom: 14px; gap: 6px; }
   .world .progress { bottom: 6px; width: 138px; }
   .world .house-instruction { padding: 7px 10px; font-size: 11px; }
+}
+
+/* Clear the crane's highest lift and the near edge of the flatbed. */
+#app:is([data-phase='crane-one'], [data-phase='crane-two']) .house-world,
+#app:is([data-phase='unload'], [data-phase='load-ship']) .port-world { container: lifting / size; }
+@container lifting (orientation: landscape) {
+  .world .masthead { display: none; }
+  .world .house-caption { top: 16px; left: 2%; right: auto; max-width: 32%; justify-content: flex-start; }
+  .world .house-detail { display: none; }
+}
+@container lifting (orientation: landscape) and (max-height: 650px) {
+  .world :is(.masthead, .mission-badge, .house-plan) { display: none; }
+  .world .house-caption { top: 7px; right: auto; justify-content: start; }
+  .world .controls { top: 7px; right: 8px; }
+  .world .mission-steps { bottom: 10px; }
+  .world .progress { bottom: 4px; }
+}
+@container lifting (max-width: 355px) {
+  .world .masthead div { display: none; }
+}
+@container lifting (max-width: 670px) or (max-height: 500px) {
+  .world .drag-hint[data-crane='true'] .drag-hint-origin { stroke-width: 2.5; }
+  .world .drag-hint[data-crane='true'] .drag-hint-hand path { transform: scale(.58); }
+  .world .drag-hint[data-crane='true'] .drag-hint-arrow { stroke-width: 3px; }
+  .world .crane-target, .world .port-target[data-crane='true'] { max-width: 42px; max-height: 42px; }
+  .world .crane-footprint polygon { stroke-width: 2; stroke-dasharray: 5 4; }
 }

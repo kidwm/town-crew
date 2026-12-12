@@ -1,6 +1,6 @@
 interface Point { x: number; y: number }
 export interface DragHint {
-  from: Point; to: Point; via?: Point[]; direction: 'up' | 'left' | 'right'; label: string;
+  from: Point; to: Point; via?: Point[]; crane?: { center: Point; radius: number }; direction: 'up' | 'left' | 'right'; label: string;
 }
 /** Includes press, travel, endpoint dwell and fade; callers may switch only after a whole demonstration. */
 export const dragHintCycleLength = (hint: Pick<DragHint, 'via'>) => (hint.via?.length ? 2.5 : 1.25) + 1.15;
@@ -24,16 +24,33 @@ export function createDragHint(host: HTMLElement) {
       if (!hint) { previousKey = ''; return; }
       const { from, to, direction, label } = hint;
       const path = [from, ...(hint.via ?? []), to];
-      const key = `${direction}:${path.map(p => `${p.x},${p.y}`).join(':')}`;
-      if (key !== previousKey) { started = time; previousKey = key; }
-      svg.dataset.direction = direction;
+      const key = `${hint.crane?.radius}:${direction}:${path.map(p => `${p.x},${p.y}`).join(':')}`;
+      const center = hint.crane?.center ?? from;
+      if (key !== previousKey) {
+        started = time; previousKey = key;
+        svg.dataset.direction = direction;
+        svg.dataset.crane = String(!!hint.crane);
+        line.setAttribute('d', path.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' '));
+        origin.setAttribute('cx', String(center.x)); origin.setAttribute('cy', String(center.y));
+        origin.setAttribute('r', String(hint.crane?.radius ?? 9));
+        if (hint.crane) {
+          // Leave the grip clear while retaining the full demonstration path.
+          const gap = hint.crane.radius + 3;
+          const length = Math.hypot(to.x - from.x, to.y - from.y);
+          line.setAttribute('style', `stroke-dasharray: 0 ${gap} ${'5 11 '.repeat(Math.ceil(length / 16))}`);
+          origin.setAttribute('pathLength', '100');
+        } else {
+          line.removeAttribute('style');
+          origin.removeAttribute('pathLength');
+        }
+      }
       svg.setAttribute('aria-label', label);
-      line.setAttribute('d', path.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' '));
-      origin.setAttribute('cx', String(from.x)); origin.setAttribute('cy', String(from.y));
       const last = path[path.length - 2];
       const angle = Math.atan2(to.y - last.y, to.x - last.x);
       // A stationary hand demonstrates pressing to spray; it has no arrow.
-      arrow.setAttribute('visibility', Math.hypot(to.x - from.x, to.y - from.y) < 1 ? 'hidden' : 'visible');
+      const short = hint.crane ? Math.hypot(to.x - center.x, to.y - center.y) < hint.crane.radius + 12 : Math.hypot(to.x - from.x, to.y - from.y) < 1;
+      line.setAttribute('visibility', hint.crane && short ? 'hidden' : 'visible');
+      arrow.setAttribute('visibility', short ? 'hidden' : 'visible');
       arrow.setAttribute('d', `M-12 -9L0 0L-12 9`);
       arrow.setAttribute('transform', `translate(${to.x} ${to.y}) rotate(${angle * 180 / Math.PI})`);
       const duration = hint.via?.length ? 2.5 : 1.25, cycleLength = dragHintCycleLength(hint);
@@ -46,8 +63,15 @@ export function createDragHint(host: HTMLElement) {
         if (remaining <= lengths[i]) { const t = lengths[i] ? remaining / lengths[i] : 0; position = { x: path[i].x + (path[i + 1].x - path[i].x) * t, y: path[i].y + (path[i + 1].y - path[i].y) * t }; break; }
         remaining -= lengths[i];
       }
-      hand.setAttribute('transform', `translate(${position.x} ${position.y})`);
-      hand.setAttribute('opacity', String(reducedMotion.matches ? 1 : Math.max(0, Math.min(1, (cycleLength - 0.25 - cycle) / 0.25))));
+      if (hint.crane) {
+        // Move the hand beside the gesture, pointing inward, even on a horizontal drag.
+        const normal = angle + (Math.cos(angle) < 0 ? -1 : 1) * Math.PI / 2;
+        const offset = hint.crane.radius + 5;
+        const x = position.x + Math.cos(normal) * offset, y = position.y + Math.sin(normal) * offset;
+        hand.setAttribute('transform', `translate(${x} ${y}) rotate(${normal * 180 / Math.PI - 90})`);
+      } else hand.setAttribute('transform', `translate(${position.x} ${position.y})`);
+      const fade = hint.crane ? (0.9 - progress) / 0.2 : (cycleLength - 0.25 - cycle) / 0.25;
+      hand.setAttribute('opacity', String(reducedMotion.matches ? 1 : Math.max(0, Math.min(1, fade))));
     },
     dispose() { svg.remove(); },
   };

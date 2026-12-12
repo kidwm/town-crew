@@ -132,37 +132,36 @@
       "opusHash": "7e2ec134780477a5efbf963841b9bafad2fd7a1910896d5aa6c3a12bd05acd67"
     },
     "place-quay": {
-      "file": "voice/port-cargo/place-quay.edd7003a2abc.ogg",
-      "textHash": "47234a8e86c155ca2069214ea59a3df2ff40c11c06f53ba7c87c7e63fcbd5530",
-      "sourceHash": "a1097ba5d0ad8d0518f984dea146024f23ee58306e71b0910c5f7c051b157c47",
-      "audioHash": "b68a958b12ecec209a59c1de2922b0dc051c5821b4aa89b35b1077b77ff80c80",
+      "textHash": "239ff4c7750d7bc524f832c6ab8e4d9c19288996f55ef5858863240a80c3584c",
+      "sourceHash": "930b32d73fde6902b69246862b1d6985847497bf5cac5f6279681c68001b293e",
+      "audioHash": "7738cbbc6d4aefae0f5aaeb2493fc46dc5a891dd82ed1b7f515fe98d436a5e98",
       "generation": {
-        "sourceHash": "a1097ba5d0ad8d0518f984dea146024f23ee58306e71b0910c5f7c051b157c47",
-        "speechHash": "3568340f7e685ac56ba22eb49b14c7a86adffb4d66b2c9e86dc4ebd8b13b05e1",
-        "audioHash": "b68a958b12ecec209a59c1de2922b0dc051c5821b4aa89b35b1077b77ff80c80",
+        "sourceHash": "930b32d73fde6902b69246862b1d6985847497bf5cac5f6279681c68001b293e",
+        "speechHash": "c1b9a5087c63d24fcfa3f542371c787285398f9327eb1078dcc871808cc574f2",
+        "audioHash": "7738cbbc6d4aefae0f5aaeb2493fc46dc5a891dd82ed1b7f515fe98d436a5e98",
         "model": "gemini-3.8-flash-tts",
         "voice": "Sulafat",
-        "generatedAt": "2026-11-18T12:08:48.417Z",
+        "generatedAt": "2026-12-12T15:31:32.451Z",
         "usage": {
-          "total_tokens": 133,
-          "total_input_tokens": 17,
+          "total_tokens": 65,
+          "total_input_tokens": 10,
           "input_tokens_by_modality": [
             {
               "modality": "text",
-              "tokens": 17
+              "tokens": 10
             }
           ],
           "total_cached_tokens": 0,
-          "total_output_tokens": 116,
+          "total_output_tokens": 55,
           "output_tokens_by_modality": [
             {
               "modality": "audio",
-              "tokens": 116
+              "tokens": 55
             }
           ],
           "total_tool_use_tokens": 0,
           "total_thought_tokens": 0,
-          "initial_input_tokens": 17
+          "initial_input_tokens": 10
         }
       },
       "review": {
@@ -170,31 +169,32 @@
         "model": "gemini-3.1-flash-lite",
         "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
         "referenceTextSupplied": false,
-        "transcript": "把吊鉤或貨箱，拖到碼頭的光圈，停一下。",
-        "sourceHash": "a1097ba5d0ad8d0518f984dea146024f23ee58306e71b0910c5f7c051b157c47",
-        "audioHash": "b68a958b12ecec209a59c1de2922b0dc051c5821b4aa89b35b1077b77ff80c80",
-        "reviewedAt": "2026-11-18T12:08:59.695Z",
+        "transcript": "把貨箱搬到碼頭上。",
+        "sourceHash": "930b32d73fde6902b69246862b1d6985847497bf5cac5f6279681c68001b293e",
+        "audioHash": "7738cbbc6d4aefae0f5aaeb2493fc46dc5a891dd82ed1b7f515fe98d436a5e98",
+        "reviewedAt": "2026-12-12T15:31:48.078Z",
         "usage": {
-          "total_tokens": 188,
-          "total_input_tokens": 171,
+          "total_tokens": 119,
+          "total_input_tokens": 110,
           "input_tokens_by_modality": [
             {
-              "modality": "text",
+              "modality": "audio",
               "tokens": 55
             },
             {
-              "modality": "audio",
-              "tokens": 116
+              "modality": "text",
+              "tokens": 55
             }
           ],
           "total_cached_tokens": 0,
-          "total_output_tokens": 17,
+          "total_output_tokens": 9,
           "total_tool_use_tokens": 0,
           "total_thought_tokens": 0,
-          "initial_input_tokens": 171
+          "initial_input_tokens": 110
         }
       },
-      "opusHash": "edd7003a2abc9c53f04b60c07dd5f864f5879587d10ba9c8304820e0a84978ed"
+      "file": "voice/port-cargo/place-quay.16b33ba8225b.ogg",
+      "opusHash": "16b33ba8225bcc367310e1ce97c97ad40366b981e816dfbb62051732dd95c8c3"
     },
     "fork-quay": {
       "file": "voice/port-cargo/fork-quay.6ee01cf93e30.ogg",
@@ -572,37 +572,36 @@
       "opusHash": "46d904e0621f8b12d95667e2709d416e2bc12432f340332463888b2e2371842a"
     },
     "crane-ship": {
-      "file": "voice/port-cargo/crane-ship.1707c6d6287c.ogg",
-      "textHash": "44979606f699190f6cf93ba31b25a83ddfe24fc0b764759e3d7404074af6ed58",
-      "sourceHash": "353e59cd65e2f379d4baf30dcb57c6e67fdbbdd311fbf11493729ac2510fd735",
-      "audioHash": "9f1f1a539554844f1f9c93d3e459fc64643245e6eb1b737c243a9332b54a8645",
+      "textHash": "835061f12a8d8812900fee9f486d8de9fe796bc427acca705238e9adbda00538",
+      "sourceHash": "7c11922aa838fe05f50bdbe3d438b53aa358c972e05ec864a8fa19be41f84e98",
+      "audioHash": "2797666d44ef979e3805482028fe824ab4cd309fa3dcca01e60a1f7877f164b2",
       "generation": {
-        "sourceHash": "353e59cd65e2f379d4baf30dcb57c6e67fdbbdd311fbf11493729ac2510fd735",
-        "speechHash": "a37d7cc0331dc817253d6fa5d3556081ff6a4a61a31d9035547dd9589d172141",
-        "audioHash": "9f1f1a539554844f1f9c93d3e459fc64643245e6eb1b737c243a9332b54a8645",
+        "sourceHash": "7c11922aa838fe05f50bdbe3d438b53aa358c972e05ec864a8fa19be41f84e98",
+        "speechHash": "a3d4e226c5c21045468a2c058ce7ac175bf419f192b5adf3fb983b222c68dcd4",
+        "audioHash": "2797666d44ef979e3805482028fe824ab4cd309fa3dcca01e60a1f7877f164b2",
         "model": "gemini-3.8-flash-tts",
         "voice": "Sulafat",
-        "generatedAt": "2026-11-19T12:58:58.211Z",
+        "generatedAt": "2026-12-12T15:46:50.612Z",
         "usage": {
-          "total_tokens": 152,
-          "total_input_tokens": 17,
+          "total_tokens": 110,
+          "total_input_tokens": 14,
           "input_tokens_by_modality": [
             {
               "modality": "text",
-              "tokens": 17
+              "tokens": 14
             }
           ],
           "total_cached_tokens": 0,
-          "total_output_tokens": 135,
+          "total_output_tokens": 96,
           "output_tokens_by_modality": [
             {
               "modality": "audio",
-              "tokens": 135
+              "tokens": 96
             }
           ],
           "total_tool_use_tokens": 0,
           "total_thought_tokens": 0,
-          "initial_input_tokens": 17
+          "initial_input_tokens": 14
         }
       },
       "review": {
@@ -610,17 +609,17 @@
         "model": "gemini-3.1-flash-lite",
         "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
         "referenceTextSupplied": false,
-        "transcript": "選一個船上的貨箱，把吊鉤拖過去，停一下。",
-        "sourceHash": "353e59cd65e2f379d4baf30dcb57c6e67fdbbdd311fbf11493729ac2510fd735",
-        "audioHash": "9f1f1a539554844f1f9c93d3e459fc64643245e6eb1b737c243a9332b54a8645",
-        "reviewedAt": "2026-11-19T12:59:16.412Z",
+        "transcript": "選一個船上的貨箱，把吊鉤拉過去。",
+        "sourceHash": "7c11922aa838fe05f50bdbe3d438b53aa358c972e05ec864a8fa19be41f84e98",
+        "audioHash": "2797666d44ef979e3805482028fe824ab4cd309fa3dcca01e60a1f7877f164b2",
+        "reviewedAt": "2026-12-12T15:47:28.884Z",
         "usage": {
-          "total_tokens": 206,
-          "total_input_tokens": 190,
+          "total_tokens": 164,
+          "total_input_tokens": 151,
           "input_tokens_by_modality": [
             {
               "modality": "audio",
-              "tokens": 135
+              "tokens": 96
             },
             {
               "modality": "text",
@@ -628,46 +627,46 @@
             }
           ],
           "total_cached_tokens": 0,
-          "total_output_tokens": 16,
+          "total_output_tokens": 13,
           "total_tool_use_tokens": 0,
           "total_thought_tokens": 0,
-          "initial_input_tokens": 190
+          "initial_input_tokens": 151
         }
       },
-      "opusHash": "1707c6d6287c1cbd8d88669431a631e5fd4a409a6e205dd2c8f06198eec4bd11"
+      "file": "voice/port-cargo/crane-ship.2af20ae5828b.ogg",
+      "opusHash": "2af20ae5828b3fc229b8d5b4277f62daf91bf9ccbe96a2833d8e7d57a0183e14"
     },
     "crane-quay": {
-      "file": "voice/port-cargo/crane-quay.14c0a7d2eb1a.ogg",
-      "textHash": "38c842ab3852b711f34e779af524be14360e4bb1a19d03dd55d69b61f6ac77bd",
-      "sourceHash": "c3d54c968adfec8ae163b435fef5c3f0a8273da61edb40955e48f7f8679e9be9",
-      "audioHash": "30a0687b781eb82acc045404795b7d55fb0089fe47785f160cb881224bec3873",
+      "textHash": "2e6cfabf2d8f2e69913e03111c6a42432e424db8c5f6e53eaadca8f6a89fc582",
+      "sourceHash": "363601824c68f65d4953644bf4e8a4a34f880ed8053ce468651ae91d11125096",
+      "audioHash": "c42538140f0f1085f3fbab182ab04b566b3795f07d7f46cb6bd5682740004bc6",
       "generation": {
-        "sourceHash": "c3d54c968adfec8ae163b435fef5c3f0a8273da61edb40955e48f7f8679e9be9",
-        "speechHash": "448adeaaed26f9fab2e300bfa8235c660653a21c0a27dfe15b637b02d42377bb",
-        "audioHash": "30a0687b781eb82acc045404795b7d55fb0089fe47785f160cb881224bec3873",
+        "sourceHash": "363601824c68f65d4953644bf4e8a4a34f880ed8053ce468651ae91d11125096",
+        "speechHash": "da99e042d2d065a3f89d5574114a3a812bcfe95c98fbbdf24d406214842cb666",
+        "audioHash": "c42538140f0f1085f3fbab182ab04b566b3795f07d7f46cb6bd5682740004bc6",
         "model": "gemini-3.8-flash-tts",
         "voice": "Sulafat",
-        "generatedAt": "2026-11-19T12:59:20.097Z",
+        "generatedAt": "2026-12-12T15:30:50.738Z",
         "usage": {
-          "total_tokens": 145,
-          "total_input_tokens": 17,
+          "total_tokens": 113,
+          "total_input_tokens": 14,
           "input_tokens_by_modality": [
             {
               "modality": "text",
-              "tokens": 17
+              "tokens": 14
             }
           ],
           "total_cached_tokens": 0,
-          "total_output_tokens": 128,
+          "total_output_tokens": 99,
           "output_tokens_by_modality": [
             {
               "modality": "audio",
-              "tokens": 128
+              "tokens": 99
             }
           ],
           "total_tool_use_tokens": 0,
           "total_thought_tokens": 0,
-          "initial_input_tokens": 17
+          "initial_input_tokens": 14
         }
       },
       "review": {
@@ -675,64 +674,64 @@
         "model": "gemini-3.1-flash-lite",
         "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
         "referenceTextSupplied": false,
-        "transcript": "選一個岸上的貨箱，把吊鉤拖過去，停一下。",
-        "sourceHash": "c3d54c968adfec8ae163b435fef5c3f0a8273da61edb40955e48f7f8679e9be9",
-        "audioHash": "30a0687b781eb82acc045404795b7d55fb0089fe47785f160cb881224bec3873",
-        "reviewedAt": "2026-11-19T12:59:22.311Z",
+        "transcript": "選一個岸上的貨箱，把吊鉤拉過去。",
+        "sourceHash": "363601824c68f65d4953644bf4e8a4a34f880ed8053ce468651ae91d11125096",
+        "audioHash": "c42538140f0f1085f3fbab182ab04b566b3795f07d7f46cb6bd5682740004bc6",
+        "reviewedAt": "2026-12-12T15:31:05.437Z",
         "usage": {
-          "total_tokens": 199,
-          "total_input_tokens": 183,
+          "total_tokens": 167,
+          "total_input_tokens": 154,
           "input_tokens_by_modality": [
-            {
-              "modality": "audio",
-              "tokens": 128
-            },
             {
               "modality": "text",
               "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 99
             }
           ],
           "total_cached_tokens": 0,
-          "total_output_tokens": 16,
+          "total_output_tokens": 13,
           "total_tool_use_tokens": 0,
           "total_thought_tokens": 0,
-          "initial_input_tokens": 183
+          "initial_input_tokens": 154
         }
       },
-      "opusHash": "14c0a7d2eb1a94a30bfb74cf469f4d0c45cba635f14cf2a303b017ed9ee50507"
+      "file": "voice/port-cargo/crane-quay.ca3ba0adaf55.ogg",
+      "opusHash": "ca3ba0adaf55da9f34f7f2c5d8cd5e9c0e52d8ba8efdb8ce7d89a41853d2f291"
     },
     "place-ship": {
-      "file": "voice/port-cargo/place-ship.bdaf37ffe799.ogg",
-      "textHash": "b7ff3674ea5ce2364da5b400ddd7ab724abd7da9283fa488ed93ee32835e14f3",
-      "sourceHash": "10c7b64495cf7f097de8b04ec6102a481d42a8b07e558ed431ee74d0ca4aec14",
-      "audioHash": "b15c33247006cc39012cbe7d6ace3a59637d84e9163278fe2e77e1954c15b59f",
+      "textHash": "5bc291ab73ba044d73f7a0e133b1e6dce7c29e946c4d6db3aa5c8676e8493408",
+      "sourceHash": "1d51368d93e381e5f84664da15b5b0a040eb1ae488178d623e499c3b8f00e141",
+      "audioHash": "28b7f2c0cb83473a784b6d2f7ef780b7367163e01e1c9e7cf0439c0b04b7fe4c",
       "generation": {
-        "sourceHash": "10c7b64495cf7f097de8b04ec6102a481d42a8b07e558ed431ee74d0ca4aec14",
-        "speechHash": "7e5ab430141185bf56104109aa932b3b52683f79964670eceb0a66c62dcaa991",
-        "audioHash": "b15c33247006cc39012cbe7d6ace3a59637d84e9163278fe2e77e1954c15b59f",
+        "sourceHash": "1d51368d93e381e5f84664da15b5b0a040eb1ae488178d623e499c3b8f00e141",
+        "speechHash": "85212ccdc904d356c615d5592aa63cd21dd2f5fa678732a94d63d081595b18b4",
+        "audioHash": "28b7f2c0cb83473a784b6d2f7ef780b7367163e01e1c9e7cf0439c0b04b7fe4c",
         "model": "gemini-3.8-flash-tts",
         "voice": "Sulafat",
-        "generatedAt": "2026-11-19T12:59:42.060Z",
+        "generatedAt": "2026-12-12T15:31:11.299Z",
         "usage": {
-          "total_tokens": 135,
-          "total_input_tokens": 17,
+          "total_tokens": 58,
+          "total_input_tokens": 9,
           "input_tokens_by_modality": [
             {
               "modality": "text",
-              "tokens": 17
+              "tokens": 9
             }
           ],
           "total_cached_tokens": 0,
-          "total_output_tokens": 118,
+          "total_output_tokens": 49,
           "output_tokens_by_modality": [
             {
               "modality": "audio",
-              "tokens": 118
+              "tokens": 49
             }
           ],
           "total_tool_use_tokens": 0,
           "total_thought_tokens": 0,
-          "initial_input_tokens": 17
+          "initial_input_tokens": 9
         }
       },
       "review": {
@@ -740,31 +739,32 @@
         "model": "gemini-3.1-flash-lite",
         "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
         "referenceTextSupplied": false,
-        "transcript": "把吊鉤或貨箱拖到船上的光圈，停一下。",
-        "sourceHash": "10c7b64495cf7f097de8b04ec6102a481d42a8b07e558ed431ee74d0ca4aec14",
-        "audioHash": "b15c33247006cc39012cbe7d6ace3a59637d84e9163278fe2e77e1954c15b59f",
-        "reviewedAt": "2026-11-19T12:59:48.063Z",
+        "transcript": "把貨箱搬到船上。",
+        "sourceHash": "1d51368d93e381e5f84664da15b5b0a040eb1ae488178d623e499c3b8f00e141",
+        "audioHash": "28b7f2c0cb83473a784b6d2f7ef780b7367163e01e1c9e7cf0439c0b04b7fe4c",
+        "reviewedAt": "2026-12-12T15:31:28.129Z",
         "usage": {
-          "total_tokens": 189,
-          "total_input_tokens": 173,
+          "total_tokens": 112,
+          "total_input_tokens": 104,
           "input_tokens_by_modality": [
-            {
-              "modality": "audio",
-              "tokens": 118
-            },
             {
               "modality": "text",
               "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 49
             }
           ],
           "total_cached_tokens": 0,
-          "total_output_tokens": 16,
+          "total_output_tokens": 8,
           "total_tool_use_tokens": 0,
           "total_thought_tokens": 0,
-          "initial_input_tokens": 173
+          "initial_input_tokens": 104
         }
       },
-      "opusHash": "bdaf37ffe79907b7cdf3ae852d9c282bac8f483b35944595e40c8eaf183161cb"
+      "file": "voice/port-cargo/place-ship.d1d30711bdcc.ogg",
+      "opusHash": "d1d30711bdcce24e245f917267e3c5a2ba21f3f004500c66599025f6e4fc28ba"
     },
     "fork-truck": {
       "file": "voice/port-cargo/fork-truck.48d6685ee257.ogg",

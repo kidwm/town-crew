@@ -27,19 +27,20 @@ function intersects(a: Point[], b: Point[]) {
   return true;
 }
 
-test('empty hook chooses either remaining box and only a settled or valid release attaches it', () => {
+test('empty hook commits immediately on a clear hit and ignores subsequent moves until a fresh press', () => {
   for (const direction of ['unload', 'load'] as const) {
     const base = createPort(direction === 'load' ? 'load-ship' : 'unload', { layout: 1, palette: 0, direction });
     let s = tick(moveLoad(grab(base), craneTarget(base)), 2);
     assert.equal(s.craneAttached, false); assert.deepEqual(s.loaded, []);
     s = release(s, true); const position = s.load;
     assert.deepEqual(resumePort(s)!.load, position);
-    s = moveLoad(grab(s), craneSource(s, 0), 0);
-    s = moveLoad(s, craneSource(s, 1), 1); assert.equal(s.selected, 1);
-    s = wait(s, n => distance(n.load, craneSource(n, 1)) < 0.1);
-    s = release(tick(s, 0.1), true); assert.equal(s.craneAttached, false);
+    // Clamping on the edge of the work plane is not a projected hit.
+    s = moveLoad(grab(s), craneSource(s, 0), null);
+    s = release(tick(s, 1), true); assert.equal(s.craneAttached, false);
     assert.equal(tick(resumePort(s)!, 1).craneAttached, false);
-    s = release(moveLoad(grab(s), craneSource(s, 1), 1));
+    s = moveLoad(grab(s), craneSource(s, 1), 1);
+    assert.equal(moveLoad(s, craneSource(s, 0), 0), s);
+    assert.equal(s.selected, 1);
     assert.equal(s.action, 'hoisting'); assert.equal(s.craneAttached, true);
     s = tick(s, 0.2); assert.equal(s.lift, 0); assert.deepEqual(resumePort(s), s);
     s = wait(s, n => n.action === 'ready'); assert.equal(s.lift, 1);
@@ -126,12 +127,12 @@ test('partial driving and suspended cargo survive interruption and reload withou
   s = unload(s, 1); s = wait(s, n => n.action === 'ready'); assert.deepEqual(s.unloaded, [1]);
 });
 
-test('valid early release crosses before lowering; cancelled release retains the suspended load', () => {
+test('a valid drag crosses before lowering with no dwell; cancelling a miss retains the suspended load', () => {
   let s = moveLoad(grab(cranePickup(createPort('unload'), 0)), QUAY[0]);
-  s = release(s); assert.equal(s.action, 'lowering'); assert.equal(s.lift, 1);
+  assert.equal(s.action, 'lowering'); assert.equal(release(s, true), s); assert.equal(s.lift, 1);
   s = tick(s, 0.4); assert.equal(s.action, 'lowering'); assert.deepEqual(resumePort(s), s); assert.deepEqual(s.unloaded, []);
   s = wait(s, n => n.action === 'ready'); assert.deepEqual(s.unloaded, [0]);
-  s = release(moveLoad(grab(cranePickup(createPort('unload'), 1)), QUAY[0]), true);
+  s = release(moveLoad(grab(cranePickup(createPort('unload'), 1)), { x: 1, z: -3 }), true);
   assert.equal(s.action, 'ready'); assert.deepEqual(s.unloaded, []); assert.equal(s.selected, 1);
 });
 

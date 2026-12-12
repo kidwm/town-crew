@@ -1,4 +1,4 @@
-import { nearCranePickup, CRANE_SETTLE_SECONDS, CRANE_ATTACH_SECONDS, CRANE_RELEASE_SECONDS } from '../../../runtime/crane-control.ts';
+import { nearCranePickup, CRANE_ATTACH_SECONDS, CRANE_RELEASE_SECONDS } from '../../../runtime/crane-control.ts';
 export type Point = { x: number; z: number };
 export type Cargo = 0 | 1;
 export type Direction = 'unload' | 'load';
@@ -25,7 +25,10 @@ export const SHIP_Z = -6.2, ROAD_Z = 8.5, LOAD_HEIGHT = 3.25, FORK_OFFSET = 2.3,
 // Fractional progress keeps current saves valid on the shorter manual routes.
 export const BOAT_START = -5, TRUCK_START = 5.5;
 export const HAUL_END = -4.6, SHIP_HAUL_END = 5;
-export const CRANE_HOME: Point = { x: -1.3, z: -3.2 }, EMPTY_HOOK_HEIGHT = 4;
+// Approach the pair from above its midpoint so neither pallet blocks the other.
+export const craneHome = (direction: Direction): Point => direction === 'load' ? { x: 2.45, z: -3.4 } : { x: 0.2, z: -5.4 };
+export const EMPTY_HOOK_HEIGHT = 4;
+const VEHICLE_SETTLE_SECONDS = 0.4;
 export const CRANE_HOIST_SECONDS = CRANE_ATTACH_SECONDS + 0.55;
 // Includes whole vehicle/boat lengths and the fixed camera's lateral perspective.
 export const exitDistance = (halfWidth: number) => Math.max(22, halfWidth * 1.2 + 8);
@@ -60,7 +63,7 @@ export function createPort(phase: Stage = 'boat', round: Round | RoundOptions = 
   return { version: 3, round: normalized, phase, action: manualStages.includes(phase) ? 'ready' : 'auto', craneAttached: false,
     boat: i > 0 ? 1 : 0, truck: i > 1 ? 1 : 0, haul: i > (outgoing ? 7 : 6) ? 1 : 0, forkTravel: 0,
     unloaded: i >= 3 ? [0, 1] : [], loaded: i >= (outgoing ? 6 : 5) ? [0, 1] : [], selected: null, carrying: false,
-    load: { ...CRANE_HOME }, lift: 0, elapsed: 0, desired: null, aim: null, moved: false };
+    load: craneHome(normalized.direction), lift: 0, elapsed: 0, desired: null, aim: null, moved: false };
 }
 export const craneSource = (s: PortState, id: Cargo) => s.round.direction === 'load' ? quayFor(s, id) : DECK[id];
 export const craneTarget = (s: PortState) => s.round.direction === 'load' ? DECK[Math.min(s.loaded.length, 1)] : QUAY[Math.min(s.unloaded.length, 1)];
@@ -220,11 +223,19 @@ export function drive(s: PortState, desired: number, candidate?: Cargo): PortSta
   if (!['boat', 'truck', 'forklift', 'transport', 'ship-transport'].includes(s.phase)) return s;
   return { ...s, desired: clamp(desired), moved: true };
 }
-export function moveLoad(s: PortState, aim: Point, candidate?: Cargo): PortState {
+// A projected miss (null) can still move the hook. Clamping the work area
+// must never turn an off-screen swipe into a hit on an edge pallet.
+export function moveLoad(s: PortState, aim: Point, candidate?: Cargo | null): PortState {
   if (!isCraneStage(s) || s.action !== 'dragging' || !Number.isFinite(aim.x) || !Number.isFinite(aim.z)) return s;
+  if (candidate !== null) {
+    if (s.craneAttached && distance(aim, craneTarget(s)) < 0.2) return { ...resetInput(s), action: 'lowering' };
+    if (!s.craneAttached) {
+      const selected = available(s).find(id => (candidate === undefined || candidate === id) && nearCranePickup(aim, craneSource(s, id)));
+      if (selected !== undefined) return { ...resetInput(s), selected, action: 'hoisting', craneAttached: true, lift: 0 };
+    }
+  }
   const goal = { x: clamp(aim.x, -1.8, 4.3), z: clamp(aim.z, -5.8, -1.35) };
-  const selected = s.craneAttached ? s.selected : available(s).find(id => (candidate === undefined || candidate === id) && nearCranePickup(goal, craneSource(s, id))) ?? null;
-  return { ...s, selected, load: s.craneAttached ? s.load : goal, aim: goal, moved: true };
+  return { ...s, selected: s.craneAttached ? s.selected : null, load: goal, aim: goal, moved: true };
 }
 export function loweringDuration(s: PortState) { return s.lift === 1 && distance(s.load, craneTarget(s)) < 0.2 ? 0.8 : 2; }
 function reached(s: PortState) {
@@ -232,20 +243,17 @@ function reached(s: PortState) {
   if (s.phase === 'boat') return s.boat === 1;
   if (s.phase === 'truck') return s.truck === 1;
   if (s.phase === 'transport' || s.phase === 'ship-transport') return s.haul === 1;
-  if (s.phase === 'forklift') return s.selected !== null && s.forkTravel === 1;
-  return isCraneStage(s) && (s.craneAttached ? s.lift === 1 && distance(s.load, craneTarget(s)) < 0.2 : s.selected !== null && nearCranePickup(s.load, craneSource(s, s.selected)));
+  return s.phase === 'forklift' && s.selected !== null && s.forkTravel === 1;
 }
 function commit(s: PortState): PortState {
   if (s.phase === 'boat') return nextPhase(s, 'truck');
   if (s.phase === 'truck') return nextPhase(s, s.round.direction === 'load' ? 'forklift' : 'unload');
   if (s.phase === 'transport' || s.phase === 'ship-transport') return nextPhase(s, 'departure');
-  if (isCraneStage(s) && !s.craneAttached) return { ...resetInput(s), action: 'hoisting', craneAttached: true, load: { ...craneSource(s, s.selected!) }, lift: 0 };
-  return { ...resetInput(s), action: isCraneStage(s) ? 'lowering' : s.carrying ? 'loading' : 'picking' };
+  return { ...resetInput(s), action: s.carrying ? 'loading' : 'picking' };
 }
 export function release(s: PortState, cancelled = false): PortState {
   if (s.action !== 'dragging') return s;
-  const early = isCraneStage(s) && s.moved && s.aim && (s.craneAttached ? distance(s.aim, craneTarget(s)) < 0.2 : s.selected !== null && nearCranePickup(s.aim, craneSource(s, s.selected)));
-  if (!cancelled && (reached(s) || early)) return commit(s);
+  if (!cancelled && reached(s)) return commit(s);
   return { ...resetInput(s), action: 'ready' };
 }
 const toward = (value: number, goal: number, step: number) => Math.abs(goal - value) <= step ? goal : value + Math.sign(goal - value) * step;
@@ -264,11 +272,10 @@ export function canFinish(s: PortState) {
 export function advance(s: PortState, seconds: number): PortState {
   const dt = clamp(seconds, 0, 0.1); if (!dt || s.phase === 'complete') return s;
   if (s.action === 'dragging') {
-    let n = { ...s };
-    if (isCraneStage(s) && s.moved && s.aim) {
-      const length = distance(s.load, s.aim);
-      n.load = mix(s.load, s.aim, length ? Math.min(1, dt * 8 / length) : 1);
-    } else if (s.desired !== null) {
+    // Both the empty hook and the pallet already moved with the pointer.
+    if (isCraneStage(s)) return s;
+    const n = { ...s };
+    if (s.desired !== null) {
       const key = s.phase === 'boat' ? 'boat' : s.phase === 'truck' ? 'truck' : s.phase === 'transport' || s.phase === 'ship-transport' ? 'haul' : 'forkTravel';
       const speed = s.phase === 'forklift' ? 3.5 / pathLength(forkRoute(s)) : 0.35;
       n[key] = toward(s[key], s.desired, dt * speed);
@@ -276,13 +283,13 @@ export function advance(s: PortState, seconds: number): PortState {
     // Reaching the exit lane hands off the remaining departure automatically.
     if ((s.phase === 'transport' || s.phase === 'ship-transport') && n.haul === 1 && n.moved) return commit(n);
     n.elapsed = reached(n) ? s.elapsed + dt : 0;
-    return n.elapsed >= CRANE_SETTLE_SECONDS ? commit(n) : n;
+    return n.elapsed >= VEHICLE_SETTLE_SECONDS ? commit(n) : n;
   }
   if (s.action === 'ready') return s;
   const n = { ...s, elapsed: s.elapsed + dt };
   if (s.action === 'hoisting') {
     n.lift = clamp((n.elapsed - CRANE_ATTACH_SECONDS) / 0.55);
-    return n.elapsed >= CRANE_HOIST_SECONDS ? { ...resetInput(n), action: 'ready', lift: 1 } : n;
+    return n.elapsed >= CRANE_HOIST_SECONDS ? { ...resetInput(n), action: 'ready', load: { ...craneSource(s, s.selected!) }, lift: 1 } : n;
   }
   if (s.action === 'unhooking' && n.elapsed >= CRANE_RELEASE_SECONDS) return { ...resetInput(n), action: 'ready' };
   if (s.action === 'lowering' && n.elapsed >= loweringDuration(s)) {

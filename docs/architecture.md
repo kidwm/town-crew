@@ -109,11 +109,16 @@ zoom, switch or follow with the camera. Resolve occlusion through scene layout,
 vehicle orientation and routes. Responsive frustum sizing may fit the viewport
 without changing camera position or orientation; see the
 [fixed-view design rule](mission-design.md#整關維持同一視角).
-Crane picking accepts the projected final part and its assembly base, with a
-small CSS-pixel margin; the former elevated target remains an alternative.
-A continuous 0.4-second dwell commits placement before releasing pointer
-ownership, so a still-held finger cannot control the next load. This dwell is
-transient drag context; cancellation and reload discard it.
+Both cranes test the entire stroke between pointer samples against projected
+objects. A clear hit starts automatic movement during the drag and consumes the
+gesture. A fresh press is required after the lift. The house accepts the material
+stack, assembly base and visible part faces as well as the elevated target.
+Passing the elevated pickup point lets the player keep dragging to the object.
+Releasing there also works. Only the current gesture owns the offset, previous
+pointer position and preview. The scene uses `runtime/crane-motion.ts` to track
+cable extension and ease from the last rendered hook position into the automatic
+motion. Both effects use the existing scene and action clocks. Saves retain the
+horizontal position and automatic progress.
 
 The police mission owns a pure domain state machine with two mirrored checkpoint
 layouts. Its version-3 snapshot retains six continuous work fractions, round
@@ -148,8 +153,9 @@ layout and palette; a separate last-round summary survives restarting work. Deve
 selectors retain the round on stage resets, and explicitly select variants for testing.
 Only complete version-6 homes resume. New play moves from the fifth installation to
 empty-hook roof pickup; the roof-color development entry remains available. Empty and attached hooks
-share the 96 px grab area and attach/detach/dwell timings in `runtime/crane-control.ts`;
-geometry stays in the existing shared crane builder. The crane leaves before the
+share the 144 CSS px grip, stroke geometry and attachment and release animation
+durations in `runtime/crane-control.ts`. The shared crane builder exposes the
+pulley centre, cable endpoint and boom tip. The crane leaves before the
 automatic welcome, and phase/placement/attachment checkpoints are saved immediately. `decorate`
 now holds a ten-second arrival clock: car route, door opening, passengers and pets
 are derived from its persisted `elapsed`. Reload/HMR resumes the same instant; a
@@ -206,12 +212,13 @@ derive from direction and the independent unloading/loading ID arrays.
 Its two mirrored layouts use local work coordinates, transformed at the scene boundary
 for rendering, picking, projected hints and destinations. Unloading and loading orders
 are independent cargo-ID arrays; the current suspended box, fork choice/load, drive
-fractions and automatic elapsed time survive reload. Desired input and endpoint dwell
-are cleared. Empty hooks choose either remaining box by dragging toward it, then automatically
-attach and raise after dwell or valid release. A new drag on the hook or hanging
-cargo places it; valid early release runs the safe traverse/lower sequence.
-Misses and cancellation preserve the current position; placement releases the
-box and raises the empty hook for the next pickup.
+fractions and automatic elapsed time survive reload. Desired input and vehicle
+dwell are cleared. When two boxes remain, the finger's direction takes priority
+over a hook passing near the other box. A clear choice starts the lift immediately.
+An ambiguous choice stays highlighted until a slide selects a box or release
+accepts the preview. Cancellation discards the preview. A fresh drag on the hook
+or cargo to the landing preview starts the traverse and lowering sequence.
+A miss retains the current position. Placement releases the box and raises the hook.
 The first incoming fork pickup approaches from the pallet's outer side, with a curved turn
 clear of the quay edge and a horizontal final insertion visible in both mirrored
 views. After the first delivery, the forklift parks between the quay bays; its

@@ -9,9 +9,10 @@ import { createAudioUnlocker } from '../../runtime/audio-unlock.ts';
 import { runFrameLoop } from '../../runtime/frame-loop.ts';
 import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
+import { screenDistance } from '../../runtime/crane-control.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { createPort, chooseRound, missionStages, isCraneStage, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
+import { createPort, chooseRound, missionStages, isCraneStage, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
 import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
@@ -64,21 +65,31 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
       if (finished && !dev) persistence.markCompleted();
       state = next; if (checkpoint || finished) save();
     }
-    const pointer = bindPrimaryDrag<{ phase: Stage; cargo: boolean; origin: { x: number; y: number }; offset: { x: number; y: number } }>(scene.canvas, {
+    const pointer = bindPrimaryDrag<{ phase: Stage; cargo: boolean; drop?: number; preview?: Cargo; previous: { x: number; y: number }; origin: { x: number; y: number }; offset: { x: number; y: number } }>(scene.canvas, {
       start(event) {
         unlock(); const hit = scene.hit(event.clientX, event.clientY, state); if (hit === undefined) return;
         const id = typeof hit === 'number' ? hit : undefined, info = scene.task(state, id)!, r = scene.canvas.getBoundingClientRect();
         update(grab(state, id));
-        return { phase: state.phase, cargo: isCraneStage(state), origin: { x: event.clientX, y: event.clientY }, offset: { x: r.x + info.from.x - event.clientX, y: r.y + info.from.y - event.clientY } };
+        const origin = { x: event.clientX, y: event.clientY };
+        return { phase: state.phase, cargo: isCraneStage(state), origin, previous: origin, offset: { x: r.x + info.from.x - event.clientX, y: r.y + info.from.y - event.clientY } };
       },
       move(event, held) {
         const threshold = state.phase === 'forklift' && state.selected === null && available(state).length > 1 ? 25 : 10;
-        if (state.phase !== held.phase || state.action !== 'dragging' || Math.hypot(event.clientX - held.origin.x, event.clientY - held.origin.y) < threshold) return;
+        if (state.phase !== held.phase || state.action !== 'dragging') return;
+        if (!held.cargo && Math.hypot(event.clientX - held.origin.x, event.clientY - held.origin.y) < threshold) return;
         const pointer = { x: event.clientX, y: event.clientY }, adjusted = { x: pointer.x + held.offset.x, y: pointer.y + held.offset.y };
-        if (held.cargo) { const target = scene.loadTarget(state, pointer, adjusted); update(moveLoad(state, target, target.id)); }
+        if (held.cargo) {
+          const target = scene.loadTarget(state, pointer, adjusted, held.previous, held.origin);
+          held.previous = pointer; held.preview = target.preview; held.drop = target.drop;
+          update(moveLoad(state, target, target.id));
+        }
         else { const target = scene.driveTarget(state, adjusted, { x: held.origin.x + held.offset.x, y: held.origin.y + held.offset.y }); update(drive(state, target.value, target.id)); }
       },
-      end(held, cancelled) { if (state.phase === held.phase) update(release(state, cancelled)); save(); },
+      end(held, cancelled) {
+        if (state.phase !== held.phase) return;
+        if (!cancelled && held.preview !== undefined) update(moveLoad(state, craneSource(state, held.preview), held.preview));
+        update(release(state, cancelled)); save();
+      },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
     const restart = () => { unlock(); pointer.cancel(); state = createPort('boat', dev ? chooseRound(state.round) : persistence.newRound(state.round)); restartMusic(); narration.restart(state); save(); };
@@ -103,18 +114,34 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
       music.frame();
       const dt = document.hidden ? 0 : Math.min((now - previous) / 1000, 0.1); previous = now; time += dt; update(advance(state, dt));
       const held = pointer.context(); if (held && (held.phase !== state.phase || state.action !== 'dragging')) pointer.cancel();
-      scene.render(state, time); hint.update(scene.hint(state), time);
+      scene.render(state, time, held?.drop); hint.update(scene.hint(state), time);
+      const crane = isCraneStage(state);
+      const flash = (state.action === 'hoisting' || state.action === 'lowering') && state.elapsed < 0.32;
       const info = scene.task(state);
       const parking = state.phase === 'boat' || state.phase === 'truck';
       target.hidden = !info || parking;
       if (info && !parking) {
-        target.style.left = `${info.to.x}px`; target.style.top = `${info.to.y}px`; target.dataset.ready = String(state.action === 'dragging' && state.elapsed > 0);
+        target.dataset.crane = String(crane);
+        target.dataset.pickup = String(crane && !state.craneAttached);
+        target.style.left = `${info.to.x}px`; target.style.top = `${info.to.y}px`;
+        const near = crane && state.craneAttached && screenDistance(info.from, info.to) <= 54;
+        target.dataset.ready = String(flash || state.action === 'dragging' && (near || state.elapsed > 0));
         target.querySelector('span')!.textContent = isCraneStage(state) ? !state.craneAttached ? '吊起貨箱' : state.round.direction === 'load' ? '裝到船上' : '卸在這裡' : state.phase === 'forklift' ? state.carrying ? state.round.direction === 'load' ? '卸在這裡' : '裝到車上' : '叉起貨箱' : '出發';
-        target.querySelector('circle')!.style.strokeDashoffset = String(1 - Math.min(1, state.elapsed / 0.4));
+        if (!crane) target.querySelector('circle')!.style.strokeDashoffset = String(1 - Math.min(1, state.elapsed / 0.4));
       }
       const availableSources = scene.sources(state), key = availableSources.map(p => p.id).join(',');
       if (key !== sourceKey) { sources.innerHTML = availableSources.map(p => `<div class="port-source" data-cargo="${p.id}" role="img" aria-label="可搬運的${p.id ? '玩具' : '食物'}貨箱"></div>`).join(''); sourceKey = key; }
-      availableSources.forEach(p => { const node = sources.querySelector<HTMLElement>(`[data-cargo="${p.id}"]`)!; node.style.left = `${p.x}px`; node.style.top = `${p.y}px`; });
+      // A nearby outline is only feedback. Release accepts an actual preview.
+      const near = crane && held && info && state.action === 'dragging'
+        ? availableSources.filter(p => screenDistance(info.from, p) <= (p.size ?? 0) / 2 + 20)
+          .sort((a, b) => screenDistance(info.from, a) - screenDistance(info.from, b))[0]?.id
+        : undefined;
+      availableSources.forEach(p => {
+        const node = sources.querySelector<HTMLElement>(`[data-cargo="${p.id}"]`)!;
+        node.style.left = `${p.x}px`; node.style.top = `${p.y}px`;
+        node.dataset.preview = String((held?.preview ?? near) === p.id);
+        node.style.width = node.style.height = p.size !== undefined ? `${p.size + 4}px` : '';
+      });
       app.dataset.phase = state.phase; app.dataset.action = state.action; app.dataset.layout = String(state.round.layout); app.dataset.palette = String(state.round.palette);
       app.dataset.direction = state.round.direction;
       app.dataset.attached = String(state.craneAttached);
@@ -142,7 +169,7 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
         displayed = displayKey;
       }
       app.querySelectorAll<HTMLElement>('[data-step]').forEach((node, n) => { const done = n === 0 ? state.boat === 1 && state.truck === 1 : n === 1 ? state.unloaded.length === 2 : n === 2 ? state.loaded.length === 2 : state.haul === 1; node.dataset.state = active === n && !canFinish(state) ? 'active' : done ? 'done' : 'upcoming'; });
-      scene.canvas.style.cursor = state.action === 'dragging' ? 'grabbing' : info ? 'grab' : 'default';
+      scene.canvas.style.cursor = state.action === 'dragging' ? 'grabbing' : info && !flash ? 'grab' : 'default';
       if (dev) { label('#phase', phaseName(state.phase, state.round.direction)); label('#action', state.action); layout!.value = String(state.round.layout); palette!.value = String(state.round.palette); directionControl!.value = state.round.direction; }
     }
     narration.start();

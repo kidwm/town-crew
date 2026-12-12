@@ -13,12 +13,12 @@ import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import type { createAudio } from '../../runtime/audio.ts';
 import { icons as roadIcons } from '../road-repair/ui.ts';
-import { createHouse, grab, release, dragGravel, moveChute, drive, moveLoad, advance, progress, stages, PARTS, partFor, isCrane, isDelivery } from './domain/house.ts';
-import { advanceCraneSettle, CRANE_SETTLE_SECONDS } from './domain/crane-target.ts';
+import { createHouse, grab, release, dragGravel, moveChute, drive, moveLoad, advance, progress, stages, PARTS, isCrane, isDelivery } from './domain/house.ts';
+import { CRANE_TARGET_RADIUS } from './domain/crane-target.ts';
 import { chooseRound, validRound, DEFAULT_ROUND, ROOF_TYPES, ROOF_NAMES, HOUSE_PALETTES } from './domain/round.ts';
 import { arrivalTime, arrivalStep, garageBuild } from './domain/arrival.ts';
 import { housePlan } from './round-card.ts';
-import type { ScreenPoint } from './domain/crane-target.ts';
+import { nearOutline, type ScreenPoint } from '../../runtime/crane-control.ts';
 import type { HouseState, Stage, Point } from './domain/house.ts';
 import type { HouseScene } from './scene.ts';
 
@@ -44,7 +44,7 @@ export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: ()
   let state = restored ?? createHouse(stage, dev ? validRound(configured) ? configured : DEFAULT_ROUND : persistence.newRound());
   if (!dev) persistence.rememberRound(state.round);
   function save() { persistence.save(dev, devKey, state); }
-  app.innerHTML = `<main class="world house-world" aria-label="小小城市隊蓋房子任務"><div class="canvas-host"></div><svg class="crane-footprint" aria-hidden="true" hidden><polygon/></svg><div class="crane-target" role="img" aria-label="吊車放置位置" data-ready="false" hidden><svg class="crane-target-progress" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="1"/></svg><svg class="crane-target-arrow" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5v21M7 17l9 9 9-9"/></svg><svg class="crane-target-check" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 16l7 7L27 8"/></svg><span class="crane-drop-label" role="status">拖到房子上</span></div><header class="masthead"><span class="brand-symbol" aria-hidden="true">▰</span><div><strong>小小城市隊</strong><span>TOWN CREW</span></div></header><div class="controls"><button class="home" aria-label="回到選關">⌂</button>${audioButtonsMarkup}<button class="restart" aria-label="重新開始蓋房子任務">↻</button></div><div class="house-plan" role="img" aria-label="這次要蓋的兩層小樓"></div><div class="house-caption voice-caption">${voiceButtonMarkup}<div class="voice-copy"><span class="house-instruction"></span><span class="house-detail"></span></div></div><div class="mission-badge"><span class="badge-icon">${icons.gravel}</span><div><span class="eyebrow">一起蓋兩層小樓</span><strong id="vehicle-name"></strong></div></div><div class="mission-steps house-steps" aria-label="蓋房子四種工程車">${Object.entries(icons).map(([id, icon]) => `<span data-step="${id}">${icon}</span>`).join('')}</div><div class="progress" role="progressbar" aria-label="蓋房子進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><div class="finish-actions" hidden><button class="finish-restart">↻ 再玩一次</button><button class="finish-home">⌂ 回到選關</button></div><div class="loading" role="status">工程車準備出發…</div></main>${dev ? `<aside class="dev-panel"><div class="dev-heading">開發工具 · 蓋房子</div><h1>一起，蓋兩層小樓。</h1><p class="dev-intro">鋪基底 → 澆灌 → 兩次送貨 → 六次吊裝</p><label class="field">直達階段<select id="stage">${stages.filter(id => id !== 'roof-color').map(id => `<option value="${id}">${names[id]}</option>`).join('')}</select></label><button class="reset-stage">重設目前階段</button><label class="field">屋型<select id="house-roof">${ROOF_TYPES.map(roof => `<option value="${roof}">${ROOF_NAMES[roof]}</option>`).join('')}</select></label><label class="field">工地配置<select id="house-layout"><option value="0">房子在右，材料在左</option><option value="1">房子在左，材料在右</option></select></label><label class="field">房屋配色<select id="house-palette">${HOUSE_PALETTES.map((_, i) => `<option value="${i}">${['奶油', '青草', '天空', '珊瑚'][i]}</option>`).join('')}</select></label><label class="field">入住家庭<select id="house-family"><option value="0">兩位大人、一位小孩</option><option value="1">一位大人、兩位小孩</option><option value="2">兩位大人、兩位小孩</option></select></label><label class="field">寵物<select id="house-pet"><option value="none">沒有寵物</option><option value="cat">小貓</option><option value="dog">小狗</option></select></label><dl class="telemetry"><div><dt>目前階段</dt><dd id="phase"></dd></div><div><dt>動作</dt><dd id="action"></dd></div><div><dt>吊裝完成</dt><dd id="placed"></dd></div></dl><p class="dev-note">重載和 HMR 保留進度；拖曳取消後可接著玩。</p></aside>` : ''}`;
+  app.innerHTML = `<main class="world house-world" aria-label="小小城市隊蓋房子任務"><div class="canvas-host"></div><svg class="crane-footprint" aria-hidden="true" hidden><polygon/></svg><div class="crane-target" role="img" aria-label="吊車放置位置" data-ready="false" hidden></div><header class="masthead"><span class="brand-symbol" aria-hidden="true">▰</span><div><strong>小小城市隊</strong><span>TOWN CREW</span></div></header><div class="controls"><button class="home" aria-label="回到選關">⌂</button>${audioButtonsMarkup}<button class="restart" aria-label="重新開始蓋房子任務">↻</button></div><div class="house-plan" role="img" aria-label="這次要蓋的兩層小樓"></div><div class="house-caption voice-caption">${voiceButtonMarkup}<div class="voice-copy"><span class="house-instruction"></span><span class="house-detail"></span></div></div><div class="mission-badge"><span class="badge-icon">${icons.gravel}</span><div><span class="eyebrow">一起蓋兩層小樓</span><strong id="vehicle-name"></strong></div></div><div class="mission-steps house-steps" aria-label="蓋房子四種工程車">${Object.entries(icons).map(([id, icon]) => `<span data-step="${id}">${icon}</span>`).join('')}</div><div class="progress" role="progressbar" aria-label="蓋房子進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><div class="finish-actions" hidden><button class="finish-restart">↻ 再玩一次</button><button class="finish-home">⌂ 回到選關</button></div><div class="loading" role="status">工程車準備出發…</div></main>${dev ? `<aside class="dev-panel"><div class="dev-heading">開發工具 · 蓋房子</div><h1>一起，蓋兩層小樓。</h1><p class="dev-intro">鋪基底 → 澆灌 → 兩次送貨 → 六次吊裝</p><label class="field">直達階段<select id="stage">${stages.filter(id => id !== 'roof-color').map(id => `<option value="${id}">${names[id]}</option>`).join('')}</select></label><button class="reset-stage">重設目前階段</button><label class="field">屋型<select id="house-roof">${ROOF_TYPES.map(roof => `<option value="${roof}">${ROOF_NAMES[roof]}</option>`).join('')}</select></label><label class="field">工地配置<select id="house-layout"><option value="0">房子在右，材料在左</option><option value="1">房子在左，材料在右</option></select></label><label class="field">房屋配色<select id="house-palette">${HOUSE_PALETTES.map((_, i) => `<option value="${i}">${['奶油', '青草', '天空', '珊瑚'][i]}</option>`).join('')}</select></label><label class="field">入住家庭<select id="house-family"><option value="0">兩位大人、一位小孩</option><option value="1">一位大人、兩位小孩</option><option value="2">兩位大人、兩位小孩</option></select></label><label class="field">寵物<select id="house-pet"><option value="none">沒有寵物</option><option value="cat">小貓</option><option value="dog">小狗</option></select></label><dl class="telemetry"><div><dt>目前階段</dt><dd id="phase"></dd></div><div><dt>動作</dt><dd id="action"></dd></div><div><dt>吊裝完成</dt><dd id="placed"></dd></div></dl><p class="dev-note">重載和 HMR 保留進度；拖曳取消後可接著玩。</p></aside>` : ''}`;
   const connect = (scene: HouseScene, audio: ReturnType<typeof createAudio<keyof typeof houseSounds>>) => Effect.gen(function* () {
     const events = yield* Effect.acquireRelease(Effect.sync(() => new AbortController()), value => Effect.sync(() => value.abort()));
     const options = { signal: events.signal };
@@ -72,29 +72,44 @@ export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: ()
       state = next;
       if (checkpoint) save();
     }
-    const height = () => isCrane(state) ? partFor(state.round, state.placed).lift + partFor(state.round, state.placed).height / 2 : state.phase === 'concrete' ? 1.1 : 1.5;
-    const pointer = bindPrimaryDrag<{ phase: Stage; y: number; plane: number; offset: Point; screen: ScreenPoint; origin: ScreenPoint; settle: number }>(scene.canvas, {
+    const pointer = bindPrimaryDrag<{ phase: Stage; y: number; plane: number; offset: Point; screen: ScreenPoint; origin: ScreenPoint; hook?: ScreenPoint; drop?: number }>(scene.canvas, {
       start(event) {
         unlock();
         const hit = scene.hit(event.clientX, event.clientY, state);
         if (state.action !== 'ready' || !hit) return;
-        const plane = isCrane(state) ? scene.cranePlane(state, hit === 'hook') : height(), p = scene.onPlane(event.clientX, event.clientY, plane); if (!p) return;
+        const plane = state.phase === 'concrete' ? 1.1 : 1.5;
+        const p = isCrane(state) ? state.load : scene.onPlane(event.clientX, event.clientY, plane); if (!p) return;
         const anchor = isCrane(state) ? state.load : state.phase === 'concrete' ? state.chute : { x: state.truckX, z: 5.1 };
         update(grab(state)); audio.play('grab');
         const screen = { x: event.clientX, y: event.clientY };
-        return { phase: state.phase, y: event.clientY, plane, screen, origin: screen, settle: 0, offset: { x: anchor.x - p.x, z: anchor.z - p.z } };
+        return { phase: state.phase, y: event.clientY, plane, screen, origin: screen, hook: isCrane(state) ? scene.hookScreen() : undefined, offset: { x: anchor.x - p.x, z: anchor.z - p.z } };
       },
       move(event, context) {
         if (state.phase !== context.phase || state.action !== 'dragging') return;
+        const previous = context.screen;
         context.screen = { x: event.clientX, y: event.clientY };
+        if (context.hook) {
+          if (scene.craneReached(state, context.origin, previous, context.screen, context.hook)) {
+            update(release(state, false, true));
+            pointer.cancel();
+            return;
+          }
+          const down = context.screen.y - context.origin.y;
+          const grip = { x: context.hook.x + context.screen.x - context.origin.x, y: context.hook.y + down };
+          const aim = scene.craneAim(state, grip, down);
+          context.drop = aim.drop;
+          update(moveLoad(state, aim));
+          return;
+        }
         if (state.phase === 'gravel') { update(dragGravel(state, context.y - event.clientY)); return; }
         const p = scene.onPlane(event.clientX, event.clientY, context.plane); if (!p) return;
         const target = { x: p.x + context.offset.x, z: p.z + context.offset.z };
-        update(state.phase === 'concrete' ? moveChute(state, scene.concreteAim(event.clientX, event.clientY, state, target)) : isDelivery(state) ? drive(state, target.x) : moveLoad(state, scene.craneAim(state, context.screen, target)));
+        update(state.phase === 'concrete' ? moveChute(state, scene.concreteAim(event.clientX, event.clientY, state, target)) : drive(state, target.x));
       },
       end(context, cancelled) {
-        const targetReached = isCrane(state) && scene.craneDropTarget(state, context.screen, context.origin).accepted;
-        update(release(state, cancelled, targetReached)); save();
+        const highPickup = !cancelled && state.action === 'dragging' && !state.attached && !!context.hook
+          && scene.craneReached(state, context.origin, context.screen, context.screen, context.hook, true);
+        update(release(state, cancelled, highPickup)); save();
       },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
@@ -127,7 +142,6 @@ export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: ()
     function label(selector: string, text: string) { const node = app.querySelector(selector); if (node && node.textContent !== text) node.textContent = text; }
     const craneTarget = app.querySelector<HTMLElement>('.crane-target')!;
     const footprint = app.querySelector<SVGSVGElement>('.crane-footprint')!;
-    const settleRing = app.querySelector<SVGCircleElement>('.crane-target-progress circle')!;
     let displayed: Stage | undefined, planKey = '';
     const plan = app.querySelector<HTMLElement>('.house-plan')!;
     function animate(now: number) {
@@ -135,32 +149,21 @@ export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: ()
       const dt = document.hidden ? 0 : Math.min((now - previous) / 1000, 0.1); previous = now; time += dt;
       update(advance(state, dt));
       if (pointer.context() && (pointer.context()!.phase !== state.phase || state.action !== 'dragging')) pointer.cancel();
-      const held = pointer.context();
-      if (held && isCrane(state) && state.action === 'dragging') {
-        const accepted = scene.craneDropTarget(state, held.screen, held.origin).accepted;
-        held.settle = advanceCraneSettle(held.settle, dt, accepted);
-        if (held.settle >= CRANE_SETTLE_SECONDS) {
-          update(release(state, false, true));
-          // Commit first, then release ownership. The still-held finger cannot
-          // move this animation or pick up the next part without a new press.
-          pointer.cancel();
-        }
-      }
-      scene.render(state, time);
+      scene.render(state, time, pointer.context()?.drop);
       dragHint.update(scene.dragHint(state), time);
-      const drop = isCrane(state) && ['ready', 'dragging'].includes(state.action)
-        ? scene.craneDropTarget(state, pointer.context()?.screen, pointer.context()?.origin) : undefined;
+      const flash = (state.action === 'pickup' || state.action === 'placing') && state.elapsed < 0.32;
+      const drop = isCrane(state) && (flash || state.action === 'ready' || state.action === 'dragging')
+        ? scene.craneDropTarget(state) : undefined;
       craneTarget.hidden = !drop;
-      footprint.toggleAttribute('hidden', !drop || !state.attached);
+      footprint.toggleAttribute('hidden', !drop);
       if (drop) {
         craneTarget.style.left = `${drop.x}px`; craneTarget.style.top = `${drop.y}px`;
-        craneTarget.style.width = craneTarget.style.height = `${drop.radius * 2}px`;
-        craneTarget.dataset.ready = String(drop.accepted);
-        footprint.dataset.ready = String(drop.accepted);
+        craneTarget.style.width = craneTarget.style.height = `${CRANE_TARGET_RADIUS * 2}px`;
+        const near = state.action === 'dragging' && nearOutline(scene.hookScreen(), drop.assembly, 34);
+        craneTarget.dataset.ready = footprint.dataset.ready = String(flash || near);
+        craneTarget.dataset.pickup = String(drop.pickup);
         footprint.querySelector('polygon')!.setAttribute('points', drop.footprint.map(p => `${p.x},${p.y}`).join(' '));
-        settleRing.style.strokeDashoffset = String(1 - (pointer.context()?.settle ?? 0) / CRANE_SETTLE_SECONDS);
-        craneTarget.setAttribute('aria-label', state.attached ? '吊車放置位置' : '吊車取貨位置');
-        label('.crane-drop-label', drop.accepted ? state.attached ? '停一下，幫你放好！' : '停一下，幫你吊起！' : state.attached ? '拖到房子上' : '吊起材料');
+        craneTarget.setAttribute('aria-label', drop.pickup ? '吊車取貨位置' : '吊車放置位置');
       }
       label('.house-instruction', narration.text() ?? (state.action === 'finishing'
         ? ({ gravel: '補好車庫地基', concrete: '鋪好車庫地板與走道', 'crane-one': '補好車庫牆面', 'crane-two': '蓋好車庫屋頂' } as Partial<Record<Stage, string>>)[state.phase] ?? ''
@@ -173,7 +176,7 @@ export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: ()
         : state.action === 'pickup' ? '掛好材料，吊車幫你抬高'
         : state.action === 'unhooking' ? '放好材料，收回吊鉤'
         : isCrane(state) && !state.attached ? '把吊鉤拖到車上的材料'
-        : drop?.accepted ? '對準了！吊車幫你放好' : isCrane(state) && state.attached ? '拖吊鉤或材料到房子上，吊車幫你放好' : isDelivery(state) ? `按住車子，往${state.round.layout === 0 ? '右' : '左'}拖到停車位` : instructions[state.phase]));
+        : isCrane(state) && state.attached ? '拖吊鉤或材料到房子上，吊車幫你放好' : isDelivery(state) ? `按住車子，往${state.round.layout === 0 ? '右' : '左'}拖到停車位` : instructions[state.phase]));
       app.dataset.phase = state.phase; app.dataset.action = state.action; app.dataset.placed = String(state.placed);
       app.dataset.attached = String(state.attached); app.dataset.load = JSON.stringify(state.load);
       app.dataset.pours = String(state.pours.filter(v => v === 1).length); app.dataset.color = String(state.color);

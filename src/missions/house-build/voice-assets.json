@@ -247,37 +247,36 @@
       "opusHash": "8175a756bb450bc8796cbf0a1c2d92bf3b0a2b56b0199f764d4b9ec7243d1b88"
     },
     "place": {
-      "file": "voice/house-build/place.42985084ed47.ogg",
-      "textHash": "a88d1ca81e7b57c639ced6510a6e8d50f18025ef2d6cb45239d1fbff2e614652",
-      "sourceHash": "5fd5b0733ca7b6a177e9121ab34ae2a16d5e6938c840013bd3a01eae0a640a6b",
-      "audioHash": "75867977877819c9b725a401f04b716e59ac27fd73237b72e4ef432bcc233572",
+      "textHash": "af152ec40eccc3d17c694495191f348212426444f32bf071f6b54ba0227939ff",
+      "sourceHash": "8111047dc80269ff5048b45930ddd2ff0dd05ec849b40be5b67afc682498f4fa",
+      "audioHash": "76f01b81c60acb0dae52a7443e595b69fefc4ccedbcf4128aad9d0d7925e5d6c",
       "generation": {
-        "sourceHash": "5fd5b0733ca7b6a177e9121ab34ae2a16d5e6938c840013bd3a01eae0a640a6b",
-        "speechHash": "fecca1ecc13b3b230e396fdeabb5cb3fc900547155c324b26ae70eb2f24b877d",
-        "audioHash": "75867977877819c9b725a401f04b716e59ac27fd73237b72e4ef432bcc233572",
+        "sourceHash": "8111047dc80269ff5048b45930ddd2ff0dd05ec849b40be5b67afc682498f4fa",
+        "speechHash": "81796d5eca513d753a021483fb3ee0714f07b418f48c4e75fdc7fa13658855dc",
+        "audioHash": "76f01b81c60acb0dae52a7443e595b69fefc4ccedbcf4128aad9d0d7925e5d6c",
         "model": "gemini-3.8-flash-tts",
         "voice": "Sulafat",
-        "generatedAt": "2026-11-09T01:35:47.599Z",
+        "generatedAt": "2026-12-12T15:29:55.859Z",
         "usage": {
-          "total_tokens": 149,
-          "total_input_tokens": 16,
+          "total_tokens": 59,
+          "total_input_tokens": 8,
           "input_tokens_by_modality": [
             {
               "modality": "text",
-              "tokens": 16
+              "tokens": 8
             }
           ],
           "total_cached_tokens": 0,
-          "total_output_tokens": 133,
+          "total_output_tokens": 51,
           "output_tokens_by_modality": [
             {
               "modality": "audio",
-              "tokens": 133
+              "tokens": 51
             }
           ],
           "total_tool_use_tokens": 0,
           "total_thought_tokens": 0,
-          "initial_input_tokens": 16
+          "initial_input_tokens": 8
         }
       },
       "review": {
@@ -285,17 +284,17 @@
         "model": "gemini-3.1-flash-lite",
         "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
         "referenceTextSupplied": false,
-        "transcript": "把吊鉤或材料拖到房子上的光圈停一下。",
-        "sourceHash": "5fd5b0733ca7b6a177e9121ab34ae2a16d5e6938c840013bd3a01eae0a640a6b",
-        "audioHash": "75867977877819c9b725a401f04b716e59ac27fd73237b72e4ef432bcc233572",
-        "reviewedAt": "2026-11-09T01:35:49.426Z",
+        "transcript": "把材料搬到房子上。",
+        "sourceHash": "8111047dc80269ff5048b45930ddd2ff0dd05ec849b40be5b67afc682498f4fa",
+        "audioHash": "76f01b81c60acb0dae52a7443e595b69fefc4ccedbcf4128aad9d0d7925e5d6c",
+        "reviewedAt": "2026-12-12T15:30:09.122Z",
         "usage": {
-          "total_tokens": 202,
-          "total_input_tokens": 188,
+          "total_tokens": 113,
+          "total_input_tokens": 106,
           "input_tokens_by_modality": [
             {
               "modality": "audio",
-              "tokens": 133
+              "tokens": 51
             },
             {
               "modality": "text",
@@ -303,13 +302,14 @@
             }
           ],
           "total_cached_tokens": 0,
-          "total_output_tokens": 14,
+          "total_output_tokens": 7,
           "total_tool_use_tokens": 0,
           "total_thought_tokens": 0,
-          "initial_input_tokens": 188
+          "initial_input_tokens": 106
         }
       },
-      "opusHash": "42985084ed4748a795cb909caba995adb82c29f45340097185115c93ec0d2b39"
+      "file": "voice/house-build/place.46a7c21e5d75.ogg",
+      "opusHash": "46a7c21e5d75382296cc6a6ea35540c8512d80b9618f6b5dcb2aeb5a75b40962"
     },
     "poured": {
       "file": "voice/house-build/poured.159162cfcc2c.ogg",
@@ -492,37 +492,36 @@
       "opusHash": "a3b8a89bfff9b3bb5b87a0c9fb76ef4078f15ab0ff53cf74106d9f1e1296863b"
     },
     "pickup": {
-      "file": "voice/house-build/pickup.d15f21aed5b7.ogg",
-      "textHash": "72859cad8431321e36e9176d14729777eb4299703a61c97f360e5a5f98c418d3",
-      "sourceHash": "c2b2f4533074499f9fb49a2f5413d643fb2cea092426b364a70bd8bc01e267d2",
-      "audioHash": "86825bd924811bfd8143d2c9f2156da9c7e609a9dee2a6c4bc2b262c9c84a81a",
+      "textHash": "7b3c7376f970d703581ff37334d391b67b5a541bd406cd70b4de4d3498ca63e0",
+      "sourceHash": "15eda861e8d83a19f1ac20f7794f31416ccae3ed5f7a37013776693a58df0226",
+      "audioHash": "810b575e8d96f6234cf6d7301a70091ab3760602d38ac0ecdf9f00f1cc0fa7f3",
       "generation": {
-        "sourceHash": "c2b2f4533074499f9fb49a2f5413d643fb2cea092426b364a70bd8bc01e267d2",
-        "speechHash": "0563117e2f790565bd385f6ac6058c073bf74bcb22dade0268fe303dcd3e42a8",
-        "audioHash": "86825bd924811bfd8143d2c9f2156da9c7e609a9dee2a6c4bc2b262c9c84a81a",
+        "sourceHash": "15eda861e8d83a19f1ac20f7794f31416ccae3ed5f7a37013776693a58df0226",
+        "speechHash": "287e9a4f3c7fdab5f274a6258b023a378f5fc994b07027c008719af12e2acda8",
+        "audioHash": "810b575e8d96f6234cf6d7301a70091ab3760602d38ac0ecdf9f00f1cc0fa7f3",
         "model": "gemini-3.8-flash-tts",
         "voice": "Sulafat",
-        "generatedAt": "2026-11-11T14:33:25.975Z",
+        "generatedAt": "2026-12-12T15:29:35.548Z",
         "usage": {
-          "total_tokens": 116,
-          "total_input_tokens": 13,
+          "total_tokens": 72,
+          "total_input_tokens": 10,
           "input_tokens_by_modality": [
             {
               "modality": "text",
-              "tokens": 13
+              "tokens": 10
             }
           ],
           "total_cached_tokens": 0,
-          "total_output_tokens": 103,
+          "total_output_tokens": 62,
           "output_tokens_by_modality": [
             {
               "modality": "audio",
-              "tokens": 103
+              "tokens": 62
             }
           ],
           "total_tool_use_tokens": 0,
           "total_thought_tokens": 0,
-          "initial_input_tokens": 13
+          "initial_input_tokens": 10
         }
       },
       "review": {
@@ -530,31 +529,32 @@
         "model": "gemini-3.1-flash-lite",
         "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
         "referenceTextSupplied": false,
-        "transcript": "把吊鉤拖到車上的材料，停一下。",
-        "sourceHash": "c2b2f4533074499f9fb49a2f5413d643fb2cea092426b364a70bd8bc01e267d2",
-        "audioHash": "86825bd924811bfd8143d2c9f2156da9c7e609a9dee2a6c4bc2b262c9c84a81a",
-        "reviewedAt": "2026-11-11T14:33:53.564Z",
+        "transcript": "把吊鉤拉到車上的材料。",
+        "sourceHash": "15eda861e8d83a19f1ac20f7794f31416ccae3ed5f7a37013776693a58df0226",
+        "audioHash": "810b575e8d96f6234cf6d7301a70091ab3760602d38ac0ecdf9f00f1cc0fa7f3",
+        "reviewedAt": "2026-12-12T15:29:53.003Z",
         "usage": {
-          "total_tokens": 170,
-          "total_input_tokens": 158,
+          "total_tokens": 126,
+          "total_input_tokens": 117,
           "input_tokens_by_modality": [
-            {
-              "modality": "audio",
-              "tokens": 103
-            },
             {
               "modality": "text",
               "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 62
             }
           ],
           "total_cached_tokens": 0,
-          "total_output_tokens": 12,
+          "total_output_tokens": 9,
           "total_tool_use_tokens": 0,
           "total_thought_tokens": 0,
-          "initial_input_tokens": 158
+          "initial_input_tokens": 117
         }
       },
-      "opusHash": "d15f21aed5b70c7621018c61bb12b0aca1671f2b80c75feea0b7cc2b423327e5"
+      "file": "voice/house-build/pickup.383d8c0e52cc.ogg",
+      "opusHash": "383d8c0e52ccce94aa93bf702246ca370c2792a486be8253ad120f801b23d33d"
     },
     "concrete": {
       "file": "voice/house-build/concrete.606829b529d2.ogg",

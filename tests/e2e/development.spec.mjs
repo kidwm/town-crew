@@ -132,7 +132,7 @@ test('port loading direction preserves carried and suspended cargo and switches 
   await down(h.from); await page.mouse.move(h.to.x, h.to.y);
   await expect(app).toHaveAttribute('data-attached', 'true'); await wait('load-ship'); await up();
   h = await gesture(page, await page.locator('.drag-hint').getAttribute('data-direction'));
-  await down(h.from); await page.mouse.move((h.from.x + h.to.x) / 2, (h.from.y + h.to.y) / 2); await page.waitForTimeout(600);
+  await down(h.from); await page.mouse.move(h.from.x + 40, h.from.y + 12); await page.waitForTimeout(600);
   await cancel(); await wait('load-ship'); const load = await app.getAttribute('data-load');
   await page.reload(); await wait('load-ship'); await expect(app).toHaveAttribute('data-load', load);
   await expect(app).toHaveAttribute('data-attached', 'true');

@@ -27,7 +27,7 @@ for (const [width, height] of [[1280, 720], [390, 844], [320, 568], [740, 360]])
       render(scene: THREE.Scene, view: THREE.Camera) {
         world = scene; camera = view;
         assert.ok(view instanceof THREE.OrthographicCamera);
-        assert.ok(Math.abs(view.right / view.top - width / height) < 1e-6);
+        assert.ok(Math.abs((view.right - view.left) / (view.top - view.bottom) - width / height) < 1e-6);
         scene.updateMatrixWorld(); camera.updateMatrixWorld();
       },
     });
