@@ -17,6 +17,12 @@ async function replaceFile(path, bytes) {
   } finally { await rm(temp, { force: true }); }
 }
 
+export function clearPublishedCue(mission, manifest, id) {
+  if (!manifest.pending || !['farm-harvest', 'sea-fishing'].includes(mission) || !Object.hasOwn(manifest.clips, id)) return;
+  manifest.pending = manifest.pending.filter(pendingId => pendingId !== id);
+  if (!manifest.pending.length) delete manifest.pending;
+}
+
 export async function publishVoiceClip(root, entry, id, previous, clip, wav) {
   const errors = masterErrors(clip, wav, entry.lines[id], sha256(JSON.stringify(entry.source(id))));
   if (errors.length) throw new Error(errors.join(', '));
@@ -41,10 +47,7 @@ export async function publishVoiceClip(root, entry, id, previous, clip, wav) {
     await replaceFile(resolve(root, masterFile(entry.mission, id, clip.audioHash)), wav);
     await replaceFile(resolve(root, 'public', file), encoded.stdout);
     manifest.clips[id] = { ...clip, file, opusHash };
-    if (entry.mission === 'farm-harvest' && manifest.pending) {
-      manifest.pending = manifest.pending.filter(pendingId => pendingId !== id);
-      if (!manifest.pending.length) delete manifest.pending;
-    }
+    clearPublishedCue(entry.mission, manifest, id);
     await replaceFile(path, JSON.stringify(manifest, null, 2) + '\n');
     if (previous?.opusHash && previous.file !== file && previous.file === opusFile(entry.mission, id, previous.opusHash)) {
       await rm(resolve(root, 'public', previous.file), { force: true });

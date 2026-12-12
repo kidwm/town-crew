@@ -1,7 +1,9 @@
 import { createRailScene, type RailScene } from './rail-transfer/scene.ts';
 import { createFarmScene, type FarmScene } from './farm-harvest/scene.ts';
+import { createFishingScene, type FishingScene } from './sea-fishing/scene.ts';
 import { createRailSession } from './rail-transfer/session.ts';
 import { createFarmSession } from './farm-harvest/session.ts';
+import { createFishingSession } from './sea-fishing/session.ts';
 import { createSanitationScene, type SanitationScene } from './sanitation/scene.ts';
 import { createSanitationSession } from './sanitation/session.ts';
 import assert from 'node:assert/strict';
@@ -47,6 +49,7 @@ type MissionCase = {
 const missions: MissionCase[] = [
   { id: 'rail-transfer', scene: createRailScene, connect: (app, scene, audio) => createRailSession(app, false, () => {}, true).connect(scene as RailScene, audio) },
   { id: 'farm-harvest', scene: createFarmScene, connect: (app, scene, audio) => createFarmSession(app, false, () => {}, true).connect(scene as FarmScene, audio) },
+  { id: 'sea-fishing', scene: createFishingScene, connect: (app, scene, audio) => createFishingSession(app, false, () => {}, true).connect(scene as FishingScene, audio) },
   { id: 'sanitation', scene: createSanitationScene, connect: (app, scene, audio) => createSanitationSession(app, false, () => {}, true).connect(scene as SanitationScene, audio) },
   { id: 'house-build', scene: createHouseScene, connect: (app, scene, audio) => createHouseSession(app, false, () => {}, true).connect(scene as HouseScene, audio) },
   { id: 'fire-rescue', scene: createFireScene, connect: (app, scene, audio) => createFireSession(app, false, () => {}, true).connect(scene as FireScene, audio) },

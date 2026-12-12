@@ -16,10 +16,11 @@ import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
 export const createPortAudio = (context?: AudioContext) => createAudio({ arrival: [262, 330, 392], parked: [440, 660], pickup: [392, 494], depart: [330, 440], complete: [523, 659, 784, 1047] }, context);
+const departureMusic = 'alla-hornpipe';
 function portMusic(state: PortState) {
   const shipUnderway = state.phase === 'ship-transport' && state.haul > 0;
   return shipUnderway || state.phase === 'departure' || state.phase === 'arrival' || state.phase === 'complete'
-    ? 'barcarolle' : openingMusic['port-cargo'];
+    ? departureMusic : openingMusic['port-cargo'];
 }
 
 export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () => void, fresh = false, persistence = portPersistence) {
@@ -44,7 +45,7 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
       tune = portMusic(state);
       music.restart(tune);
     }
-    music.preload('barcarolle');
+    music.preload(departureMusic);
     const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal, onStatus: music.voiceStatus });
     yield* Effect.addFinalizer(() => Effect.sync(save));
     audio.setMuted(muted);
@@ -55,8 +56,8 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
       const checkpoint = next.phase !== state.phase || next.action !== state.action || next.unloaded.length !== state.unloaded.length || next.loaded.length !== state.loaded.length;
       if (next.phase !== state.phase) audio.play(next.phase === 'complete' ? 'complete' : ['transport', 'ship-transport', 'departure'].includes(next.phase) ? 'depart' : 'parked');
       else if (next.action !== state.action && ['picking', 'hoisting', 'lowering'].includes(next.action)) audio.play('pickup');
-      if (tune !== 'barcarolle' && portMusic(next) === 'barcarolle') {
-        tune = 'barcarolle';
+      if (tune !== departureMusic && portMusic(next) === departureMusic) {
+        tune = departureMusic;
         music.restart(tune);
       }
       const finished = canFinish(next) && !canFinish(state);

@@ -24,6 +24,7 @@ function route(): MissionId | undefined {
   if (location.hash === '#menu' || location.hash === musicPlayerHash) return;
   if (location.hash === '#rail-transfer') return 'rail-transfer';
   if (location.hash === '#farm-harvest') return 'farm-harvest';
+  if (location.hash === '#sea-fishing') return 'sea-fishing';
   if (location.hash === '#house-build') return 'house-build';
   if (location.hash === '#road-repair') return 'road-repair';
   if (location.hash === '#traffic-rescue') return 'traffic-rescue';
@@ -35,6 +36,7 @@ function route(): MissionId | undefined {
   if (location.hash === '#passenger-transfer') return 'passenger-transfer';
   if (dev && params.get('mission') === 'rail-transfer') return 'rail-transfer';
   if (dev && params.get('mission') === 'farm-harvest') return 'farm-harvest';
+  if (dev && params.get('mission') === 'sea-fishing') return 'sea-fishing';
   if (dev && params.get('mission') === 'sanitation') return 'sanitation';
   if (dev && params.get('mission') === 'passenger-transfer') return 'passenger-transfer';
   if (dev && params.get('mission') === 'mountain-clearance') return 'mountain-clearance';
@@ -186,6 +188,18 @@ function show() {
           ], { concurrency: 'unbounded' });
           return yield* prepareFarmMission({ app, dev, home, fresh }, createFarmScene, () => createFarmAudio(takeAudioContext()), trace).pipe(
             Effect.provide(FarmPersistenceLive),
+          );
+        }));
+        yield* run;
+      } else if (mission === 'sea-fishing') {
+        const trace = diagnostics;
+        const run = yield* trace.startup(Effect.gen(function* () {
+          const [{ createFishingScene }, { prepareFishingMission, FishingPersistenceLive, createFishingAudio }] = yield* Effect.all([
+            trace.stage('module.scene', loadMissionModule(mission, 'scene', () => import('./missions/sea-fishing/scene.ts'))),
+            trace.stage('module.session', loadMissionModule(mission, 'session', () => import('./missions/sea-fishing/startup.ts'))),
+          ], { concurrency: 'unbounded' });
+          return yield* prepareFishingMission({ app, dev, home, fresh }, createFishingScene, () => createFishingAudio(takeAudioContext()), trace).pipe(
+            Effect.provide(FishingPersistenceLive),
           );
         }));
         yield* run;

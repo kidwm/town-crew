@@ -228,3 +228,12 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 收割機、曳引機、圓捆機、草捲 | 新增於 [vehicles.ts](../src/missions/farm-harvest/vehicles.ts) | 珊瑚紅寬割台、撥禾輪、卸穀管，草綠大小輪曳引機與橘色拖掛、拾取輪、圓窗及可掀後蓋。直徑 1.45、寬 1.35 的稻草捲兩端有螺旋。 |
 | 水稻、稻茬、稻草、田埂與農路 | 新增於 [field.ts](../src/missions/farm-harvest/field.ts) | 依割台、車尾和拾取輪位置更新分批繪製的植株。[稻穀貨車的發光車格](../src/missions/farm-harvest/scene.ts)貼合農路，隨場地鏡射。農夫是戴草帽的共用居民，沿用貓狗、房屋和樹。 |
 | 選關卡片、五車圖示 | [farm-art.ts](../src/app/farm-art.ts) | 選關插圖、任務徽章和底部進度圖卡共用手繪 SVG。 |
+
+## 第十二關海上捕魚（2026-12-12）
+
+| 模型 | 來源 | 沿用與變體 |
+| --- | --- | --- |
+| 四船共用船殼、甲板、護欄、輪胎、水紋 | [boats.ts](../src/runtime/boats.ts) | 從碼頭搬貨抽出 `createCoastalBoat`、`cargoBoatOutline`、`waterStroke`。既有貨船保留後艙與配色。新船的原點、船形泊位和縮放使用同一船殼輪廓。 |
+| 釣魚小艇、升網漁船、捕蟹船、拖網船 | [vehicles.ts](../src/missions/sea-fishing/vehicles.ts) | 敞篷小艇加座板、舷外機、釣竿與紅白浮標。兩艘後艙船分用四角方網和浮球蟹籠。前艙拖網船有尾架、捲筒和錐形網袋。 |
+| 漁夫、碼頭接籃員、漁獲 | [catch.ts](../src/missions/sea-fishing/catch.ts)、[人物](../src/runtime/emergency-models.ts)、[共用籃框](../src/runtime/basket.ts) | `createPerson` 加帽沿與救生衣。清潔隊資源籃拆出 `addBasket`，漁獲籃放大加框。新增長尾魚、圓身魚、條紋魚、雙螯螃蟹。掛線、入網、起籠、入籃與卸岸依階段呈現。 |
+| 漁港、島礁與漁村 | [scene.ts](../src/missions/sea-fishing/scene.ts) | 沿用 [天然岩石](../src/runtime/rocks.ts)、[樹與房屋](../src/runtime/town-scenery.ts)、[停靠框](../src/runtime/parking.ts)。半透明海面下能看到網底。新木棧板、救生圈、繫纜與堆放區位在近岸。 |

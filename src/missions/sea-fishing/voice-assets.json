@@ -1,0 +1,77 @@
+{
+  "version": 2,
+  "clips": {
+    "parked": {
+      "textHash": "f5a52729ddd89d557387d6ad34c75dac70335b9fdae87d2110dcb136fc6a0c00",
+      "sourceHash": "20c233ec6b76a16024d06329a7f0a41e81b5c75d134bdf277da109326c2e7c24",
+      "audioHash": "e8c6b45ae2289e73e02594b34d4cbf90649301dc670950313089639d0442ec4a",
+      "generation": {
+        "sourceHash": "e8d4b69b4bc928281ee954658e581fb3ad98814448174df9975076ede9f88d64",
+        "speechHash": "30351b95db17a71742575aaa72b538c2c0c78575fe3a11995a5b64f0f4aae9c5",
+        "audioHash": "e8c6b45ae2289e73e02594b34d4cbf90649301dc670950313089639d0442ec4a",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-11-09T01:36:42.833Z",
+        "usage": {
+          "total_tokens": 35,
+          "total_input_tokens": 4,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 4
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 31,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 31
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 4
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gpt-transcribe",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "停好了。",
+        "sourceHash": "20c233ec6b76a16024d06329a7f0a41e81b5c75d134bdf277da109326c2e7c24",
+        "audioHash": "e8c6b45ae2289e73e02594b34d4cbf90649301dc670950313089639d0442ec4a",
+        "reviewedAt": "2026-11-23T11:28:12.958Z",
+        "usage": {
+          "type": "duration",
+          "seconds": 2
+        },
+        "reusedFrom": "farm-harvest/parked"
+      },
+      "file": "voice/sea-fishing/parked.a3b8a89bfff9.ogg",
+      "opusHash": "a3b8a89bfff9b3bb5b87a0c9fb76ef4078f15ab0ff53cf74106d9f1e1296863b"
+    }
+  },
+  "pending": [
+    "intro",
+    "sail",
+    "cast",
+    "reel",
+    "again",
+    "choose",
+    "lower",
+    "lift",
+    "reef",
+    "pot",
+    "pull",
+    "set",
+    "tow",
+    "haul",
+    "dock",
+    "fish",
+    "net",
+    "crab",
+    "complete"
+  ]
+}

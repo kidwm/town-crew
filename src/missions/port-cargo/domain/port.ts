@@ -250,16 +250,16 @@ export function release(s: PortState, cancelled = false): PortState {
 }
 const toward = (value: number, goal: number, step: number) => Math.abs(goal - value) <= step ? goal : value + Math.sign(goal - value) * step;
 export const DEPARTURE_SECONDS = 3.6;
-// The opening two Barcarolle phrases are each 12 beats at 84 bpm.
-export const BARCAROLLE_PHRASE = 12 * 60 / 84;
+// Each four-bar Alla Hornpipe phrase has 12 half-note beats at 84 bpm.
+export const FAREWELL_PHRASE = 12 * 60 / 84;
 export const FERRY_ENTRANCE = 5.7;
 export function farewellTime(s: PortState) {
   if (s.phase === 'departure') return s.elapsed;
   if (s.phase === 'arrival') return DEPARTURE_SECONDS + s.elapsed;
-  return s.phase === 'complete' ? 2 * BARCAROLLE_PHRASE : 0;
+  return s.phase === 'complete' ? 2 * FAREWELL_PHRASE : 0;
 }
 export function canFinish(s: PortState) {
-  return farewellTime(s) >= BARCAROLLE_PHRASE;
+  return farewellTime(s) >= FAREWELL_PHRASE;
 }
 export function advance(s: PortState, seconds: number): PortState {
   const dt = clamp(seconds, 0, 0.1); if (!dt || s.phase === 'complete') return s;
@@ -300,11 +300,11 @@ export function advance(s: PortState, seconds: number): PortState {
   if (s.phase === 'crane-exit' && n.elapsed >= 4) return nextPhase(n, s.round.direction === 'load' ? 'ship-transport' : 'forklift');
   if (s.phase === 'forklift-exit' && n.elapsed >= 3.5) return nextPhase(n, s.round.direction === 'load' ? 'crane-ready' : 'transport');
   if (s.phase === 'departure' && n.elapsed >= DEPARTURE_SECONDS) return nextPhase(n, 'arrival');
-  if (s.phase === 'arrival' && farewellTime(n) >= 2 * BARCAROLLE_PHRASE) return nextPhase(n, 'complete');
+  if (s.phase === 'arrival' && farewellTime(n) >= 2 * FAREWELL_PHRASE) return nextPhase(n, 'complete');
   return n;
 }
 export function progress(s: PortState) {
-  return clamp((s.boat + s.truck + s.unloaded.length + s.loaded.length + s.haul + (s.phase === 'complete' ? 1 : s.phase === 'arrival' ? clamp(s.elapsed / (BARCAROLLE_PHRASE - DEPARTURE_SECONDS)) : 0)) / 8);
+  return clamp((s.boat + s.truck + s.unloaded.length + s.loaded.length + s.haul + (s.phase === 'complete' ? 1 : s.phase === 'arrival' ? clamp(s.elapsed / (FAREWELL_PHRASE - DEPARTURE_SECONDS)) : 0)) / 8);
 }
 export function resumePort(value: unknown): PortState | undefined {
   if (!value || typeof value !== 'object') return;

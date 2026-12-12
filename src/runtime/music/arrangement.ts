@@ -17,6 +17,7 @@ const instruments: Record<Tune, Lead> = {
   'la-rejouissance': 'horn', 'shepherds-song': 'strings',
   'alla-turca': 'piano', 'twinkle-variations': 'piano', 'figaro-overture': 'strings',
   'happy-farmer': 'piano', 'country-dance': 'strings',
+  'die-forelle': 'piano', 'alla-hornpipe': 'strings',
   'minute-waltz': 'piano', 'fur-elise': 'bell', 'maidens-prayer': 'bell', 'bahn-frei': 'wood',
 };
 

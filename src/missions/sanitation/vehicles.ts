@@ -1,3 +1,4 @@
+import { addBasket } from '../../runtime/basket.ts';
 import * as THREE from 'three';
 import type { Shapes } from '../../runtime/geometry.ts';
 import { chassis, link } from '../../runtime/emergency-models.ts';
@@ -113,9 +114,7 @@ export function createCollectible(shapes: Shapes, item: Item) {
     for (const x of [-0.4, 0.4]) box(root, [0.07, 0.58, 0.95], [x, 0.03, 0], '#aa9c80');
     for (let i = 0; i < 4; i++) box(root, [0.45, 0.012, 0.035], [0, 0.29, i * 0.13 - 0.2], '#8d9c92');
   } else {
-    box(root, [1.3, 0.12, 0.95], [0, -0.32, 0], '#8aa999');
-    for (const z of [-0.46, 0.46]) { box(root, [1.3, 0.17, 0.08], [0, -0.16, z], '#739587'); box(root, [1.3, 0.1, 0.08], [0, 0.1, z], '#739587'); }
-    for (const x of [-0.61, 0.61]) box(root, [0.08, 0.5, 0.95], [x, -0.07, 0], '#739587');
+    addBasket(root, shapes);
     for (const x of [-0.38, 0, 0.38]) for (const z of [-0.2, 0.2]) {
       if (item === 'cans') {
         cylinder(root, 0.15, 0.38, [x, -0.02, z], '#b6c6c0', 12); cylinder(root, 0.15, 0.035, [x, 0.19, z], '#e1e4d7', 12);

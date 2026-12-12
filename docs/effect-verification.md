@@ -1,7 +1,7 @@
 # Effect 驗證指南
 
-核對日期：2026-12-12；程式基準 `3c8ee5f` 加農場收穫。本文件維護驗證方法、測試入口與覆蓋範圍，**不是本次執行結果**。
-現行契約與十一關差異見 [架構與維護指南](effect-usage.md)。Effect 整合與契約相關的執行結果、版本、數據及限制追加到 [採用歷史](history/effect-adoption.md)；一般玩法、動畫與視覺的驗證摘要放在對應關卡設計文件或專項紀錄。
+核對日期：2026-12-12；程式基準 `164b2eb` 加海上捕魚。本文件維護驗證方法、測試入口與覆蓋範圍，**不是本次執行結果**。
+現行契約與十二關差異見 [架構與維護指南](effect-usage.md)。Effect 整合與契約相關的執行結果、版本、數據及限制追加到 [採用歷史](history/effect-adoption.md)；一般玩法、動畫與視覺的驗證摘要放在對應關卡設計文件或專項紀錄。
 維護既有關卡及新增關卡都依本指南選擇檢查，不因沿用共用 helper 就省略整合驗證。
 
 ## 按變更選擇驗證
@@ -13,7 +13,7 @@
 | 固定取景／相機範圍／進出場 | 沿用幾何變更檢查，核對全階段與配置的投影範圍、整車／工具極限、手動起終點及自動離場距離；只做文件評估則依純文件列。 | 按[取景驗收](mission-design.md#取景驗收)比較同畫布尺寸前後主體大小，逐邊說明保留／裁減；實際操作、取消、部分工作重載與交接，不能只拍停車畫面。 |
 | E01／E02 資源／初始化 | scene、connection 的部分初始化與獨立清理；分類錯誤、純取消與混合 cleanup defect。 | 啟動失敗、離場、單一 canvas、音效 close 失敗後仍清理。 |
 | E03／E04 frame／音效 | 首次及後續排程、frame／HUD 拋錯；同步／非同步 unlock 失敗、pending 合併與取消。 | 手勢內解鎖、重試、故障離場；消防另驗水聲部分初始化回滾。 |
-| 選關與各關 MIDI 配樂 | [配樂測試](../src/runtime/mission-music.test.ts)解碼發布樂譜，驗證卡農聲部應答、鐵砧敲擊拍點、樂句銜接、插曲返回、旁白壓低音量、隱藏／靜音取消與讀檔重試。[音色測試](../src/runtime/music-render.test.ts)涵蓋 23 首聲部分配、鋼琴短音、實際 SF3 解碼與 worker 清理。 | 點卡片後先檢查開場曲，再操作場景或提示；另驗配樂／總靜音、消防兩位救援對象落地收梯換曲、蓋房子家人的車進場換曲、碼頭兩方向貨船離岸換曲、客船揮手時重玩／回選關、修馬路、交通救援及山路搶通的通車換曲、末班接送車及第四班列車離站換曲、清潔隊交班、稻穀貨車首次移動、重機移動插曲；[PWA 案例](../tests/e2e/pwa.spec.mjs)核對樂譜、音色庫預快取，以及離線開場的實際合成路徑。 |
+| 選關與各關 MIDI 配樂 | [配樂測試](../src/runtime/mission-music.test.ts)解碼發布樂譜，驗證卡農聲部應答、鐵砧敲擊拍點、樂句銜接、插曲返回、旁白壓低音量、隱藏／靜音取消與讀檔重試。[音色測試](../src/runtime/music-render.test.ts)涵蓋 25 首聲部分配、鋼琴短音、實際 SF3 解碼與 worker 清理。 | 點卡片後先檢查開場曲，再操作場景或提示；另驗配樂／總靜音、消防兩位救援對象落地收梯換曲、蓋房子家人的車進場換曲、碼頭兩方向貨船離岸換曲、客船揮手時重玩／回選關、修馬路、交通救援及山路搶通的通車換曲、末班接送車及第四班列車離站換曲、清潔隊交班、稻穀貨車首次移動、拖網船收袋後掉頭、重機移動插曲；[PWA 案例](../tests/e2e/pwa.spec.mjs)核對樂譜、音色庫預快取，以及離線開場的實際合成路徑。 |
 | 各關預錄語音／台詞 | `voice:check`、runtime／各關 narration、共用與修路 lifecycle；缺檔、台詞／設定／cue／音檔修改及過期轉錄紀錄拒絕。 | 介紹／提示交接、重播、靜音、續玩、離場、直向手機及正式離線播放。 |
 | E05／E06 存檔 | storage／snapshot、任務 persistence；正式／開發部分進度、memory 優先、刪除遮蔽、同步 pagehide。 | 當前格式續玩、舊／缺欄位／矛盾格式開新局、storage 拒絕、重新選關與重載。 |
 | E07／E08 組裝／診斷 | service 隔離、audio Layer 生命週期、四階段故障、平行載入、summary／logger／clock 失敗。 | success／failure／cancelled 摘要、快速導航、reload／HMR、正式 lazy 載入。 |
@@ -37,7 +37,7 @@
 | [app 測試](../src/app/) | progress／development 記憶體與 storage、navigation 取消屏障、PWA 重試與取消。 |
 | 各關 `domain/*.test.ts` | 遊戲規則、配置、幾何、取消及 resume 不變量；不依賴瀏覽器 runtime。 |
 
-**十一關皆已列入共用 Node 整合測試或修路專用測試；runtime／storage／startup／autosave 四個手動故障頁也皆可選十一關。**
+**十二關皆已列入共用 Node 整合測試或修路專用測試；runtime／storage／startup／autosave 四個手動故障頁也皆可選十二關。**
 清潔隊沿用共用 fixture：版本 2 的部分升桶進度、明確版本 1 舊檔及矛盾完成狀態；正式／開發 key 與其他關卡隔離。
 完整遊玩另有 [正式互動測試](../tests/e2e/sanitation.spec.mjs) 及 [開發測試](../tests/e2e/development.spec.mjs)。
 入口登記與實際執行分開記錄；清潔隊本次四頁的模式、故障與結果見[驗證歷史](history/effect-adoption.md#2026-10-24-清潔隊手動故障頁補齊)。
@@ -51,6 +51,8 @@ PWA 故障頁測試全站註冊控制器，不按關卡分列。歷史八關瀏�
 列車轉乘已加入上述三個共用 adapters、有效部分滑門 fixture、舊 version 0／矛盾完成 fixture、四個手動頁選單與正式／開發 CI 入口。`npm test` 的 domain glob 收錄新關兩個測試檔，正式 `testMatch` 包含 `rail.spec.mjs`；本機以內建瀏覽器驗證，沒有啟動 Playwright 套件。實際範圍見[第十關設計](rail-transfer.md)及[Effect 歷史](history/effect-adoption.md)，不把登記本身當作執行結果。
 
 農場收穫的三組 adapters、v1 部分夾運／v0／矛盾完成 fixture 及四個手動頁都已登記。`npm test` 收錄 [16 條流程及中斷測試](../src/missions/farm-harvest/domain/farm.test.ts)與[四尺寸投影](../src/missions/farm-view.test.ts)。瀏覽器 CI 包含[正式滑鼠與觸控](../tests/e2e/farm.spec.mjs)、[開發跳階](../tests/e2e/development.spec.mjs)、[語音](../tests/e2e/narration.spec.mjs)及[PWA](../tests/e2e/pwa.spec.mjs)。實跑項目見[農場紀錄](farm-harvest-proposal.md)。
+
+海上捕魚已登記 lifecycle、persistence、services、narration 與四個手動故障頁。fixture 包含 v1 部分拖網、v0 舊版和缺魚群的矛盾完成狀態。`npm test` 收錄 [24 種流程與中斷](../src/missions/sea-fishing/domain/fishing.test.ts)及[四尺寸投影](../src/missions/fishing-view.test.ts)。瀏覽器 CI 包含[正式滑鼠與觸控](../tests/e2e/fishing.spec.mjs)、[開發跳階](../tests/e2e/development.spec.mjs)、[語音](../tests/e2e/narration.spec.mjs)與 [PWA](../tests/e2e/pwa.spec.mjs)。實測範圍見[第十二關紀錄](sea-fishing.md)。
 
 新增任務時，同步登記共用 lifecycle／persistence／services adapters、有效部分進度 fixture、任務差異表及適用瀏覽器入口。
 檢查 [package.json](../package.json) 的 `test`：目前收錄 app、runtime、各關 domain、共用 missions 測試及修路根目錄測試；
@@ -77,6 +79,8 @@ TestClock 適合精準檢查 `interval - 1` 尚未寫入、再前進 1 ms 首次
 截至 2026-12-03，選單十關共 151 個語音條目通過離線核對。`npm run check` 核對台詞、配音設定、觸發對應、WAV 母檔、Ogg Opus 發布檔與已保存的獨立轉錄證據。registry 測試會比對選關清單，缺少關卡、音檔或核對證據時 CI 會失敗。各關 cue、共用播放與生命週期測試涵蓋提示切換及離場清理。瀏覽器測試入口包含重播、靜音與正式 PWA 的離線播放。實際執行範圍及新增關卡清單見[語音指南](voice-narration.md)。
 
 2026-12-12 新增農場後，十一關共 175 個條目，160 個已有核對紀錄。僅農場[清單](../src/missions/farm-harvest/voice-assets.json)中列入 `pending` 的 15 句暫時只警告。每句發布後立即納入檢查，其他關卡維持完整核對。`npm run voice:check -- --strict` 可核對全部缺項。
+
+同日加入海上捕魚後為十二關 195 個條目，161 個已有核對紀錄。使用者同意另外只將[捕魚清單](../src/missions/sea-fishing/voice-assets.json)目前指定的 19 句列為待補，發布後逐句移除。嚴格模式仍核對全數。
 
 ### 消防預錄語音與 CI
 

@@ -633,3 +633,18 @@ test('farm stage reset preserves the selected work order, layout and pet', async
   }
   await expect(page.locator('.farm-goal:not([hidden])')).toHaveCount(1);
 });
+
+test('fishing preserves the first fish, school, pair and layout across stage reset and reload', async ({page}) => {
+  await page.goto('/?dev=1&mission=sea-fishing&stage=pull&firstFish=0&school=1&pair=1&layout=1');
+  const app = page.locator('#app');
+  await expect(app).toHaveAttribute('data-phase', 'pull');
+  await page.locator('#stage').selectOption('haul');
+  await expect(app).toHaveAttribute('data-phase', 'haul');
+  await page.locator('.reset-stage').click();
+  await page.reload();
+  await expect(app).toHaveAttribute('data-phase', 'haul');
+  for (const [name, value] of Object.entries({ firstFish:'0', school:'1', pair:'1', layout:'1' })) {
+    await expect(page.locator('#' + name)).toHaveValue(value);
+  }
+  await expect(page.locator('.fishing-goal:not([hidden])')).toHaveCount(1);
+});

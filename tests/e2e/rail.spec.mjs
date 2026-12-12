@@ -55,7 +55,7 @@ for (const direction of directions) for (const layout of [0, 1]) {
       await expect(app).toHaveAttribute('data-order', order.slice(0, visit + 1).join(','));
     }
     await page.getByRole('button', { name: '回到選關', exact: true }).last().click();
-    await expect(page.locator('.mission-card')).toHaveCount(11);
+    await expect(page.locator('.mission-card')).toHaveCount(12);
     await expect(page.locator('.rail-transfer .completed-mark')).toBeVisible();
     await page.getByRole('button', { name: '列車轉乘', exact: true }).click();
     await wait('choose'); await expect(app).not.toHaveAttribute('data-direction', direction);

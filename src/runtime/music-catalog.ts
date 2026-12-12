@@ -13,7 +13,7 @@ export const musicTitles = {
   'minuet-in-g': 'G 大調小步舞曲',
   'flight-of-the-bumblebee': '大黃蜂的飛行',
   'anvil-chorus': '鐵砧合唱',
-  barcarolle: '船歌',
+  'alla-hornpipe': '號笛舞曲',
   'royal-march-of-the-lion': '獅王進行曲',
   'shepherds-song': '牧人之歌',
   'minute-waltz': '小狗圓舞曲',
@@ -24,6 +24,8 @@ export const musicTitles = {
   'figaro-overture': '費加洛婚禮序曲',
   'happy-farmer': '快樂的農夫',
   'country-dance': '鄉民愉快的聚會',
+  'die-forelle': '鱒魚',
+  barcarolle: '船歌',
 } as const;
 
 export type Tune = keyof typeof musicTitles;
@@ -40,4 +42,5 @@ export const openingMusic = {
   sanitation: 'fur-elise',
   'rail-transfer': 'bahn-frei',
   'farm-harvest': 'happy-farmer',
+  'sea-fishing': 'die-forelle',
 } as const satisfies Record<MissionId | 'menu', Tune>;

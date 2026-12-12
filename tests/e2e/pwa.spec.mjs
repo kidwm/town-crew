@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { musicTitles, openingMusic } from '../../src/runtime/music-catalog.ts';
 import { test, expect } from '@playwright/test';
+import { gesture } from './gesture.mjs';
 import { cloudflarePreview } from './cloudflare-preview.mjs';
 
 async function waitForOfflineReady(page) {
@@ -89,7 +90,7 @@ test('Cloudflare HTML redirects remain safe for offline navigation and reopening
     // A followed redirect must never be returned as a navigation response.
     const reload = await page.reload();
     expect(reload.fromServiceWorker()).toBe(true);
-    await expect(page.locator('.mission-card')).toHaveCount(11);
+    await expect(page.locator('.mission-card')).toHaveCount(12);
     // Playwright 1.63 WebKit's offline flag kills SW responses before dispatch:
     // https://github.com/microsoft/playwright/issues/42775
     // Stop the actual origin to verify cache-only navigation without that flag.
@@ -97,11 +98,11 @@ test('Cloudflare HTML redirects remain safe for offline navigation and reopening
     else await context.setOffline(true);
     const offlineReload = await page.reload();
     expect(offlineReload.fromServiceWorker()).toBe(true);
-    await expect(page.locator('.mission-card')).toHaveCount(11);
+    await expect(page.locator('.mission-card')).toHaveCount(12);
     await page.close();
     const reopened = await context.newPage();
     await reopened.goto(`${preview.url}/?source=home#menu`);
-    await expect(reopened.locator('.mission-card')).toHaveCount(11);
+    await expect(reopened.locator('.mission-card')).toHaveCount(12);
     await reopened.close();
   } finally {
     await context.setOffline(false);
@@ -115,9 +116,9 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
   const preview = browserName === 'webkit' ? await cloudflarePreview() : undefined;
   try {
     await page.goto(preview?.url ?? '/');
-    await expect(page.locator('.mission-card')).toHaveCount(11);
+    await expect(page.locator('.mission-card')).toHaveCount(12);
     await waitForOfflineReady(page);
-    const missions = ['road-repair', 'house-build', 'fire-rescue', 'traffic-rescue', 'police-patrol', 'port-cargo', 'mountain-clearance', 'passenger-transfer', 'sanitation', 'rail-transfer', 'farm-harvest'];
+    const missions = ['road-repair', 'house-build', 'fire-rescue', 'traffic-rescue', 'police-patrol', 'port-cargo', 'mountain-clearance', 'passenger-transfer', 'sanitation', 'rail-transfer', 'farm-harvest', 'sea-fishing'];
     const expected = Object.keys(musicTitles).map(tune => `/music/${tune}.mid`);
     expected.push('/music/generaluser-ensemble.sf3');
     for (const mission of missions) {
@@ -139,7 +140,7 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
     if (preview) await preview.close();
     else await context.setOffline(true);
     await page.reload();
-    await expect(page.locator('.mission-card')).toHaveCount(11);
+    await expect(page.locator('.mission-card')).toHaveCount(12);
     await page.locator('.menu-intro h1').click();
     await expect(page.getByRole('button', { name: '背景音樂' })).toHaveAttribute('data-tune', openingMusic.menu);
     await expect(page.locator('.music-toggle')).toHaveAttribute('data-renderer', 'worker');
@@ -162,13 +163,22 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
       await expect(page.locator('.music-toggle')).toHaveAttribute('data-renderer', 'worker');
       // All registered recordings must be precached, including unopened missions.
       const replay = page.getByRole('button', { name: '再聽一次提示' });
-      await replay.click();
+      if (mission === 'sea-fishing') {
+        // The first boat's mooring feedback must play offline even while the intro is pending.
+        await expect(page.locator('#app')).toHaveAttribute('data-phase', 'sail');
+        const { from, to } = await gesture(page, await page.locator('.drag-hint').getAttribute('data-direction'));
+        await page.mouse.move(from.x, from.y);
+        await page.mouse.down();
+        await page.mouse.move(to.x, to.y);
+        await page.mouse.up();
+        await expect(page.locator('#app')).toHaveAttribute('data-phase', 'cast');
+      } else await replay.click();
       await expect(replay).toHaveAttribute('data-status', 'playing');
       await page.reload();
       await expect(page.locator('canvas')).toBeVisible();
       await expect(page.locator('.loading')).toBeHidden();
       await page.getByRole('button', { name: '回到選關', exact: true }).click();
-      await expect(page.locator('.mission-card')).toHaveCount(11);
+      await expect(page.locator('.mission-card')).toHaveCount(12);
     }
     expect(errors).toEqual([]);
   } finally {

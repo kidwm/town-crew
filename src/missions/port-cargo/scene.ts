@@ -1,4 +1,5 @@
-import { BARCAROLLE_PHRASE, BOAT_START, DEPARTURE_SECONDS, FERRY_ENTRANCE, TRUCK_START, farewellTime } from './domain/port.ts';
+import { waterStroke } from '../../runtime/boats.ts';
+import { FAREWELL_PHRASE, BOAT_START, DEPARTURE_SECONDS, FERRY_ENTRANCE, TRUCK_START, farewellTime } from './domain/port.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import * as THREE from 'three';
@@ -64,12 +65,8 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
   const mooring = [0, 1].map(() => cylinder(site, 0.026, 1, [0, 0, 0], '#9c947b', 8));
   const workers = [createPerson(shapes, true), createPerson(shapes)];
   workers.forEach((p, i) => { p.root.position.set(7.4 + i * 0.85, 0, 5.5); site.add(p.root); });
-  function waterStroke(length: number) {
-    const stroke = new THREE.Mesh(new THREE.BoxGeometry(length, 0.008, 0.045), new THREE.MeshBasicMaterial({ color: '#e0eee2', transparent: true, opacity: 0, depthWrite: false }));
-    site.add(stroke); return stroke;
-  }
-  const waves = Array.from({ length: 24 }, (_, i) => waterStroke(0.7 + i % 3 * 0.35));
-  const wake = Array.from({ length: 12 }, () => waterStroke(0.65));
+  const waves = Array.from({ length: 24 }, (_, i) => waterStroke(site, 0.7 + i % 3 * 0.35));
+  const wake = Array.from({ length: 12 }, () => waterStroke(site, 0.65));
   let previousTime: number | undefined, previousBoatX: number | undefined, wakeStrength = 0;
   const confetti = Array.from({ length: 28 }, (_, i) => box(site, [0.13, 0.13, 0.05], [0, 0, 0], ['#e4bc6c', '#84b2a4', '#d5927a'][i % 3]));
   const routeDots = Array.from({ length: 45 }, () => { const mesh = new THREE.Mesh(new THREE.CircleGeometry(0.09, 8), material('#f8edc9')); mesh.rotation.x = -Math.PI / 2; site.add(mesh); return mesh; });
@@ -263,13 +260,13 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
       });
       mooring.forEach((m, n) => { m.visible = s.boat === 1 && i < sequence.indexOf('departure') && (s.phase !== 'ship-transport' || s.haul === 0); link(m, new THREE.Vector3(n ? 2.4 : -3.5, 0.7, -4.65), new THREE.Vector3(n ? 4 : -5, 0.5, -3.32)); });
       const farewell = farewellTime(s);
-      const crossing = (farewell - FERRY_ENTRANCE) / (2 * BARCAROLLE_PHRASE - FERRY_ENTRANCE);
+      const crossing = (farewell - FERRY_ENTRANCE) / (2 * FAREWELL_PHRASE - FERRY_ENTRANCE);
       ferry.root.visible = crossing > 0 && crossing < 1;
       if (ferry.root.visible) {
         const centre = s.round.layout ? 3.5 : -3.5;
         ferry.root.position.set(centre + (1 - 2 * crossing) * (camera.right * 1.1 + 6), -0.28 + 0.035 * Math.sin(farewell * 2.4), -10.1);
         ferry.passengers.forEach((person, i) => {
-          const raised = smooth((farewell - BARCAROLLE_PHRASE - i * 0.18) / 0.8);
+          const raised = smooth((farewell - FAREWELL_PHRASE - i * 0.18) / 0.8);
           person.arm.rotation.z = 0.12 + raised * (2.4 + 0.4 * Math.sin(4.1 * farewell + i));
         });
       }

@@ -29,3 +29,11 @@ test('sequential and shuffled listening respect the current song, history and re
   queue.setShuffle(false); queue.select(tunes[2]);
   assert.equal(queue.next('off', true), tunes[3]);
 });
+
+test('the fishing fleet and the cargo dock have independent tracks and matching art', () => {
+  for (const [id, art] of [['die-forelle', 'sea-fishing'], ['barcarolle', 'sea-fishing'],
+    ['alla-hornpipe', 'port-cargo'], ['anvil-chorus', 'port-cargo'], ['twinkle-variations', 'passenger-transfer']] as const) {
+    assert.equal(trackInfo[id].artwork, art);
+    assert.equal(tunes.filter(tune => tune === id).length, 1);
+  }
+});

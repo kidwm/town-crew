@@ -25,7 +25,7 @@ test('fire narration unlocks, replays, mutes and releases the media on navigatio
   await replay.click();
   await expect(replay).toHaveAttribute('data-status', 'playing');
   await page.getByRole('button', { name: '回到選關', exact: true }).click();
-  await expect(page.locator('.mission-card')).toHaveCount(11);
+  await expect(page.locator('.mission-card')).toHaveCount(12);
   expect(await page.evaluate(() => window.__fireVoiceMedia.every(media => media.paused && !media.getAttribute('src')))).toBe(true);
 });
 
@@ -36,7 +36,7 @@ test('fire brigade extinguishes, rescues both floors in either order, and transp
   page.on('pageerror', error => errors.push(error.message));
   await page.clock.install();
   await page.goto('/');
-  await expect(page.locator('.mission-card')).toHaveCount(11);
+  await expect(page.locator('.mission-card')).toHaveCount(12);
   await page.getByRole('button', { name: '消防隊救火', exact: true }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('menu-fire.png') });
   await page.getByRole('button', { name: '消防隊救火', exact: true }).click();

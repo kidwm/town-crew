@@ -1,3 +1,4 @@
+import { fishingArt } from './fishing-art.ts';
 import { farmArt } from './farm-art.ts';
 import { audioButtonsMarkup } from './audio-buttons.ts';
 import { isCompleted } from './progress.ts';
@@ -29,6 +30,7 @@ export function mountMenu(app: HTMLElement, enter: (id: MissionId) => void) {
     { id: 'sanitation' as const, title: '垃圾車清潔隊', detail: '升桶倒垃圾、載回收物，一起刷乾淨。', vehicles: '垃圾車 · 資源回收車 · 廚餘車 · 清掃車', art: sanitationArt, number: '09' },
     { id: 'rail-transfer' as const, title: '列車轉乘', detail: '靠站、開門，幫大家換搭下一班列車。', vehicles: '高速鐵路 · 區間鐵路 · 捷運 · 輕軌', art: railArt, number: '10' },
     { id: 'farm-harvest' as const, title: '農場收穫', detail: '收稻子、捲稻草，裝上兩台貨車運走。', vehicles: '收割機 · 貨車 · 曳引機 · 夾草機 · 平板車', art: farmArt, number: '11' },
+    { id: 'sea-fishing' as const, title: '海上捕魚', detail: '釣魚、拉網、收蟹籠，把四籃漁獲送回港。', vehicles: '釣魚小艇 · 漁船 · 捕蟹船 · 拖網船', art: fishingArt, number: '12' },
   ];
   app.innerHTML = `<main class="town-menu" aria-label="關卡選擇"><header class="menu-brand"><span class="brand-symbol" aria-hidden="true">▰</span><div><strong>小小城市隊</strong><span>TOWN CREW</span></div><div class="controls menu-audio">${musicPlayerEntry}${audioButtonsMarkup}</div></header><div class="menu-intro"><p>小小幫手，準備出發</p><h1>今天，想幫什麼忙？</h1></div><div class="mission-cards">${missions.map(m => `<button class="mission-card ${m.id}" data-mission="${m.id}" aria-label="${m.title}"><span class="card-art">${m.art.replace('<svg ', `<svg id="record-art-${m.id}" `)}<span class="card-number">${m.number}</span>${isCompleted(m.id) ? '<span class="completed-mark" aria-label="已完成">✓</span>' : ''}</span><span class="card-copy"><span class="card-title">${m.title}<span class="card-go" aria-hidden="true">→</span></span><span class="card-description">${m.detail}</span><span class="card-vehicles">${m.vehicles}</span><span class="card-play">${isCompleted(m.id) ? '再玩一次' : '一起出發'} <span aria-hidden="true">↗</span></span></span></button>`).join('')}</div><p class="menu-footer">慢慢來，一起把小鎮變得更好。</p></main>`;
   const events = new AbortController();

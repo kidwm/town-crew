@@ -50,6 +50,7 @@ main.ts — hash navigation and per-mission Effect scopes
        │    └─ session.ts + ui.ts — pointer routes, configuration persistence, hints and developer entry
        ├─ rail-transfer/ — independent rail dispatch, passenger routes, four platforms and versioned recovery
        ├─ farm-harvest/ — rice rows, baler, clamp loader and two truck deliveries
+       ├─ sea-fishing/ — four boats, projected gestures, catch transfers and versioned recovery
        └─ sanitation/
             ├─ domain/sanitation.ts — collection order, two bin lifts, cargo and recovery
             ├─ scene.ts + vehicles.ts — collection bay, collection vehicles and shared sweeper
@@ -70,14 +71,16 @@ Entering from selection clears the selected mission's snapshot after the previou
 scope has finished saving. Reload and HMR inside a mission restore its current
 snapshot; completion badges and mute preferences survive a fresh round.
 
-All eleven missions use the shared E01–E09 contracts. Scene and connection resources
+The port and fishing scenes share hull geometry and wake strokes in `runtime/boats.ts`. Sanitation and fishing share the empty basket in `runtime/basket.ts`. Each mission owns the equipment, contents, input and animation for its instances.
+
+All twelve missions use the shared E01–E09 contracts. Scene and connection resources
 register independent finalizers as they are acquired; a failure must not skip other cleanup.
 Each mission composes injectable synchronous persistence and scoped audio in `services.ts` /
 `startup.ts`. Startup tracing ends before the long-running frame loop and autosave worker begin;
 the two workers supervise each other and stop before connection cleanup.
 
-Narration is a connection-scoped resource in all eleven missions, acquired with `Effect.acquireRelease`.
-The shared `runtime/narration.ts` owns one browser audio element. Ten missions use
+Narration is a connection-scoped resource in all twelve missions, acquired with `Effect.acquireRelease`.
+The shared `runtime/narration.ts` owns one browser audio element. Eleven missions use
 `runtime/mission-narration.ts` and `voice-controls.ts`; fire retains its specialized idle reminder.
 Pure domain narration plans select instructions and committed success events. Media never enters
 saved state; mute, hidden/pagehide and navigation stop playback. No narration timer or worker is added.

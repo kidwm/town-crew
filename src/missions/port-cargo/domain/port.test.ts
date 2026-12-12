@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPort, chooseRound, resumePort, missionStages, available, distance, craneSource, craneTarget, forkHeight, pickupDuration, grab, drive, release, moveLoad, advance, progress, QUAY, forkPose, forkRoute, pickupRoute, quayFor, pathLength, mirror, ROAD_Z, FORK_OFFSET, LOADING_APPROACH, TRUCK_SLOTS, exitDistance, BARCAROLLE_PHRASE, DEPARTURE_SECONDS, canFinish, farewellTime } from './port.ts';
+import { createPort, chooseRound, resumePort, missionStages, available, distance, craneSource, craneTarget, forkHeight, pickupDuration, grab, drive, release, moveLoad, advance, progress, QUAY, forkPose, forkRoute, pickupRoute, quayFor, pathLength, mirror, ROAD_Z, FORK_OFFSET, LOADING_APPROACH, TRUCK_SLOTS, exitDistance, FAREWELL_PHRASE, DEPARTURE_SECONDS, canFinish, farewellTime } from './port.ts';
 import type { PortState, Cargo, Point } from './port.ts';
 function tick(s: PortState, seconds = 0.1) { for (let t = 0; t < seconds; t += 0.05) s = advance(s, 0.05); return s; }
 function wait(s: PortState, predicate: (s: PortState) => boolean) {
@@ -366,7 +366,7 @@ test('both deliveries offer immediate replay at the wave and finish after the se
     const departed = createPort('departure', { direction, layout: 0, palette: 0 });
     const arrived = wait(departed, state => state.phase === 'arrival');
     assert.equal(farewellTime(arrived), DEPARTURE_SECONDS);
-    const first = { ...arrived, elapsed: BARCAROLLE_PHRASE - DEPARTURE_SECONDS - 0.05 };
+    const first = { ...arrived, elapsed: FAREWELL_PHRASE - DEPARTURE_SECONDS - 0.05 };
     assert.equal(canFinish(first), false);
     const waving = advance(first, 0.1);
     assert.equal(canFinish(waving), true);
@@ -375,7 +375,7 @@ test('both deliveries offer immediate replay at the wave and finish after the se
     assert.deepEqual(resumed, waving);
     assert.equal(tick(resumed, 3).phase, 'arrival');
     const done = wait(resumed, state => state.phase === 'complete');
-    assert.equal(farewellTime(done), 2 * BARCAROLLE_PHRASE);
+    assert.equal(farewellTime(done), 2 * FAREWELL_PHRASE);
     assert.equal(canFinish(resumePort(done)!), true);
     assert.equal(canFinish(createPort('boat', departed.round)), false);
   }

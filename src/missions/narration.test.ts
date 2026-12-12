@@ -1,5 +1,7 @@
 import { voicePlan as farm } from './farm-harvest/domain/narration.ts';
+import { voicePlan as fishing } from './sea-fishing/domain/narration.ts';
 import { createFarm, manual as manualFarm, stages as farmStages } from './farm-harvest/domain/farm.ts';
+import { createFishing, manual as manualFishing, stages as fishingStages } from './sea-fishing/domain/fishing.ts';
 import { voicePlan as traffic } from './traffic-rescue/domain/narration.ts';
 import { createTraffic, advance as advanceTraffic, stages as trafficStages } from './traffic-rescue/domain/traffic.ts';
 import assert from 'node:assert/strict';
@@ -38,6 +40,7 @@ function coverage<S extends { phase: string }, Id extends string>(plan: VoicePla
 }
 
 coverage(farm, farmStages.map(phase => createFarm(phase)), farmStages, s => manualFarm(s.phase));
+coverage(fishing, fishingStages.map(phase => createFishing(phase)), fishingStages, s => manualFishing(s.phase));
 coverage(road, roadStages.map(p => advanceRoad(createRoad(p), 4)), roadStages.filter(p => p !== 'roller-return'), s => !['traffic', 'complete'].includes(s.phase));
 
 test('road keyboard selection and carrying choose the corresponding action without changing saved state', () => {

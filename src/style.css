@@ -428,32 +428,37 @@ input[type='range'] { width: 100%; display: block; margin: 14px 0 0; accent-colo
 }
 
 /* Farm targets follow the same projection as the implement and its cargo. */
-.farm-goal, .farm-source { position: absolute; pointer-events: none; transform: translate(-50%, -50%); width: 36px; height: 36px; border: 2px solid #fffde2; box-shadow: 0 0 0 3px #4966444d, inset 0 0 12px #fff8c070; border-radius: 50%; }
-.farm-goal { border: 3px dashed #fffde2; }
-.farm-goal[data-active=true] { border-style: solid; background: #fff8c065; }
-.farm-world .drag-hint { filter: drop-shadow(0 2px 2px #4b503b80); }
-.farm-world .badge-icon svg { width: 100%; }
-.farm-world .progress { width: 260px; }
+.fishing-world .finish-actions { top: 27%; bottom: auto; transform: translate(-50%, -50%); }
+@media (orientation: landscape) and (max-height: 530px) {
+  .world.fishing-world .finish-actions { top: 31%; bottom: auto; padding: 6px 10px; }
+  .world.fishing-world .finish-actions button { min-height: 40px; padding: 6px 12px; }
+}
+:is(.farm-goal, .fishing-goal), :is(.farm-source, .fishing-source) { position: absolute; pointer-events: none; transform: translate(-50%, -50%); width: 36px; height: 36px; border: 2px solid #fffde2; box-shadow: 0 0 0 3px #4966444d, inset 0 0 12px #fff8c070; border-radius: 50%; }
+:is(.farm-goal, .fishing-goal) { border: 3px dashed #fffde2; }
+:is(.farm-goal, .fishing-goal)[data-active=true] { border-style: solid; background: #fff8c065; }
+:is(.farm-world, .fishing-world) .drag-hint { filter: drop-shadow(0 2px 2px #4b503b80); }
+:is(.farm-world, .fishing-world) .badge-icon svg { width: 100%; }
+:is(.farm-world, .fishing-world) .progress { width: 260px; }
 @media (max-width: 760px) {
-  .farm-world .mission-badge { left: 14px; bottom: 76px; padding: 8px 13px; }
-  .farm-world .mission-steps { left: 16px; right: auto; bottom: 20px; gap: 5px; }
-  .farm-world .progress { right: 16px; bottom: 32px; width: clamp(54px, calc(100vw - 248px), 116px); }
-  .farm-world .drag-hint-hand > * { transform: scale(.67); }
-  .farm-world .finish-actions { gap: 8px; padding: 9px; }
-  .farm-world .finish-actions button { min-width: 110px; padding: 10px 12px; font-size: 14px; }
+  :is(.farm-world, .fishing-world) .mission-badge { left: 14px; bottom: 76px; padding: 8px 13px; }
+  :is(.farm-world, .fishing-world) .mission-steps { left: 16px; right: auto; bottom: 20px; gap: 5px; }
+  :is(.farm-world, .fishing-world) .progress { right: 16px; bottom: 32px; width: clamp(54px, calc(100vw - 248px), 116px); }
+  :is(.farm-world, .fishing-world) .drag-hint-hand > * { transform: scale(.67); }
+  :is(.farm-world, .fishing-world) .finish-actions { gap: 8px; padding: 9px; }
+  :is(.farm-world, .fishing-world) .finish-actions button { min-width: 110px; padding: 10px 12px; font-size: 14px; }
 }
 @media (max-height: 530px) {
-  .farm-world .mission-badge, .farm-world .masthead { display: none; }
-  .farm-world .voice-caption { top: 8px; right: auto; left: 12px; max-width: 53%; }
-  .farm-world .mission-steps { bottom: 6px; }
-  .farm-world .mission-steps > span { width: 30px; height: 30px; }
-  .farm-world .finish-actions { bottom: 46px; }
+  :is(.farm-world, .fishing-world) .mission-badge, :is(.farm-world, .fishing-world) .masthead { display: none; }
+  :is(.farm-world, .fishing-world) .voice-caption { top: 8px; right: auto; left: 12px; max-width: 53%; }
+  :is(.farm-world, .fishing-world) .mission-steps { bottom: 6px; }
+  :is(.farm-world, .fishing-world) .mission-steps > span { width: 30px; height: 30px; }
+  :is(.farm-world, .fishing-world) .finish-actions { bottom: 46px; }
 }
 @media (min-width: 761px) and (min-height: 531px) {
-  .farm-world .voice-caption { top: 16px; left: 23%; right: 28%; }
+  :is(.farm-world, .fishing-world) .voice-caption { top: 16px; left: 23%; right: 28%; }
 }
 @media (max-width: 760px) and (min-height: 531px) and (min-aspect-ratio: 1) {
-  .farm-world .voice-caption { top: 60px; }
+  :is(.farm-world, .fishing-world) .voice-caption { top: 60px; }
 }
 
 /* Measure the playable area, excluding the stage selector in development.
@@ -465,6 +470,7 @@ input[type='range'] { width: 100%; display: block; margin: 14px 0 0; accent-colo
 #app:is([data-phase='setup'], [data-phase='guard'], [data-phase='van'], [data-phase='tow']) .police-world,
 #app[data-phase='load-soil'][data-loader-carrying='true'] .mountain-world,
 #app[data-phase='park'] .farm-world,
+#app:is([data-phase='sail'], [data-phase='choose'], [data-phase='reef'], [data-phase='dock']) .fishing-world,
 #app:is([data-phase='choose'], [data-phase$='-arrival']) .transfer-world,
 #app[data-phase$='-arrival'] .sanitation-world,
 #app:is([data-phase='choose'], [data-phase='approach'], [data-phase='door'], [data-phase='exit']) .rail-world { container: docking / size; }

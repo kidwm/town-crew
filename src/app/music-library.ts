@@ -14,7 +14,7 @@ export const trackInfo = {
   'minuet-in-g': { composer: '佩措爾德', scene: '小小警察隊 · 巡邏', artwork: 'police-patrol', seconds: 58 },
   'flight-of-the-bumblebee': { composer: '林姆斯基－高沙可夫', scene: '小小警察隊 · 查獲與押送上車', artwork: 'police-patrol', seconds: 55 },
   'anvil-chorus': { composer: '威爾第', scene: '碼頭搬貨 · 裝卸', artwork: 'port-cargo', seconds: 37 },
-  'barcarolle': { composer: '奧芬巴哈', scene: '碼頭搬貨 · 貨船離岸', artwork: 'port-cargo', seconds: 34 },
+  'alla-hornpipe': { composer: '韓德爾', scene: '碼頭搬貨 · 貨船離岸', artwork: 'port-cargo', seconds: 34 },
   'royal-march-of-the-lion': { composer: '聖桑', scene: '山路搶通 · 清障', artwork: 'mountain-clearance', seconds: 34 },
   'shepherds-song': { composer: '貝多芬', scene: '山路搶通 · 道路開放', artwork: 'mountain-clearance', seconds: 32 },
   'minute-waltz': { composer: '蕭邦', scene: '乘客轉運站 · 接客', artwork: 'passenger-transfer', seconds: 39 },
@@ -25,6 +25,8 @@ export const trackInfo = {
   'figaro-overture': { composer: '莫札特', scene: '列車轉乘 · 末班列車離站', artwork: 'rail-transfer', seconds: 13 },
   'happy-farmer': { composer: '舒曼', scene: '農場收穫 · 收割水稻', artwork: 'farm-harvest', seconds: 48 },
   'country-dance': { composer: '貝多芬', scene: '農場收穫 · 稻穀貨車出發', artwork: 'farm-harvest', seconds: 40 },
+  'die-forelle': { composer: '舒伯特', scene: '海上捕魚 · 出海作業', artwork: 'sea-fishing', seconds: 30 },
+  barcarolle: { composer: '奧芬巴哈', scene: '海上捕魚 · 滿載返港', artwork: 'sea-fishing', seconds: 34 },
 } satisfies Record<Tune, { composer: string; scene: string; artwork: MissionId | 'menu'; seconds: number }>;
 
 export const tunes = Object.keys(musicTitles) as Tune[];

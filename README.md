@@ -2,7 +2,7 @@
 
 **Play:** [小小城市隊](https://town-crew.pages.dev) · [關卡配樂播放器](https://town-crew.pages.dev/#music)
 
-Repair a road, build a two-storey home, help the fire brigade, clear a traffic collision, help the police team, move cargo at the dock, clear a mountain road, help passengers transfer, help the sanitation crew, help rail passengers transfer, and harvest rice in eleven replayable town missions,
+Repair a road, build a two-storey home, help the fire brigade, clear a traffic collision, help the police team, move cargo at the dock, clear a mountain road, help passengers transfer, help the sanitation crew, help rail passengers transfer, harvest rice, and bring four baskets of fish and crabs home in twelve replayable town missions,
 using Vite, TypeScript, Three.js and Effect **4.0.5**. The game runs in the browser with mouse or single-touch
 pointer input and uses procedural 3D models without downloaded game assets.
 
@@ -23,6 +23,7 @@ npm run dev
 - Help the sanitation crew: <http://localhost:5173/#sanitation>
 - Transfer between trains: <http://localhost:5173/#rail-transfer>
 - Harvest rice: <http://localhost:5173/#farm-harvest>
+- [Fish at sea](http://localhost:5173/#sea-fishing)
 - Development tools: <http://localhost:5173/?dev=1&stage=excavator>
 - Phone/tablet on the same network: use the Network URL printed by Vite.
 - `npm run build` checks TypeScript and creates `dist/`.
@@ -44,7 +45,7 @@ The production build is a PWA. Use the browser's install action, or on iPhone/iP
 choose Share → Add to Home Screen. It opens in its own window with the toy-block town
 and road-loop icon. Installation requires HTTPS or localhost ([PWA installation requirements](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable)).
 
-On the first online visit, the service worker caches the menu and **all eleven missions**,
+On the first online visit, the service worker caches the menu and **all twelve missions**,
 including their lazy-loaded JavaScript. After that initial cache completes, reloads
 and switching to previously unopened missions work offline. New builds wait until
 all existing game tabs/windows close before activating, keeping a running mission
@@ -71,7 +72,7 @@ still allow normal text selection, and the menu retains touch scrolling.
 
 ## Choose a mission
 
-The entrance has eleven large illustrated cards in a two-column grid (one column on phones). All missions are available immediately.
+The entrance has twelve large illustrated cards in a two-column grid (one column on phones). All missions are available immediately.
 Use the home button to return to selection; selecting a mission starts a new round.
 Production progress is stored separately for each mission in sessionStorage, so
 reloading within the current mission resumes it. Completion badges and the sound preference
@@ -101,6 +102,12 @@ See the [rail-transfer design and verification](docs/rail-transfer.md).
 Choose which of two rice rows to cut first. Drive the combine back, park the grain truck, swing the pipe over the bed and drive away. The first movement of the loaded truck starts the second tune. Choose a straw row for the tractor, lift the baler hatch after each pass, then use the clamp loader to put both rolls on the flatbed and drive it away. [Design and checks](docs/farm-harvest-proposal.md)
 
 Try [the loader in development](http://localhost:5173/?dev=1&mission=farm-harvest&stage=carry&layout=1&cutFirst=far&baleFirst=near&loadFirst=far&pet=cat). The farm has 9 of 24 verified recordings. The remaining cues have text and gesture guidance. Builds warn about the farm's [pending recordings](src/missions/farm-harvest/voice-assets.json) and validate every published clip. Publishing a recording removes its exception. Run `npm run voice:check -- --strict` to require every cue.
+
+### Sea fishing · 海上捕魚
+
+Use a skiff to catch two fish in either order. Choose a school for the lift-net boat, pull up a crab pot, then tow a net through two schools and steer the trawler home. The crew unloads each basket automatically. Replays switch sides and change the pair of fish. Reloading keeps your choices and partial drags. [Design and checks](docs/sea-fishing.md)
+
+[Try the crab pot in development](http://localhost:5173/?dev=1&mission=sea-fishing&stage=pull&layout=1&pair=1&firstFish=0&school=1). The fleet sets out to Schubert’s *Die Forelle* and returns to Offenbach’s *Barcarolle*. The cargo dock now uses Handel’s *Alla Hornpipe* for departure. One of the 20 cues has a verified recording. The other 19 have text and visual guidance and are listed in the [pending recordings](src/missions/sea-fishing/voice-assets.json).
 
 ## Help the sanitation crew
 
@@ -614,6 +621,7 @@ road-repair sequence.
 - `src/missions/mountain-clearance/`: independent pushing, three-rock loading, two soil loads with separate parking/raising gestures, hauling, sweeping, mirrored routes and versioned recovery. Pure site/loader geometry defines the same paths used by the renderer and clearance tests.
 - `src/missions/rail-transfer/`: four rail vehicles, independent dispatch, six incoming pairs, fixed-view platforms and version-1 recovery.
 - `src/missions/farm-harvest/` implements rice cutting, straw collection, two truck departures, and version-1 recovery.
+- `src/missions/sea-fishing/` implements the four boats, fishing gear, catch transfers and version-1 recovery.
 - `src/missions/sanitation/`: four-vehicle collection, rear/side bin lifts, independent cargo orders, fixed-view pullout/merge routes, random content/dispatch and version-2 recovery.
 - `src/missions/passenger-transfer/`: independent passenger transfers, child-selected taxi/school dispatch, actual door gestures, suitcase stowage, fixed-view terminal routes and versioned recovery.
 - `src/runtime/resident.ts`: the original house resident, with its seated/walking legs and waving arm, shared with the transfer station.
@@ -635,7 +643,7 @@ road-repair sequence.
   scoped audio and startup composition. Mission-specific differences belong in the [mission table](docs/effect-usage.md#各任務差異).
 - `src/app/navigation.ts` and `pwa.ts`: navigation cleanup barriers and optional cancellable PWA registration.
 - `tests/manual/effect-*.html`: Vite-only fault controls for Codex built-in browser verification;
-  see the [coverage and procedures](docs/effect-verification.md). All four mission selectors include farm harvest and cover the eleven missions; dated execution results remain in the history.
+  see the [coverage and procedures](docs/effect-verification.md). All four mission selectors cover all twelve missions; dated execution results remain in the history.
 - `tests/e2e/`: repeatable production and development browser checks.
 
 See [architecture](docs/architecture.md) and the [project plan](PROJECT_PLAN.md).
@@ -652,7 +660,7 @@ without adopting an existing vehicle sequence.
 
 ## Verification
 
-Node tests cover all eleven missions' domain rules and Effect integration: partial initialization,
+Node tests cover all twelve missions' domain rules and Effect integration: partial initialization,
 independent cleanup, typed failures, optional audio, current-version recovery, injected services,
 startup diagnostics and supervised autosave. Shared app/runtime tests cover storage fallback,
 navigation and PWA registration. Use `npm test` for Node checks and `npm run check` for tests,

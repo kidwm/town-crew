@@ -253,3 +253,16 @@ test('farm opens with Schumann piano and switches to a 32-bar string and horn da
   assert.ok(dance[1].notes.some(n=>n.program === 60));
   assert.equal(openingMusic['mountain-clearance'],'royal-march-of-the-lion');
 });
+
+test('the skiff gets its own trout theme and the dock hornpipe keeps both ferry cues', () => {
+  assert.equal(openingMusic['sea-fishing'], 'die-forelle');
+  assert.equal(new Set(Object.values(openingMusic)).size, Object.keys(openingMusic).length);
+  const trout = score('die-forelle');
+  assert.deepEqual(trout[1].notes.filter(n => n.channel === 0).slice(0, 7).map(n => n.pitch), [73, 73, 77, 77, 73, 68, 68]);
+  assert.ok(trout.every(phrase => phrase.notes.every(n => n.program === 0)));
+  const hornpipe = score('alla-hornpipe');
+  assert.deepEqual(hornpipe[0].notes.filter(n => n.channel === 0).slice(0, 3).map(n => n.pitch), [69, 74, 76]);
+  assert.equal(hornpipe.length, 4);
+  assert.ok(hornpipe.every(phrase => Math.abs(phrase.duration - 12 * 60 / 84) < 0.00001));
+  assert.ok(hornpipe[1].notes.some(n => n.channel === 2 && n.program === 60));
+});
