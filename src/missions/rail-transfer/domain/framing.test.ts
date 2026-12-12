@@ -6,11 +6,11 @@ import { serviceArrival, freightEntrance, freightStop } from './service-arrival.
 import { createRailScene } from '../scene.ts';
 import { advance, available, createRail, departureSeconds, directions, finaleSeconds, type Stage } from './rail.ts';
 
-test('rail fixed view keeps the operating cab, doors and passenger routes visible while long consists extend outside at six viewport sizes', async t => {
+test('rail fixed view keeps the operating cab, doors and passenger routes visible while long consists extend outside', async t => {
   const h = framingHarness(t);
   await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
     const scene = yield* createRailScene(h.host, h.make);
-    for (const size of [...framingSizes, [320, 568], [900, 400]]) {
+    for (const size of [...framingSizes, [900, 400]]) {
       h.resize(size[0], size[1]);
       for (const direction of directions) for (const layout of [0, 1] as const) for (let visit = 0; visit < 4; visit++) {
         for (const phase of ['choose', 'approach', 'door', 'passengers', 'exit'] as Stage[]) for (const fraction of [0, 0.5, 1]) {
@@ -44,7 +44,7 @@ test('work trains park on opposite corners and the freight train stops on the Fi
   const h = framingHarness(t);
   await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
     const scene = yield* createRailScene(h.host, h.make);
-    for (const [width, height] of [...framingSizes, [320, 568], [740, 360]]) {
+    for (const [width, height] of framingSizes) {
       h.resize(width, height);
       for (const layout of [0, 1] as const) {
         const start = createRail('departure', { layout, direction: 'outbound', palette: 1, cast: 0 }, 3);

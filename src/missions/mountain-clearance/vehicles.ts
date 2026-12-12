@@ -20,12 +20,8 @@ export function createMountainShuttle(shapes: Shapes) {
     const shoulder = new THREE.Group();
     shoulder.position.copy(rider.arm.position); shoulder.position.y += 0.2;
     rider.root.add(shoulder); shoulder.attach(rider.arm);
-    const hand = shapes.cylinder(shoulder, 0.096, 0.12, [0, -0.45, 0.035], '#e6b594', 10);
-    hand.scale.z = 0.7;
     rider.legs.forEach(leg => { leg.rotation.x = -1.1; });
     rider.root.position.set(x, 0.99, 0.95);
-    const hair = shapes.cylinder(rider.root, 0.18, 0.11, [0, 1.12, 0], i === 0 ? '#765d4d' : '#5e504a', 12);
-    hair.rotation.z = i === 0 ? -0.08 : 0.08;
     bus.root.add(rider.root);
     return shoulder;
   });
@@ -85,8 +81,8 @@ export function createBulldozer(shapes: Shapes) {
   for (const z of [-0.4, 0, 0.4]) box(root, [0.04, 0.37, 0.08], [1.26, 1.35, z], '#7d7b5f');
   cylinder(root, 0.09, 0.65, [0.9, 2, -0.36], '#65736a', 8);
   const blade = new THREE.Group(); blade.position.set(1.9, 0.68, 0); root.add(blade);
-  const face = box(blade, [0.21, 1.05, 2.55], [0, 0, 0], '#e5ad4b'); face.rotation.z = 0.12;
-  box(blade, [0.27, 0.14, 2.66], [0.07, -0.53, 0], '#e2dfbd');
+  const face = shapes.panel(blade, [0.21, 1.05, 2.55], [0, 0, 0], '#e5ad4b'); face.rotation.z = 0.12;
+  shapes.panel(blade, [0.27, 0.14, 2.66], [0.07, -0.53, 0], '#e2dfbd');
   for (const z of [-1.22, 1.22]) box(blade, [0.48, 1.05, 0.1], [0.12, 0, z], '#f6ce79');
   const rods = [-0.8, 0.8].map(z => {
     const arm = box(root, [1.6, 0.18, 0.16], [1.07, 0.54, z], '#db9b3f');
@@ -104,8 +100,13 @@ export { createLoader } from '../../runtime/skid-loader.ts';
 
 export function createSoilPile(shapes: Shapes, row: number) {
   const root = new THREE.Group();
-  const mound = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), shapes.material('#bb9870'));
-  mound.scale.set(1.15, 0.4, 0.9); mound.position.y = 0.16; root.add(mound);
-  for (let i = 0; i < 8; i++) { const stone = createBoulder(shapes, 0.12 + (i % 3) * 0.035, row + i); stone.position.set(Math.sin(i * 4) * 0.8, 0.2 + (i % 2) * 0.1, Math.cos(i * 3) * 0.55); root.add(stone); }
+  shapes.oval(root, [1.15, 0.144, 0.91], [0, 0.064, 0], '#a87d56');
+  shapes.oval(root, [0.89, 0.47, 0.69], [0.13, 0.107, -0.11], '#c29360');
+  shapes.oval(root, [0.62, 0.34, 0.49], [-0.46, 0.11, 0.23], '#cc9e6d');
+  for (let i = 0; i < 4; i++) {
+    const stone = createBoulder(shapes, 0.09 + (i % 3) * 0.032, row + i);
+    stone.position.set(Math.sin(i * 4) * 0.77, 0.221, Math.cos(i * 3) * 0.6); root.add(stone);
+  }
+  shapes.fuse(root);
   root.rotation.y = PUSH_HEADING - Math.PI / 2; return root;
 }

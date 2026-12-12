@@ -117,7 +117,7 @@ test('stowed luggage stays wholly inside the coach compartment throughout both e
     const coachInverse = new THREE.Matrix4().compose(new THREE.Vector3(pose.x, 0.06, pose.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), pose.yaw), new THREE.Vector3(1, 1, 1)).invert();
     for (const corner of corners) {
       const p = corner.clone().applyMatrix4(bagTransform).applyMatrix4(coachInverse);
-      assert.ok(p.x > -1.54 && p.x < 0.34 && p.y > 0.59 && p.y < 1.25 && p.z > -0.81 && p.z < 1.25, `layout ${layout}, fraction ${n / 300}: ${p.toArray()}`);
+      assert.ok(p.x > -1.54 && p.x < 0.34 && p.y > 0.62 && p.y < 1.07 && p.z > -0.76 && p.z < 1.22, `layout ${layout}, fraction ${n / 300}: ${p.toArray()}`);
     }
   }
   for (const companion of ['school', 'coach'] as const) {

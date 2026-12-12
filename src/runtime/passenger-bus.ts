@@ -11,7 +11,8 @@ export function createBus(shapes: Shapes, kind: 'bus' | 'school' | 'coach') {
   const front = length / 2, rear = -front, doorX = coach ? 2.55 : school ? 1.5 : 2;
   const doorWidth = school ? 1 : coach ? 1.05 : 1.35, side = width / 2;
   const colored: THREE.Mesh[] = [];
-  const body = (size: number[], p: number[]) => { const m = box(root, size, p, '#86b3a4'); colored.push(m); return m; };
+  const glazing = new THREE.MeshStandardMaterial({ color: '#93c6d0', transparent: true, opacity: 0.38, roughness: 0.3, depthWrite: false });
+  const body = (size: number[], p: number[]) => { const m = size[2] > 0.25 ? shapes.panel(root, size, p, '#86b3a4') : box(root, size, p, '#86b3a4'); colored.push(m); return m; };
   box(root, [length - 0.15, 0.22, width - 0.12], [0, 0.43, 0], '#586f74');
   box(root, [length - (school ? 1.2 : 0.12), 0.16, width - 0.12], [school ? -0.55 : 0, floor, 0], '#d5cbb0');
   const cabinFront = school ? front - 1.15 : front;
@@ -23,7 +24,8 @@ export function createBus(shapes: Shapes, kind: 'bus' | 'school' | 'coach') {
       body([2.08, 0.72, 0.1], [-2.55, 0.9, z]);
       body([1.685, 0.72, 0.1], [1.1825, 0.9, z]);
       box(root, [1.88, 0.06, 1.9], [-0.6, 0.59, 0], '#697c7a');
-      box(root, [1.88, 0.54, 0.1], [-0.6, 0.87, -0.81], '#586f70');
+      box(root, [1.88, 0.54, 0.1], [-0.6, 0.87, -0.81], '#364654');
+      box(root, [1.87, 0.069, 0.126], [-0.6, 0.58, side], '#ffe4a0');
     } else if (z < 0) body([cabinFront - rear - 0.12, floor - 0.35, 0.1], [(rear + cabinFront) / 2, (floor + 0.35) / 2, z]);
     const sections = z > 0 ? [[rear + 0.1, doorX - doorWidth / 2], [doorX + doorWidth / 2, cabinFront - 0.08]] : [[rear + 0.1, cabinFront - 0.08]];
     for (const [a, b] of sections) {
@@ -33,7 +35,7 @@ export function createBus(shapes: Shapes, kind: 'bus' | 'school' | 'coach') {
       for (let n = 0; n <= count; n++) body([0.075, roof - floor - 0.36, 0.11], [a + (b - a) * n / count, (roof + floor + 0.36) / 2, z]);
       for (let n = 0; n < count; n++) {
         const glass = box(root, [(b - a) / count - 0.07, roof - floor - 0.7, 0.035], [a + (b - a) * (n + 0.5) / count, (roof + floor + 0.55) / 2, z], '#b6d8d3');
-        glass.material = new THREE.MeshStandardMaterial({ color: '#b6d8d3', transparent: true, opacity: 0.3, roughness: 0.3, depthWrite: false }); glass.castShadow = false;
+        glass.material = glazing; glass.castShadow = false;
       }
       box(root, [b - a, 0.11, 0.12], [(a + b) / 2, floor + 0.14, z + Math.sign(z) * 0.015], school ? '#667878' : '#f5e8c5');
     }
@@ -81,7 +83,7 @@ export function createBus(shapes: Shapes, kind: 'bus' | 'school' | 'coach') {
   if (coach) for (const z of [-side, side]) for (let n = 0; n < 3; n++) box(root, [0.55, 0.1, 0.04], [-1.5 + n * 0.68, 1.51 + n * 0.12, z + Math.sign(z) * 0.05], '#f8e8c9');
   const hit = shapes.hitbox(root, [length + 0.4, roof + 0.25, width + 0.5], [0, roof / 2, 0]);
   return { root, hit, doorHandle: new THREE.Vector3(doorX + 0.2, floor + 0.8, side + 0.15), pose(distance: number, _time: number, opening: number, color: string, luggageOpen = opening) {
-    colored.forEach(m => { m.material = shapes.material(school ? '#e4be68' : color); });
+    colored.forEach(m => { m.material = shapes.material(school ? '#e4be68' : color, 'paint'); });
     wheels.forEach(w => { w.rotation.z = -distance / 0.43; });
     door.scale.x = Math.max(0.12, 1 - opening * 0.88); handle.visible = opening < 0.95;
     luggageDoor.rotation.x = -luggageOpen * Math.PI * 0.49; stop.rotation.y = opening * -Math.PI / 2;

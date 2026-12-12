@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { createShapes } from '../../runtime/geometry.ts';
 import { createResident } from '../../runtime/resident.ts';
 import { createPerson } from '../../runtime/emergency-models.ts';
-import { createTownBench, createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
+import { createTownBench, createStation, createTownTree } from '../../runtime/town-scenery.ts';
 import { createBus, createTaxi, createSuitcase, PALETTES } from './vehicles.ts';
 import { createTransferCamera, resizeTransferCamera } from './view.ts';
 import { stages, available, currentVehicle, isDoor, driveRoute, isFinalVisit, coachHasLeft, luggageAboard, farewellTime } from './domain/transit.ts';
@@ -66,7 +66,8 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
   const bench = createTownBench(shapes); bench.scale.setScalar(0.45); bench.position.set(5.3, 0.17, 6.1); island.add(bench);
   // Shelter covers the bench only, keeping the entire boarding path and waiting passengers visible.
   for (const x of [4.58, 6.02]) cylinder(island, 0.055, 2.1, [x, 1.2, 6.35], '#819d91', 8);
-  box(island, [1.8, 0.15, 1.15], [5.3, 2.3, 6.1], '#a2bdb0');
+  box(island, [1.78, 0.06, 1.13], [5.3, 2.202, 6.1], '#fff0cf');
+  shapes.panel(island, [1.8, 0.15, 1.15], [5.3, 2.3, 6.1], '#a2bdb0');
   const taxiSignZ = MAIN_PLATFORM.walkZ + 0.6, taxiSignX = TAXI_BAY.right - 0.3;
   cylinder(island, 0.06, 2.3, [taxiSignX, 1.3, taxiSignZ], '#8b9f92', 8);
   box(island, [1.0, 0.75, 0.12], [taxiSignX, 2.35, taxiSignZ], '#fff0c6');
@@ -77,10 +78,10 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
   box(island, [0.9, 1, 0.14], [5.5, 2.8, 2.5], '#faf0d5');
   box(island, [0.65, 0.36, 0.1], [5.5, 2.93, 2.6], '#8db2a5');
   for (const x of [5.28, 5.72]) cylinder(island, 0.09, 0.06, [x, 2.64, 2.6], '#647e76', 10).rotation.x = Math.PI / 2;
-  const station = createTownHouse(shapes, '#f1dfbd', '#9ab5ae'); station.position.set(STATION.x, 0, STATION.z); station.scale.set(1.25, 0.62, 0.85); scene.add(station);
+  const station = createStation(shapes, '#f1dfbd', '#9ab5ae'); station.position.set(STATION.x, 0, STATION.z); station.scale.set(1.25, 0.62, 0.85); scene.add(station);
   box(scene, [7.3, 0.13, 3.2], [STATION.x, -0.01, STATION.z], '#e2d8bd');
   for (const [x, z, scale] of [[13, -12, 0.8], [14, 7, 0.8], [-15, 7, 0.75], [-8, -13, 0.75]]) {
-    const tree = createTownTree(shapes); tree.position.set(x, 0, z); tree.scale.setScalar(scale); scene.add(tree);
+    const tree = createTownTree(shapes, x > 0); tree.position.set(x, 0, z); tree.scale.setScalar(scale); scene.add(tree);
   }
   const vehicles = { bus: createBus(shapes, 'bus'), taxi: createTaxi(shapes), school: createBus(shapes, 'school'), coach: createBus(shapes, 'coach') };
   Object.values(vehicles).forEach(v => scene.add(v.root));
@@ -217,7 +218,9 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
         const from = parkingGrip(screen(vehiclePose(s, vehicle), 0.5), to);
         return { from, to, via: via?.map(p => ({ x: p.x, y: p.y + to.y - t.to.y })), direction: to.x < from.x ? 'left' : 'right', label: vehicle === 'taxi' ? '拖計程車到專屬載客區' : '拖車子到大型車停靠區' };
       }
-      return { from: t.from, to: t.to, via, direction: Math.abs(t.to.y - t.from.y) > Math.abs(t.to.x - t.from.x) ? 'up' : t.to.x < t.from.x ? 'left' : 'right', label: t.kind === 'door' ? '沿箭頭拉開車門' : t.kind === 'luggage' ? '拖行李到遊覽車的行李艙' : '拖車子沿路線到目的地' };
+      return { from: t.from, to: t.to, via,
+        handSide: t.kind === 'luggage' ? (t.from.x < t.to.x ? 'left' : 'right') : undefined,
+        direction: Math.abs(t.to.y - t.from.y) > Math.abs(t.to.x - t.from.x) ? 'up' : t.to.x < t.from.x ? 'left' : 'right', label: t.kind === 'door' ? '沿箭頭拉開車門' : t.kind === 'luggage' ? '拖行李到遊覽車的行李艙' : '拖車子沿路線到目的地' };
     },
     render(s: TransitState, time: number, preferred?: Vehicle) {
       const d = dock(s.round), palette = PALETTES[s.round.palette], current = currentVehicle(s);
@@ -256,7 +259,7 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
         person.arm.rotation.z = !moving && !seated ? -0.12 + Math.sin(time * 2 + id) * 0.08 : 0;
         person.legs.forEach((leg, n) => { leg.rotation.x = seated ? -0.9 : moving ? Math.sin(time * 9 + id + n * Math.PI) * 0.5 : 0; });
         const shirt = ['#d5a37d', '#93b2a3', '#e3bc6a', '#b2a0c2', '#93b0bd', '#bf968a'][(id + s.round.cast) % 6];
-        const torso = person.root.children.find(o => o instanceof THREE.Mesh && o.geometry.type === 'CylinderGeometry'); if (torso instanceof THREE.Mesh) torso.material = material(shirt);
+        person.shirt.material = material(shirt);
       });
       const guideHome = stewardHome(s.round);
       const guidePath = [guideHome, { x: d.x + 5.3, y: 0.16, z: 3.2 }, { x: d.x + 2.15, y: 0.16, z: 2.3 }];

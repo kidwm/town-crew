@@ -1,3 +1,4 @@
+import { createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
 import { createTrafficCone } from '../../runtime/traffic-cone.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
@@ -57,19 +58,12 @@ export const createScene = (host: HTMLElement, makeRenderer = () => new THREE.We
   }
   // A few simple landmarks keep the scene readable without external assets.
   for (const [x, z, scale] of [[-8, -6, 1], [5, -6, 1.2], [9, -4, 0.8], [-9, 5, 0.85]]) {
-    const tree = new THREE.Group();
-    tree.position.set(x, 0, z);
-    tree.scale.setScalar(scale);
-    cylinder(tree, 0.16, 1.4, [0, 0.5, 0], '#9b7954', 7);
-    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 1), material('#559866'));
-    crown.position.y = 1.9;
-    tree.add(crown);
-    site.add(tree);
+    const tree = createTownTree(shapes, x > 0);
+    tree.position.set(x, 0, z); tree.scale.setScalar(scale * 0.84); site.add(tree);
   }
   for (const x of [-4, 0, 3.5]) {
-    box(site, [2.2, 2, 1.7], [x, 0.85, -10], x === 0 ? '#f0d7a1' : '#c8d7c2');
-    box(site, [2.4, 0.24, 1.9], [x, 1.96, -10], '#dfaa81');
-    box(site, [0.5, 0.75, 0.03], [x, 1.08, -9.13], '#83b7bf');
+    const house = createTownHouse(shapes, x === 0 ? '#f0d7a1' : '#c8d7c2', '#dfaa81');
+    house.scale.set(0.42, 0.68, 0.56); house.position.set(x, -0.15, -10); site.add(house);
   }
   const siteEquipment = new THREE.Group(); site.add(siteEquipment);
   for (const [x, z] of [[4.9, -1.7], [4.9, 1.7], [-6.5, -1.7]]) {
@@ -261,11 +255,16 @@ export const createScene = (host: HTMLElement, makeRenderer = () => new THREE.We
       repairedRoad.visible = road.flatten > 0;
       repairedRoad.scale.x = Math.max(0.01, road.flatten);
       repairedMarkings.forEach(marking => { marking.visible = road.flatten === 1; });
+      // Site-local coordinates keep the contact line aligned in both layouts.
+      const drumX = road.rollerX + roller.drumOffset;
       for (let i = 0; i < fillStones.length; i++) {
         const paved = paving >= (i + 1) / 17;
         fillStones[i].visible = road.fill > (i + 1) / 17 && road.flatten < 1;
         fillStones[i].material = material(paved ? '#626e74' : '#c9a574');
-        fillStones[i].scale.y = 1 - road.compact * 0.9;
+        const distance = drumX - fillStones[i].position.x;
+        const swept = state.phase !== 'roller' ? 0 : state.roller.passes === 0
+          ? 0.5 * smooth(0.5 + distance * 2) : 0.5 + 0.5 * smooth(0.5 - distance * 2);
+        fillStones[i].scale.y = 1 - Math.max(road.compact, swept) * 0.96;
         fillStones[i].position.y = (paved ? asphalt.position.y + 0.02 : fill.position.y + 0.08 * fill.scale.y) + 0.06 * fillStones[i].scale.y;
       }
       cargo.visible = current.fill < 0.95;

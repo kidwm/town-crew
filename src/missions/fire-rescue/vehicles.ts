@@ -49,10 +49,12 @@ export function createLadder(shapes: Shapes) {
   const rungs = Array.from({ length: 32 }, () => box(ladder, [0.72, 0.065, 0.12], [0, 0, 0], '#a5bcb3'));
   const inset = box(ladder, [0.23, 1, 0.15], [0, 0, -0.13], '#b7c7bd');
   const basket = new THREE.Group(); basket.name = 'rescue-basket'; vehicle.root.add(basket);
-  box(basket, [1.5, 0.15, 1.2], [0, 0.04, 0], '#e7d7aa');
+  shapes.panel(basket, [1.5, 0.15, 1.2], [0, 0.04, 0], '#9f604f');
+  shapes.panel(basket, [1.48, 0.083, 1.17], [0, 0.115, 0], '#fae7b8');
   for (const x of [-0.7, 0.7]) for (const z of [-0.53, 0.53]) box(basket, [0.055, 0.93, 0.055], [x, 0.53, z], '#fff0d2');
   for (const y of [0.55, 0.97]) {
-    for (const z of [-0.53, 0.53]) box(basket, [1.44, 0.075, 0.065], [0, y, z], '#f0e5c5');
+    box(basket, [1.44, 0.075, 0.065], [0, y, 0.53], '#fff1cf');
+    for (const x of [-0.53, 0.53]) box(basket, [0.38, 0.075, 0.065], [x, y, -0.53], '#fff1cf');
     for (const x of [-0.7, 0.7]) box(basket, [0.065, 0.075, 1.06], [x, y, 0], '#f0e5c5');
   }
   box(basket, [1.25, 0.24, 0.07], [0, 0.23, 0.59], '#d48067');

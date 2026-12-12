@@ -13,6 +13,11 @@ test('house frame retains mirrored delivery, all roof lifts, empty hook and comp
       h.resize(size[0], size[1]);
       for (const layout of [0, 1] as const) for (const roof of ROOF_TYPES) {
         const round = { ...DEFAULT_ROUND, layout, roof };
+        const gravel = createHouse('gravel', round);
+        for (const action of ['ready', 'working'] as const) {
+          scene.render({ ...gravel, action }, 0);
+          h.visible('house-gravel-truck');
+        }
         const delivery = createHouse('delivery-one', round); delivery.action = 'ready';
         for (const x of [DELIVERY_START, DELIVERY_STOP]) { delivery.truckX = x; scene.render(delivery, 0); h.visible('flatbed-transporter'); }
         for (let placed = 0; placed < 6; placed++) {

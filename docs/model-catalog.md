@@ -1,6 +1,7 @@
 # Town Crew 建模清單
 
-盤點日期：2026-10-24。範圍為目前九個 Web 關卡的程序化 3D 模型、主要道具與場景物件。
+2026-12-13 更新，涵蓋十二個 Web 關卡的程序化 3D 模型、道具與場景物件。
+[十二關模型更新與驗收](scene-model-review.md)列出各關修改、共用範圍、取景與驗證結果。後方有日期的逐關盤點保留當時版本與來源。
 Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式建立，沒有集中存放的外部模型檔。
 
 **新增關卡或物件前，先查本清單，再搜尋原始碼。**
@@ -29,14 +30,14 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 救援車底盤與駕駛室 | [emergency-models.ts](../src/runtime/emergency-models.ts) · `chassis` | 消防車、雲梯車、救護車、拖吊車、清掃車、垃圾車、廚餘車 | 四輪、車窗、後視鏡、警示燈、位移帶動的車輪；上裝由各車型建立。不能因此視為所有工程車底盤都已統一。 |
 | 救護車 | [emergency-models.ts](../src/runtime/emergency-models.ts) · `createAmbulance` | 消防救援、交通救援 | 奶油白車身、綠色條紋、可開合後門與中空後艙，擔架可實際進入。 |
 | 擔架 | [emergency-models.ts](../src/runtime/emergency-models.ts) · `createStretcher` | 消防救援、交通救援 | 有輪底架、床墊、枕頭、護欄與乘員／毯子顯示狀態。 |
-| 居民與制服人物 | [emergency-models.ts](../src/runtime/emergency-models.ts) · `createPerson`、`createOfficer` | 消防救援、交通救援、警察隊、碼頭搬貨、山路搶通、清潔隊 | 共用人物輪廓及可動手臂；警員制服由共用函式設定，救護員由交通場景設定。蓋房子的住戶另有實作。 |
+| 居民與制服人物 | [emergency-models.ts](../src/runtime/emergency-models.ts) · `createPerson`、`createOfficer` | 消防救援、交通救援、警察隊、碼頭搬貨、山路搶通、乘客轉運站、清潔隊、列車轉乘、海上捕魚 | 與住戶共用頭部，保留獨立制服、帽子和雙臂。警員制服由共用函式設定，救護員由交通場景設定。 |
 | 公車與山區小巴 | [passenger-bus.ts](../src/runtime/passenger-bus.ts) · `createBus` | 乘客轉運站、山路搶通 | 山路沿用平頭公車的客艙、車窗、座位及轉動車輪，採短車身比例，從轉運站公車的四種車色按局抽選。兩位乘客沿用 [resident.ts](../src/runtime/resident.ts)，在側窗內向施工人員揮手。轉運站保留原匯出入口。 |
 | 天然大石頭 | [rocks.ts](../src/runtime/rocks.ts) · `createBoulder` | 山路搶通／共用模型庫 | 原修馬路的十二面體大石頭；保留半徑 0.57、原灰褐色材質及旋轉變體。可傳入 0.38 產生原小石頭尺寸。現在市區修路不再擺放天然巨石，模型仍可直接匯入。 |
 | 破損瀝青路面塊 | [rocks.ts](../src/runtime/rocks.ts) · `createAsphaltChunk` | 修馬路的待挖區、挖斗及清運車載料 | 新增扁平不規則路面塊，深灰瀝青表面、淺灰碎料斷面與裂紋；與天然石頭是不同模型，不覆蓋原模型。 |
-| 修路傾卸車 | [dump-truck.ts](../src/runtime/dump-truck.ts) · `createDumpTruck` | 修馬路的運料車、清運車及山路清運車 | 從原修路場景抽取，保留四輪、後鉸鏈車斗、車斗前端抓取點與原運料車配色。清運變體採綠色車頭、棕色空斗；修馬路加入舊路面載料並設為 0.72 倍，山路採整車原尺寸。 |
-| 工程底盤、材料平板車與吊車 | [construction-models.ts](../src/runtime/construction-models.ts) · `createConstructionChassis`、`createFlatbed`、`createCrane` | 蓋房子、碼頭搬貨、清潔隊 | 原蓋房子模型抽出，保留材質、幾何、六輪平板車、四輪吊車、支撐腳及吊索。`createFlatbed` 預設保留原三層材料面板；碼頭傳入 `false`，改由關卡顯示棧板貨箱。 |
+| 修路傾卸車 | [dump-truck.ts](../src/runtime/dump-truck.ts) · `createDumpTruck` | 修馬路的運料車與清運車、山路清運車、農場稻穀貨車 | 斗緣使用窄倒角平板，側肋與暗色內板分層，保留四輪、後鉸鏈車斗、車斗前端抓取點與原運料車配色。清運變體採綠色車頭、棕色空斗；修馬路加入舊路面載料並設為 0.72 倍，山路採整車原尺寸，農場加尾板。 |
+| 工程底盤、材料平板車與吊車 | [construction-models.ts](../src/runtime/construction-models.ts) · `createConstructionChassis`、`createFlatbed`、`createCrane` | 修馬路、蓋房子、碼頭搬貨、清潔隊、農場 | 工程車的車頭、輪拱與玻璃分組，保留可換色車身、六輪平板車、四輪吊車、支撐腳及吊索。`createFlatbed` 預設保留原三層材料面板；碼頭傳入 `false`，改由關卡顯示棧板貨箱。 |
 | 發光停靠框 | [parking.ts](../src/runtime/parking.ts) · `createParkingBay`、`createParkingMarker` | [十個手動停靠關卡](../PROJECT_PLAN.md#停靠提示實作順序) | 矩形車格與凸多邊形泊位共用同一套材質。暖黃虛線、對準後的薄荷綠實線和停妥淡出都由既有場景時鐘控制。 |
-| 基本形體、車輪與材質 | [geometry.ts](../src/runtime/geometry.ts) · `createShapes` | 九關 | `box`、`cylinder`、`wheel`、`material` 與透明 `hitbox`。共用基本形體不代表完整物件已共用。 |
+| 基本形體、車輪與材質 | [geometry.ts](../src/runtime/geometry.ts) · `createShapes` | 十二關 | `box`、`panel`、`cylinder`、`oval`、`wheel`、`material` 與透明 `hitbox`。`fuse` 將不再變動的單色零件烘成頂點色，保留群組支點。活動、換色及命中部件分開。 |
 
 小貓與小狗也已放入共用 [pets.ts](../src/runtime/pets.ts)，外觀與使用比例見下方人物／道具表。
 
@@ -50,7 +51,7 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 壓路機 | [road-repair/vehicles.ts](../src/missions/road-repair/vehicles.ts) · `createRollerVisual` | 修馬路 | 關卡內模型；車身及隨位移轉動的滾筒。 |
 | 通行小客車 | [road-repair/vehicles.ts](../src/missions/road-repair/vehicles.ts) · `createCarVisual` | 修馬路 | 關卡內模型；完工後通行。與交通救援的小客車目前是不同實作。 |
 | 通車載貨小卡車 | [road-repair/vehicles.ts](../src/missions/road-repair/vehicles.ts) · `createDeliveryTruck` | 修馬路 | 短軸四輪工程底盤搭配淺貨台與兩箱棧板貨物。小客車通過後，小卡車沿對向車道駛過新路。 |
-| 砂石車 | [house-build/vehicles.ts](../src/missions/house-build/vehicles.ts) · `createDump` | 蓋房子 | 關卡內模型；使用蓋房子自己的底盤、活動車斗與載料。與修馬路砂石車尚未共用整車。 |
+| 砂石車 | [house-build/vehicles.ts](../src/missions/house-build/vehicles.ts) · `createDump` | 蓋房子 | 沿用工程底盤，保留蓋房專用的翻斗支點與載料。斗口沿用修路車斗的平面寬度和倒角比例。 |
 | 水泥車 | [house-build/vehicles.ts](../src/missions/house-build/vehicles.ts) · `createMixer` | 蓋房子 | 旋轉攪拌筒與螺旋條紋；出料槽及水泥流在該關 `scene.ts`。 |
 | 材料平板車 | [construction-models.ts](../src/runtime/construction-models.ts) · `createFlatbed`；蓋房子保留匯出入口 | 蓋房子、碼頭搬貨、清潔隊、警察隊 | 原六輪材料運送車與三層貨物顯示；碼頭與警察沿用整車與空平板變體，載入兩個棧板貨箱。與交通救援可傾斜拖吊平板車用途及實作不同。 |
 | 吊車 | [construction-models.ts](../src/runtime/construction-models.ts) · `createCrane`，蓋房子保留匯出入口 | 蓋房子、碼頭搬貨 | 伸縮吊臂、橙色臂端、可伸長的吊索、黃色滑輪、深色 J 形鉤與收放支撐腳。共用 `grip` 投影中心與直徑 144 CSS px 抓取區，吊索、臂端或懸吊物也能起拖。按下時滑輪與鉤身放大 15%，吊索隨拖動收放，懸吊物維持原尺寸。 |
@@ -70,9 +71,9 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 物件 | 來源／搜尋入口 | 使用關卡 | 目前狀態 |
 | --- | --- | --- | --- |
 | 居民、消防員、警員、救護員 | [emergency-models.ts](../src/runtime/emergency-models.ts) · `createPerson`；制服變體見 [traffic-rescue/scene.ts](../src/missions/traffic-rescue/scene.ts) | 消防救援、交通救援、警察隊 | 人物基礎已共用，警員變體已抽為 `createOfficer`，保留原制服配色；其餘制服由場景設定。 |
-| 蓋房子住戶與小孩 | [resident.ts](../src/runtime/resident.ts) · `createResident`；[house-build/residents.ts](../src/missions/house-build/residents.ts) 保留家庭組合與動畫 | 蓋房子、乘客轉運站、清潔隊 | 原住戶模型原樣抽出，保留身體、頭部、可動腿、手臂及預設四組配色。轉運站加學童背包、旅客帽子及服裝變體。與救援共用人物仍為不同實作。 |
-| 小貓 | [pets.ts](../src/runtime/pets.ts) · `createCat` | 消防救援、蓋房子 | 從消防原實作原樣抽出，共用耳朵、眼睛、腳及可動尾巴；消防保留原匯出入口與 1.2 倍比例，蓋房子採 0.8 倍。 |
-| 小狗 | [pets.ts](../src/runtime/pets.ts) · `createDog` | 蓋房子 | 新增共用模型：垂耳、口鼻、四腳、項圈及可動尾巴；蓋房子採 0.85 倍。 |
+| 蓋房子住戶與小孩 | [resident.ts](../src/runtime/resident.ts) · `createResident`；[house-build/residents.ts](../src/missions/house-build/residents.ts) 保留家庭組合與動畫 | 蓋房子、山路搶通、乘客轉運站、清潔隊、列車轉乘、農場 | `addHead` 共用髮形、臉部與表情。`shirt` 用於換色，雙臂和鞋腿有各自的活動支點。山路乘客與農夫直接使用共用手臂。 |
+| 小貓 | [pets.ts](../src/runtime/pets.ts) · `createCat` | 消防救援、蓋房子、農場 | 共用尖耳、淡色胸口、口鼻、腳與可動翹尾。消防保留原匯出入口與 1.2 倍比例，蓋房子採 0.8 倍。 |
+| 小狗 | [pets.ts](../src/runtime/pets.ts) · `createDog` | 蓋房子、農場 | 新增共用模型：垂耳、口鼻、四腳、項圈及可動尾巴；蓋房子採 0.85 倍。 |
 | 交通錐 | [traffic-cone.ts](../src/runtime/traffic-cone.ts) · `createTrafficCone` | 修馬路、交通救援、山路搶通 | 已共用；原本直接寫在修路場景，第四關開發時抽出。 |
 | 可移動路障 | [road-barrier.ts](../src/runtime/road-barrier.ts) · `createRoadBarrier` | 修馬路、山路搶通 | 原修路路障抽為共用純模型，保留幾何、尺寸及配色；開閉／撤除仍由各關控制。 |
 | 天然岩石／破損路面 | [rocks.ts](../src/runtime/rocks.ts) · `createBoulder`、`createAsphaltChunk` | 共用模型庫／修馬路 | 原天然石頭已獨立保留；市區第一關使用扁平路面塊，裝入清運車，不再堆在路旁。詳見共用模型表。 |
@@ -90,7 +91,7 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 事故碎片 | [traffic-rescue/scene.ts](../src/missions/traffic-rescue/scene.ts) · `debris` | 交通救援 | 場景內九組碎片，每組有三片；依清掃進度移除。 |
 | 救援建築、陽台與屋頂平台 | [fire-rescue/scene.ts](../src/missions/fire-rescue/scene.ts) · `awning`、`balcony`、`second-floor-rescue-balcony` | 消防救援 | 場景內兩層建築及不同高度的救援位置。 |
 | 道路、標線、路緣、人行道 | 各關 `scene.ts`：[修馬路](../src/missions/road-repair/scene.ts)、[蓋房子](../src/missions/house-build/scene.ts)、[消防](../src/missions/fire-rescue/scene.ts)、[交通](../src/missions/traffic-rescue/scene.ts) | 九關 | 分別建模，尺寸與車道安排由關卡需求決定；尚未共用完整場景模組。修路與蓋房子的底層草地延伸至 300 × 300，配合同方向後退的固定相機，避免直向畫布露出地面邊界與近裁切；實際施工路面與動線不變。碼頭同樣延伸遠水與前景陸地，岸線仍為 z=-3.6。 |
-| 樹木與背景建築 | 各關 `scene.ts`，搜尋 `IcosahedronGeometry`、`crown` 或背景房屋的 `box` 區段 | 九關 | 多個場景內實作；已有造型參考，不能當作尚未建模。 |
+| 樹木與背景建築 | [town-scenery.ts](../src/runtime/town-scenery.ts) | 十二關 | `createTownTree` 有兩種樹冠，`createTownHouse` 用於第 1～6、9、11、12 關，`createStation` 用於第 8、10 關。主屋、消防建築及山坡仍由各關製作。 |
 | 工地圍欄 | [house-build/scene.ts](../src/missions/house-build/scene.ts) · `Fences stay behind the site` 區段 | 蓋房子 | 場景內模型，位於施工區後方。 |
 | 長椅 | [fire-rescue/scene.ts](../src/missions/fire-rescue/scene.ts)、[town-scenery.ts](../src/runtime/town-scenery.ts) | 消防救援、交通救援、警察隊 | 交通原版已抽為 `createTownBench`，與警察關卡共用；消防版本尺寸不同，仍獨立。 |
 
@@ -100,14 +101,14 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | --- | --- | --- |
 | 火苗、水柱、水滴、蒸氣及水漬 | [fire-rescue/scene.ts](../src/missions/fire-rescue/scene.ts) · `flameGroups`、`water`、`droplets`、`steam` | 由幾何與材質建立的動態效果，不是外部素材。 |
 | 倒料／澆灌粒子、掃地揚塵、完工紙花 | 各關 `scene.ts`，搜尋 `gravel`、`particles`、`stream`、`dust`、`confetti` | 多個場景內實作；依實際共用需求抽取。 |
-| 小手拖曳示範 | [drag-hint.ts](../src/runtime/drag-hint.ts) · `createDragHint` | 九關共用 SVG 提示，屬於操作介面；警察關卡可提供轉彎路徑，原四關維持直線示範。 |
+| 小手拖曳示範 | [drag-hint.ts](../src/runtime/drag-hint.ts) · `createDragHint` | 十二關共用 SVG 提示。警用重機、行李、浮標從側邊指向目標，列車開門從下方指向門縫。提示偏移不改變手勢投影。 |
 | 選關插圖 | [menu.ts](../src/app/menu.ts) 的 `roadArt`、`houseArt`；[fire-art.ts](../src/app/fire-art.ts)；[traffic-art.ts](../src/app/traffic-art.ts) | 手寫 SVG，與 3D 模型分開；外觀有辨識性修改時需一起核對。 |
 | 車輛圖示、目標光圈及完成畫面插圖 | 各關 `ui.ts` 與 [style.css](../src/style.css) | 介面資產；不能用圖示是否存在判斷 3D 模型是否存在。 |
 
 ## 尚未共用的同類模型
 
-目前仍有多份實作的項目包括：修馬路／蓋房子的砂石車、修馬路／交通救援的小客車、
-蓋房子住戶／共用居民，以及各場景的樹木、背景建築、長椅與部分特效。
+修路與蓋房的砂石車保留各自底盤和翻斗原點。修路通行小客車與事故車仍分開實作。
+住戶和制服人物共用頭部，身體比例與職業配件依需求區分。
 這些是盤點結果，不代表已完成整合，也不要求為了清單一次重構全部模型。
 後續任務需要同類物件時，先比較既有版本，選擇來源並記錄沿用或變體的理由。
 

@@ -14,11 +14,12 @@ function child(parent: THREE.Object3D, x: number, y: number, z = 0) {
   return node;
 }
 
-function cab({ box, cylinder }: Shapes, root: THREE.Group, color: string) {
-  box(root, [1.43, 1.4, 1.55], [0, 0, 0], dark);
+function cab(shapes: Shapes, root: THREE.Group, color: string) {
+  const { box, cylinder } = shapes;
+  shapes.panel(root, [1.43, 1.4, 1.55], [0, 0, 0], dark);
   box(root, [1.24, 1.07, 1.59], [0, 0.03, 0], '#9eced2');
   box(root, [1.45, 1.07, 1.34], [0, 0.03, 0], '#afd9d6');
-  box(root, [1.69, 0.19, 1.8], [0, 0.73, 0], cream);
+  shapes.panel(root, [1.69, 0.19, 1.8], [0, 0.73, 0], cream);
   for (const z of [-0.81, 0.81]) {
     box(root, [0.08, 1.13, 0.04], [-0.3, 0, z], dark);
     box(root, [0.22, 0.055, 0.06], [-0.12, -0.39, z], cream);
@@ -190,10 +191,12 @@ export function createBaleLoader(shapes: Shapes) {
     for (let i = 0; i < 6; i++) {
       const angle = (i - 2.5) * 0.33;
       const x = 0.82 + 0.89 * Math.sin(angle), z = side * (0.86 * Math.cos(angle) - 0.55);
-      const pad = shapes.box(joint, [0.32, 0.53, 0.105], [x, 0, z], i === 5 ? cream : '#5c827c');
+      const pad = shapes.panel(joint, [0.32, 0.53, 0.105], [x, 0, z], i === 5 ? cream : '#40666d', 0.018);
+      shapes.box(joint, [0.27, 0.35, 0.061], [x, 0, z - side * 0.053], '#284a54').rotation.y = side * angle;
       pad.rotation.y = side * angle;
     }
     shapes.cylinder(joint, 0.105, 0.67, [0, 0, 0], '#db894a');
+    shapes.fuse(joint);
     return joint;
   });
   return {

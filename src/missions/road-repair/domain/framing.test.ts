@@ -34,7 +34,7 @@ test('both layouts send opposing traffic down the right-hand lanes and clear the
   const h = framingHarness(t);
   await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
     const scene = yield* createScene(h.host, h.make);
-    for (const [width, height] of [...framingSizes, [740, 360], [320, 568], [2560, 720]]) {
+    for (const [width, height] of [...framingSizes, [2560, 720]]) {
       h.resize(width, height);
       for (const layout of [0, 1] as const) {
         const state = createRoad('traffic', { pattern: 'split', layout });

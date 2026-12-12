@@ -19,8 +19,13 @@ export function createGarage(shapes: Shapes, parent: THREE.Group) {
   // visible while preserving a clear, covered single-car bay.
   tinted.push(box(walls[1], [0.16, 0.55, GARAGE.depth], [1.87, 0.275, 0], '#ead0a4'));
   for (const x of [-1.87, 1.87]) for (const z of [-1.87, 1.87]) trims.push(box(walls[x < 0 ? 0 : 1], [0.18, 2.08, 0.18], [x, 1.04, z], '#fff0d2'));
+  for (const x of [-1.87, 1.87]) {
+    const wall = walls[x < 0 ? 0 : 1];
+    trims.push(shapes.panel(wall, [0.29, 0.29, 0.28], [x, 0.145, 1.87], '#fff0d2'));
+    trims.push(shapes.panel(wall, [0.29, 0.16, 0.28], [x, 1.99, 1.87], '#fff0d2'));
+  }
   const roof = new THREE.Group(); root.add(roof);
-  const lid = box(roof, [4.16, 0.16, 4.06], [0, GARAGE.height - 0.08, 0], ROOF_COLORS[0]);
+  const lid = shapes.panel(roof, [4.16, 0.16, 4.06], [0, GARAGE.height - 0.08, 0], ROOF_COLORS[0]);
   trims.push(box(roof, [4.18, 0.1, 0.1], [0, GARAGE.height - 0.14, 2.04], '#fff0d2'));
   const apron = box(parent, [4, 0.035, 3], [GARAGE.x, -0.01, 3.55], '#d5cbb2');
   const walk = box(parent, [11.6, 0.04, 0.82], [-1.8, 0.015, 2.75], '#e9ddbe');

@@ -3,7 +3,7 @@ import type { TestContext } from 'node:test';
 import * as THREE from 'three';
 import { Element, browser, renderer } from './lifecycle.ts';
 
-export const framingSizes = [[1280, 800], [390, 844], [1024, 768], [844, 390]] as const;
+export const framingSizes = [[1280, 800], [390, 844], [1024, 768], [844, 390], [1280, 720], [320, 568], [740, 360]] as const;
 
 /** Capture the real scene and resize callback; only WebGL and browser APIs are replaced. */
 export function framingHarness(t: TestContext) {

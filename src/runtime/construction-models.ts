@@ -11,29 +11,44 @@ export function link(mesh: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3) {
 export function createConstructionChassis(shapes: Shapes, color: string, long = false) {
   const { box, wheel } = shapes;
   const root = new THREE.Group();
-  box(root, [long ? 5.8 : 4.7, 0.36, 1.65], [-0.55, 0.78, 0], '#4b6772');
-  box(root, [1.5, 1.45, 1.55], [-2.1, 1.63, 0], color);
-  box(root, [1.65, 0.14, 1.72], [-2.1, 2.39, 0], '#f1ddaa');
+  const glass = new THREE.Group();
+  shapes.panel(root, [long ? 5.8 : 4.7, 0.36, 1.65], [-0.55, 0.78, 0], '#4b6772');
+  const paintwork = [shapes.panel(root, [1.5, 1.45, 1.55], [-2.1, 1.63, 0], color)];
+  shapes.panel(root, [1.65, 0.14, 1.72], [-2.1, 2.39, 0], '#f1ddaa');
   for (const z of [-0.8, 0.8]) {
-    box(root, [0.92, 0.76, 0.035], [-2.05, 1.85, z], '#b1d9dc');
+    box(root, [1.07, 0.88, 0.053], [-2.05, 1.85, z * 0.977], '#405e69');
+    shapes.panel(glass, [0.95, 0.76, 0.044], [-2.05, 1.85, z * 1.013], '#8fc2d0', 0.009, 'glass');
+    paintwork.push(shapes.panel(root, [1.18, 0.11, 0.39], [-2.1, 1, z * 1.19], color));
     box(root, [0.24, 0.07, 0.08], [-1.75, 1.33, z], '#f5e7c1');
     box(root, [0.22, 0.24, 0.13], [-2.7, 1.75, z * 1.15], '#4b6772');
   }
-  box(root, [0.035, 0.76, 1.25], [-2.86, 1.85, 0], '#b1d9dc');
-  box(root, [0.14, 0.17, 1.8], [-2.96, 0.95, 0], '#e8e1cc');
+  box(root, [0.04, 0.88, 1.36], [-2.856, 1.85, 0], '#405e69');
+  shapes.panel(glass, [0.045, 0.76, 1.25], [-2.886, 1.85, 0], '#94c6d0', 0.008, 'glass');
+  box(root, [0.07, 0.24, 0.59], [-2.86, 1.24, 0], '#526771');
+  shapes.panel(root, [0.14, 0.17, 1.8], [-2.96, 0.95, 0], '#e8e1cc');
   for (const z of [-0.54, 0.54]) box(root, [0.07, 0.23, 0.32], [-2.91, 1.25, z], '#fff1bb');
+  root.remove(...paintwork);
+  shapes.fuse(root, 'paint');
+  shapes.fuse(glass, 'glass');
+  root.add(glass, ...paintwork);
   const wheels = [-2.1, 0.4, ...(long ? [1.5] : [])].flatMap(x => [-1.03, 1.03].map(z => wheel(root, x, z, 0.46)));
-  return { root, wheels, roll(x: number) { wheels.forEach(wheel => { wheel.rotation.z = -x / 0.46; }); } };
+  return {
+    root, wheels,
+    repaint(color: string) { paintwork.forEach(mesh => { mesh.material = shapes.material(color, 'paint'); }); },
+    roll(x: number) { wheels.forEach(wheel => { wheel.rotation.z = -x / 0.46; }); },
+  };
 }
 export function createFlatbed(shapes: Shapes, withPanels = true) {
   const vehicle = createConstructionChassis(shapes, '#719d8c', true);
   vehicle.root.name = 'flatbed-transporter';
-  shapes.box(vehicle.root, [3.6, 0.26, 1.88], [0.35, 1.1, 0], '#cda276');
+  shapes.panel(vehicle.root, [3.6, 0.26, 1.88], [0.35, 1.1, 0], '#cda276');
   for (const z of [-0.99, 0.99]) for (let x = -1.1; x < 2; x += 0.45) shapes.box(vehicle.root, [0.26, 0.17, 0.05], [x, 1.02, z], '#fff0ba');
   const cargo = (withPanels ? [0, 1, 2] : []).map(i => {
     const group = new THREE.Group(); group.position.set(0.25, 1.3 + i * 0.28, 0);
-    shapes.box(group, [2.85, 0.22, 1.65], [0, 0, 0], i === 2 ? '#b9c1b6' : '#efdbb5');
-    for (const x of [-0.75, 0.75]) shapes.box(group, [0.12, 0.24, 1.7], [x, 0, 0], '#b69f7b');
+    shapes.panel(group, [2.85, 0.22, 1.65], [0, 0, 0], i === 2 ? '#b9c1b6' : '#efdbb5');
+    for (const z of [-0.82, 0.82]) shapes.box(group, [2.78, 0.079, 0.043], [0, -0.044, z], '#ceaf85');
+    for (const x of [-0.75, 0.75]) shapes.box(group, [0.14, 0.25, 1.72], [x, 0, 0], '#8c795e');
+    shapes.fuse(group);
     vehicle.root.add(group); return group;
   });
   const hit = shapes.hitbox(vehicle.root, [6.3, 2.8, 2.5], [-0.45, 1.3, 0]);
@@ -43,7 +58,9 @@ export function createCrane(shapes: Shapes) {
   const { box, cylinder } = shapes;
   const root = new THREE.Group(); root.name = 'mobile-crane'; root.position.set(-4.7, 0, -3.8);
   box(root, [3.9, 0.45, 1.75], [0, 0.8, 0], '#d7a14a');
-  box(root, [1.2, 1.35, 1.65], [-1.25, 1.6, 0], '#edbf68');
+  shapes.panel(root, [1.2, 1.35, 1.65], [-1.25, 1.6, 0], '#edbf68');
+  shapes.panel(root, [1.36, 0.117, 1.78], [-1.25, 2.31, 0], '#ffe19b');
+  box(root, [0.063, 0.75, 1.37], [-1.84, 1.8, 0], '#8cbfc9');
   for (const z of [-0.84, 0.84]) box(root, [0.84, 0.74, 0.035], [-1.3, 1.8, z], '#afd6d6');
   const wheels = [-1.2, 1.2].flatMap(x => [-1.04, 1.04].map(z => shapes.wheel(root, x, z, 0.48)));
   const supports: { beam: THREE.Mesh; legs: THREE.Group[] }[] = [];
@@ -58,7 +75,7 @@ export function createCrane(shapes: Shapes) {
     supports.push({ beam, legs });
   }
   cylinder(root, 0.6, 0.38, [0.45, 1.24, 0], '#e8b45e');
-  box(root, [1.05, 0.8, 1.35], [0.7, 1.7, 0], '#e7b55b');
+  shapes.panel(root, [1.05, 0.8, 1.35], [0.7, 1.7, 0], '#e7b55b');
   const boom = box(root, [0.37, 1, 0.4], [0, 0, 0], '#e7b24f');
   const inset = box(root, [0.18, 1, 0.2], [0, 0, 0], '#f7d998');
   const rope = cylinder(root, 0.035, 1, [0, 0, 0], '#485a58', 8);

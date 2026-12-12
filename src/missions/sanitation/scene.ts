@@ -48,7 +48,7 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
   for (let x = -11; x < 12; x += 1.3) box(bay, [0.65, 0.025, 0.07], [x, 0.02, ROAD.near], '#f4ead0');
   const parking = createParkingBay(bay, 'collection-parking', 8.2, 2.9, 1, 0.05, BAY_Z);
   const houses = [-8.5, -1.8, 5.6].map((x, i) => { const h = createTownHouse(shapes, ['#e2c6a2', '#c7d2b5', '#e2c9ad'][i]); h.scale.set(0.85, 0.58, 0.7); h.position.set(x, 0.1, -9.8); site.add(h); return h; });
-  for (const x of [-11, 10.5]) { const tree = createTownTree(shapes); tree.scale.setScalar(0.8); tree.position.set(x, 0, -9.2); site.add(tree); }
+  for (const x of [-11, 10.5]) { const tree = createTownTree(shapes, x > 0); tree.scale.setScalar(0.8); tree.position.set(x, 0, -9.2); site.add(tree); }
   const bench = createTownBench(shapes); bench.scale.setScalar(0.55); bench.position.set(-5, 0.1, 7.0); site.add(bench);
   const garbage = createGarbageTruck(shapes), recycle = createRecyclingTruck(shapes, 0), food = createFoodTruck(shapes), sweeper = createSweeper(shapes);
   const trucks = { garbage, recycle, food, sweeper }; Object.values(trucks).forEach(v => site.add(v.root));
@@ -146,15 +146,14 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
     const phase = index(s.phase, s.round), p = truckPoint(s), active = currentVehicle(s);
     for (const [id, v] of Object.entries(trucks)) { v.root.visible = id === active && phase < index('celebrate', s.round); if (v.root.visible) { v.root.position.set(p.x, p.y, p.z); v.root.rotation.y = p.heading; v.root.updateMatrixWorld(true); v.roll(p.x); v.beacon(time, s.action !== 'ready'); } }
     if (previousPalette !== s.round.palette) {
-      const colors = ['#719d8c', '#789faa', '#83a790', '#8d9f79'];
-      recycle.root.traverse(o => { if (o instanceof THREE.Mesh && o.material === material(colors[Math.max(0, previousPalette)])) o.material = material(colors[s.round.palette]); }); previousPalette = s.round.palette;
+      recycle.repaint(s.round.palette);
+      previousPalette = s.round.palette;
     }
     if (previousCast !== s.round.cast) {
       const shirts = [['#dcaa7b', '#93b2a3'], ['#b2a0c2', '#e9c26e'], ['#93b2a3', '#b2a0c2']];
       residents.forEach((r, i) => {
         r.root.scale.setScalar(i === 1 && s.round.cast === 1 ? 0.75 : 1);
-        const before = material(shirts[Math.max(0, previousCast)][i]), after = material(shirts[s.round.cast][i]);
-        r.root.traverse(o => { if (o instanceof THREE.Mesh && o.material === before) o.material = after; });
+        r.shirt.material = material(shirts[s.round.cast][i]);
       }); previousCast = s.round.cast;
     }
     const binStage = s.phase === 'bin-lift' || s.phase === 'bin-tip', foodStage = s.phase === 'food-lift' || s.phase === 'food-tip';

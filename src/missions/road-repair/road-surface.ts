@@ -21,6 +21,10 @@ export function createRepairSurface(shapes: Shapes, damage: RoadDamage) {
   }
   mesh(road, 0.15, -0.13, '#73828a', false);
   const pit = mesh(outline(true), 0.02, -0.13, '#434c50');
+  const cut = outline(true);
+  cut.holes.push(new THREE.Path(cut.getPoints().map(p => p.multiplyScalar(0.93))));
+  const ledge = mesh(cut, 0.048, -0.091, '#98958a');
+  pit.attach(ledge);
   const fill = mesh(outline(true), 0.16, -0.02, '#bb945f');
   const asphalt = mesh(outline(true), 0.04, 0.08, '#626e74');
   const repairedRoad = mesh(outline(true), 0.01, -0.05, '#63757e');

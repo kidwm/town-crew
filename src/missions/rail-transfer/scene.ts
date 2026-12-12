@@ -5,7 +5,7 @@ import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts'
 import { createShapes } from '../../runtime/geometry.ts';
 import { createResident } from '../../runtime/resident.ts';
 import { createPerson } from '../../runtime/emergency-models.ts';
-import { createTownBench, createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
+import { createTownBench, createStation, createTownTree } from '../../runtime/town-scenery.ts';
 import { createMaintenanceTrain, createFreightTrain } from './service-trains.ts';
 import { freightStop } from './domain/service-arrival.ts';
 import { createTrain, palettes } from './vehicles.ts';
@@ -34,12 +34,21 @@ export const createRailScene = (host: HTMLElement, makeRenderer = () => new THRE
     const floor = profiles[t].floor;
     box(group, [57, floor, 2.3], [31.5, floor / 2, 2.12], '#e4d8b9');
     box(group, [57, 0.028, 0.16], [31.5, floor + 0.014, 1.1], '#f8e3a0');
-    for (let x = 3.1; x < 60; x += 0.48) box(group, [0.2, 0.025, 0.07], [x, floor + 0.02, 1.34], '#c7b68a');
+    box(group, [57, 0.12, 0.052], [31.5, floor - 0.081, 3.25], '#b7a485');
     const shape = new THREE.Shape(); shape.moveTo(1.9, 0.02); shape.lineTo(3, 0.02); shape.lineTo(3, floor); shape.lineTo(1.9, 0.25); shape.closePath();
-    const ramp = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 2.3, bevelEnabled: false }), material('#e4d8b9')); ramp.position.z = 0.97; ramp.receiveShadow = true; group.add(ramp);
-    box(group, [75, 0.08, 2.05], [40.5, 0.015, 0], '#a4b1a3');
+    const ramp = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 2.3, bevelEnabled: false }), material('#f3e7cb')); ramp.position.z = 0.97; ramp.receiveShadow = true; group.add(ramp);
+    box(group, [75, 0.08, 2.05], [40.5, 0.015, 0], '#91a199');
     for (const z of [-0.65, 0.65]) box(group, [75, 0.055, 0.07], [40.5, 0.09, z], '#7b8e8a');
-    for (let x = 3; x < 78; x += 0.52) box(group, [0.14, 0.045, 1.6], [x, 0.05, 0], '#a08e70');
+    // Short sections can be culled as units even on portrait screens.
+    for (let section = 0; section < 13; section++) {
+      const details = new THREE.Group(); group.add(details);
+      for (let i = section * 12; i < (section + 1) * 12; i++) {
+        const edge = 3.1 + i * 0.48, tie = 3 + i * 0.52;
+        if (edge < 60) box(details, [0.2, 0.025, 0.07], [edge, floor + 0.02, 1.34], '#c7b68a');
+        if (tie < 78) box(details, [0.14, 0.045, 1.6], [tie, 0.05, 0], '#a08e70');
+      }
+      shapes.fuse(details);
+    }
     // Physical buffer stop terminates each rail before the pedestrian concourse.
     for (const z of [-0.65, 0.65]) box(group, [0.14, 0.42, 0.13], [2.65, 0.3, z], '#8c9d8a');
     box(group, [0.22, 0.13, 1.55], [2.65, 0.54, 0], '#d2a47a');
@@ -52,15 +61,15 @@ export const createRailScene = (host: HTMLElement, makeRenderer = () => new THRE
     const parking = createParkingBay(group, 'rail-parking-' + t, profiles[t].headLength + 0.4, WIDTH + 0.76, 0, floor + 0.05, 0);
     return [t, { group, sign, parking }];
   })) as Record<Train, { group: THREE.Group; parking: ReturnType<typeof createParkingBay>; sign: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial> }>;
-  const station = createTownHouse(shapes, '#efdfbf', '#a1b5a3'); station.position.set(0, 0, -7.9); station.scale.set(0.56, 0.42, 0.5); scene.add(station);
+  const station = createStation(shapes, '#efdfbf', '#a1b5a3'); station.position.set(0, 0, -7.9); station.scale.set(0.56, 0.42, 0.5); scene.add(station);
   for (const [x, z] of [[-11.8, -7.4], [11.8, -7.4], [-12.8, 8.7], [12.8, 8.7]]) {
-    const tree = createTownTree(shapes); tree.position.set(x, 0, z); tree.scale.setScalar(0.5); scene.add(tree);
+    const tree = createTownTree(shapes, x > 0); tree.position.set(x, 0, z); tree.scale.setScalar(0.5); scene.add(tree);
   }
   const models = Object.fromEntries(trains.map(t => { const model = createTrain(shapes, t); scene.add(model.root); return [t, model]; })) as Record<Train, ReturnType<typeof createTrain>>;
   const passengers = Array.from({ length: 6 }, (_, id) => {
     const p = createResident(shapes, id); p.root.name = `rail-passenger-${id}`; p.root.scale.setScalar(id === 1 || id === 4 ? 0.62 : 0.74); scene.add(p.root);
     if (id === 1 || id === 4) box(p.root, [0.27, 0.3, 0.13], [0, 0.5, -0.2], '#b99674');
-    return { ...p, shirt: p.root.children.find(object => object instanceof THREE.Mesh && object.geometry instanceof THREE.CylinderGeometry) as THREE.Mesh };
+    return p;
   });
   const steward = createPerson(shapes, true); steward.root.scale.setScalar(0.74); steward.root.position.set(0, 0.25, 1.4); scene.add(steward.root);
   const confetti = Array.from({ length: 40 }, (_, i) => box(scene, [0.11, 0.14, 0.04], [0, 0, 0], ['#d9b76a', '#a3bb9b', '#ce9c87', '#afa0c2'][i % 4]));

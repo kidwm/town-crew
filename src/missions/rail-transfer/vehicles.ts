@@ -29,7 +29,7 @@ export function createTrain(shapes: Shapes, kind: Train) {
   const { floor, roof } = spec, cars = carSegments(kind);
   const accents: THREE.Mesh[] = [], doors: { mesh: THREE.Mesh; x: number; direction: number }[] = [], wheels: THREE.Group[] = [];
   const lamps: { mesh: THREE.Mesh; end: number }[] = [];
-  const glass = material('#8eafb3').clone(); Object.assign(glass, { transparent: true, opacity: 0.4, depthWrite: false });
+  const glass = material('#658e9d', 'glass').clone(); Object.assign(glass, { transparent: true, opacity: 0.64, depthWrite: false });
   const paint = (parent: THREE.Object3D, size: number[], at: number[]) => {
     const mesh = box(parent, size, at, palettes[0][kind]); accents.push(mesh); return mesh;
   };
@@ -109,8 +109,10 @@ export function createTrain(shapes: Shapes, kind: Train) {
         paint(car, [stop - start, metro ? 0.3 : tram ? 0.15 : 0.1, 0.105], [(start + stop) / 2, floor + (metro ? 0.29 : 0.39), z + Math.sign(z) * 0.012]);
         if (regional) box(car, [stop - start, 0.045, 0.105], [(start + stop) / 2, floor + 0.29, z + Math.sign(z) * 0.014], '#eef0e3');
         const count = Math.max(1, Math.ceil((stop - start) / (tram ? 1.4 : bullet ? 1.05 : 0.8)));
-        for (let n = 0; n <= count; n++) box(car, [tram ? 0.045 : 0.065, roof - floor - 0.4, 0.1], [start + n * (stop - start) / count, (roof + floor + 0.4) / 2, z], bullet ? '#f5f0df' : regional ? '#dce0d9' : '#c8d5d2');
-        for (let n = 0; n < count; n++) window(car, [(stop - start) / count - 0.08, roof - floor - (tram ? 0.59 : bullet ? 0.85 : 0.74), 0.035], [start + (n + 0.5) * (stop - start) / count, (roof + floor + (tram ? 0.34 : 0.38)) / 2, z]);
+        const posts = new THREE.Group(); car.add(posts);
+        for (let n = 0; n <= count; n++) box(posts, [tram ? 0.045 : 0.065, roof - floor - 0.4, 0.1], [start + n * (stop - start) / count, (roof + floor + 0.4) / 2, z], segment.index ? '#829fa6' : '#507182');
+        shapes.fuse(posts);
+        window(car, [stop - start - 0.04, roof - floor - (tram ? 0.59 : bullet ? 0.85 : 0.74), 0.035], [(start + stop) / 2, (roof + floor + (tram ? 0.34 : 0.38)) / 2, z]);
         const nextDoor = openings.find(x => Math.abs(x - spec.doorWidth / 2 - stop) < 0.001);
         start = nextDoor === undefined ? stop : nextDoor + spec.doorWidth / 2;
       }
@@ -124,12 +126,24 @@ export function createTrain(shapes: Shapes, kind: Train) {
     else if (!bullet) box(car, [Math.min(1.45, length - 0.4), tram ? 0.18 : 0.14, tram ? 1.1 : 0.85], [centre, roof + 0.13, 0], '#a9b7ad');
     else if (segment.cab === 0) box(car, [1.15, 0.08, 0.72], [centre, roof + 0.08, 0], '#d8dfd6');
     for (const doorX of segment.doors.filter(x => x - spec.doorWidth / 2 > rear && x + spec.doorWidth / 2 < front)) {
+      const boarding = segment.index === 0 && doorX === spec.door;
+      if (boarding) {
+        const jambs = new THREE.Group(); car.add(jambs);
+        for (const sign of [-1, 1]) {
+          box(jambs, [0.084, roof - floor, 0.121], [doorX + sign * (spec.doorWidth / 2 + 0.04), (roof + floor) / 2, side - 0.065], '#334f62');
+        }
+        box(jambs, [spec.doorWidth + 0.19, 0.111, 0.16], [doorX, roof - 0.05, side], '#334f62');
+        shapes.fuse(jambs);
+      }
       for (const direction of [-1, 1]) {
-        const panel = box(car, [spec.doorWidth / 2 - 0.025, roof - floor - 0.15, 0.08], [doorX + direction * spec.doorWidth / 4, (roof + floor) / 2, side + 0.04], regional ? '#a7b6b3' : metro ? '#8caaa9' : '#9db4ae');
+        const panel = box(car, [spec.doorWidth / 2 - 0.025, roof - floor - 0.15, 0.08], [doorX + direction * spec.doorWidth / 4, (roof + floor) / 2, side + 0.06], boarding ? '#fff0c4' : regional ? '#a7b6b3' : metro ? '#8caaa9' : '#9db4ae');
+        if (boarding) {
+          box(panel, [0.042, roof - floor - 0.15, 0.052], [-direction * (spec.doorWidth / 4 - 0.028), 0, 0.039], '#436374');
+        }
         window(panel, [spec.doorWidth / 2 - 0.09, metro || tram ? 0.86 : 0.62, 0.04], [0, 0.13, 0.06]);
         box(panel, [0.035, 0.18, 0.045], [-direction * 0.1, -0.22, 0.07], '#f4e9c8'); doors.push({ mesh: panel, x: panel.position.x, direction });
       }
-      box(car, [spec.doorWidth, 0.075, 0.15], [doorX, floor - 0.05, side], '#e4d8b3');
+      box(car, [spec.doorWidth, 0.075, boarding ? 0.26 : 0.15], [doorX, floor - 0.042, side], boarding ? '#f4bb54' : '#e4d8b3');
     }
     // The visible boarding car retains three seats; farther coaches have simple interiors.
     for (const x of segment.index === 0 ? [spec.door - 0.7, spec.door, spec.door + 0.7] : [centre - 0.55, centre + 0.55]) {

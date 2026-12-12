@@ -16,12 +16,7 @@ export function put(node: THREE.Object3D, p: Point) {
   node.position.set(p.x, p.y, p.z);
 }
 export function oval(root: THREE.Group, shapes: Shapes, size: number[], xyz: number[], color: string) {
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 7), shapes.material(color));
-  ball.scale.set(size[0], size[1], size[2]);
-  ball.position.set(xyz[0], xyz[1], xyz[2]);
-  ball.castShadow = true;
-  root.add(ball);
-  return ball;
+  return shapes.oval(root, size, xyz, color);
 }
 export function line(root: THREE.Group, shapes: Shapes, radius = 0.028, color = rope) {
   const mesh = shapes.cylinder(root, radius, 1, [0, 0, 0], color, 6);
@@ -42,7 +37,6 @@ export function fisher(parent: THREE.Group, shapes: Shapes) {
   for (const x of [-0.13, 0.13]) {
     shapes.box(root, [0.19, 0.45, 0.15], [x, 0.75, 0.16], '#ef7145');
     shapes.box(root, [0.17, 0.09, 0.035], [x, 0.8, 0.24], ivory);
-    oval(root, shapes, [0.027, 0.034, 0.035], [x * 0.6, 1.17, 0.2], dark);
   }
   return person;
 }
@@ -67,7 +61,7 @@ export function vessel(parent: THREE.Group, shapes: Shapes, n: number) {
     ring.position.set(n === 3 ? 1.62 : -2.75, 1.09, 1.24);
     body.root.add(ring);
     for (const x of [-0.28, 0.28]) box(body.root, [0.135, 0.14, 0.16], [ring.position.x + x, 1.09, 1.24], ivory);
-    box(body.root, [1.94, 0.12, 2.48], [n === 3 ? 1.6 : -2.75, 2.14, 0], color);
+    shapes.panel(body.root, [2.115, 0.089, 2.59], [n === 3 ? 1.54 : -2.69, 2.156, 0], color);
   }
   if (n === 1 || n === 2) {
     cylinder(root, 0.11, 2.75, [0.08, 1.92, 0.77], dark);
@@ -139,10 +133,14 @@ export function basket(parent: THREE.Group, shapes: Shapes) {
 }
 export function buoy(parent: THREE.Group, shapes: Shapes) {
   const root = group(parent, 'bobber');
-  oval(root, shapes, [0.31, 0.46, 0.31], [0, 0.18, 0], '#ef4a32');
-  shapes.cylinder(root, 0.313, 0.18, [0, 0.18, 0], ivory);
-  shapes.cylinder(root, 0.045, 0.38, [0, 0.73, 0], dark);
-  shapes.cylinder(root, 0.077, 0.18, [0, 0.93, 0], '#ffc349');
+  const profile = [[0, -0.26], [0.24, -0.21], [0.35, -0.042], [0.36, 0.12],
+    [0.33, 0.31], [0.18, 0.59], [0.096, 0.69], [0, 0.71]];
+  const shell = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 16);
+  root.add(new THREE.Mesh(shell, shapes.material('#ef4a32')));
+  shapes.cylinder(root, 0.365, 0.223, [0, 0.132, 0], ivory);
+  shapes.cylinder(root, 0.055, 0.434, [0, 0.805, 0], dark);
+  shapes.cylinder(root, 0.09, 0.19, [0, 1.032, 0], '#ffc349');
+  shapes.fuse(root, 'paint');
   return root;
 }
 export function liftGear(parent: THREE.Group, shapes: Shapes, pot: boolean) {
@@ -157,16 +155,17 @@ export function liftGear(parent: THREE.Group, shapes: Shapes, pot: boolean) {
   const corners: Point[] = [];
   for (const x of [-w, w]) for (const z of [-d, d]) {
     corners.push(point(x, pot ? 0.8 : 0, z));
-    if (pot) shapes.cylinder(load, 0.055, 0.85, [x, 0.4, z], dark);
+    if (pot) shapes.cylinder(load, 0.078, 0.85, [x, 0.4, z], dark);
     else oval(load, shapes, [0.15, 0.14, 0.15], [x, 0, z], orange);
   }
+  const gauge = pot ? 0.126 : 0.092;
   for (const y of pot ? [0, 0.8] : [0]) {
     for (const k of [-1, 1]) {
-      shapes.box(load, [2 * w, 0.082, 0.085], [0, y, k * d], dark);
-      shapes.box(load, [0.085, 0.082, 2 * d], [k * w, y, 0], dark);
+      shapes.box(load, [2 * w, gauge, gauge], [0, y, k * d], dark);
+      shapes.box(load, [gauge, gauge, 2 * d], [k * w, y, 0], dark);
     }
   }
-  for (let i = -4; i <= 4; i++) {
+  for (let i = -4; i <= 4; i += pot ? 2 : 1) {
     const t = i / 5;
     for (const k of [-1, 1]) {
       const low = point(w * t, pot ? 0 : -0.32 * (1 - t * t), 0);
@@ -194,7 +193,7 @@ export function trawl(parent: THREE.Group, shapes: Shapes) {
   // Tapered mesh with a wide mouth, narrowing towards the cod end.
   for (let i = 0; i <= 8; i++) {
     const x = 2.7 * i / 8;
-    const hoop = new THREE.Mesh(new THREE.TorusGeometry(1, 0.023, 5, 12), shapes.material(rope));
+    const hoop = new THREE.Mesh(new THREE.TorusGeometry(1, i === 8 ? 0.074 : 0.023, 5, 12), shapes.material(rope));
     hoop.rotation.y = Math.PI / 2;
     hoop.position.x = x;
     hoop.scale.set(0.51 + x * 0.283, 0.5, 1);

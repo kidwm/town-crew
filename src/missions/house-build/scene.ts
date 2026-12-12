@@ -1,3 +1,4 @@
+import { createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
 import { createParkingBay, directParking, parkingGrip } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
@@ -47,14 +48,12 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
     box(site, [0.15, 1.3, 0.15], [x - 1.05, 0.5, -6.3], '#a09275');
   }
   for (const [x, z, scale] of [[-9, -7.5, 1.2], [8, -4, 1.1], [9, 2, 0.8]]) {
-    const tree = new THREE.Group(); tree.position.set(x, 0, z); tree.scale.setScalar(scale); site.add(tree);
-    cylinder(tree, 0.14, 1.4, [0, 0.6, 0], '#a08761', 7);
-    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 1), material('#84ab86')); crown.position.y = 2; tree.add(crown);
+    const tree = createTownTree(shapes, x > 0);
+    tree.position.set(x, 0, z); tree.scale.setScalar(scale * 0.84); site.add(tree);
   }
   for (const [x, z] of [[-4, -9], [1.5, -10], [7, -9]]) {
-    box(site, [2.7, 2, 2.1], [x, 0.85, z], '#e1d7b7');
-    box(site, [2.9, 0.24, 2.3], [x, 1.95, z], '#b7c6b0');
-    box(site, [0.7, 0.75, 0.04], [x, 1.1, z + 1.07], '#a0bcbc');
+    const house = createTownHouse(shapes, '#e1d7b7', '#b7c6b0');
+    house.scale.set(0.51, 0.68, 0.7); house.position.set(x, -0.15, z); site.add(house);
   }
   box(site, [4.9, 0.08, 4.1], [HOUSE.x, -0.025, HOUSE.z], '#897d63');
   for (const z of [-2.47, 1.67]) box(site, [5.05, 0.27, 0.12], [HOUSE.x, 0.11, z], '#c49f72');

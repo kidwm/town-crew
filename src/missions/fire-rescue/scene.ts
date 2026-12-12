@@ -1,3 +1,4 @@
+import { createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
 import { createParkingBay, directParking, parkingGrip } from '../../runtime/parking.ts';
 import { fireLines, fireInstructionId } from './domain/narration.ts';
 import { driveWorldX, driveStateX } from './drive-view.ts';
@@ -72,21 +73,29 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
   balcony.name = 'second-floor-rescue-balcony';
   box(scene, [1.45, 0.14, 0.85], [5.05, 5.2, 0.9], '#d4dbc0');
   for (const [x, z] of [[-10, -5], [8.5, -4.4], [9, 1.7]]) {
-    cylinder(scene, 0.14, 1.4, [x, 0.55, z], '#a78e6a', 7);
-    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 1), material('#8aae89')); crown.position.set(x, 1.9, z); scene.add(crown);
+    const tree = createTownTree(shapes, x > 0);
+    tree.position.set(x, 0, z); tree.scale.setScalar(0.83); scene.add(tree);
   }
   for (const [x, z] of [[-5.5, -8], [1, -9], [8, -9]]) {
-    box(scene, [3, 2.2, 2.3], [x, 0.95, z], '#d5d6b8'); box(scene, [3.2, 0.24, 2.5], [x, 2.15, z], '#a3b9a6');
-    box(scene, [0.9, 0.8, 0.08], [x, 1.2, z + 1.2], '#9cbbbc');
+    const house = createTownHouse(shapes, '#d5d6b8', '#a3b9a6');
+    house.scale.set(0.56, 0.74, 0.76); house.position.set(x, -0.15, z); scene.add(house);
   }
   const hydrant = new THREE.Group(); hydrant.position.set(HYDRANT.x, 0, HYDRANT.z); scene.add(hydrant);
   cylinder(hydrant, 0.25, 0.95, [0, 0.5, 0], '#d5866e'); cylinder(hydrant, 0.31, 0.12, [0, 0.97, 0], '#efc885');
   for (const x of [-0.32, 0.32]) { const outlet = cylinder(hydrant, 0.12, 0.22, [x, 0.68, 0], '#e8c58d'); outlet.rotation.z = Math.PI / 2; }
+  for (const x of [-0.43, 0.43]) {
+    cylinder(hydrant, 0.212, 0.11, [x, 0.68, 0], '#82bbae', 12).rotation.z = Math.PI / 2;
+    cylinder(hydrant, 0.134, 0.13, [x, 0.68, 0], '#547c7a', 12).rotation.z = Math.PI / 2;
+  }
+  shapes.oval(hydrant, [0.26, 0.15, 0.26], [0, 1.02, 0], '#dd7a5e');
+  cylinder(hydrant, 0.32, 0.13, [0, 0.08, 0], '#b0604f');
+  shapes.fuse(hydrant);
   const engine = createEngine(shapes), aerial = createLadder(shapes), ambulance = createAmbulance(shapes), stretcher = createStretcher(shapes);
   scene.add(engine.root, aerial.root, ambulance.root, stretcher.root);
   const connector = new THREE.Group(); scene.add(connector);
   cylinder(connector, 0.2, 0.45, [0, 0, 0], '#eacb8c').rotation.z = Math.PI / 2;
   cylinder(connector, 0.23, 0.1, [-0.2, 0, 0], '#7ca79f').rotation.z = Math.PI / 2;
+  cylinder(connector, 0.216, 0.105, [0.2, 0, 0], '#82bbae', 12).rotation.z = Math.PI / 2;
   const connectorHit = shapes.hitbox(connector, [1.25, 1.1, 1.2], [0, 0, 0]);
   const hose = Array.from({ length: 20 }, () => cylinder(scene, 0.075, 1, [0, 0, 0], '#c3a479', 8));
   const hoseCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]);
@@ -97,12 +106,17 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
   box(scene, [1.1, 0.14, 0.65], [-2.1, 0.44, 0.5], '#b59877');
   box(scene, [1.1, 0.62, 0.09], [-2.1, 0.8, 0.19], '#c9b08a');
   for (const x of [-2.52, -1.68]) box(scene, [0.1, 0.48, 0.1], [x, 0.22, 0.5], '#8c8f78');
+  const drop = new THREE.LatheGeometry([[0, 0], [0.23, 0.03], [0.34, 0.19], [0.35, 0.36],
+    [0.27, 0.62], [0.091, 0.98], [0.04, 1.08], [0, 1.09]].map(([x, y]) => new THREE.Vector2(x, y)), 12);
   const flameGroups = FIRES.map((p, i) => {
     const root = new THREE.Group(); root.position.copy(vector(p)); scene.add(root);
     for (let k = 0; k < 3; k++) {
-      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.38, 1.3, 7), material(k === 1 ? '#f5be63' : '#e28b59'));
-      flame.position.set((k - 1) * 0.32, k === 1 ? 0.65 : 0.45, (k % 2) * 0.08); flame.rotation.z = (k - 1) * 0.15; root.add(flame);
-      const core = new THREE.Mesh(new THREE.ConeGeometry(0.21, 0.76, 7), material('#ffe1a0')); core.position.set((k - 1) * 0.31, 0.3, 0.15); root.add(core);
+      const flame = new THREE.Mesh(drop, material(k === 1 ? '#f9a24c' : '#e78453'));
+      flame.position.set((k - 1) * 0.28, 0, (k % 2) * 0.09);
+      flame.scale.y = k === 1 ? 1.16 : 0.78; flame.rotation.z = (1 - k) * 0.25; root.add(flame);
+      const core = new THREE.Mesh(drop, material('#ffe4a0'));
+      core.scale.set(0.6, k === 1 ? 0.72 : 0.41, 0.57);
+      core.position.set((k - 1) * 0.31, 0, 0.28); root.add(core);
     }
     const puddle = cylinder(scene, i === 3 ? 0.6 : 0.8, 0.02, [p.x, i === 3 ? 5.25 : 0.025, p.z], '#9dc8bd', 24);
     if (i !== 1 && i !== 3) { box(scene, [0.95, 0.35, 0.7], [p.x, 0.18, p.z], '#c5a682'); box(scene, [0.62, 0.23, 0.6], [p.x + 0.13, 0.46, p.z], '#d7b790'); }

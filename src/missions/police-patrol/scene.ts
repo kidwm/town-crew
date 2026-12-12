@@ -60,7 +60,7 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
   for (let z = -0.8; z < 5.6; z += 0.75) box(crossing, [0.8, 0.015, 0.28], [0, 0.066, z], '#e8dec4');
   for (const x of [-10, 10]) {
     const house = createTownHouse(shapes, '#e4d6b5', '#9bbcaf'); house.position.set(x, 0, -10); house.scale.set(0.8, 0.65, 0.65); scene.add(house);
-    const tree = createTownTree(shapes); tree.position.set(x, 0, 8.5); scene.add(tree);
+    const tree = createTownTree(shapes, x > 0); tree.position.set(x, 0, 8.5); scene.add(tree);
   }
   const bench = createTownBench(shapes); bench.scale.setScalar(0.5); bench.position.set(5, 0, 7.4); scene.add(bench);
   const police = createCar(shapes, true), bikes = [createMotorcycle(shapes), createMotorcycle(shapes, true)], van = createDetectiveVan(shapes), tow = createTowTruck(shapes);
@@ -152,7 +152,8 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
         const end = screen(workPath(s, v).at(-1)!, 0.48);
         const start = parkingGrip(screen(pose(s, v), 0.48), end, 16);
         const bends = via?.map(p => ({ x: p.x, y: p.y + end.y - points.at(-1)!.y }));
-        return { from: start, to: end, via: bends, direction: end.x < start.x ? 'left' : 'right',
+        return { from: start, to: end, via: bends,
+          handSide: key === 'guard' ? (start.x < end.x ? 'left' : 'right') : undefined, direction: end.x < start.x ? 'left' : 'right',
           label: key === 'guard' && !s.selected ? '兩台重機任選一台，按住車子拖到出口警戒位' : '按住車子，沿亮起的路線拖曳' };
       }
       return { from, to, via, direction: to.x < from.x ? 'left' : 'right', label: s.phase === 'door' ? '沿箭頭拉開側滑門' : '按住車子，沿亮起的路線拖曳' };

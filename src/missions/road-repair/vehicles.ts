@@ -72,24 +72,35 @@ export function createRollerVisual(shapes: Shapes) {
   const { box, cylinder } = shapes;
   const root = new THREE.Group();
   root.name = 'road-roller';
-  box(root, [2.8, 0.36, 1.65], [-0.25, 0.9, 0], '#cd9a43');
-  box(root, [1.35, 0.95, 1.45], [-1.05, 1.5, 0], '#e9b755');
+  shapes.panel(root, [2.8, 0.36, 1.65], [-0.25, 0.9, 0], '#cd9a43');
+  shapes.panel(root, [1.35, 0.95, 1.45], [-1.05, 1.5, 0], '#e9b755');
   const tires = [-1.02, 1.02].map(z => shapes.wheel(root, -1.05, z, 0.62));
   box(root, [0.65, 0.22, 0.9], [0.03, 1.2, 0], '#485d60');
   box(root, [0.16, 0.75, 0.9], [-0.23, 1.62, 0], '#485d60');
   for (const z of [-0.7, 0.7]) box(root, [0.09, 1.72, 0.09], [-0.6, 1.98, z], '#6b7561');
-  box(root, [1.6, 0.16, 1.8], [-0.25, 2.87, 0], '#f1c975');
+  shapes.panel(root, [1.6, 0.18, 1.8], [-0.25, 2.86, 0], '#f1c975');
+  box(root, [1.42, 0.075, 1.58], [-0.25, 2.74, 0], '#a8783e');
+  cylinder(root, 0.059, 0.67, [0.36, 1.54, 0], '#425c64').rotation.z = 0.26;
+  const steering = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.039, 6, 14), shapes.material('#334a55'));
+  steering.position.set(0.27, 1.84, 0); steering.rotation.set(Math.PI / 2, 0.26, 0); root.add(steering);
+  for (const z of [-0.738, 0.738]) {
+    for (const x of [-1.45, -1.27, -1.09]) box(root, [0.075, 0.32, 0.04], [x, 1.68, z], '#9b743a');
+  }
   const drum = new THREE.Group();
   drum.position.set(1.25, 0.7, 0);
   cylinder(drum, 0.7, 1.9, [0, 0, 0], '#a8baba', 24).rotation.x = Math.PI / 2;
   for (const z of [-0.98, 0.98]) {
-    cylinder(drum, 0.24, 0.04, [0, 0, z], '#758f96').rotation.x = Math.PI / 2;
-    box(drum, [0.1, 0.8, 0.06], [0, 0, z], '#cbd4c9');
-    box(root, [1.3, 0.2, 0.13], [0.77, 0.74, z * 1.09], '#dfaa47');
+    cylinder(drum, 0.59, 0.065, [0, 0, z], '#647f89', 24).rotation.x = Math.PI / 2;
+    cylinder(drum, 0.49, 0.062, [0, 0, z * 1.016], '#98afb3', 20).rotation.x = Math.PI / 2;
+    cylinder(drum, 0.08, 0.06, [0, 0.388, z * 1.04], '#f7ecd2', 10).rotation.x = Math.PI / 2;
+    shapes.panel(root, [1.24, 0.28, 0.13], [0.69, 0.8, z * 1.12], '#e5a641').rotation.z = -0.15;
+    cylinder(root, 0.259, 0.17, [1.25, 0.7, z * 1.12], '#e5a641').rotation.x = Math.PI / 2;
+    cylinder(root, 0.139, 0.06, [1.25, 0.7, z * 1.22], '#526874', 12).rotation.x = Math.PI / 2;
   }
+  shapes.fuse(drum);
   root.add(drum);
   const hitbox = shapes.hitbox(root, [4.4, 3.0, 2.6], [0.15, 1.35, 0]);
-  return { root, hitbox, render(x: number) {
+  return { root, hitbox, drumOffset: drum.position.x, render(x: number) {
     root.position.x = x;
     for (const tire of tires) tire.rotation.z = -(x + 9) / 0.62;
     drum.rotation.z = -(x + 9) / 0.7;
@@ -100,8 +111,8 @@ export function createCarVisual(shapes: Shapes) {
   const { box } = shapes;
   const root = new THREE.Group();
   root.name = 'passing-car';
-  box(root, [2.9, 0.62, 1.48], [0, 0.8, 0], '#dc8166');
-  box(root, [1.65, 0.75, 1.38], [-0.15, 1.41, 0], '#ee9b7b');
+  shapes.panel(root, [2.9, 0.62, 1.48], [0, 0.8, 0], '#dc8166');
+  shapes.panel(root, [1.65, 0.75, 1.38], [-0.15, 1.41, 0], '#ee9b7b', 0.125);
   for (const z of [-0.7, 0.7]) {
     box(root, [0.65, 0.47, 0.035], [-0.55, 1.45, z], '#bde5e3');
     box(root, [0.59, 0.47, 0.035], [0.18, 1.45, z], '#bde5e3');

@@ -38,12 +38,14 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
   box(site, [300, 0.4, 150], [0, -0.25, 71.4], '#d9d0b3');
   box(site, [300, 0.16, 150], [0, -0.55, -78.6], '#9dc8c6');
   box(site, [70, 0.72, 0.38], [0, -0.26, -3.55], '#c3b89b');
+  box(site, [70, 0.16, 0.12], [0, -0.38, -3.714], '#7d998e');
+  box(site, [70, 0.088, 0.44], [0, 0.088, -3.55], '#e8d8af');
   box(site, [70, 0.09, 3.6], [0, 0, ROAD_Z], '#a8ab99');
   for (let x = -24; x <= 24; x += 2.5) box(site, [1.1, 0.02, 0.075], [x, 0.058, ROAD_Z], '#f5e9ca');
   for (const x of [-8, -5, -2, 1, 4, 7]) {
     box(site, [0.35, 0.3, 0.4], [x, 0.18, -3.32], '#7e8a7b'); cylinder(site, 0.12, 0.32, [x, 0.47, -3.32], '#78897e', 8);
-    box(site, [0.8, 0.22, 0.16], [x, 0.48, -3.32], '#8a9888');
-    box(site, [0.85, 0.38, 0.18], [x, -0.22, -3.83], '#768d86');
+    cylinder(site, 0.224, 0.098, [x, 0.626, -3.32], '#506f71', 12);
+    shapes.panel(site, [0.6, 0.53, 0.18], [x, -0.18, -3.83], '#587278');
   }
   // Shore-side scenery clears the foreground road and the crane's exit lane.
   for (const side of [-1, 1]) {

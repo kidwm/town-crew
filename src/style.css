@@ -520,3 +520,24 @@ input[type='range'] { width: 100%; display: block; margin: 14px 0 0; accent-colo
   .world .crane-target, .world .port-target[data-crane='true'] { max-width: 42px; max-height: 42px; }
   .world .crane-footprint polygon { stroke-width: 2; stroke-dasharray: 5 4; }
 }
+
+/* Keep the family visible between the front step and the garage. */
+#app[data-phase='complete'] .house-world { container: new-home / size; }
+.house-world .finish-actions { bottom: max(20px, env(safe-area-inset-bottom)); }
+@container new-home (max-width: 900px) or (max-height: 550px) {
+  .house-world .finish-actions { padding: 7px; gap: 8px; }
+  .house-world .finish-actions button { min-width: 106px; padding: 8px 12px; font-size: 14px; }
+  .house-world :is(.mission-badge, .progress, .mission-steps) { display: none; }
+}
+@container new-home (orientation: landscape) and (max-height: 650px) {
+  .house-world :is(.masthead, .house-plan) { display: none; }
+  .house-world .house-caption { top: max(9px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: 247px; justify-content: flex-start; }
+  .house-world .house-instruction { font-size: 11px; padding: 7px 10px; }
+  .house-world .controls { top: max(9px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+}
+@container new-home (max-height: 550px) {
+  .house-world .finish-actions { bottom: max(6px, env(safe-area-inset-bottom)); padding: 4px; }
+  .house-world .finish-actions button { min-height: 44px; }
+}
+.drag-hint[data-hand-side]:not([data-hand-side='']) .drag-hint-touch { display: none; }
+.drag-hint[data-hand-side]:not([data-hand-side='']) .drag-hint-origin { fill: none; }

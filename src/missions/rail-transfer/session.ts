@@ -115,7 +115,11 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
       if (task && from && !source.hidden) {
         source.style.left = `${from.x}px`; source.style.top = `${from.y}px`; source.dataset.train = task.train;
       }
-      hint.update(task && from && state.action === 'ready' ? { from, to: task.to, direction: task.to.x >= from.x ? 'right' : 'left', label: task.kind === 'door' ? '沿箭頭拉開列車車門' : `拖${railNames[task.train]}${state.phase === 'exit' ? '出發' : '靠站'}` } : undefined, time);
+      hint.update(task && from && state.action === 'ready' ? {
+        from, to: task.to, direction: task.to.x >= from.x ? 'right' : 'left',
+        handSide: task.kind === 'door' ? 'below' : undefined,
+        label: task.kind === 'door' ? '沿箭頭拉開列車車門' : `拖${railNames[task.train]}${state.phase === 'exit' ? '出發' : '靠站'}`,
+      } : undefined, time);
       app.querySelectorAll<HTMLElement>('[data-choice]').forEach(node => {
         const t = node.dataset.choice as Train, b = scene.bounds(state, t); node.hidden = state.phase !== 'choose' || !eligible.includes(t);
         node.style.left = `${b.centre.x}px`; node.style.top = `${b.centre.y - b.height * 0.35}px`; node.style.width = `${b.width}px`; node.style.height = `${b.height}px`;

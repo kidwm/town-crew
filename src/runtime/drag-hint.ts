@@ -1,5 +1,7 @@
 interface Point { x: number; y: number }
 export interface DragHint {
+  /** Point from outside a small target without moving the actual path or grip. */
+  handSide?: 'left' | 'right' | 'below';
   from: Point; to: Point; via?: Point[]; crane?: { center: Point; radius: number }; direction: 'up' | 'left' | 'right'; label: string;
 }
 /** Includes press, travel, endpoint dwell and fade; callers may switch only after a whole demonstration. */
@@ -24,11 +26,12 @@ export function createDragHint(host: HTMLElement) {
       if (!hint) { previousKey = ''; return; }
       const { from, to, direction, label } = hint;
       const path = [from, ...(hint.via ?? []), to];
-      const key = `${hint.crane?.radius}:${direction}:${path.map(p => `${p.x},${p.y}`).join(':')}`;
+      const key = `${hint.handSide}:${hint.crane?.radius}:${direction}:${path.map(p => `${p.x},${p.y}`).join(':')}`;
       const center = hint.crane?.center ?? from;
       if (key !== previousKey) {
         started = time; previousKey = key;
         svg.dataset.direction = direction;
+        svg.dataset.handSide = hint.handSide ?? '';
         svg.dataset.crane = String(!!hint.crane);
         line.setAttribute('d', path.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' '));
         origin.setAttribute('cx', String(center.x)); origin.setAttribute('cy', String(center.y));
@@ -69,6 +72,11 @@ export function createDragHint(host: HTMLElement) {
         const offset = hint.crane.radius + 5;
         const x = position.x + Math.cos(normal) * offset, y = position.y + Math.sin(normal) * offset;
         hand.setAttribute('transform', `translate(${x} ${y}) rotate(${normal * 180 / Math.PI - 90})`);
+      } else if (hint.handSide === 'below') {
+        hand.setAttribute('transform', `translate(${position.x} ${position.y + 13})`);
+      } else if (hint.handSide) {
+        const side = hint.handSide === 'left' ? -1 : 1;
+        hand.setAttribute('transform', `translate(${position.x + 12 * side} ${position.y}) rotate(${-90 * side})`);
       } else hand.setAttribute('transform', `translate(${position.x} ${position.y})`);
       const fade = hint.crane ? (0.9 - progress) / 0.2 : (cycleLength - 0.25 - cycle) / 0.25;
       hand.setAttribute('opacity', String(reducedMotion.matches ? 1 : Math.max(0, Math.min(1, fade))));

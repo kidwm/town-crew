@@ -8,12 +8,18 @@ export function createDump(shapes: Shapes) {
   const vehicle = chassis(shapes, '#5a9caf');
   vehicle.root.name = 'house-gravel-truck';
   const bed = new THREE.Group(); bed.position.set(1.5, 1.25, 0); vehicle.root.add(bed);
-  shapes.box(bed, [2.8, 0.2, 1.7], [-1.3, 0, 0], '#d79b46');
-  for (const z of [-0.8, 0.8]) {
-    shapes.box(bed, [2.8, 0.8, 0.14], [-1.3, 0.4, z], '#ecb75c');
-    for (const x of [-2.4, -1.6, -0.8, 0]) shapes.box(bed, [0.08, 0.73, 0.06], [x, 0.4, z * 1.1], '#ffe0a3');
+  shapes.panel(bed, [2.8, 0.2, 1.7], [-1.3, 0, 0], '#c4893f');
+  for (const side of [-1, 1]) {
+    shapes.box(vehicle.root, [2.74, 0.2, 0.2], [0.14, 1.05, side * 0.52], '#4b6772');
+    shapes.box(vehicle.root, [0.32, 0.32, 0.11], [1.5, 1.1, side * 0.96], '#4b6772');
+    shapes.box(bed, [2.8, 0.72, 0.14], [-1.3, 0.36, side * 0.8], '#ecb75c');
+    shapes.box(bed, [2.8, 0.62, 0.012], [-1.3, 0.41, side * 0.727], '#c58938');
+    shapes.panel(bed, [2.8, 0.08, 0.21], [-1.3, 0.76, side * 0.826], '#ffe3a2', 0.01);
+    for (const x of [-2.4, -1.6, -0.8, 0]) shapes.box(bed, [0.115, 0.71, 0.06], [x, 0.36, side * 0.892], '#ffd488');
+    shapes.cylinder(bed, 0.117, 0.24, [0, 0, side * 0.922], '#dd9241').rotation.x = Math.PI / 2;
   }
-  shapes.box(bed, [0.16, 0.8, 1.7], [-2.65, 0.4, 0], '#ecb75c');
+  shapes.panel(bed, [0.16, 0.8, 1.44], [-2.65, 0.4, 0], '#ecb75c', 0.016);
+  shapes.fuse(bed, 'paint').name = 'folded-dump-bed';
   const cargo = shapes.box(bed, [2.4, 0.32, 1.44], [-1.25, 0.38, 0], '#b6a285');
   const hit = shapes.hitbox(bed, [2.9, 1.5, 2.2], [-1.3, 0.3, 0]);
   const grip = createBedGrip(bed, [-2.65, 0.8, 0.85]);

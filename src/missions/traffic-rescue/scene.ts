@@ -36,7 +36,7 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
   for (let x = -32; x <= 32; x += 2.5) for (const z of [-2.8, 2.8]) box(scene, [1.1, 0.02, 0.09], [x, 0.02, z], '#f7ebcd');
   box(scene, [100, 0.16, 2.1], [0, 0.02, -6.9], '#e3d8b8');
   for (const [x, z] of [[-12, -8.7], [12, -8.7], [-15, 12], [14, 12]]) {
-    const tree = createTownTree(shapes); tree.position.set(x, 0, z); scene.add(tree);
+    const tree = createTownTree(shapes, x > 0); tree.position.set(x, 0, z); scene.add(tree);
   }
   for (const [x, color, roof] of [[-7, '#e4c79e', '#c8917a'], [1, '#e9d9b9', '#9bbcaf'], [8, '#e2c2a3', '#d0b174']] as const) {
     const house = createTownHouse(shapes, color, roof); house.position.set(x, 0, -11); scene.add(house);
@@ -66,7 +66,7 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
   const flash = box(cameraProp, [0.14, 0.1, 0.04], [0.11, 0.11, 0.09], '#fff5cd');
   const debris = DEBRIS.map((x, i) => {
     const root = new THREE.Group(); root.position.set(x, 0.06, 0); scene.add(root);
-    for (let j = 0; j < 3; j++) { const piece = box(root, [0.19 + (i % 2) * 0.08, 0.09, 0.22], [Math.sin(i + j) * 0.2, 0, (j - 1) * 0.75], j === 1 ? '#c3d4c7' : '#c7ba9b'); piece.rotation.y = i + j; }
+    for (let j = 0; j < 3; j++) { const piece = shapes.panel(root, [0.26 + (i % 2) * 0.08, 0.104, 0.242], [Math.sin(i + j) * 0.24, 0, (j - 1) * 0.43], j === 1 ? '#668588' : '#b38360'); piece.rotation.y = i + j; }
     return root;
   });
   const dust = Array.from({ length: 12 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 5), material('#dfd5b6')); scene.add(m); return m; });

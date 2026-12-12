@@ -11,8 +11,10 @@ export function createWheelYoke(shapes: Shapes) {
   root.name = 'wheel-lift-yoke';
   box(root, [0.16, 0.14, 2.05], [0, 0, 0], '#e5bc70');
   for (const z of [-0.82, 0.82]) {
-    for (const x of [-0.26, 0.26]) box(root, [0.12, 0.2, 0.52], [x, 0.08, z], '#e5bc70');
-    box(root, [0.64, 0.1, 0.45], [0, -0.02, z], '#829c96');
+    for (const x of [-0.26, 0.26]) {
+      shapes.panel(root, [0.128, 0.213, 0.52], [x, 0.08, z], '#f1bd5f').rotation.z = -x * 0.77;
+    }
+    box(root, [0.64, 0.1, 0.45], [0, -0.02, z], '#445f66');
   }
   return root;
 }

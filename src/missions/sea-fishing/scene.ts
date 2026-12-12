@@ -62,9 +62,12 @@ export const createFishingScene = (host: HTMLElement, makeRenderer = () => new T
       island.position.set(x, 0, z);
       island.scale.setScalar(size);
       oval(island, shapes, [3.47, 0.26, 2.04], [0.19, -0.13, 0.12], '#a1dcca');
-      oval(island, shapes, [2.92, 0.47, 1.67], [0, 0, 0], '#ebcd99');
+      const beach = oval(island, shapes, [2.92, 0.47, 1.67], [0, 0, 0], '#ebcd99');
+      beach.rotation.y = x < 0 ? 0.2 : -0.29;
+      oval(island, shapes, [1.76, 0.33, 1.03], [x < 0 ? -0.6 : 0.66, 0.224, -0.27], '#a8c586');
       for (const i of [-1, 0, 1]) {
-        const tree = createTownTree(shapes);
+        if (x > 0 && i < 0) continue;
+        const tree = createTownTree(shapes, i !== 0);
         tree.scale.setScalar(i === 0 ? 0.74 : 0.51);
         tree.position.set(i * 1.1, 0.31, i * 0.32 - 0.2);
         island.add(tree);
@@ -111,7 +114,7 @@ export const createFishingScene = (host: HTMLElement, makeRenderer = () => new T
     }
     const hawsers = group(site, 'mooring-lines');
     const moor = [-1, 1].map(() => line(hawsers, shapes, 0.043, '#97704e'));
-    const waves = Array.from({length: 103}, (_, i) => waterStroke(site, 0.5 + i % 4 * 0.22));
+    const waves = Array.from({length: 72}, (_, i) => waterStroke(site, 0.5 + i % 4 * 0.22));
     const wake = group(site);
     const foam = Array.from({length: 12}, () => waterStroke(wake, 0.65));
     const boats = scales.map((_, n) => vessel(site, shapes, n));
@@ -170,7 +173,7 @@ export const createFishingScene = (host: HTMLElement, makeRenderer = () => new T
       waves.forEach((w, i) => {
         const u = (t / 12 + i * 0.137) % 1, fade = Math.sin(u * Math.PI);
         w.position.set(-16 + (i * 7 % 11) * 3.1 + (u - 0.5) * 2.3, 0.012, 5.8 - Math.floor(i / 11) * 2.9 - (i % 4) * 0.56);
-        w.material.opacity = fade * 0.6;
+        w.material.opacity = fade * 0.32;
         w.scale.x = 0.7 + fade * 0.5;
       });
       const moving = last && Math.hypot(p.x - last.x, p.z - last.z) > 0.0001;

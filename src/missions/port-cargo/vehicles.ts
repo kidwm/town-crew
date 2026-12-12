@@ -21,7 +21,7 @@ export function createPassengerFerry(shapes: Shapes) {
   for (const z of [-0.73, 0.97]) {
     for (let i = 0; i < 5; i++) box(root, [0.66, 0.59, 0.04], [-2.75 + i * 0.89, 1.44, z], '#76a8b1');
   }
-  box(root, [5.15, 0.16, 2.14], [-0.85, 1.95, 0.1], '#ca755c');
+  shapes.panel(root, [5.15, 0.16, 2.14], [-0.85, 1.95, 0.1], '#ca755c');
   for (const z of [-1.45, 1.45]) {
     for (const x of [-3.1, -1.8, -0.5, 0.8, 2.1]) box(root, [0.07, 0.48, 0.07], [x, 0.99, z], '#fcf3d7');
     box(root, [5.4, 0.08, 0.08], [-0.5, 1.24, z], '#fff6dc');
@@ -48,13 +48,14 @@ export function createForklift(shapes: Shapes) {
   shapes.box(root, [0.73, 0.14, 0.64], [0, 0.86, 0.17], '#59716b');
   shapes.box(root, [0.73, 0.57, 0.14], [0, 1.16, 0.5], '#59716b');
   for (const x of [-0.64, 0.64]) for (const z of [-0.48, 0.68]) shapes.box(root, [0.07, 1.55, 0.07], [x, 1.59, z], '#5d7770');
-  shapes.box(root, [1.47, 0.1, 1.53], [0, 2.37, 0.05], '#ebc48d');
+  shapes.panel(root, [1.47, 0.1, 1.53], [0, 2.37, 0.05], '#ebc48d');
   for (const x of [-0.5, 0.5]) shapes.box(root, [0.13, 2.18, 0.14], [x, 1.21, -0.65], '#556d67');
   const forks = new THREE.Group(); root.add(forks);
   shapes.box(forks, [1.17, 0.39, 0.13], [0, 0.23, -0.75], '#768c82');
   for (const x of [-0.31, 0.31]) {
     shapes.box(forks, [0.11, 0.5, 0.12], [x, 0.27, -0.8], '#82998d');
-    shapes.box(forks, [0.11, 0.06, 2.1], [x, 0.06, -1.85], '#82998d');
+    shapes.box(forks, [0.11, 0.06, 1.8], [x, 0.06, -1.7], '#526e78');
+    shapes.box(forks, [0.11, 0.06, 0.3], [x, 0.06, -2.75], '#ffca67');
   }
   const wheels = [-0.76, 0.76].flatMap(x => [-0.52, 0.66].map(z => {
     const wheel = shapes.wheel(root, 0, 0, 0.32); wheel.position.set(x, 0.32, z); wheel.rotation.y = Math.PI / 2; return wheel;

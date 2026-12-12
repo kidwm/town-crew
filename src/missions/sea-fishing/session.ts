@@ -231,6 +231,8 @@ export function createFishingSession(app: HTMLDivElement, dev: boolean, onHome: 
           task && target && action === 'ready'
             ? {
               from: task.from,
+              handSide: ['cast', 'again', 'reel', 'reel-last', 'pull'].includes(phase)
+                ? (task.from.x > scene.canvas.clientWidth / 2 ? 'left' : 'right') : undefined,
               to: target,
               label: names[phase],
               direction: Math.abs(target.y - task.from.y) > Math.abs(target.x - task.from.x) ? 'up' : target.x >= task.from.x ? 'right' : 'left',

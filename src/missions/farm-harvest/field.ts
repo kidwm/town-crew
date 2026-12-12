@@ -33,7 +33,7 @@ export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.Inst
       [-9, 11, 0.42],
     ]
   ) {
-    const tree = createTownTree(shapes);
+    const tree = createTownTree(shapes, x > 0);
     tree.scale.setScalar(scale);
     tree.position.set(x, 0, z);
     site.add(tree);
@@ -49,21 +49,26 @@ export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.Inst
     bank.scale.set(8, 1, 3.4);
     const pond = cylinder(site, 1, 0.1, [bank.position.x, -0.094, z], '#91c6be', 18);
     pond.scale.set(7.58, 1, 3.07);
+    if (z > 0) {
+      pond.rotation.y = bank.rotation.y = -0.155;
+      const inlet = cylinder(site, 1, 0.1, [0.1, -0.095, z + 1.36], '#91c6be', 15);
+      inlet.scale.set(3.1, 1, 2.32);
+    }
     for (let i = 0; i < 5; i++) {
       const ripple = cylinder(site, 0.4, 0.04, [bank.position.x + i * 1.75 - 3.7, -0.034, z + Math.sin(4 * i)], '#c3ded1', 10);
       ripple.scale.z = 0.14;
     }
     for (const x of [-11, -7, 6, 10]) {
-      const tree = createTownTree(shapes);
+      const tree = createTownTree(shapes, x > 0);
       tree.scale.setScalar(0.77);
       tree.position.set(x, 0, z * 1.34 + Math.sin(x));
       site.add(tree);
     }
   }
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 13; i++) {
     const x = Math.cos(i * 13.1) * 11.3, z = 9.1 + Math.sin(i * 7.7) * 0.82;
     for (const side of [-1, 1]) {
-      const bloom = cylinder(site, 0.14, 0.16, [x + side * 0.13, 0.04, z + side * 0.16], i % 2 ? '#fff3bf' : '#d9825d', 6);
+      const bloom = cylinder(site, 0.14, 0.16, [x + side * 0.13, 0.04, z + side * 0.16], i % 2 ? '#f4e2aa' : '#d8956d', 6);
       bloom.rotation.z = side * 0.2;
     }
   }
@@ -78,8 +83,6 @@ export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.Inst
   cylinder(hat, 0.38, 0.06, [0, 0, 0], '#efba56');
   cylinder(hat, 0.23, 0.19, [0, 0.1, 0], '#f8cf68');
   cylinder(hat, 0.24, 0.06, [0, 0.06, 0], '#b76340');
-  box(farmer.root, [0.11, 0.42, 0.13], [-0.19, 0.58, 0], '#e6b594');
-  for (const side of [-1, 1]) box(farmer.root, [0.034, 0.046, 0.025], [side * 0.071, 0.99, 0.17], '#644e41');
   const pets = { cat: createCat(shapes), dog: createDog(shapes) };
   for (const pet of Object.values(pets)) {
     site.add(pet.root);
@@ -105,18 +108,22 @@ export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.Inst
   }
   const tuft = new THREE.ConeGeometry(0.5, 1, 4);
   const leaf = batch('#a4a849', 2400, tuft), stem = batch('#c39b39', 1300, new THREE.BoxGeometry());
-  const head = [batch('#f3b537', 3400, new THREE.IcosahedronGeometry(0.5)), batch('#ffdb62', 3400, new THREE.IcosahedronGeometry(0.5))];
+  // Smooth the light across each ear so the field reads as clumps at a distance.
+  const grain = new THREE.IcosahedronGeometry(0.5);
+  grain.setAttribute('normal', grain.attributes.position.clone());
+  grain.normalizeNormals();
+  const head = [batch('#e7ae47', 2000, grain), batch('#f5c663', 2000, grain)];
   const straw = batch('#ffdc86', 2600, new THREE.BoxGeometry());
   const stalks = rows.flatMap((row) => {
     const z = depth(row);
     box(site, [9.75, 0.05, 3.77], [0, -0.011, z], '#b98151');
-    for (let k = 0; k < 11; k++) box(site, [9.6, 0.05, 0.14], [0, 0, z + (k - 5) * 0.33], '#c9975c');
+    for (const edge of [-1, 1]) box(site, [9.75, 0.062, 0.112], [0, 0.012, z + edge * 1.855], '#c8955e');
     return Array.from({ length: 44 * 11 }, (_, i) => ({
       row,
       i,
-      x: (Math.floor(i / 11) - 21.5) * 0.208 + 0.032 * Math.sin(i * 17),
-      z: z + (i % 11 - 5) * 0.32 + 0.065 * Math.cos(i * 44),
-      y: 0.99 + 0.12 * Math.sin(i * 53),
+      x: (Math.floor(i / 11) - 21.5) * 0.208 + 0.066 * Math.sin(i * 17),
+      z: z + (i % 11 - 5) * 0.32 + 0.098 * Math.cos(i * 37),
+      y: 0.98 + 0.067 * Math.sin(i * 53) + 0.061 * Math.cos(Math.floor(i / 11) * 0.56),
       b: Math.cos(i * 65) * 2.9,
     }));
   });
@@ -135,19 +142,20 @@ export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.Inst
     for (const mesh of owned) mesh.count = 0;
     for (const { row, i, x, y, z, b } of stalks) {
       const c = crops[row], standing = c.direction * x > c.cut;
-      stem(x, standing ? y / 2 : 0.11, z, 0.047, standing ? y : 0.18, 0.047);
+      if (standing || i % 3 !== 0) stem(x, standing ? y / 2 : 0.075, z, 0.047, standing ? y : 0.107, 0.047);
       if (standing) {
         for (const side of [-1, 1]) leaf(x + side * 0.085, 0.42, z, 0.116, 0.8, 0.065, side * -0.39, b);
-        for (let k = 0; k < 4; k++) {
-          const reach = 0.065 * k;
-          head[(i + k) % 2](
+        const tone = Math.cos(x * 2.5 + z) + Math.sin(z * 3.1 - x) > 0 ? 1 : 0;
+        for (let k = 0; k < 2; k++) {
+          const reach = 0.128 * k;
+          head[tone](
             x + reach * Math.cos(b),
-            y + 0.026 - 0.033 * k * k,
+            y + 0.026 - 0.097 * k,
             z - reach * Math.sin(b),
-            0.114,
-            0.185,
-            0.116,
-            1.23 - k * 0.41,
+            0.169,
+            0.238,
+            0.164,
+            1.2 - k * 0.65,
             b,
           );
         }
@@ -155,8 +163,8 @@ export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.Inst
         for (let j = 0; j < 2; j++) {
           straw(
             x,
-            0.21 + 0.21 * (1 - Math.abs(i % 11 - 5) / 5) + j * 0.045,
-            depth(row) + (i % 11 - 5) * 0.122 + 0.09 * b,
+            0.145 + 0.175 * (1 - Math.abs(i % 11 - 5) / 5) + j * 0.045 + b * 0.014,
+            depth(row) + (i % 11 - 5) * 0.122 + 0.074 * b + 0.084 * Math.sin(x * 1.5),
             0.44,
             0.087,
             0.105,

@@ -39,7 +39,7 @@ test('the taxi reaches the curb, takes the waiting resident and clears the left 
   await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
     const scene = yield* createTrafficScene(h.host, h.make);
     const render = (elapsed: number) => scene.render({ ...createTraffic('reopen'), elapsed }, elapsed);
-    for (const [w, height] of [...framingSizes, [740, 360], [2560, 1080]]) {
+    for (const [w, height] of [...framingSizes, [2560, 1080]]) {
       h.resize(w, height);
       render(REOPEN_ACTIONS);
       assert.ok(h.bounds('transfer-taxi').min.x > 0.999);

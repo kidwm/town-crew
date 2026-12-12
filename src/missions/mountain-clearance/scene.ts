@@ -48,17 +48,42 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
     const z = Math.abs(x) > 11 ? -1.2 : Math.abs(x) > 8 ? -0.4 : 0.35;
     box(site, [1.1, 0.02, 0.08], [x, 0.04, z], '#f4e9ca');
   }
-  // Low faceted slopes frame the site without covering the arm, bed or pickup targets.
-  for (const [x, z, sx, sy, sz] of [[-12, -12, 7, 3.8, 5], [-3, -13, 7.5, 4.6, 5], [7, -12, 7, 3.8, 4.7], [17, -14, 8, 5, 5]]) {
-    const hill = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), material('#8eaa80')); hill.position.set(x, 0.8, z); hill.scale.set(sx, sy, sz); hill.castShadow = hill.receiveShadow = true; site.add(hill);
-    const face = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), material('#b0ad92')); face.position.set(x + 1, 0, z + 3); face.scale.set(sx * 0.58, sy * 0.5, sz * 0.6); face.receiveShadow = true; site.add(face);
+  // One continuous silhouette, with broad facets behind the lighter grass verge.
+  const ridge = new THREE.Group();
+  const peaks = [[-24, 2.8], [-16, 3.1], [-12, 4.6], [-9, 4.4], [-5, 3.1],
+    [-1, 5.1], [1, 5.35], [5, 3.7], [9, 4.32], [14, 2.8], [18, 4.7], [25, 3.1]];
+  function slope(front: number[][], back: number[][], color: string) {
+    const points: number[] = [];
+    for (let i = 1; i < front.length; i++) {
+      points.push(...front[i - 1], ...front[i], ...back[i], ...front[i - 1], ...back[i], ...back[i - 1]);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+    geometry.computeVertexNormals();
+    ridge.add(new THREE.Mesh(geometry, material(color)));
   }
-  for (const [x, z, scale] of [[-10, -8, 0.8], [10.5, -8.3, 0.85], [14, -8, 1], [-12, 8, 0.75], [12, 9, 0.8]]) {
-    const tree = createTownTree(shapes); tree.position.set(x, 0, z); tree.scale.setScalar(scale); site.add(tree);
+  const shoulder = peaks.map(([x, h], i) => [x + Math.sin(i * 3.7), h * 0.55, -9.7 + Math.sin(i * 1.5)]);
+  const verge = peaks.map(([x, h], i) => [x, h * 0.31, -8 + 0.37 * Math.cos(i * 2)]);
+  slope(shoulder, peaks.map(([x, h], i) => [x, h, -13 + Math.cos(i * 3)]), '#8cae9f');
+  slope(verge, shoulder, '#85a88e');
+  slope(peaks.map(([x], i) => [x, -0.2, -6.45 + 0.35 * Math.sin(i * 2.5)]), verge, '#9bb97e');
+  for (const x of [-11.5, -3, 9.5]) {
+    for (const i of [0, 1]) {
+      const seam = new THREE.Mesh(new THREE.DodecahedronGeometry(1), material(i ? '#baa98d' : '#a28f78'));
+      seam.scale.set(2.05 - i * 0.37, 0.47, 0.87);
+      seam.rotation.z = x > 0 ? 0.1 : -0.15;
+      seam.position.set(x + i * 0.19, 0.08 + i * 0.43, -6.95 - i * 0.38);
+      ridge.add(seam);
+    }
+  }
+  shapes.fuse(ridge);
+  site.add(ridge);
+  for (const [x, z, scale] of [[-8.5, -6.32, 0.8], [11.6, -6.18, 0.85], [13.3, -6.28, 1], [-12, 8, 0.75], [12, 9, 0.8]]) {
+    const tree = createTownTree(shapes, x > 0); tree.position.set(x, 0, z); tree.scale.setScalar(scale); site.add(tree);
   }
   for (let x = -7; x <= 7; x += 1.75) {
     box(site, [0.12, 0.78, 0.12], [x, 0.35, GUARDRAIL_Z], '#899b8c');
-    box(site, [1.8, 0.17, 0.1], [x + 0.7, 0.65, GUARDRAIL_Z], '#d5d6ba');
+    shapes.panel(site, [1.8, 0.17, 0.1], [x + 0.7, 0.65, GUARDRAIL_Z], '#d5d6ba');
   }
   const barriers = BARRIER_X.map(x => { const root = createRoadBarrier(shapes); root.position.set(x, 0, -0.55); site.add(root); return root; });
   const cones = CONE_X.map(x => { const c = createTrafficCone(shapes); c.position.set(x, 0, 0.9); site.add(c); return c; });
@@ -69,6 +94,7 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
   const shuttle = createMountainShuttle(shapes); site.add(shuttle.root);
   const workers = [createPerson(shapes, true), createPerson(shapes, true)]; workers.forEach((w, i) => { w.root.position.set(6.7 + i * 0.85, 0, -6.3); site.add(w.root); });
   const boulders = [0, 1, 2].map(i => { const b = createBoulder(shapes, 0.57, i); site.add(b); return b; });
+  const traces = PUSH_Z.map(() => shapes.oval(site, [0.82, 0.012, 0.54], [0, 0.028, 0], '#ae9572'));
   const soil = PUSH_Z.map((_, row) => { const root = createSoilPile(shapes, row); site.add(root); return root; });
   const residues = Array.from({ length: 24 }, (_, i) => {
     const root = new THREE.Group(); site.add(root); root.position.set(-2.8 + (i % 8) * 0.8 + Math.sin(i * 3) * 0.1, 0.04, 1.75 + Math.floor(i / 8) * 0.75 + Math.cos(i) * 0.12);
@@ -202,6 +228,8 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
       });
       soil.forEach((mound, i) => {
         const point = soilPoint(i as SoilId, s.pushes[i]), remaining = soilRemaining(s, i as SoilId);
+        traces[i].visible = remaining < 0.2 && s.phase === 'load-soil';
+        traces[i].position.set(point.x, 0.028, point.z);
         mound.position.set(point.x, 0, point.z);
         mound.scale.set(1, remaining, 1); mound.visible = remaining > 0.001;
       });
