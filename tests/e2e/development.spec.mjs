@@ -617,3 +617,18 @@ test('rail development retains partial doors across reload/HMR and resets either
   await page.locator('#stage').selectOption('entrance'); await wait('entrance'); await page.reload(); await wait('choose');
   await expect(page.locator('.rail-choice-ring:not([hidden])')).toHaveCount(2);
 });
+
+test('farm stage reset preserves the selected work order, layout and pet', async ({page}) => {
+  await page.goto('/?dev=1&mission=farm-harvest&stage=carry&cutFirst=far&baleFirst=near&loadFirst=far&layout=1&pet=cat');
+  const app = page.locator('#app');
+  await expect(app).toHaveAttribute('data-phase','carry');
+  await page.locator('#stage').selectOption('dispatch');
+  await expect(app).toHaveAttribute('data-phase','dispatch');
+  await page.locator('.reset-stage').click();
+  await page.reload();
+  await expect(app).toHaveAttribute('data-phase','dispatch');
+  for (const [name,value] of Object.entries({cutFirst:'far',baleFirst:'near',loadFirst:'far',layout:'1',pet:'cat'})) {
+    await expect(page.locator('#'+name)).toHaveValue(value);
+  }
+  await expect(page.locator('.farm-goal:not([hidden])')).toHaveCount(1);
+});

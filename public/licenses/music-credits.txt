@@ -23,3 +23,15 @@ Apache License 2.0，見 SpessaSynth-Apache-2.0.txt。fflate 使用 MIT License�
 
 完整曲目及編曲來源
 https://github.com/kidwm/town-crew/blob/main/docs/mission-music.md
+
+《快樂的農夫》
+Robert Schumann, Fröhlicher Landmann, von der Arbeit zurückkehrend, Op. 68 No. 10
+MIDI 排譜 Philippe Hézaine（Mutopia Project，依 Peters 版）。
+原始排譜 https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=659
+小小城市隊改配鋼琴聲部、力度與低音，並加入樂句標記。原排譜與遊戲改編 MIDI 均採 CC BY-SA 2.5。
+授權 https://creativecommons.org/licenses/by-sa/2.5/
+
+《鄉民愉快的聚會》
+Ludwig van Beethoven, Symphony No. 6 in F major, Op. 68, III. Allegro
+公版樂曲。小小城市隊依第三樂章開頭重新編寫弦樂、圓號與低音的遊戲循環 MIDI，另加終止式。
+樂譜參照 https://partitions.metronimo.com/partition-gratuite/beethoven/Beethoven_orchestre_Symphonie_6_Op_68_3.pdf

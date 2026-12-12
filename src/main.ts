@@ -23,6 +23,7 @@ const entryAudio = createMissionEntryAudio(dev);
 function route(): MissionId | undefined {
   if (location.hash === '#menu' || location.hash === musicPlayerHash) return;
   if (location.hash === '#rail-transfer') return 'rail-transfer';
+  if (location.hash === '#farm-harvest') return 'farm-harvest';
   if (location.hash === '#house-build') return 'house-build';
   if (location.hash === '#road-repair') return 'road-repair';
   if (location.hash === '#traffic-rescue') return 'traffic-rescue';
@@ -33,6 +34,7 @@ function route(): MissionId | undefined {
   if (location.hash === '#sanitation') return 'sanitation';
   if (location.hash === '#passenger-transfer') return 'passenger-transfer';
   if (dev && params.get('mission') === 'rail-transfer') return 'rail-transfer';
+  if (dev && params.get('mission') === 'farm-harvest') return 'farm-harvest';
   if (dev && params.get('mission') === 'sanitation') return 'sanitation';
   if (dev && params.get('mission') === 'passenger-transfer') return 'passenger-transfer';
   if (dev && params.get('mission') === 'mountain-clearance') return 'mountain-clearance';
@@ -172,6 +174,18 @@ function show() {
           ], { concurrency: 'unbounded' });
           return yield* prepareRailMission({ app, dev, home, fresh }, createRailScene, () => createRailAudio(takeAudioContext()), trace).pipe(
             Effect.provide(RailPersistenceLive),
+          );
+        }));
+        yield* run;
+      } else if (mission === 'farm-harvest') {
+        const trace = diagnostics;
+        const run = yield* trace.startup(Effect.gen(function* () {
+          const [{ createFarmScene }, { prepareFarmMission, FarmPersistenceLive, createFarmAudio }] = yield* Effect.all([
+            trace.stage('module.scene', loadMissionModule(mission, 'scene', () => import('./missions/farm-harvest/scene.ts'))),
+            trace.stage('module.session', loadMissionModule(mission, 'session', () => import('./missions/farm-harvest/startup.ts'))),
+          ], { concurrency: 'unbounded' });
+          return yield* prepareFarmMission({ app, dev, home, fresh }, createFarmScene, () => createFarmAudio(takeAudioContext()), trace).pipe(
+            Effect.provide(FarmPersistenceLive),
           );
         }));
         yield* run;

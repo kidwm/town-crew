@@ -1,3 +1,4 @@
+import { createFarm } from '../../src/missions/farm-harvest/domain/farm.ts';
 import { createRail } from '../../src/missions/rail-transfer/domain/rail.ts';
 import { createSanitation } from '../../src/missions/sanitation/domain/sanitation.ts';
 import type { MissionId } from '../../src/app/progress.ts';
@@ -15,6 +16,11 @@ export function railInterruptedExit(travel = 0.99) {
 
 // Pure fixtures shared by Node boundary tests and the isolated manual browser entry.
 export const snapshotFixtures = [
+  { id: 'farm-harvest', title: '農場收穫', prefix: 'farm', initial: 'intro', stage: 'carry',
+    valid: () => ({ ...createFarm('carry', {layout:1,pet:'cat'}, { loadFirst:'far' }), action:'dragging', travel:0.4, aim:0.65 }),
+    legacy: () => ({ ...createFarm('carry'), version:0 }),
+    invalid: () => ({ ...createFarm('complete'), loadFirst:null }),
+  },
   { id: 'rail-transfer', title: '列車轉乘', prefix: 'rail', initial: 'intro', stage: 'door',
     valid: () => ({ ...createRail('door', { direction: 'hsr-tram', layout: 1, palette: 2, cast: 1 }, 2), action: 'dragging', door: 0.4, aim: 0.4, moved: true }),
     legacy: () => ({ ...createRail('door'), version: 0 }),

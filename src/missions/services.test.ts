@@ -1,6 +1,9 @@
 import { createRailPersistence, RailPersistence } from './rail-transfer/services.ts';
+import { createFarmPersistence, FarmPersistence } from './farm-harvest/services.ts';
 import { prepareRailMission } from './rail-transfer/startup.ts';
+import { prepareFarmMission } from './farm-harvest/startup.ts';
 import type { createRailScene } from './rail-transfer/scene.ts';
+import type { createFarmScene } from './farm-harvest/scene.ts';
 import { createSanitationPersistence, SanitationPersistence } from './sanitation/services.ts';
 import { prepareSanitationMission } from './sanitation/startup.ts';
 import type { createSanitationScene } from './sanitation/scene.ts';
@@ -58,6 +61,10 @@ const adapters = {
   'rail-transfer': {
     create: (store: Store) => createRailPersistence(store.progress, store.storage, store.development),
     prepare: (store: Store, options: Options, scene: FakeScene, audio: FakeAudio, trace: StartupDiagnostics) => prepareRailMission(options, scene as unknown as typeof createRailScene, audio, trace).pipe(Effect.provide(Layer.succeed(RailPersistence, createRailPersistence(store.progress, store.storage, store.development)))),
+  },
+  'farm-harvest': {
+    create: (store: Store) => createFarmPersistence(store.progress, store.storage, store.development),
+    prepare: (store: Store, options: Options, scene: FakeScene, audio: FakeAudio, trace: StartupDiagnostics) => prepareFarmMission(options, scene as unknown as typeof createFarmScene, audio, trace).pipe(Effect.provide(Layer.succeed(FarmPersistence, createFarmPersistence(store.progress, store.storage, store.development)))),
   },
   sanitation: {
     create: (store: Store) => createSanitationPersistence(store.progress, store.storage, store.development),
@@ -207,7 +214,7 @@ for (const fixture of snapshotFixtures) {
 }
 
 // Exercise each real session/startup with its actual cadence, independent of rAF.
-const saveIntervals = { 'rail-transfer': 700, 'house-build': 800, 'fire-rescue': 800, 'traffic-rescue': 800,
+const saveIntervals = { 'farm-harvest': 700, 'rail-transfer': 700, 'house-build': 800, 'fire-rescue': 800, 'traffic-rescue': 800,
   'police-patrol': 700, 'port-cargo': 700, 'mountain-clearance': 700, 'passenger-transfer': 700, sanitation: 700 };
 function scheduledMission(t: TestContext, fixture: typeof snapshotFixtures[number], dev: boolean) {
   const env = browser(t), store = isolated(), order: string[] = [], app = new Element(), stage = new Element();

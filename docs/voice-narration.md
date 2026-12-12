@@ -2,7 +2,9 @@
 
 ## 目前進度
 
-2026-12-03 十關 151／151 句已發布為 Ogg Opus。原始 WAV、台詞、配音設定、觸發對應及獨立轉錄紀錄一併保存。
+2026-12-12 十一關 160／175 句已發布為 Ogg Opus，其中前十關 151 句齊全，農場 9／24 句已核對。原始 WAV、台詞、配音設定、觸發對應及獨立轉錄紀錄一併保存。
+
+後續新增或修改台詞時，依指定的每日額度分批補錄。候選音檔通過獨立轉錄後才列入正式清單。缺檔會使 `voice:check` 失敗，遊戲仍可繼續操作。
 
 | 關卡 | 台詞條目 | 核對範圍 |
 | --- | ---: | --- |
@@ -16,6 +18,7 @@
 | [警察](../src/missions/police-patrol/domain/narration.ts) | 14，已核對 | 警車就位、選重機、偵防車接送、拖吊、動作成功與通關 |
 | [列車轉乘](../src/missions/rail-transfer/domain/narration.ts) | 13，已核對 | 四種車名、任選班次、靠站、開門、乘客坐好、離站與通關 |
 | [清潔隊](../src/missions/sanitation/domain/narration.ts) | 17，已核對 | 兩種接棒順序、任選回收物、垃圾桶／廚餘桶、收妥及倒空 |
+| [農場收穫](../src/missions/farm-harvest/domain/narration.ts) | 24，已核對 9 | 選排、收稻、卸穀、捲草、夾取、兩台車出發及收工 |
 
 相同台詞與配音設定可重用已核對的錄音，每個關卡仍保留自己的 cue 來源雜湊；重用證據應標明原始來源，不能冒充新做了一次轉錄。
 
@@ -67,7 +70,7 @@ npm run voice:generate:fire -- stretcher
 
 3. **核對母檔與發布檔。** 各關 `voice-assets.json` 的 `audioHash` 是原始 WAV 的 SHA-256，`review.audioHash` 與 `review.sourceHash` 綁定已轉錄的母檔和台詞來源。母檔收在 `voice-masters/<mission>/<id>.<母檔雜湊前12碼>.wav`。發布檔收在 `public/voice/<mission>/<id>.<發布檔雜湊前12碼>.ogg`，清單的 `file` 是其公開路徑，`opusHash` 是其完整 SHA-256。即使兩句各自都有有效雜湊，交換檔案也會因內嵌的母檔標記或路徑不符而被攔下。
 4. **驗證並提交。** 執行 `npm run voice:check` 核對台詞、cue、盲轉錄與雙檔雜湊，再執行 `npm run check` 完成測試與正式建置。CI 讀取已提交的檔案，不需要 FFmpeg、API 金鑰或再次轉錄。新錄音須一併提交母檔、Ogg 與更新的清單。
-5. **驗收離線播放。** 在正式 preview 讓 service worker 安裝後，停止伺服器、重載選關，進入先前未開啟的關卡並按「再聽一次提示」。核對介紹、目前操作、靜音與離場。遊戲的 Effect 播放器讀取清單的 `file`，PWA 預快取僅收錄 Ogg 語音。瀏覽器 CI 比對實際快取與十關清單，並逐關驗證離線重播。iPhone／iPad 播放這種容器需 iOS／iPadOS 18.4 或更新版本。[WebKit 媒體支援說明](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/)
+5. **驗收離線播放。** 在正式 preview 讓 service worker 安裝後，停止伺服器、重載選關，進入先前未開啟的關卡並按「再聽一次提示」。核對介紹、目前操作、靜音與離場。遊戲的 Effect 播放器讀取清單的 `file`，PWA 預快取僅收錄 Ogg 語音。瀏覽器 CI 比對實際快取與十一關清單，並逐關驗證離線重播。iPhone／iPad 播放這種容器需 iOS／iPadOS 18.4 或更新版本。[WebKit 媒體支援說明](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/)
 
 僅重新編碼時使用 `voice:encode` 即可沿用原有的盲轉錄紀錄。更新台詞或觸發對應時，原有的來源雜湊檢查仍會要求重新核對。
 
@@ -75,7 +78,7 @@ ASR 輔助核對內容，不保證口音、聲調、音量或幼兒理解度。�
 
 ## Effect 與驗證入口
 
-九關由 [voice-controls.ts](../src/runtime/voice-controls.ts) 用 `Effect.acquireRelease` 取得單一播放器；[mission-narration.ts](../src/runtime/mission-narration.ts) 選取目前提示及一次性事件，沿用消防的 [narration.ts](../src/runtime/narration.ts) 播放與獨立清理。DOM listener 沿用 connection 的 AbortSignal；不另開 timer／Fiber，不改存檔 Schema。重玩與開發重設走 `restart`，狀態推進走 `update`，不能把載入快照當作進度變化。
+十關由 [voice-controls.ts](../src/runtime/voice-controls.ts) 用 `Effect.acquireRelease` 取得單一播放器；[mission-narration.ts](../src/runtime/mission-narration.ts) 選取目前提示及一次性事件，沿用消防的 [narration.ts](../src/runtime/narration.ts) 播放與獨立清理。DOM listener 沿用 connection 的 AbortSignal；不另開 timer／Fiber，不改存檔 Schema。重玩與開發重設走 `restart`，狀態推進走 `update`，不能把載入快照當作進度變化。
 
 `npm run voice:check` 只做本機核對：全部註冊 ID、台詞／設定／cue、WAV 與 Ogg 雜湊、路徑、檔名與轉錄紀錄。CI 的 `npm run check` 先跑它，**不連 API、不生成、不自動更新 manifest、不需秘密金鑰**。新增關卡漏登記會被 [registry 測試](../scripts/voice-registry.test.mjs) 與選單對照擋下。沒有錄音時不可放寬檢查或把空 manifest 當通過。
 
@@ -83,7 +86,7 @@ ASR 輔助核對內容，不保證口音、聲調、音量或幼兒理解度。�
 - [共用控制器測試](../src/runtime/mission-narration.test.ts)：介紹交接、最新提示、單次回饋、手勢打斷、靜音／背景／重載／缺檔及晚到結果。
 - [共用 lifecycle](../src/missions/lifecycle.test.ts)／[修路 lifecycle](../src/missions/road-repair/lifecycle.test.ts)：部分初始化、取消與 frame 故障後釋放語音。
 - [離線雜湊測試](../scripts/voice-assets.test.mjs)：台詞、設定、bytes、缺檔、跨關路徑與過期／提供答案的轉錄紀錄不得通過。
-- [瀏覽器 CI](../tests/e2e/narration.spec.mjs) 與既有 fire spec：各關重播、靜音與離場；[PWA](../tests/e2e/pwa.spec.mjs) 對十關核對未開啟關卡的離線播放。各次實測範圍記在當次錄音紀錄。
+- [瀏覽器 CI](../tests/e2e/narration.spec.mjs) 與既有 fire spec：各關重播、靜音與離場；[PWA](../tests/e2e/pwa.spec.mjs) 對十一關核對未開啟關卡的離線播放。各次實測範圍記在當次錄音紀錄。
 
 ## 新增關卡必做
 
@@ -212,3 +215,9 @@ Codex 內建瀏覽器實測兩種桶子的抬升提示重播、「掛好了！�
 151 份 WAV 與轉檔前逐位元組相同，生成與盲轉錄證據亦逐項比對。用 FFmpeg 7.1 將每份 Ogg 解碼回 24 kHz 單聲道，逐句核對取樣數與母檔一致，合計 550.08 秒。原始 WAV 共 26.20 MiB，遊戲用 Ogg 共 2.12 MiB。正式建置與 service worker 的 151 條語音路徑及雜湊均與清單相符，離線預快取共 3.64 MiB。
 
 `npm run check` 通過 839 項 Node 測試、型別檢查與正式建置，雙檔離線核對耗時 248 ms。內建瀏覽器先在正式預覽確認消防提示播放與靜音，再停止伺服器、重載選單，逐一進入十關按「再聽一次提示」，十關都進入播放狀態。後五關在 390×844 視窗驗證，清潔隊另驗證離線重載後重播。本次驗證涵蓋瀏覽器播放與數位檔案，實體 iPad 的喇叭聽感仍需實機試聽。
+
+## 2026-12-12 農場第一批
+
+沿用 `sanitation/parked`，另有 `intro`、`choose`、`cut`、`back`、`park`、`pipe`、`bale`、`gate` 八段新錄音通過獨立轉錄並產生母檔與發布檔。正式版離線首次進入農場，重播按鈕進入 playing。尚待逐句聽感驗收。
+
+`haul`、`straw`、`again` 的候選與盲轉錄文字不符。另十二句受當日配音額度限制尚未生成。保留原核對條件，`npm run voice:check` 會指出這十五個缺項。額度恢復後使用 `npm run voice:generate -- farm-harvest` 逐批補齊。若需重新錄製候選，依上方指引限制在該句並加 `--regenerate`。沒有安排自動呼叫。

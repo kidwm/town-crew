@@ -18,8 +18,8 @@
 
 - Web 是目前的產品實作：Vite、TypeScript、Three.js、Effect v4。
 - Effect 管理資源生命週期與副作用；逐幀計算、互動規則使用普通 TypeScript。
-- 依賴版本固定於 package.json 與 lockfile；Effect 的現行契約、來源入口與十關差異集中於[架構與維護指南](docs/effect-usage.md)。
-- 十關已接入 E01～E09：分段取得與獨立清理、分類錯誤、frame／音效邊界、目前版本同步存檔、服務注入、啟動追蹤及受監督的定期存檔；導航與 PWA 為全站共用。
+- 依賴版本固定於 package.json 與 lockfile；Effect 的現行契約、來源入口與十一關差異集中於[架構與維護指南](docs/effect-usage.md)。
+- 十一關已接入 E01～E09：分段取得與獨立清理、分類錯誤、frame／音效邊界、目前版本同步存檔、服務注入、啟動追蹤及受監督的定期存檔；導航與 PWA 為全站共用。
 - 實際覆蓋與重跑方式見[驗證指南](docs/effect-verification.md)，各批 Effect 整合決策、測試結果與限制保留於[完整歷史](docs/history/effect-adoption.md)。十關的四個手動故障入口已齊備；歷史結果不自動代表本次已重跑所有關卡。
 - Node 24、npm lockfile、單元測試及 Playwright 是共用開發與 CI 基準。
 - Rust／Bevy 版本保存在 `bevy-prototype` tag；不安排預設的回移植里程碑。
@@ -47,7 +47,7 @@
 
 ## 已完成的蓋房子關卡與選關入口
 
-遊戲入口提供「修馬路」、「蓋房子」、「消防隊救火」、「交通救援隊」、「小小警察隊」、「碼頭搬貨」、「山路搶通」、「乘客轉運站」、「垃圾車清潔隊」與「列車轉乘」十張大型圖像卡片，不需要解鎖。
+遊戲入口提供「修馬路」、「蓋房子」、「消防隊救火」、「交通救援隊」、「小小警察隊」、「碼頭搬貨」、「山路搶通」、「乘客轉運站」、「垃圾車清潔隊」、「列車轉乘」與「農場收穫」十一張大型圖像卡片，不需要解鎖。
 每次從選關進入都開始新的一輪；在關卡內重新載入則保留當次進度。
 完成勾勾與音效偏好儲存在本機。儲存空間不可用時仍可遊玩。
 
@@ -257,6 +257,12 @@
 
 設計、四邊取景、資源所有權、存檔與驗證入口見[列車轉乘設計](docs/rail-transfer.md)。實體裝置與幼兒試玩仍需確認車型辨識、滑門手勢及整關長度。
 
+## 第十一關「農場收穫」（2026-12-12）
+
+五台車依序出場。收割機走兩排、卸穀給貨車。滿載稻穀貨車第一次往出口移動時從《快樂的農夫》換到〈鄉民愉快的聚會〉。曳引機拖圓捆機做兩個草捲，夾草機分兩趟送上平板車，束好後由孩子開走。每局 16 次拖曳，起步方向輪替，收割、捲草、夾取可以各選一次先後。
+
+[關卡設計與驗證](docs/farm-harvest-proposal.md)記錄四邊取景、共用模型、版本 1 續玩、資源清理與配樂切換。24 句旁白已核對 9 句，尚待補齊其餘錄音、觸控實機與幼兒試玩。
+
 ## 開發迭代
 
 - 維護既有關卡或設計新關卡前，依 [AGENTS.md](AGENTS.md) 先讀設計原則、[Effect 維護清單](docs/effect-usage.md#維護與新增關卡清單)與[按變更選擇驗證](docs/effect-verification.md#按變更選擇驗證)，核對受影響契約及必要例外。
@@ -275,6 +281,7 @@
 - 警察隊使用 `?dev=1&mission=police-patrol&stage=…&layout=0`，可切換左右兩套配置、受檢車型、領行重機與各交接階段。
 - 山路搶通使用 `?dev=1&mission=mountain-clearance&stage=excavate&pattern=spread&layout=0`，可指定四套配置與推土、鏟土、大石裝車、清運、清掃及通車階段；`stage=load-soil` 直達鏟裝機。
 - 清潔隊使用 `?dev=1&mission=sanitation&stage=bin-lift&layout=0&palette=0&service=food-first&cargo=5`，可指定兩套配置、四組回收車配色、兩種中段次序、六組回收物與各收運／升桶階段。
+- 農場使用 `?dev=1&mission=farm-harvest&stage=carry&layout=1&cutFirst=far&baleFirst=near&loadFirst=far&pet=cat`，可指定左右、三種工作各自的順序與貓狗。
 - 開發模式的重載與 HMR 保留進度及參數，解除不能跨重載保留的 pointer capture。
 - 每次規則變更執行 `npm test`；跨模組或瀏覽器行為變更依驗證指南執行 `npm run check` 及相關瀏覽器案例。互動／手動故障驗證使用 Codex 內建瀏覽器，既有 Playwright 套件保留作自動化與 CI。
 - 同次變更更新受影響規則、驗證入口及設計文件；一般玩法／呈現的結果記在關卡文件，只有 Effect 整合或契約變更／專項驗證追加至 Effect 歷史，不把舊版成功紀錄當成本次驗證。

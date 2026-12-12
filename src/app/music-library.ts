@@ -23,6 +23,8 @@ export const trackInfo = {
   'maidens-prayer': { composer: '巴達捷芙斯卡', scene: '垃圾車清潔隊 · 交班後', artwork: 'sanitation', seconds: 23 },
   'bahn-frei': { composer: '愛德華・史特勞斯', scene: '列車轉乘 · 接送', artwork: 'rail-transfer', seconds: 17 },
   'figaro-overture': { composer: '莫札特', scene: '列車轉乘 · 末班列車離站', artwork: 'rail-transfer', seconds: 13 },
+  'happy-farmer': { composer: '舒曼', scene: '農場收穫 · 收割水稻', artwork: 'farm-harvest', seconds: 48 },
+  'country-dance': { composer: '貝多芬', scene: '農場收穫 · 稻穀貨車出發', artwork: 'farm-harvest', seconds: 40 },
 } satisfies Record<Tune, { composer: string; scene: string; artwork: MissionId | 'menu'; seconds: number }>;
 
 export const tunes = Object.keys(musicTitles) as Tune[];

@@ -243,3 +243,13 @@ test('scored scenes enter the current phrase after a late start or unmute, then 
   player.frame(); assert.equal(offsets[2], 0);
   player.dispose();
 });
+
+test('farm opens with Schumann piano and switches to a 32-bar string and horn dance', () => {
+  assert.equal(openingMusic['farm-harvest'], 'happy-farmer');
+  const piano = score('happy-farmer'), dance = score('country-dance');
+  assert.equal(Math.round(piano.reduce((n,p)=>n+p.duration,0)),48);
+  assert.equal(Math.round(dance.reduce((n,p)=>n+p.duration,0)),40);
+  assert.deepEqual(dance[0].notes.filter(n=>n.channel === 0 && n.pitch >= 72 && n.at < 1.25).map(n=>n.pitch),[77,72,74]);
+  assert.ok(dance[1].notes.some(n=>n.program === 60));
+  assert.equal(openingMusic['mountain-clearance'],'royal-march-of-the-lion');
+});

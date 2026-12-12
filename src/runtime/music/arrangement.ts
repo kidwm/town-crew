@@ -16,6 +16,7 @@ const instruments: Record<Tune, Lead> = {
   'flight-of-the-bumblebee': 'strings', 'anvil-chorus': 'horn', barcarolle: 'strings', 'royal-march-of-the-lion': 'strings',
   'la-rejouissance': 'horn', 'shepherds-song': 'strings',
   'alla-turca': 'piano', 'twinkle-variations': 'piano', 'figaro-overture': 'strings',
+  'happy-farmer': 'piano', 'country-dance': 'strings',
   'minute-waltz': 'piano', 'fur-elise': 'bell', 'maidens-prayer': 'bell', 'bahn-frei': 'wood',
 };
 

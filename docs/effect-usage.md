@@ -1,7 +1,7 @@
 # Effect 架構與維護指南
 
-核對日期：2026-10-31；程式基準 `1de25db` 加第十關未提交變更，依賴固定為 **Effect 4.0.5**。
-本文件是十個任務的 Effect 現行規則與差異索引。維護既有關卡或新增關卡前，先讀本文件及 [驗證指南](effect-verification.md)。
+核對日期：2026-12-12；程式基準 `3c8ee5f` 加農場收穫，依賴固定為 **Effect 4.0.5**。
+本文件是十一個任務的 Effect 現行規則與差異索引。維護既有關卡或新增關卡前，先讀本文件及 [驗證指南](effect-verification.md)。
 Effect 整合的實作、決策與歷次驗證證據保留於 [採用歷史](history/effect-adoption.md)；歷史結果不代替當前版本驗證。一般玩法與呈現變更記在對應關卡設計文件或專項紀錄。
 
 ## 使用原則
@@ -14,7 +14,7 @@ Effect 整合的實作、決策與歷次驗證證據保留於 [採用歷史](his
 
 ### E01～E09 對照
 
-編號保留供歷史、測試與討論引用；全部已接入十關，PWA 與導航為全站共用。
+編號保留供歷史、測試與討論引用；全部已接入十一關，PWA 與導航為全站共用。
 
 | ID | 現行責任 | 本文件入口 |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ flowchart TD
   K --> L[清理後判斷 Exit 與最新導航]
 ```
 
-十關在最後存檔後、移除提示前釋放預錄語音；消防另停止水聲。各資源失敗不跳過其他 finalizer。
+十一關在最後存檔後、移除提示前釋放預錄語音；消防另停止水聲。各資源失敗不跳過其他 finalizer。
 選單 disposer 也加入導航 scope。快速 A → B → C，即使 B 在等 A 時被取消，C 仍須等 A 清理完。
 HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise。
 從選單進入先等舊 scope 最後存檔，再清除所選關卡進度並開新局；重載／HMR 恢復同局，徽章與靜音不隨新局清除。
@@ -89,10 +89,10 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 - `createAudioUnlocker` 必須直接在 pointer／click／keyboard 手勢內呼叫，保留同步 unlock；不能先排入背景 Fiber 再 resume。
 - 立即觀察 Promise 拒絕，合併 pending 呼叫；同步拋錯／非同步拒絕皆可選降級，後續手勢可重試。
 - 使用 connection signal 取消觀察；開發工具模式每個 connection 最多一次解鎖警告，診斷失敗不回拋 DOM handler。
-- 十關的 [MIDI 配樂](mission-music.md) 由 connection 的 acquireRelease 擁有 fetch、音符與混音節點，沿用手勢解鎖的任務 AudioContext。frame 依音訊時鐘預排樂句，旁白狀態調整背景音量。hidden、pagehide 或靜音停止預排音符，離場取消讀檔、丟棄晚到結果。樂譜失敗可在下一次手勢重試，存檔僅保留原有工作進度。選關頁由導航 Scope 取得獨立音訊與可取消的 80 ms 排程，操作解鎖後播放標題曲。「聽配樂」借用同一播放器及排程，依音訊時鐘暫停、定位和換曲。切換試聽曲目時釋放上一首的試聽緩衝，關閉面板恢復標題曲，進入關卡時一起釋放。
+- 十一關的 [MIDI 配樂](mission-music.md) 由 connection 的 acquireRelease 擁有 fetch、音符與混音節點，沿用手勢解鎖的任務 AudioContext。frame 依音訊時鐘預排樂句，旁白狀態調整背景音量。hidden、pagehide 或靜音停止預排音符，離場取消讀檔、丟棄晚到結果。樂譜失敗可在下一次手勢重試，存檔僅保留原有工作進度。選關頁由導航 Scope 取得獨立音訊與可取消的 80 ms 排程，操作解鎖後播放標題曲。「聽配樂」借用同一播放器及排程，依音訊時鐘暫停、定位和換曲。切換試聽曲目時釋放上一首的試聽緩衝，關閉面板恢復標題曲，進入關卡時一起釋放。
 - 選關與各關的播放器各自持有一個按需建立的樂句 worker、音色庫及已算好的樂句。只有 frame 可以開始播放，晚到的合成結果只進入同一播放器的快取。切換靜音會停止已排程的振盪器與樂句音源。離場終止 worker、取消讀譜、清除快取並斷開音樂輸出。worker 或 SF3 載入失敗時，該句沿用簡易音色，下次解鎖手勢可重試。
 - [消防 sounds.ts](../src/missions/fire-rescue/sounds.ts) 另追蹤水聲 source／filter／gain：部分初始化失敗回滾節點，下一手勢沿用 context 重建；停止／斷開失敗仍嘗試關閉 context，保留所有原因。
-- 十關的預錄語音皆由 connection Scope 擁有。九關使用 [voice-controls](../src/runtime/voice-controls.ts) 的 `Effect.acquireRelease` 與 [共用控制器](../src/runtime/mission-narration.ts)；完整製作、cue 與錄音進度見[語音指南](voice-narration.md)。消防預錄語音由 [session](../src/missions/fire-rescue/session.ts) 的 `Effect.acquireRelease` 取得與釋放，與 connection 同壽命；[共用播放器](../src/runtime/narration.ts) 只處理瀏覽器媒體，[消防控制器](../src/missions/fire-rescue/narration.ts) 決定提示，不讓 domain 依賴 Effect／DOM。單一 Audio、不另開 timer／Fiber；閒置提醒使用既有 frame 的 dt。
+- 十一關的預錄語音皆由 connection Scope 擁有。十關使用 [voice-controls](../src/runtime/voice-controls.ts) 的 `Effect.acquireRelease` 與 [共用控制器](../src/runtime/mission-narration.ts)；完整製作、cue 與錄音進度見[語音指南](voice-narration.md)。消防預錄語音由 [session](../src/missions/fire-rescue/session.ts) 的 `Effect.acquireRelease` 取得與釋放，與 connection 同壽命；[共用播放器](../src/runtime/narration.ts) 只處理瀏覽器媒體，[消防控制器](../src/missions/fire-rescue/narration.ts) 決定提示，不讓 domain 依賴 Effect／DOM。單一 Audio、不另開 timer／Fiber；閒置提醒使用既有 frame 的 dt。
 - 語音 `play()` 在手勢內同步呼叫並立即觀察拒絕；自動播放受阻或載入／解碼失敗為可選降級，按喇叭或後續手勢可重試。操作提示替換、靜音、hidden／pagehide 會停止舊播放，晚到 Promise／ended 不得復活已取消或釋放的提示。短自動動畫的到場／收梯／出發旁白可念完後接最新提示；重玩仍立即替換。
 - 語音釋放以 `releaseAll` 獨立移除監聽、pause、清除 src 及 load 中止媒體載入；即使其中一項拋錯也嘗試其餘清理，缺陷保留給 Scope。語音播放進度不寫存檔，重載依目前關卡狀態選提示；各關既有 Schema 與 autosave 間隔不變。
 
@@ -105,8 +105,8 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 - `StorageUnavailable` 讀取回傳 null，寫入／刪除不阻止遊戲；`SnapshotEncodeError` 不覆寫舊磁碟資料；`SnapshotDecodeError` 標記 json／schema／invariant／resume，無有效快照則開新局。
 - 預設 storage 診斷在開發建置依錯誤類別、key 與操作／階段去重，正式建置安靜；直接注入 reporter 拋錯也不破壞 fallback。
 - 正式進度先複製到記憶體，再嘗試持久寫入；讀取記憶體優先。清除用 null tombstone 遮蔽刪除失敗留下的舊檔。
-- 修路以外九關使用共用開發記憶體 facade；修路優先順序為同 key 的 HMR → 記憶體 → storage。不要把不同生命週期的快照混成單一暫存。
-- 除消防外九關保存上一回合／配色摘要，獨立於進度；新記憶體不可被寫入失敗後的舊磁碟摘要覆蓋。
+- 修路以外十關使用共用開發記憶體 facade；修路優先順序為同 key 的 HMR → 記憶體 → storage。不要把不同生命週期的快照混成單一暫存。
+- 除消防外十關保存上一回合／配色摘要，獨立於進度；新記憶體不可被寫入失敗後的舊磁碟摘要覆蓋。
 - Schema 位於 persistence adapter，domain 檢查遊戲不變量並解除失效手指／未提交停留，保留部分工作與已載貨物。
 - 共用 decoder 依序「目前 Schema → domain resume 原始輸入 → 目前 Schema」；先把原始輸入交給 domain，避免剝除未知鍵後掩蓋精確鍵集合錯誤。修路保留快照 envelope 與調校驗證。
 - `structuredClone` 等非預期程式缺陷仍拋錯；不得混成 StorageUnavailable。pagehide、隱藏事件與最後存檔必須保持同步。
@@ -141,10 +141,10 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 
 ## 各任務差異
 
-下表依十關的 persistence、session、services 與 main 的載入分支核對。關卡名稱連到 persistence，組裝入口連到 startup；同目錄的 scene／session／services 負責各自邊界。
-選關與十關共用上述 E04 樂句合成與釋放方式。各關的開場曲、短句與換曲點列於[配樂表](mission-music.md)。
-表內「共用」語音指九關的 voice-controls／mission-narration；消防保留原控制器與閒置提醒。所有錄音的實際完成狀態以[語音清單](voice-narration.md#目前進度)為準。
-十關皆已有 Node 整合與四個手動故障頁入口；各入口用途與實際執行範圍由驗證指南及歷史分別維護。
+下表依十一關的 persistence、session、services 與 main 的載入分支核對。關卡名稱連到 persistence，組裝入口連到 startup；同目錄的 scene／session／services 負責各自邊界。
+選關與十一關共用上述 E04 樂句合成與釋放方式。各關的開場曲、短句與換曲點列於[配樂表](mission-music.md)。
+表內「共用」語音指十關的 voice-controls／mission-narration；消防保留原控制器與閒置提醒。所有錄音的實際完成狀態以[語音清單](voice-narration.md#目前進度)為準。
+十一關皆已有 Node 整合與四個手動故障頁入口；各入口用途與實際執行範圍由驗證指南及歷史分別維護。
 
 | 任務／快照 Schema | version | 定期存檔 | 啟動階段 | 開發前綴 | 組裝入口與必要差異 | 語音控制器 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -158,6 +158,7 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 | [轉運站](../src/missions/passenger-transfer/persistence.ts) | 4 | 700 ms | 6 | transfer | [startup](../src/missions/passenger-transfer/startup.ts)；同行車、部分開門／行駛、行李及自動時鐘。依同行車與接送順序播報操作，開門、裝妥與坐好後提供語音回饋。末班接送車正式離站時由《小狗圓舞曲》接《小星星變奏曲》。離站滿 4.5 秒即記錄徽章與 v4 進度，允許重玩或回選關；續玩依原自動時鐘接回候車亭。 | 共用 |
 | [清潔隊](../src/missions/sanitation/persistence.ts) | 2 | 700 ms | 6 | sanitation | [startup](../src/missions/sanitation/startup.ts)；接棒次序／回收組合、兩種升桶、空桶／貨物與單向清掃；上一回合 key v2。語音依實際車種及桶別選句，掛妥、收妥、倒空與清掃完成後才播報回饋。《給愛麗絲》在垃圾車交班後於樂句邊界接《少女的祈禱》。 | 共用 |
 | [列車轉乘](../src/missions/rail-transfer/persistence.ts) | 1 | 700 ms | 6 | rail | [startup](../src/missions/rail-transfer/startup.ts)；四車任選兩班先到共六組、兩組獨立順序；部分行駛／滑門與終點續接，取消保留工作且不提交；原 city／outbound 完整 v1 仍有效，上一回合 key v1。語音依可選班次與實際車種切換，乘客坐好的回饋只在目的地列車完成上客後播放。第四班列車正式離站時接《費加洛婚禮》序曲。維修車與貨運列車的位置依目前 v1 配置與前景時鐘還原，完成後依本局出車順序排列車圖。滿 6 秒立即記錄徽章與進度，續玩或解除靜音時依演出秒數接入對應樂句。 | 共用 |
+| [農場收穫](../src/missions/farm-harvest/persistence.ts) | 1 | 700 ms | 6 | farm | [startup](../src/missions/farm-harvest/startup.ts)。三種工作順序、單一階段的自動時鐘或拖曳進度決定稻穀、兩捲去向及曲目。取消清除目標與停留，場景另釋放植株的 instance buffer。 | 共用 |
 
 ## 維護與新增關卡清單
 

@@ -22,6 +22,8 @@ export const musicTitles = {
   'maidens-prayer': '少女的祈禱',
   'bahn-frei': '讓路！快速波卡',
   'figaro-overture': '費加洛婚禮序曲',
+  'happy-farmer': '快樂的農夫',
+  'country-dance': '鄉民愉快的聚會',
 } as const;
 
 export type Tune = keyof typeof musicTitles;
@@ -37,4 +39,5 @@ export const openingMusic = {
   'passenger-transfer': 'minute-waltz',
   sanitation: 'fur-elise',
   'rail-transfer': 'bahn-frei',
+  'farm-harvest': 'happy-farmer',
 } as const satisfies Record<MissionId | 'menu', Tune>;

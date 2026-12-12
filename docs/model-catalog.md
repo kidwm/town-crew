@@ -43,7 +43,7 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 
 | 車輛 | 來源／搜尋入口 | 使用關卡 | 目前狀態與特色 |
 | --- | --- | --- | --- |
-| 小型四輪鏟裝機 | [mountain-clearance/vehicles.ts](../src/missions/mountain-clearance/vehicles.ts) · `createLoader` | 山路搶通 | 2026-10-17 新增短車身、四顆粗胎、深色護框駕駛室、雙側固定長度升降臂、液壓桿與開口翻斗；沿用基本形體、車輪及材質助手。兩趟低位鏟土、低位搬運；先在車尾停妥，另一次向上拖曳抬臂，才自動前進翻斗倒料。 |
+| 小型四輪鏟裝機 | [skid-loader.ts](../src/runtime/skid-loader.ts) · `createLoader` | 山路搶通 | 2026-10-17 新增短車身、四顆粗胎、深色護框駕駛室、雙側固定長度升降臂、液壓桿與開口翻斗；沿用基本形體、車輪及材質助手。兩趟低位鏟土、低位搬運；先在車尾停妥，另一次向上拖曳抬臂，才自動前進翻斗倒料。 |
 | 挖土機 | [excavator-model.ts](../src/runtime/excavator-model.ts) · `createExcavatorModel` | 修馬路、山路搶通 | 原修路履帶、駕駛室、固定長度機臂與挖斗原樣抽出；`excavator-arm.ts` 提供純幾何規則。原 `createExcavatorVisual` 保留路面塊、提示與修路渲染入口。 |
 | 運料車／清運車 | [dump-truck.ts](../src/runtime/dump-truck.ts) · `createDumpTruck` | 修馬路、山路搶通 | 共用原修路傾卸車的整車結構；兩種配色區分送入新料與載走舊料。載貨狀態與出料粒子仍由關卡控制。 |
 | 壓路機 | [road-repair/vehicles.ts](../src/missions/road-repair/vehicles.ts) · `createRollerVisual` | 修馬路 | 關卡內模型；車身及隨位移轉動的滾筒。 |
@@ -154,7 +154,7 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 固定長度機臂幾何 | 共用純 TypeScript：[excavator-arm.ts](../src/runtime/excavator-arm.ts) | 原 3.6／4 長度、樞紐與逆運動學原樣抽出，可指定樞紐；不依賴 Three.js、儲存或關卡狀態。 |
 | 綠色清運砂石車 | 沿用：[dump-truck.ts](../src/runtime/dump-truck.ts) · `createDumpTruck(shapes, true)` | 保留原四輪綠色車頭、棕色車斗、底盤長度與後鉸鏈，不加長車斗。先放兩塊底石、第三塊搭在中間，再由鏟裝機倒入砂土填空隙；大石保留原半徑，砂土不墊高石頭。 |
 | 道路清掃車 | 沿用／抽為共用：[sweeper.ts](../src/runtime/sweeper.ts) | 原交通清掃車原樣抽出，駕駛室、集塵箱、通風格柵、雙圓刷、底部吸入口、車輪與配色保留；交通關卡保留重新匯出入口。 |
-| 小型四輪鏟裝機（2026-10-17） | 新增：[mountain-clearance/vehicles.ts](../src/missions/mountain-clearance/vehicles.ts) · `createLoader` | 參考小型四輪鏟裝機的短車體、粗胎、護框、雙側升降臂及寬開口鏟斗。沿用 `createShapes` 車輪／材質與液壓連桿助手；升臂與翻斗獨立活動，鏟斗可見載土。與推土機及挖土機為不同車型。 |
+| 小型四輪鏟裝機（2026-10-17） | 新增：[skid-loader.ts](../src/runtime/skid-loader.ts) · `createLoader` | 參考小型四輪鏟裝機的短車體、粗胎、護框、雙側升降臂及寬開口鏟斗。沿用 `createShapes` 車輪／材質與液壓連桿助手；升臂與翻斗獨立活動，鏟斗可見載土。與推土機及挖土機為不同車型。 |
 | 推土機 | 新增：[mountain-clearance/vehicles.ts](../src/missions/mountain-clearance/vehicles.ts) · `createBulldozer` | 黃色履帶式車體、駕駛室、排氣管、寬刮板、側翼、刃口、推臂與升降液壓桿；依工作／倒退／離場抬降刮板。 |
 | 工程隊員、樹木及通行小客車 | 沿用：[emergency-models.ts](../src/runtime/emergency-models.ts)、[town-scenery.ts](../src/runtime/town-scenery.ts)、[car.ts](../src/runtime/car.ts) | 原制服人物與可動揮手手臂、低多邊形樹木及可變車色小客車；小車採 0.72 比例，無新人物輪廓。 |
 | 交通錐與路障 | 沿用：[traffic-cone.ts](../src/runtime/traffic-cone.ts)、[mountain-clearance/scene.ts](../src/missions/mountain-clearance/scene.ts) | 交通錐直接匯入；路障原樣抽為 [road-barrier.ts](../src/runtime/road-barrier.ts) 供兩關共用，離場後才移開。 |
@@ -215,3 +215,14 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 選關及四車圖示 | 新增手寫 SVG：[rail-art.ts](../src/app/rail-art.ts) | 沿用柔和配色，輪廓對應四種軌道車，沒有新增外部圖像資產。 |
 
 現行第十關以本節補充原九關盤點；不改寫上方歷史盤點範圍。完整流程與首版限制見[列車轉乘](rail-transfer.md)。
+
+## 第十一關模型沿用與新增（2026-12-12）
+
+| 物件 | 來源 | 辨識特徵及沿用方式 |
+| --- | --- | --- |
+| 稻穀貨車 | [共用砂石車](../src/runtime/dump-truck.ts)的綠色變體 | `createDumpTruck(shapes, true)`，原車斗放平、隱藏土料，農場補尾板和稻穀堆。 |
+| 平板貨車 | [六輪平板車](../src/runtime/construction-models.ts) | `createFlatbed(shapes, false)`，3.6 × 1.88 貨台加低止擋，兩個草捲中心在 −0.5 和 1.2，放妥才固定。 |
+| 夾草機 | [共用短車身](../src/runtime/skid-loader.ts)及[農具](../src/missions/farm-harvest/vehicles.ts) | 山路維持原鏟斗，農場使用同一組護框、輪胎、雙臂與液壓桿。改裝雙側弧形抱夾，車邊收起夾尖避讓。 |
+| 收割機、曳引機、圓捆機、草捲 | 新增於 [vehicles.ts](../src/missions/farm-harvest/vehicles.ts) | 珊瑚紅寬割台、撥禾輪、卸穀管，草綠大小輪曳引機與橘色拖掛、拾取輪、圓窗及可掀後蓋。直徑 1.45、寬 1.35 的稻草捲兩端有螺旋。 |
+| 水稻、稻茬、稻草、田埂與農路 | 新增於 [field.ts](../src/missions/farm-harvest/field.ts) | 依割台、車尾和拾取輪位置更新分批繪製的植株。稻穀貨車的虛線停車格貼合農路，隨場地鏡射。農夫是戴草帽的共用居民，沿用貓狗、房屋和樹。 |
+| 選關卡片、五車圖示 | [farm-art.ts](../src/app/farm-art.ts) | 選關插圖、任務徽章和底部進度圖卡共用手繪 SVG。 |
