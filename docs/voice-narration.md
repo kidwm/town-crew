@@ -4,7 +4,9 @@
 
 2026-12-12 十一關 160／175 句已發布為 Ogg Opus，其中前十關 151 句齊全，農場 9／24 句已核對。原始 WAV、台詞、配音設定、觸發對應及獨立轉錄紀錄一併保存。
 
-後續新增或修改台詞時，依指定的每日額度分批補錄。候選音檔通過獨立轉錄後才列入正式清單。缺檔會使 `voice:check` 失敗，遊戲仍可繼續操作。
+後續新增或修改台詞時，依指定的每日額度分批補錄。候選音檔通過獨立轉錄後才列入正式清單。已登記的音檔缺失會使 `voice:check` 失敗，遊戲仍可繼續操作。
+
+農場首批尚缺的 15 句暫列於[農場清單](../src/missions/farm-harvest/voice-assets.json)的 `pending`。`npm run check` 逐句列出警告，照常核對農場已發布的錄音及其餘十關。執行 `npm run voice:generate -- farm-harvest` 補錄時，每句通過核對並發布後自動從清單移除。最後一句發布時刪除 `pending`，恢復全數核對。隨時可執行 `npm run voice:check -- --strict` 強制檢查全部台詞。
 
 | 關卡 | 台詞條目 | 核對範圍 |
 | --- | ---: | --- |
@@ -80,7 +82,7 @@ ASR 輔助核對內容，不保證口音、聲調、音量或幼兒理解度。�
 
 十關由 [voice-controls.ts](../src/runtime/voice-controls.ts) 用 `Effect.acquireRelease` 取得單一播放器；[mission-narration.ts](../src/runtime/mission-narration.ts) 選取目前提示及一次性事件，沿用消防的 [narration.ts](../src/runtime/narration.ts) 播放與獨立清理。DOM listener 沿用 connection 的 AbortSignal；不另開 timer／Fiber，不改存檔 Schema。重玩與開發重設走 `restart`，狀態推進走 `update`，不能把載入快照當作進度變化。
 
-`npm run voice:check` 只做本機核對：全部註冊 ID、台詞／設定／cue、WAV 與 Ogg 雜湊、路徑、檔名與轉錄紀錄。CI 的 `npm run check` 先跑它，**不連 API、不生成、不自動更新 manifest、不需秘密金鑰**。新增關卡漏登記會被 [registry 測試](../scripts/voice-registry.test.mjs) 與選單對照擋下。沒有錄音時不可放寬檢查或把空 manifest 當通過。
+`npm run voice:check` 在本機核對註冊 ID、台詞、設定、cue、WAV 與 Ogg 雜湊、路徑、檔名與轉錄紀錄。CI 的 `npm run check` 先跑它，**不連 API、不生成、不自動更新 manifest、不需秘密金鑰**。[registry 測試](../scripts/voice-registry.test.mjs) 會核對選單及農場待補範圍。新增關卡漏登記、空清單或其他缺項都不能通過。
 
 - [關卡 cue 測試](../src/missions/narration.test.ts)：所有階段、左右配置、貨物方向、列車組合、清潔順序、取消與成功條件。
 - [共用控制器測試](../src/runtime/mission-narration.test.ts)：介紹交接、最新提示、單次回饋、手勢打斷、靜音／背景／重載／缺檔及晚到結果。

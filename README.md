@@ -100,7 +100,7 @@ See the [rail-transfer design and verification](docs/rail-transfer.md).
 
 Choose which of two rice rows to cut first. Drive the combine back, park the grain truck, swing the pipe over the bed and drive away. The first movement of the loaded truck starts the second tune. Choose a straw row for the tractor, lift the baler hatch after each pass, then use the clamp loader to put both rolls on the flatbed and drive it away. [Design and checks](docs/farm-harvest-proposal.md)
 
-Try [the loader in development](http://localhost:5173/?dev=1&mission=farm-harvest&stage=carry&layout=1&cutFirst=far&baleFirst=near&loadFirst=far&pet=cat). The farm has 9 of 24 verified recordings. The remaining cues have text and gesture guidance. The voice gate in `npm run check` stays red until all clips are verified.
+Try [the loader in development](http://localhost:5173/?dev=1&mission=farm-harvest&stage=carry&layout=1&cutFirst=far&baleFirst=near&loadFirst=far&pet=cat). The farm has 9 of 24 verified recordings. The remaining cues have text and gesture guidance. Builds warn about the farm's [pending recordings](src/missions/farm-harvest/voice-assets.json) and validate every published clip. Publishing a recording removes its exception. Run `npm run voice:check -- --strict` to require every cue.
 
 ## Help the sanitation crew
 

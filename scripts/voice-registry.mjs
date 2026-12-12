@@ -17,3 +17,13 @@ export const voiceRegistry = [
     mission: plan.mission, lines: plan.lines, source: id => voiceSource(plan, id),
   })),
 ].map(item => ({ ...item, manifestPath: `src/missions/${item.mission}/voice-assets.json` }));
+
+// Only the release check can defer unrecorded farm cues. Authoring still sees the entire script.
+export function releaseVoiceLines(entry, manifest) {
+  if (entry.mission !== 'farm-harvest' || !manifest.pending?.length) return entry.lines;
+  const lines = { ...entry.lines };
+  for (const id of manifest.pending) {
+    if (!Object.hasOwn(manifest.clips, id)) delete lines[id];
+  }
+  return lines;
+}

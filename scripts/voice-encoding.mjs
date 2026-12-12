@@ -41,6 +41,10 @@ export async function publishVoiceClip(root, entry, id, previous, clip, wav) {
     await replaceFile(resolve(root, masterFile(entry.mission, id, clip.audioHash)), wav);
     await replaceFile(resolve(root, 'public', file), encoded.stdout);
     manifest.clips[id] = { ...clip, file, opusHash };
+    if (entry.mission === 'farm-harvest' && manifest.pending) {
+      manifest.pending = manifest.pending.filter(pendingId => pendingId !== id);
+      if (!manifest.pending.length) delete manifest.pending;
+    }
     await replaceFile(path, JSON.stringify(manifest, null, 2) + '\n');
     if (previous?.opusHash && previous.file !== file && previous.file === opusFile(entry.mission, id, previous.opusHash)) {
       await rm(resolve(root, 'public', previous.file), { force: true });

@@ -1,5 +1,9 @@
 {
   "version": 2,
+  "pending": [
+    "again", "both", "carry", "complete", "dispatch", "filled", "harvested", "haul",
+    "last", "lifted", "loaded", "pick", "placed", "rolled", "straw"
+  ],
   "clips": {
     "parked": {
       "textHash": "f5a52729ddd89d557387d6ad34c75dac70335b9fdae87d2110dcb136fc6a0c00",

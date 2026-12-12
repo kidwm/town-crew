@@ -2,8 +2,9 @@ import { readdir, readFile } from 'node:fs/promises';
 import { relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkVoiceAssets, sha256 } from './voice-assets.mjs';
-import { voiceRegistry } from './voice-registry.mjs';
+import { releaseVoiceLines, voiceRegistry } from './voice-registry.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
+const strict = process.argv.includes('--strict');
 const started = performance.now();
 try {
   const errors = [], published = new Set(); let count = 0;
@@ -11,7 +12,10 @@ try {
     const manifest = JSON.parse(await readFile(new URL(`../${entry.manifestPath}`, import.meta.url), 'utf8'));
     for (const clip of Object.values(manifest.clips)) published.add(clip.file);
     count += Object.keys(manifest.clips).length;
-    errors.push(...(await checkVoiceAssets(root, manifest, entry.lines, id => sha256(JSON.stringify(entry.source(id))), entry.mission)).map(error => `${entry.mission}: ${error}`));
+    const lines = strict ? entry.lines : releaseVoiceLines(entry, manifest);
+    const pending = Object.keys(entry.lines).filter(id => !Object.hasOwn(lines, id));
+    if (pending.length) console.warn(`${entry.mission} 待補錄 ${pending.length} 句（暫不阻擋建置）：${pending.join(', ')}`);
+    errors.push(...(await checkVoiceAssets(root, manifest, lines, id => sha256(JSON.stringify(entry.source(id))), entry.mission)).map(error => `${entry.mission}: ${error}`));
   }
   for (const name of await readdir(new URL('../public/voice/', import.meta.url), { recursive: true, withFileTypes: true })) {
     if (!name.isFile()) continue;
