@@ -54,6 +54,22 @@ export const fraction = (s: FishingState, phase: Stage) => s.phase !== phase ? N
 export const progress = (s: FishingState) =>
   (steps.reduce((a, p) => a + fraction(s, p), 0) + fraction(s, 'unload')) / (steps.length + 1);
 export const secondTune = (s: FishingState) => after(s, 'hoist');
+// The first phrase includes the turn, the shortest approach and unloading.
+// Taking longer to dock shifts the show intact, without spending it at sea.
+const approachSeconds = 1.1;
+export const phrase = 60 / 7;
+const deliveredAt = times.turn + approachSeconds + times.unload;
+export const showStart = phrase - deliveredAt;
+export const showEnd = 4 * phrase - deliveredAt;
+export const canReplay = (s: FishingState) => s.phase === 'complete' && s.elapsed >= showStart;
+export function homecomingTime(s: FishingState) {
+  switch (s.phase) {
+    case 'turn': return s.elapsed;
+    case 'dock': return times.turn + s.travel * approachSeconds;
+    case 'unload': return times.turn + approachSeconds + s.elapsed;
+    case 'complete': return s.elapsed < showEnd ? deliveredAt + s.elapsed : undefined;
+  }
+}
 export function createFishing(phase: Stage = 'intro', round: Round = { layout: 0, pair: 0 }, order: Partial<Order> = {}): FishingState {
   return {
     version: 1, phase, round, action: times[phase] ? 'auto' : 'ready',
@@ -90,10 +106,14 @@ export function release(s: FishingState, cancelled: boolean): FishingState {
   return { ...s, action: 'ready', contact: false, dwell: 0, aim: s.travel };
 }
 export function advance(s: FishingState, dt: number): FishingState {
-  if (s.action === 'ready' || dt <= 0 || !Number.isFinite(dt)) return s;
+  if (dt <= 0 || !Number.isFinite(dt)) return s;
+  if (s.phase === 'complete') {
+    return s.elapsed === showEnd ? s : { ...s, elapsed: Math.min(showEnd, s.elapsed + dt) };
+  }
+  if (s.action === 'ready') return s;
   const duration = times[s.phase];
   if (duration) return s.elapsed + dt >= duration ? next(s) : { ...s, elapsed: s.elapsed + dt };
-  const seconds = s.phase === 'tow' ? 2.3 : parking(s.phase) ? 1.1 : 0.65;
+  const seconds = s.phase === 'tow' ? 2.3 : parking(s.phase) ? approachSeconds : 0.65;
   const travel = Math.min(s.aim, s.travel + dt / seconds);
   if (s.action === 'auto') return travel === 1 ? next(s) : { ...s, travel };
   const dwell = s.contact ? s.dwell + dt : 0;
@@ -112,7 +132,7 @@ export function resumeFishing(value: unknown): FishingState | undefined {
   }
   if (!manual(phase)) {
     if (action !== canonical.action || aim || offset || contact || dwell ||
-      (times[phase] ? elapsed >= times[phase] : elapsed !== 0)) return;
+      (phase === 'complete' ? elapsed > showEnd : elapsed >= times[phase])) return;
   } else {
     if (elapsed || (contact && (action !== 'dragging' || aim !== 1)) || (dwell && !contact) ||
       (action === 'ready' && aim !== travel) || (action === 'auto' && (aim !== 1 || travel === 1))) return;

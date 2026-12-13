@@ -75,8 +75,8 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 物件 | 來源／搜尋入口 | 使用關卡 | 目前狀態 |
 | --- | --- | --- | --- |
 | 居民、消防員、警員、救護員 | [emergency-models.ts](../src/runtime/emergency-models.ts) · `createPerson`；制服變體見 [traffic-rescue/scene.ts](../src/missions/traffic-rescue/scene.ts) | 消防救援、交通救援、警察隊 | 人物基礎已共用，警員變體已抽為 `createOfficer`，保留原制服配色；其餘制服由場景設定。 |
-| 蓋房子住戶與小孩 | [resident.ts](../src/runtime/resident.ts) · `createResident`；[house-build/residents.ts](../src/missions/house-build/residents.ts) 保留家庭組合與動畫 | 蓋房子、山路搶通、乘客轉運站、清潔隊、列車轉乘、農場 | `addHead` 共用髮形、臉部與表情，`look` 控制轉頭、眨眼及笑容。`shirt` 用於換色，雙臂和鞋腿有各自的活動支點。山路乘客與農夫直接使用共用手臂。 |
-| 小貓 | [pets.ts](../src/runtime/pets.ts) · `createCat` | 消防救援、蓋房子、農場 | 四足站姿、尖耳、淡色胸口與腳掌、背紋、翹尾。轉頭、眨眼、動耳與擺尾外，`react` 可依移動距離交替踏步，進吊籃時坐下抬頭。消防沿用原匯出入口，採 0.91 倍，蓋房子 0.71 倍，農場 1.1 倍。見[小貓比例與取景](scene-motion-review.md#小貓比例與取景)。 |
+| 蓋房子住戶與小孩 | [resident.ts](../src/runtime/resident.ts) · `createResident`；[house-build/residents.ts](../src/missions/house-build/residents.ts) 保留家庭組合與動畫 | 蓋房子、山路搶通、乘客轉運站、清潔隊、列車轉乘、農場、海上捕魚 | `addHead` 共用髮形、臉部與表情，`look` 控制轉頭、眨眼及笑容。`shirt` 用於換色，雙臂和鞋腿有各自的活動支點。山路乘客與農夫直接使用共用手臂。 |
+| 小貓 | [pets.ts](../src/runtime/pets.ts) · `createCat` | 消防救援、蓋房子、農場、海上捕魚 | 四足站姿、尖耳、淡色胸口與腳掌、背紋、翹尾。轉頭、眨眼、動耳與擺尾外，`react` 可依移動距離交替踏步，進吊籃時坐下抬頭。消防沿用原匯出入口，採 0.91 倍，蓋房子 0.71 倍，農場 1.1 倍，海上捕魚 1.37 倍。見[小貓比例與取景](scene-motion-review.md#小貓比例與取景)。 |
 | 小狗 | [pets.ts](../src/runtime/pets.ts) · `createDog` | 蓋房子、農場 | 蜜糖色短毛、垂耳、短口鼻、奶油色腳掌和尾尖、青綠色項圈與金色吊牌。與小貓共用對角踏步，步幅較長，垂耳隨步伐輕晃。蓋房子採 0.82 倍，農場採 1.22 倍。見[小狗比例與取景](scene-motion-review.md#小狗比例與取景)。 |
 | 交通錐 | [traffic-cone.ts](../src/runtime/traffic-cone.ts) · `createTrafficCone` | 修馬路、交通救援、山路搶通 | 已共用；原本直接寫在修路場景，第四關開發時抽出。 |
 | 可移動路障 | [road-barrier.ts](../src/runtime/road-barrier.ts) · `createRoadBarrier` | 修馬路、山路搶通 | 原修路路障抽為共用純模型，保留幾何、尺寸及配色；開閉／撤除仍由各關控制。 |
@@ -234,7 +234,7 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 水稻、稻茬、稻草、田埂與農路 | 新增於 [field.ts](../src/missions/farm-harvest/field.ts) | 依割台、車尾和拾取輪位置更新分批繪製的植株。[稻穀貨車的發光車格](../src/missions/farm-harvest/scene.ts)貼合農路，隨場地鏡射。農夫是戴草帽的共用居民，沿用貓狗、房屋和樹。 |
 | 選關卡片、五車圖示 | [farm-art.ts](../src/app/farm-art.ts) | 選關插圖、任務徽章和底部進度圖卡共用手繪 SVG。 |
 
-## 第十二關海上捕魚（2026-12-12）
+## 第十二關海上捕魚（2026-12-13）
 
 | 模型 | 來源 | 沿用與變體 |
 | --- | --- | --- |
@@ -242,3 +242,5 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 釣魚小艇、升網漁船、捕蟹船、拖網船 | [vehicles.ts](../src/missions/sea-fishing/vehicles.ts) | 敞篷小艇加座板、舷外機、釣竿與紅白浮標。小艇與捕蟹船共用加寬的浮標及白色腰帶。兩艘後艙船分用四角方網和浮球蟹籠。前艙拖網船有尾架、捲筒和錐形網袋。 |
 | 漁夫、碼頭接籃員、漁獲 | [catch.ts](../src/missions/sea-fishing/catch.ts)、[人物](../src/runtime/emergency-models.ts)、[共用籃框](../src/runtime/basket.ts) | `createPerson` 加帽沿與救生衣。清潔隊資源籃拆出 `addBasket`，漁獲籃放大加框。新增長尾魚、圓身魚、條紋魚、雙螯螃蟹。掛線、入網、起籠、入籃與卸岸依階段呈現。 |
 | 漁港、島礁與漁村 | [scene.ts](../src/missions/sea-fishing/scene.ts) | 沿用 [天然岩石](../src/runtime/rocks.ts)、[樹與房屋](../src/runtime/town-scenery.ts)、[停靠框](../src/runtime/parking.ts)。半透明海面下能看到網底。新木棧板、救生圈、繫纜與堆放區位在近岸。 |
+| 休閒船三型 | [leisure.ts](../src/missions/sea-fishing/leisure.ts) | 沿用共用沿岸船殼、甲板、護欄與水紋。白色遊艇加雙層深色舷窗與露天甲板，藍色帆船加弧形雙帆、彩條和桅旗，紅白快艇加雙座、斜擋風玻璃、雙舷外機與延長的尾浪。 |
+| 乘客、兩組家庭與貓 | [harbor.ts](../src/missions/sea-fishing/harbor.ts) | 沿用 `createResident` 和 `createCat`。岸上兩大兩小分別為 1.54、1.14 倍。小貓繞過大人後在第一籃旁坐下聞魚。第三籃沿用原螃蟹的雙螯關節。 |

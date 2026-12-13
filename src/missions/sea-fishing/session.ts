@@ -11,7 +11,7 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { advance, createFishing, type FishingState, grab, progress, release, secondTune, type Stage, stages, boat, parking } from './domain/fishing.ts';
+import { advance, canReplay, createFishing, type FishingState, grab, homecomingTime, progress, release, secondTune, type Stage, stages, boat, parking } from './domain/fishing.ts';
 import { drag, type Held } from './domain/gesture.ts';
 import type { FishingScene } from './scene.ts';
 import { mountFishingUI, names } from './ui.ts';
@@ -61,7 +61,7 @@ export function createFishingSession(app: HTMLDivElement, dev: boolean, onHome: 
         Effect.sync(() => createDragHint(app.querySelector<HTMLElement>('.world')!)),
         (value) => Effect.sync(() => value.dispose()),
       );
-      let previous = performance.now(), time = 0, choiceTime = 0, muted = persistence.isMuted();
+      let time = 0, choiceTime = 0, muted = persistence.isMuted();
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
       let wasReduced = reduced.matches;
       const unlockAudio = createAudioUnlocker('sea-fishing', audio, events.signal, dev);
@@ -90,7 +90,7 @@ export function createFishingSession(app: HTMLDivElement, dev: boolean, onHome: 
       };
       function update(next: typeof state) {
         if (next === state) return;
-        narration.update(next);
+        if (state.phase !== 'complete') narration.update(next);
         const phaseChanged = next.phase !== state.phase, changedTune = secondTune(next) !== secondTune(state);
         if (changedTune) music.restart(fishingMusic(next));
         if (phaseChanged) {
@@ -194,16 +194,19 @@ export function createFishingSession(app: HTMLDivElement, dev: boolean, onHome: 
         if (node && node.textContent !== text) node.textContent = text;
       };
       let displayed = '';
+      const finish = app.querySelector<HTMLElement>('.finish-actions')!;
       const place = (node: HTMLElement, p: { x: number; y: number }) => {
         node.style.left = p.x + 'px';
         node.style.top = p.y + 'px';
       };
+      let previous = performance.now();
       function animate(now: number) {
-        const dt = document.hidden ? 0 : Math.max(0, Math.min((now - previous) / 1000, 0.1));
+        const elapsed = document.hidden ? 0 : Math.max(0, (now - previous) / 1000);
+        const dt = Math.min(elapsed, 0.1);
         previous = now;
         time += dt;
-        update(advance(state, dt));
-        music.frame();
+        update(advance(state, state.phase === 'complete' ? elapsed : dt));
+        music.frame(homecomingTime(state));
         const held = pointer.context();
         if (held && (held.phase !== state.phase || state.action !== 'dragging')) pointer.cancel();
         scene.render(state, time);
@@ -241,6 +244,8 @@ export function createFishingSession(app: HTMLDivElement, dev: boolean, onHome: 
           time,
         );
         const done = phase === 'complete';
+        const hideFinish = !(canReplay(state) || (done && reduced.matches));
+        if (finish.hidden !== hideFinish) finish.hidden = hideFinish;
         const value = done ? 100 : Math.min(99, Math.round(progress(state) * 100));
         app.querySelector<HTMLElement>('.progress > span')!.style.width = value + '%';
         app.querySelector('.progress')!.setAttribute('aria-valuenow', String(value));
@@ -259,7 +264,6 @@ export function createFishingSession(app: HTMLDivElement, dev: boolean, onHome: 
           app.querySelectorAll<HTMLElement>('[data-step]').forEach((node, i) => {
             node.dataset.state = done || i < v ? 'done' : i === v ? 'active' : 'upcoming';
           });
-          app.querySelector<HTMLElement>('.finish-actions')!.hidden = !done;
           if (dev) {
             control('stage')!.value = phase;
             control('layout')!.value = String(round.layout);

@@ -12,6 +12,7 @@ import { boat, createFishing, fraction, parking, type FishingState, type Stage }
 import { dock, point, pose, scales, shore, station, taskPoints, unloadStages, type Point } from './domain/site.ts';
 import { distance, type Screen, type Task } from './domain/gesture.ts';
 import { group, line, oval, put, vessel } from './vehicles.ts';
+import { harbor } from './harbor.ts';
 import { catches } from './catch.ts';
 
 export const createFishingScene = (host: HTMLElement, makeRenderer = () => new THREE.WebGLRenderer({ antialias: true })) =>
@@ -114,6 +115,7 @@ export const createFishingScene = (host: HTMLElement, makeRenderer = () => new T
     const foam = Array.from({length: 12}, () => waterStroke(wake, 0.65));
     const boats = scales.map((_, n) => vessel(site, shapes, n));
     const animateCatch = catches(site, shapes, boats);
+    const animateHarbor = harbor(site, shapes);
     const confetti = Array.from({length: 54}, (_, i) => box(site, [0.14, 0.2, 0.045], [0, 0, 0], ['#f7bb3f','#fff7c9','#eb7768','#73a798'][i%4]));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const hull = cargoBoatOutline().getPoints().slice(0, -1);
@@ -162,6 +164,9 @@ export const createFishingScene = (host: HTMLElement, makeRenderer = () => new T
         const pull = s.phase === 'pull' || s.phase === 'lift' || s.phase === 'haul' ? s.travel : 0;
         crew.arm.rotation.x = -0.24 - 1.16 * Math.sin(Math.PI * pull);
         crew.otherArm.rotation.x = crew.arm.rotation.x * 0.79;
+        const welcome = s.phase === 'complete' ? (reduced.matches ? 1 : Math.min(1, s.elapsed / 0.85)) : 0;
+        crew.root.rotation.y = Math.PI * welcome;
+        crew.arm.rotation.z = welcome * (2.38 + 0.36 * Math.sin(t * 4.5));
       });
       const unloading = fraction(s, unloadStages[n]);
       hawsers.visible = unloading > 0 && (unloading < 0.94 || n === 3);
@@ -170,6 +175,7 @@ export const createFishingScene = (host: HTMLElement, makeRenderer = () => new T
           point(i ? 2.95 : -4.8, 0.84, shore + 0.26));
       });
       animateCatch(s, time, reduced.matches);
+      animateHarbor(s, time, reduced.matches, camera.right);
       markers.forEach(update => update(s, time));
       waves.forEach((w, i) => {
         const u = (t / 12 + i * 0.137) % 1, fade = Math.sin(u * Math.PI);
@@ -189,11 +195,11 @@ export const createFishingScene = (host: HTMLElement, makeRenderer = () => new T
         w.material.opacity = strength * (1 - row / 6) * 0.56;
       });
       confetti.forEach((m, i) => {
-        m.visible = s.phase === 'complete' && !reduced.matches;
+        const k = (s.elapsed - (i % 9) * 0.07) / 2.18;
+        m.visible = s.phase === 'complete' && !reduced.matches && k > 0 && k < 1;
         if (!m.visible) return;
-        const k = (t * 0.24 + i / 54) % 1;
         m.position.set(Math.sin(13 * i) * 9, 8 - k * 7, Math.cos(i) * 4);
-        m.rotation.set(t, i, t); m.scale.setScalar(Math.sin(k * Math.PI));
+        m.rotation.set(s.elapsed, i, s.elapsed); m.scale.setScalar(Math.sin(k * Math.PI));
       });
       renderer.render(scene, camera);
     }

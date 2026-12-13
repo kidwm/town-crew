@@ -4,13 +4,15 @@ import * as THREE from 'three';
 import { Effect } from 'effect';
 import { browser, Element, renderer } from '../../tests/helpers/lifecycle.ts';
 import { createFishingScene } from './sea-fishing/scene.ts';
-import { advance, boat, createFishing, grab, release, steps, times } from './sea-fishing/domain/fishing.ts';
+import { advance, boat, createFishing, grab, release, showEnd, showStart, steps, times } from './sea-fishing/domain/fishing.ts';
 import { drag, distance } from './sea-fishing/domain/gesture.ts';
 
 const fleet = ['skiff', 'lift-boat', 'crabber', 'trawler'];
 for (const [width, height] of [[1280, 720], [390, 844], [320, 568], [740, 360]]) {
   test(`fishing projection ${width}×${height}: real vehicle envelopes, target reach, handoff and outer edges`, async (t) => {
     browser(t);
+    const media = { matches: false };
+    globalThis.matchMedia = () => media as MediaQueryList;
     const host = new Element(), stub = renderer();
     host.clientWidth = width;
     host.clientHeight = height;
@@ -95,6 +97,49 @@ for (const [width, height] of [[1280, 720], [390, 844], [320, 568], [740, 360]])
             const box = bounds(fleet[boat(phase)]);
             assert.ok(layout ? box.min.x > width : box.max.x < 0, phase);
           }
+        }
+        const craft = ['speedboat', 'yacht', 'sailboat'];
+        for (const pair of [0, 1, 2] as const) {
+          const delivered = createFishing('complete', { layout, pair });
+          scene.render(delivered, 0);
+          for (const name of ['visitor-0', 'visitor-1', 'visitor-2', 'visitor-3', 'family-cat']) {
+            const box = bounds(name);
+            assert.ok(box.max.x < 0 || box.min.x > width, name + ' must start offscreen');
+          }
+          const previous = new Map<string, THREE.Box2>();
+          const seen = new Set<string>();
+          for (let elapsed = showStart; elapsed < showEnd + 0.2; elapsed += 0.2) {
+            scene.render(advance(delivered, elapsed), 0);
+            assert.equal(scene.task(delivered), undefined);
+            for (const name of craft) {
+              const box = bounds(name);
+              if (box.isEmpty()) {
+                const last = previous.get(name);
+                if (last) assert.ok(last.max.x < 0 || last.min.x > width, name + ' must leave fully');
+                previous.delete(name);
+                continue;
+              }
+              if (!previous.has(name)) assert.ok(box.max.x < 0 || box.min.x > width, name + ' must enter fully');
+              previous.set(name, box);
+              assert.ok(box.min.y > 0 && box.max.y < bounds('trawler').min.y, name + ' needs a clear channel');
+              if (box.min.x > 0 && box.max.x < width) seen.add(name);
+            }
+          }
+          assert.equal(seen.size, 2);
+          const cast = ['visitor-0', 'visitor-1', 'visitor-2', 'visitor-3', 'family-cat'];
+          const final = cast.map(bounds);
+          for (const box of final) {
+            assert.ok(box.min.x > 0 && box.max.x < width && box.min.y > 0 && box.max.y < height);
+          }
+          media.matches = true;
+          scene.render(delivered, 0);
+          assert.deepEqual(cast.map(bounds), final);
+          scene.render(advance(delivered, 7), 7);
+          assert.ok(craft.every(name => bounds(name).isEmpty()));
+          assert.deepEqual(cast.map(bounds), final);
+          media.matches = false;
+          scene.render(createFishing('intro'), 0);
+          assert.equal(world.getObjectByName('harbor-finale')!.visible, false);
         }
       }
     })));

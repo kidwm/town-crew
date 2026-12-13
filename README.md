@@ -105,7 +105,7 @@ Try [the loader in development](http://localhost:5173/?dev=1&mission=farm-harves
 
 ### Sea fishing · 海上捕魚
 
-Use a skiff to catch two fish in either order. Choose a school for the lift-net boat, pull up a crab pot, then tow a net through two schools and steer the trawler home. The crew unloads each basket automatically. Replays switch sides and change the pair of fish. Reloading keeps your choices and partial drags. [Design and checks](docs/sea-fishing.md)
+Use a skiff to catch two fish in either order. Choose a school for the lift-net boat, pull up a crab pot, then tow a net through two schools and steer the trawler home. The crew unloads each basket automatically. When the fourth basket lands, two families and a cat come to see the catch as two leisure boats pass. Replays switch sides and change both the fish and the visiting boats. Reloading keeps your choices, partial drags and progress through the harbor scene. [Design and checks](docs/sea-fishing.md)
 
 [Try the crab pot in development](http://localhost:5173/?dev=1&mission=sea-fishing&stage=pull&layout=1&pair=1&firstFish=0&school=1). The fleet sets out to Schubert’s *Die Forelle* and returns to Offenbach’s *Barcarolle*. The cargo dock now uses Handel’s *Alla Hornpipe* for departure. One of the 20 cues has a verified recording. The other 19 have text and visual guidance and are listed in the [pending recordings](src/missions/sea-fishing/voice-assets.json).
 

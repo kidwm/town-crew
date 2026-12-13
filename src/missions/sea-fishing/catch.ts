@@ -14,8 +14,8 @@ export function catches(site: THREE.Group, shapes: Shapes, boats: Fleet) {
     item.position.set(i % 2 ? 0.45 : -0.45, 0.18, n === 2 || !n ? 0 : i < 2 ? -0.29 : 0.29);
     item.rotation.y = (i % 2 ? 1 : -1) * (n === 0 ? 0.82 : 0.28);
     item.scale.setScalar(n === 0 ? 0.76 : n === 2 ? 0.55 : 0.6);
-    if (n === 2) crab(item, shapes);
-    return { item, types: n === 2 ? [] : (n === 3 ? [0] : [0, 1, 2]).map(k => fish(item, shapes, k).root) };
+    const claws = n === 2 ? crab(item, shapes).claws : [];
+    return { item, claws, types: n === 2 ? [] : (n === 3 ? [0] : [0, 1, 2]).map(k => fish(item, shapes, k).root) };
   }));
   const rod = group(boats[0].root, 'rod');
   const handle = line(rod, shapes, 0.084, '#914529');
@@ -79,7 +79,15 @@ export function catches(site: THREE.Group, shapes: Shapes, boats: Fleet) {
       else if (unload < 0.27) put(b, blend(home, hand, segment(unload, 0, 0.27), 0.48));
       else put(b, blend(carried, destination, segment(unload, 0.62, 0.76)));
       b.rotation.y = k === n ? ship.rotation.y * (1 - segment(unload, 0, 0.27)) : 0;
-      display[k].forEach(({ item, types }, i) => {
+      display[k].forEach(({ item, claws, types }, i) => {
+        if (claws.length) {
+          const answer = s.phase === 'complete' && !reduced
+            ? segment(s.elapsed, 13.8, 14.5) - segment(s.elapsed, 17, 17.8) : 0;
+          item.position.y = 0.18 + answer * 0.21;
+          claws.forEach((arm, j) => {
+            arm.rotation.x = -answer * (1.04 + 0.57 * Math.sin(7 * s.elapsed + j + i));
+          });
+        }
         item.visible = k < n || after(s, (['land-last', 'tip', 'empty', 'hoist'] as const)[k]) ||
           (k === 0 && i === 0 && after(s, 'land'));
         const kind = k === 0 ? pairs[s.round.pair][(s.firstFish ?? 0) ^ i] : k === 1 ? s.school : 0;

@@ -159,7 +159,7 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 | [清潔隊](../src/missions/sanitation/persistence.ts) | 2 | 700 ms | 6 | sanitation | [startup](../src/missions/sanitation/startup.ts)；接棒次序／回收組合、兩種升桶、空桶／貨物與單向清掃；上一回合 key v2。語音依實際車種及桶別選句，掛妥、收妥、倒空與清掃完成後才播報回饋。《給愛麗絲》在垃圾車交班後於樂句邊界接《少女的祈禱》。 | 共用 |
 | [列車轉乘](../src/missions/rail-transfer/persistence.ts) | 1 | 700 ms | 6 | rail | [startup](../src/missions/rail-transfer/startup.ts)；四車任選兩班先到共六組、兩組獨立順序；部分行駛／滑門與終點續接，取消保留工作且不提交；原 city／outbound 完整 v1 仍有效，上一回合 key v1。語音依可選班次與實際車種切換，乘客坐好的回饋只在目的地列車完成上客後播放。第四班列車正式離站時接《費加洛婚禮》序曲。維修車與貨運列車的位置依目前 v1 配置與前景時鐘還原，完成後依本局出車順序排列車圖。滿 6 秒立即記錄徽章與進度，續玩或解除靜音時依演出秒數接入對應樂句。 | 共用 |
 | [農場收穫](../src/missions/farm-harvest/persistence.ts) | 1 | 700 ms | 6 | farm | [startup](../src/missions/farm-harvest/startup.ts)。三種工作順序、單一階段的自動時鐘或拖曳進度決定稻穀、兩捲去向及曲目。取消清除目標與停留，場景另釋放植株的 instance buffer。 | 共用 |
-| [海上捕魚](../src/missions/sea-fishing/persistence.ts) | 1 | 700 ms | 6 | fishing | [startup](../src/missions/sea-fishing/startup.ts)。配置、首魚、魚群、拖曳位置及自動時鐘決定各船、工具、岸上漁獲與配樂。取消保留實際位置，解除手指和未完成停留。拖網船收妥漁獲迴轉時從《鱒魚》切到《船歌》。第四籃卸妥才寫徽章。 | 共用 |
+| [海上捕魚](../src/missions/sea-fishing/persistence.ts) | 1 | 700 ms | 6 | fishing | [startup](../src/missions/sea-fishing/startup.ts)。配置、首魚、魚群、拖曳位置及自動時鐘決定各船、工具、岸上漁獲與配樂。取消保留實際位置，解除手指和未完成停留。拖網船收妥漁獲迴轉時從《鱒魚》切到《船歌》。第四籃卸妥才寫徽章。`complete.elapsed` 保存其後約 28.09 秒的漁港演出，飽和後維持完成畫面，重載依秒數及本局配置還原居民、貓與兩艘休閒船。 | 共用 |
 
 ## 維護與新增關卡清單
 

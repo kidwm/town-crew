@@ -52,7 +52,7 @@ PWA 故障頁測試全站註冊控制器，不按關卡分列。歷史八關瀏�
 
 農場收穫的三組 adapters、v1 部分夾運／v0／矛盾完成 fixture 及四個手動頁都已登記。`npm test` 收錄 [16 條流程及中斷測試](../src/missions/farm-harvest/domain/farm.test.ts)與[四尺寸投影](../src/missions/farm-view.test.ts)。瀏覽器 CI 包含[正式滑鼠與觸控](../tests/e2e/farm.spec.mjs)、[開發跳階](../tests/e2e/development.spec.mjs)、[語音](../tests/e2e/narration.spec.mjs)及[PWA](../tests/e2e/pwa.spec.mjs)。實跑項目見[農場紀錄](farm-harvest-proposal.md)。
 
-海上捕魚已登記 lifecycle、persistence、services、narration 與四個手動故障頁。fixture 包含 v1 部分拖網、v0 舊版和缺魚群的矛盾完成狀態。`npm test` 收錄 [24 種流程與中斷](../src/missions/sea-fishing/domain/fishing.test.ts)及[四尺寸投影](../src/missions/fishing-view.test.ts)。瀏覽器 CI 包含[正式滑鼠與觸控](../tests/e2e/fishing.spec.mjs)、[開發跳階](../tests/e2e/development.spec.mjs)、[語音](../tests/e2e/narration.spec.mjs)與 [PWA](../tests/e2e/pwa.spec.mjs)。實測範圍見[第十二關紀錄](sea-fishing.md)。
+海上捕魚已登記 lifecycle、persistence、services、narration 與四個手動故障頁。fixture 包含 v1 部分拖網、v0 舊版和缺魚群的矛盾完成狀態。`npm test` 收錄 [24 種流程與中斷](../src/missions/sea-fishing/domain/fishing.test.ts)、[返港樂句、休閒船與居民動線](../src/missions/sea-fishing/domain/harbor.test.ts)及[四尺寸投影](../src/missions/fishing-view.test.ts)。瀏覽器 CI 包含[正式滑鼠與觸控](../tests/e2e/fishing.spec.mjs)、[開發跳階](../tests/e2e/development.spec.mjs)、[語音](../tests/e2e/narration.spec.mjs)與 [PWA](../tests/e2e/pwa.spec.mjs)。實測範圍見[第十二關紀錄](sea-fishing.md)。
 
 新增任務時，同步登記共用 lifecycle／persistence／services adapters、有效部分進度 fixture、任務差異表及適用瀏覽器入口。
 檢查 [package.json](../package.json) 的 `test`：目前收錄 app、runtime、各關 domain、共用 missions 測試及修路根目錄測試；

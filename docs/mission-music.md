@@ -28,7 +28,7 @@
 | 農場收穫 | [舒曼《快樂的農夫》](../public/music/happy-farmer.mid) · 48 秒 | 取《少年曲集》Op. 68 第 10 首，恢復 `ef9def2` 的遊戲 MIDI。Philippe Hézaine 的 [Mutopia 排譜](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=659)和改編均採 CC BY-SA 2.5，見[完整署名](../public/licenses/music-credits.txt)。 |
 | 稻穀貨車出發 | [貝多芬〈鄉民愉快的聚會〉](../public/music/country-dance.mid) · 40 秒 | 依[《田園交響曲》第三樂章開頭](https://partitions.metronimo.com/partition-gratuite/beethoven/Beethoven_orchestre_Symphonie_6_Op_68_3.pdf)將動機和應答編成 32 小節的三拍子循環，弦樂短音、圓號與低音，每 8 小節一個樂句。 |
 | 海上捕魚 | [舒伯特《鱒魚》](../public/music/die-forelle.mid) · 30 秒 | 取 D 550 降 D 大調歌曲的主旋律，縮短前奏，右手唱出主題，鋼琴低音與六連音模仿水波。[Mutopia 公版譜，Maurizio Tomasi 排譜](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=502) |
-| 拖網船返港 | [奧芬巴哈《船歌》](../public/music/barcarolle.mid) · 34 秒 | 取《霍夫曼的故事》的六八拍唱段。收妥拖網、船開始迴轉時換曲，延續到靠岸與卸籃。續玩依階段選曲。[McIntyre 鋼琴版歷史樂譜，第 3 頁](https://s9.imslp.org/files/imglnks/usimg/d/d6/IMSLP422065-PMLP06710-b10001001.pdf#page=3) |
+| 拖網船返港 | [奧芬巴哈《船歌》](../public/music/barcarolle.mid) · 34 秒 | 取《霍夫曼的故事》的六八拍唱段。收妥拖網、船開始迴轉時換曲，延續到靠岸、卸籃與[漁港演出](sea-fishing.md#熱鬧的漁港)。每句約 8.57 秒，快速靠岸時第四句結束前可看完兩艘休閒船。[McIntyre 鋼琴版歷史樂譜，第 3 頁](https://s9.imslp.org/files/imglnks/usimg/d/d6/IMSLP422065-PMLP06710-b10001001.pdf#page=3) |
 
 ## 選關播放器
 

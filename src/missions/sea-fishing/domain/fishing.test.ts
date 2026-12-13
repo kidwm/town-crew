@@ -4,7 +4,7 @@ import { Result } from 'effect';
 import { decodeFishingSnapshot } from '../persistence.ts';
 import {
   advance, after, boat, chooseRound, createFishing, drive, grab, manual, progress, release,
-  resumeFishing, secondTune, stages, steps, times, type Side,
+  resumeFishing, secondTune, stages, steps, times, canReplay, homecomingTime, phrase, showEnd, showStart, type Side,
 } from './fishing.ts';
 import { voicePlan } from './narration.ts';
 import { countLanded, dock, pose, trawlCatch } from './site.ts';
@@ -57,7 +57,17 @@ test('all 24 fishing routes keep choices, unload exactly once per ship and resum
       }
       assert.equal(countLanded(s), 4);
       assert.equal(progress(s), 1);
-      assert.equal(advance(s, 10), s);
+      assert.equal(canReplay(s), false);
+      const watching = advance(s, showStart + 1.5 * phrase);
+      assert.equal(canReplay(watching), true);
+      const restored = resumeFishing(watching)!;
+      assert.deepEqual(restored, watching);
+      assert.equal(homecomingTime(restored), 2.5 * phrase);
+      const finished = advance(restored, 50);
+      assert.equal(finished.elapsed, showEnd);
+      assert.equal(advance(finished, 10), finished);
+      assert.equal(canReplay(finished), true);
+      assert.equal(progress(finished), 1);
       assert.ok(Math.abs(pose(s).x - dock.x) < 1e-10);
     }
   }

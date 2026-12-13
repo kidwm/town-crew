@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createFishing, steps } from '../../src/missions/sea-fishing/domain/fishing.ts';
+import { createFishing, showStart, steps } from '../../src/missions/sea-fishing/domain/fishing.ts';
 import { fireControls } from './fire-controls.mjs';
 import { gesture } from './gesture.mjs';
 
@@ -48,8 +48,16 @@ for (const layout of [0, 1]) {
     await wait('complete');
     await expect(page.locator('.mission-steps [data-state="done"]')).toHaveCount(4);
     await expect(page.locator('.progress')).toHaveAttribute('aria-valuenow', '100');
+    const watchTime = () => page.evaluate(() =>
+      JSON.parse(sessionStorage.getItem('town-crew:play:v1:sea-fishing')).elapsed);
+    await expect.poll(watchTime, { timeout: 10000 }).toBeGreaterThan(showStart + 1);
+    const before = await watchTime();
     await page.reload();
     await wait('complete');
+    await expect(page.locator('.finish-restart')).toBeVisible();
+    await expect.poll(watchTime).toBeGreaterThanOrEqual(before);
+    await page.locator('.voice-replay').click();
+    await expect(music).toHaveAttribute('data-tune', 'barcarolle');
     await page.locator('.finish-restart').click();
     await wait('sail');
     await expect(app).toHaveAttribute('data-layout', String(1 - layout));

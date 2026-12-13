@@ -434,11 +434,6 @@ input[type='range'] { width: 100%; display: block; margin: 14px 0 0; accent-colo
 }
 
 /* Farm targets follow the same projection as the implement and its cargo. */
-.fishing-world .finish-actions { top: 27%; bottom: auto; transform: translate(-50%, -50%); }
-@media (orientation: landscape) and (max-height: 530px) {
-  .world.fishing-world .finish-actions { top: 31%; bottom: auto; padding: 6px 10px; }
-  .world.fishing-world .finish-actions button { min-height: 40px; padding: 6px 12px; }
-}
 :is(.farm-goal, .fishing-goal), :is(.farm-source, .fishing-source) { position: absolute; pointer-events: none; transform: translate(-50%, -50%); width: 36px; height: 36px; border: 2px solid #fffde2; box-shadow: 0 0 0 3px #4966444d, inset 0 0 12px #fff8c070; border-radius: 50%; }
 :is(.farm-goal, .fishing-goal) { border: 3px dashed #fffde2; }
 :is(.farm-goal, .fishing-goal)[data-active=true] { border-style: solid; background: #fff8c065; }
@@ -465,6 +460,44 @@ input[type='range'] { width: 100%; display: block; margin: 14px 0 0; accent-colo
 }
 @media (max-width: 760px) and (min-height: 531px) and (min-aspect-ratio: 1) {
   :is(.farm-world, .fishing-world) .voice-caption { top: 60px; }
+}
+
+/* Keep the return channel and the village path clear of the completion controls. */
+#app[data-phase='complete'] .fishing-world { container: harbor / size; }
+@container harbor (min-aspect-ratio: 4/5) {
+  .fishing-world :is(.mission-badge, .masthead) { display: none; }
+  .world.fishing-world .voice-caption { left: 14px; right: auto; top: 14px; max-width: 29%; justify-content: flex-start; }
+  .fishing-world .controls { top: 14px; right: 14px; }
+  .fishing-world .mission-steps { bottom: 1cqh; left: 50%; right: auto; transform: translateX(-50%); gap: 6px; }
+  .fishing-world .mission-steps > span { width: clamp(19px, 5cqh, 42px); height: clamp(19px, 5cqh, 42px); padding: min(0.6cqh, 5px); }
+  .fishing-world .mission-steps > span[data-state='done']::after { width: 1.4em; height: 1.4em; font-size: clamp(8px, 1.7cqh, 12px); top: -0.35em; }
+  .fishing-world .progress { bottom: 1cqh; right: 3%; width: 23%; }
+  .world.fishing-world .finish-actions { top: 8px; bottom: auto; transform: translateX(-50%); padding: 8px 12px; }
+}
+@container harbor (min-aspect-ratio: 4/5) and (max-width: 890px) {
+  .world.fishing-world .finish-actions { top: 5px; padding: 5px; gap: 6px; }
+  .world.fishing-world .finish-actions button { min-width: 96px; min-height: 44px; font-size: 14px; padding: 7px 9px; }
+  .fishing-world .house-instruction { padding: 6px; font-size: 12px; }
+  .fishing-world .controls { gap: 5px; top: 10px; right: 8px; }
+  .fishing-world .controls button { width: 42px; height: 42px; }
+  .world.fishing-world .voice-caption { left: 8px; top: 10px; }
+}
+@container harbor (min-aspect-ratio: 4/5) and (max-width: 625px) {
+  .fishing-world:has(.finish-actions:not([hidden])) .controls :is(.home, .restart) { display: none; }
+  .world.fishing-world .finish-actions { left: 53%; }
+}
+@container harbor (min-aspect-ratio: 4/5) and (max-width: 474px) {
+  .world.fishing-world .finish-actions { left: 44%; }
+  .world.fishing-world .voice-caption { max-width: none; }
+  .fishing-world .voice-copy { position: absolute; top: 54px; width: max-content; }
+  .world.fishing-world .finish-actions button { min-width: 78px; font-size: 12px; padding-inline: 4px; }
+  .fishing-world .controls { right: 3px; gap: 3px; }
+  .fishing-world .controls button { width: 38px; }
+}
+@container harbor (aspect-ratio < 4/5) {
+  .fishing-world .masthead { display: none; }
+  .world.fishing-world .voice-caption { top: 72px; left: 3%; right: 3%; }
+  .world.fishing-world .finish-actions { top: max(25%, 153px); bottom: auto; padding: 6px; transform: translate(-50%, -50%); }
 }
 
 /* Measure the playable area, excluding the stage selector in development.
