@@ -26,8 +26,11 @@ export function createDumpTruck(shapes: Shapes, cleanup = false) {
     box(truck, [0.13, 0.2, 0.045], [-2.74, 1.9, side * 1.11], '#d5eee8');
     panel(truck, [0.09, 0.25, 0.3], [-3, 1.3, side * 0.55], '#ffda89');
     box(truck, [0.025, 0.14, 0.21], [-3.05, 1.32, side * 0.55], '#fff7d4');
-    panel(truck, [1.26, 0.13, 0.43], [-2.1, 1.05, side * 0.97], colors.cab);
-    panel(truck, [1.26, 0.12, 0.43], [0.1, 1.05, side * 0.97], colors.chassis);
+    shapes.fender(truck, -2.1, side * 1.039, 0.48, 0.51, colors.cab);
+    shapes.fender(truck, 0.1, side * 1.039, 0.48, 0.51, colors.chassis);
+    box(truck, [0.71, 0.44, 0.36], [-1.02, 0.7, side * 0.96], '#70888a');
+    box(truck, [0.74, 0.09, 0.39], [-1.02, 0.93, side * 0.96], '#cad5bf');
+    box(truck, [0.36, 0.51, 0.14], [-0.91, 0.7, side * 1.1], colors.chassis);
     // Chassis rails and hinge cheeks meet the pivot even with the bed tipped.
     box(truck, [2.72, 0.3, 0.21], [0, 1.135, side * 0.52], colors.chassis);
     panel(truck, [0.32, 0.69, 0.09], [1.25, 1.27, side * 0.93], colors.chassis);
@@ -55,7 +58,9 @@ export function createDumpTruck(shapes: Shapes, cleanup = false) {
     box(bed, [2.8, 0.51, 0.012], [-1.3, 0.175, side * 0.678], colors.inside);
     panel(bed, [2.8, 0.08, 0.21], [-1.3, 0.47, side * 0.777], colors.lip, 0.01);
     box(bed, [2.8, 0.105, 0.2], [-1.3, -0.13, side * 0.78], colors.floor);
+    box(bed, [2.59, 0.069, 0.077], [-1.22, 0.36, side * 0.655], colors.bed);
     for (const x of [-2.5, -1.7, -0.9, -0.1]) {
+      box(bed, [0.17, 0.21, 0.095], [x, 0.016, side * 0.864], colors.trim);
       box(bed, [0.11, 0.51, 0.06], [x, 0.175, side * 0.85], colors.trim);
     }
     cylinder(bed, 0.124, 0.24, [0, 0, side * 0.9], colors.trim).rotation.x = Math.PI / 2;

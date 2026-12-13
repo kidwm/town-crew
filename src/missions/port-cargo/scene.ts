@@ -47,7 +47,15 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
   }
   // Shore-side scenery clears the foreground road and the crane's exit lane.
   for (const side of [-1, 1]) {
-    const house = createTownHouse(shapes); house.position.set(side * 10.5, 0.03, 1.6); house.scale.set(0.65, 0.52, 0.45); site.add(house);
+    const house = createTownHouse(shapes, '#d7c6a1', '#73969e', 'warehouse'); house.position.set(side * 10.5, 0.03, 1.6); house.scale.set(0.65, 0.52, 0.45); site.add(house);
+    const stack = new THREE.Group();
+    for (const [i, shade] of ['#ab8972', '#7d9c9c', '#bc9d69'].entries()) {
+      const x = (i % 2) * side * 1.04;
+      const y = i === 2 ? 0.99 : 0.34;
+      box(stack, [0.98, 0.61, 0.67], [x, y, 0], shade);
+      for (const r of [-0.38, 0.38]) box(stack, [0.07, 0.64, 0.7], [x + r, y, 0], '#decda6');
+    }
+    shapes.fuse(stack); stack.position.set(side * 9.58, 0, 3.01); site.add(stack);
     const tree = createTownTree(shapes); tree.position.set(side * 13, 0, 0.8); tree.scale.setScalar(0.65); site.add(tree);
   }
   const showParking = createPortParking(site);

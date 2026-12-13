@@ -4,7 +4,7 @@ import { driveWorldX, driveStateX } from './domain/drive-view.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import * as THREE from 'three';
-import { createTownTree, createTownHouse, createTownBench } from '../../runtime/town-scenery.ts';
+import { createTownTree, createTownHouse, createTownBench, createStreetLamp } from '../../runtime/town-scenery.ts';
 import { createTrafficCone } from '../../runtime/traffic-cone.ts';
 import { createShapes } from '../../runtime/geometry.ts';
 import { createAmbulance, createStretcher, createPerson, createOfficer, link } from '../../runtime/emergency-models.ts';
@@ -37,7 +37,10 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
     const tree = createTownTree(shapes, x > 0); tree.position.set(x, 0, z); scene.add(tree);
   }
   for (const [x, color, roof] of [[-7, '#e4c79e', '#c8917a'], [1, '#e9d9b9', '#9bbcaf'], [8, '#e2c2a3', '#d0b174']] as const) {
-    const house = createTownHouse(shapes, color, roof); house.position.set(x, 0, -11); scene.add(house);
+    const house = createTownHouse(shapes, color, roof, x === 1 ? 'cottage' : 'shop'); house.position.set(x, 0, -11); scene.add(house);
+  }
+  for (const x of [-3.3, 5.14]) {
+    const lamp = createStreetLamp(shapes); lamp.position.set(x, 0.09, -7.62); scene.add(lamp);
   }
   const bench = createTownBench(shapes); bench.position.set(1, 0, -7); scene.add(bench);
   const cars = [createCar(shapes), createCar(shapes)], police = createCar(shapes, true), flatbed = createTowTruck(shapes), wheelLift = createWheelLiftTruck(shapes), sweeper = createSweeper(shapes), ambulance = createAmbulance(shapes), passing = createCar(shapes);

@@ -54,13 +54,25 @@ export const createRailScene = (host: HTMLElement, makeRenderer = () => new THRE
     const bench = createTownBench(shapes); bench.scale.setScalar(0.34); bench.position.set(10.8, floor, 2.64); group.add(bench);
     cylinder(group, 0.045, 1.35, [9.8, floor + 0.7, 2.68], '#8fa495', 8);
     const sign = box(group, [0.7, 0.5, 0.08], [9.8, floor + 1.45, 2.68], palettes[0][t]);
+    // Shelter just the far benches. Keep the cab, doorway and central walk unobstructed.
+    const shelter = new THREE.Group(); group.add(shelter);
+    for (const x of [9.32, 12.22]) {
+      box(shelter, [0.091, 1.79, 0.095], [x, floor + 0.88, 2.91], '#688887');
+      box(shelter, [0.109, 0.096, 1.24], [x, floor + 1.73, 2.57], '#678887');
+    }
+    box(shelter, [3.85, 0.09, 1.27], [10.77, floor + 1.841, 2.61], '#79a5a8');
+    for (const x of [9.32, 10.28, 11.25, 12.22]) box(shelter, [0.088, 0.053, 1.25], [x, floor + 1.903, 2.61], '#acc7bb');
+    box(shelter, [3.91, 0.153, 0.097], [10.77, floor + 1.83, 3.208], '#ffebbd');
+    shapes.fuse(shelter).name = 'platform-shelter';
     // A small train-shaped silhouette is physical station decoration, alongside the matching SVG label.
     box(group, [0.43, 0.19, 0.09], [9.8, floor + 1.43, 2.74], '#fff0cb');
     // The near rim crosses the platform lip, clear of its safety stripe.
     const parking = createParkingBay(group, 'rail-parking-' + t, profiles[t].headLength + 0.4, WIDTH + 0.76, 0, floor + 0.05, 0);
     return [t, { group, sign, parking }];
   })) as Record<Train, { group: THREE.Group; parking: ReturnType<typeof createParkingBay>; sign: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial> }>;
-  const station = createStation(shapes, '#efdfbf', '#a1b5a3'); station.position.set(0, 0, -7.9); station.scale.set(0.56, 0.42, 0.5); scene.add(station);
+  const station = createStation(shapes, '#efdfbf', '#a1b5a3', [0.56, 0.42, 0.5]);
+  station.position.set(0, 0, -7.9);
+  scene.add(station);
   for (const [x, z] of [[-11.8, -7.4], [11.8, -7.4], [-12.8, 8.7], [12.8, 8.7]]) {
     const tree = createTownTree(shapes, x > 0); tree.position.set(x, 0, z); tree.scale.setScalar(0.5); scene.add(tree);
   }

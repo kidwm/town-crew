@@ -28,6 +28,26 @@ export function createMotorcycle(shapes: Shapes, second = false) {
     box(lean, [0.18, 0.16, 0.04], [-0.77, 0.85, z * 1.31], '#e4bc68');
     box(lean, [0.19, 0.1, 0.15], [0.4, 1.57, z], '#718e8c');
   }
+  // Keep the fairing within the existing pannier width and tilting frame.
+  for (const dir of [-1, 1]) {
+    const cheek = shapes.panel(lean, [0.63, 0.47, 0.21], [0.45, 0.858, dir * 0.34], '#f7efd5', 0.046);
+    cheek.rotation.z = 0.31;
+    box(lean, [0.5, 0.12, 0.058], [0.44, 0.86, dir * 0.449], '#497894').rotation.z = 0.31;
+    cylinder(lean, 0.118, 0.096, [-0.07, 0.621, dir * 0.27], '#c3cfc0', 10).rotation.x = Math.PI / 2;
+    box(lean, [0.19, 0.12, 0.106], [0.914, 1.2, dir * 0.276], '#ffd677');
+    box(lean, [0.21, 0.14, 0.31], [-1.09, 0.93, dir * 0.48], '#cc6954');
+  }
+  const mudguard = new THREE.Shape();
+  mudguard.absarc(0, 0, 0.48, 0.62, 2.52, false);
+  mudguard.absarc(0, 0, 0.42, 2.52, 0.62, true);
+  mudguard.closePath();
+  const guard = new THREE.Mesh(new THREE.ExtrudeGeometry(mudguard, {
+    depth: 0.44, bevelEnabled: false, curveSegments: 5,
+  }), shapes.material('#789da8'));
+  guard.position.set(0.87, 0.38, -0.22);
+  lean.add(guard);
+  box(lean, [0.32, 0.32, 0.52], [-1.03, 1.09, 0], '#526e78');
+  shapes.fuse(lean, 'paint');
   const beacon = cylinder(lean, 0.1, 0.15, [-1.08, 1.3, 0], '#d58d7b');
   const rider = createOfficer(shapes); rider.root.position.set(-0.21, 0.88, 0); rider.root.rotation.y = Math.PI / 2; rider.root.scale.setScalar(0.77); lean.add(rider.root);
   // Helmet and visor retain the shared person's head and uniform silhouette.

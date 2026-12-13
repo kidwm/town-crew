@@ -55,6 +55,25 @@ export function createBus(shapes: Shapes, kind: 'bus' | 'school' | 'coach') {
     box(root, [0.06, 0.2, 0.25], [rear - 0.08, 0.88, z], '#d98e78');
     box(root, [0.18, 0.28, 0.12], [cabinFront - 0.3, roof - 0.65, z * 1.6], '#658382');
   }
+  const trim = new THREE.Group(); root.add(trim);
+  // Keep the near-side front entry and the coach hold open.
+  for (const dir of [-1, 1]) {
+    const z = dir * (side + 0.066);
+    for (const x of [-0.31 * length, 0.31 * length]) {
+      if (dir < 0 || x < 0) shapes.fender(trim, x, z, 0.43, 0.25, '#516772');
+    }
+    box(trim, [cabinFront - rear, 0.083, 0.099], [(cabinFront + rear) / 2, roof - 0.138, z], '#425c69');
+    box(trim, [0.84, 0.36, 0.075], [rear + 0.52, floor + 0.28, z], '#617d80');
+    for (const y of [0.19, 0.29, 0.39]) box(trim, [0.72, 0.047, 0.09], [rear + 0.52, floor + y, z], '#b7ccbe');
+  }
+  if (!school) {
+    shapes.panel(trim, [2.51, 0.18, 1.5], [-0.71, roof + 0.16, 0], '#e1e3cf');
+    for (const x of [-1.35, -0.18]) {
+      cylinder(trim, 0.39, 0.058, [x, roof + 0.26, 0], '#718d92', 12);
+      for (const offset of [-0.18, 0, 0.18]) box(trim, [0.063, 0.048, 0.59], [x + offset, roof + 0.29, 0], '#c5d4c7');
+    }
+  }
+  shapes.fuse(trim, 'paint');
   const wheels = [-length * 0.31, length * 0.31].flatMap(x => [-side - 0.04, side + 0.04].map(z => wheel(root, x, z, 0.43)));
   // Seats face the front, leaving an aisle to the door.
   for (const x of [-2.25, -1.05, 0.15]) for (const z of [-0.68, 0.68]) {

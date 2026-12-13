@@ -49,9 +49,12 @@ export function createTrain(shapes: Shapes, kind: Train) {
   function nose(parent: THREE.Object3D, shoulder: number, end: number) {
     const sections = [
       { t: 0, y: roof - 0.04, width: side },
+      { t: 0.11, y: roof - 0.068, width: side * 0.99 },
       { t: 0.23, y: roof - 0.16, width: side * 0.94 },
+      { t: 0.36, y: roof - 0.339, width: side * 0.87 },
       { t: 0.5, y: floor + 0.82, width: side * 0.76 },
       { t: 0.78, y: floor + 0.38, width: side * 0.43 },
+      { t: 0.937, y: floor + 0.23, width: side * 0.272 },
       { t: 1, y: floor + 0.19, width: side * 0.12 },
     ];
     const vertices: number[] = [], indices: number[] = [];
@@ -72,15 +75,18 @@ export function createTrain(shapes: Shapes, kind: Train) {
     const mesh = new THREE.Mesh(geometry, material('#f5f0df')); mesh.name = end > shoulder ? 'high-speed-leading-nose' : 'high-speed-trailing-nose'; mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh);
     // Fit the glazing to the swept nose surface instead of placing a flat box above it.
     const glazing: number[] = [];
-    for (const t of [0.06, 0.23, 0.43]) {
+    const rows = [0.06, 0.11, 0.23, 0.36, 0.446];
+    const columns = [-0.72, -0.55, 0, 0.55, 0.72];
+    for (const t of rows) {
       const upper = sections.findIndex(section => section.t >= t), lo = sections[upper - 1], hi = sections[upper], f = (t - lo.t) / (hi.t - lo.t);
       const y = lo.y + (hi.y - lo.y) * f, width = lo.width + (hi.width - lo.width) * f;
-      for (const z of [-0.72, -0.55, 0, 0.55, 0.72]) glazing.push(shoulder + (end - shoulder) * t, y - Math.max(0, Math.abs(z) - 0.55) / 0.45 * 0.15 + 0.035, width * z);
+      for (const z of columns) glazing.push(shoulder + (end - shoulder) * t, y - Math.max(0, Math.abs(z) - 0.55) / 0.45 * 0.15 + 0.035, width * z);
     }
     const windscreenGeometry = new THREE.BufferGeometry(); windscreenGeometry.setAttribute('position', new THREE.Float32BufferAttribute(glazing, 3));
     const faces: number[] = [];
-    for (let row = 0; row < 2; row++) for (let column = 0; column < 4; column++) {
-      const a = row * 5 + column; faces.push(a, a + 1, a + 6, a, a + 6, a + 5);
+    for (let row = 0; row < rows.length - 1; row++) for (let column = 0; column < columns.length - 1; column++) {
+      const a = row * columns.length + column, b = a + columns.length;
+      faces.push(a, a + 1, b + 1, a, b + 1, b);
     }
     windscreenGeometry.setIndex(end > shoulder ? faces : faces.flatMap((_, i) => i % 3 ? [] : [faces[i], faces[i + 2], faces[i + 1]])); windscreenGeometry.computeVertexNormals();
     const windscreen = new THREE.Mesh(windscreenGeometry, material('#526d78')); windscreen.name = 'high-speed-swept-windscreen'; parent.add(windscreen);
@@ -138,6 +144,7 @@ export function createTrain(shapes: Shapes, kind: Train) {
       for (const direction of [-1, 1]) {
         const panel = box(car, [spec.doorWidth / 2 - 0.025, roof - floor - 0.15, 0.08], [doorX + direction * spec.doorWidth / 4, (roof + floor) / 2, side + 0.06], boarding ? '#ffcb63' : regional ? '#a7b6b3' : metro ? '#8caaa9' : '#9db4ae');
         if (boarding) {
+          box(panel, [0.072, roof - floor - 0.15, 0.134], [direction * (spec.doorWidth / 4 - 0.039), 0, 0.005], '#bc7932');
           box(panel, [0.053, roof - floor - 0.15, 0.052], [-direction * (spec.doorWidth / 4 - 0.028), 0, 0.039], '#436374');
         }
         window(panel, [spec.doorWidth / 2 - 0.09, metro || tram ? 0.86 : 0.62, 0.04], [0, 0.13, 0.06]);
@@ -176,8 +183,13 @@ export function createTrain(shapes: Shapes, kind: Train) {
     } else for (const end of [segment.front, segment.rear]) box(car, [0.065, roof - floor - 0.06, WIDTH - 0.08], [end, (floor + roof) / 2, 0], '#becac1');
     if (segment.index < cars.length - 1) {
       const jointX = segment.rear - spec.gap / 2;
-      for (let n = 0; n < (tram ? 5 : 3); n++) box(car, [0.035, roof - floor - 0.12, WIDTH - 0.15], [jointX + (n - (tram ? 2 : 1)) * 0.045, (floor + roof) / 2, 0], tram ? '#647b7c' : '#849892');
-      box(car, [spec.gap + 0.18, 0.09, 0.18], [jointX, 0.35, 0], '#627876');
+      const joint = new THREE.Group(); car.add(joint);
+      box(joint, [spec.gap, roof - floor, WIDTH - 0.14], [jointX, (floor + roof) / 2, 0], '#3e5660');
+      for (const dir of [-1, 1]) {
+        box(joint, [0.047, roof - floor + 0.076, WIDTH - 0.033], [jointX + dir * spec.gap * 0.31, (floor + roof) / 2, 0], '#82999b');
+      }
+      box(joint, [spec.gap + 0.18, 0.09, 0.18], [jointX, 0.35, 0], '#627876');
+      shapes.fuse(joint);
     }
     if (tram && segment.index === 0 || regional && segment.index % 2 === 0 || bullet && [1, 6].includes(segment.index)) pantograph(car, centre - (tram ? 0.3 : 0));
     shapes.hitbox(car, [segment.front - segment.rear + 0.1, roof + 0.25, WIDTH + 0.18], [(segment.front + segment.rear) / 2, (roof + 0.25) / 2, 0]);

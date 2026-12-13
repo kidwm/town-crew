@@ -117,8 +117,13 @@ export function createCombine(shapes: Shapes) {
   };
 }
 
-export function createBale({ cylinder, box }: Shapes) {
+export function createBale(shapes: Shapes) {
+  const { cylinder, box } = shapes;
   const root = new THREE.Group();
+  for (let i = 0; i < 23; i++) {
+    const angle = i * 2 * Math.PI / 23, r = radius - 0.015;
+    box(root, [i % 3 ? 0.078 : 0.129, 0.051, 1.32], [r * Math.sin(angle), r * Math.cos(angle), 0], i % 2 ? '#d99845' : '#ffd479').rotation.z = -angle;
+  }
   cylinder(root, radius, 1.35, [0, 0, 0], '#e9b558', 24).rotation.x = half;
   for (const side of [-1, 1]) {
     cylinder(root, radius + 0.01, 0.065, [0, 0, 0.39 * side], '#ae8042', 24).rotation.x = half;
@@ -128,6 +133,7 @@ export function createBale({ cylinder, box }: Shapes) {
       box(root, [r * 0.46, 0.051, 0.033], [r * Math.sin(a), r * Math.cos(a), 0.7 * side], '#c99042').rotation.z = -a;
     }
   }
+  shapes.fuse(root).name = 'coiled-straw';
   return root;
 }
 

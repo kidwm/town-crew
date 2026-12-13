@@ -10,6 +10,45 @@ export function createHouseParts(shapes: Shapes, parent: THREE.Group) {
   const windows: THREE.Mesh[] = [], windowGroups: THREE.Group[] = [], crossbars: THREE.Mesh[] = [];
   const tinted: { mesh: THREE.Mesh; role: keyof typeof HOUSE_PALETTES[0] }[] = [];
   const roofs: { group: THREE.Group; kind: string }[] = [], roofMeshes: THREE.Mesh[] = [];
+  const seams: THREE.Mesh[] = [];
+  function roofDetail(group: THREE.Group, kind: string) {
+    const trim = new THREE.Group();
+    if (kind === 'flat') {
+      box(trim, [2.58, 0.09, 1.7], [0, 0.244, 0], '#688986');
+      for (const x of [-0.62, 0.62]) box(trim, [1.1, 0.08, 1.49], [x, 0.312, 0], '#8dbec3', 'glass');
+      for (const z of [-1.87, 1.87]) box(trim, [4.7, 0.045, 0.2], [0, 0.405, z], '#ffebbd');
+    } else {
+      // Lay the seams along the pitch. The roof piece still lifts as one part.
+      const ribs = new THREE.Group();
+      const gable = kind === 'gable';
+      const pitch = gable ? Math.atan2(1.2, 2.35) : Math.atan2(0.85, 4.7);
+      const width = gable ? 2.7 : 4.84;
+      for (const dir of gable ? [-1, 1] : [-1]) {
+        const angle = -dir * pitch;
+        const x = gable ? dir * 1.18 : 0, y = gable ? 0.59 : 0.73;
+        for (const z of [-2.025, 2.025]) {
+          box(trim, [width, 0.13, 0.074], [x, y, z], '#ffe5bd').rotation.z = angle;
+        }
+        for (let j = 1; j < (gable ? 4 : 6); j++) {
+          const u = width * (j / (gable ? 4 : 6) - 0.5);
+          box(ribs, [0.08, 0.053, 3.999], [x + u * Math.cos(angle), y + 0.062 + u * Math.sin(angle), 0], '#a45941').rotation.z = angle;
+        }
+      }
+      if (gable) {
+        box(ribs, [0.16, 0.108, 4.04], [0, 1.218, 0], '#b5674e');
+        for (const z of [-1.969, 1.969]) {
+          cylinder(trim, 0.313, 0.067, [0, 0.463, z], '#ffebc9', 16).rotation.x = Math.PI / 2;
+          cylinder(trim, 0.216, 0.091, [0, 0.463, z], '#76999d', 16).rotation.x = Math.PI / 2;
+        }
+      }
+      const seam = shapes.fuse(ribs);
+      seam.name = 'roof-seams-' + kind;
+      seams.push(seam);
+      group.add(ribs);
+    }
+    shapes.fuse(trim).name = 'roof-trim-' + kind;
+    group.add(trim);
+  }
   const ghostMaterial = new THREE.MeshBasicMaterial({ color: '#fff2bd', transparent: true, opacity: 0.23, depthWrite: false });
   function part(index: number, ghost = false) {
     const root = new THREE.Group(); root.name = `house-part-${index}${ghost ? '-ghost' : ''}`;
@@ -26,6 +65,11 @@ export function createHouseParts(shapes: Shapes, parent: THREE.Group) {
       const glass = box(group, [width - 0.21, 0.86, 0.14], [0, 0, 0.15], '#91b9ba', 'glass');
       if (!ghost) {
         windows.push(glass);
+        const reveal = new THREE.Group(); group.add(reveal);
+        for (const dir of [-1, 1]) box(reveal, [0.087, 1.06, 0.21], [dir * (width / 2 - 0.047), 0, 0.16], '#ffebc6');
+        box(reveal, [width + 0.16, 0.092, 0.33], [0, 0.52, 0.19], '#fae6bf');
+        box(reveal, [width, 0.056, 0.107], [0, 0.451, 0.221], '#b28d66');
+        shapes.fuse(reveal);
         paint(group, [width + 0.11, 0.09, 0.32], [0, -0.51, 0.17], 'trim');
       }
       if (!side) paint(group, [0.045, 0.88, 0.17], [0, 0, 0.2], 'trim');
@@ -73,7 +117,10 @@ export function createHouseParts(shapes: Shapes, parent: THREE.Group) {
             for (const x of [-1, 1]) box(group, [2.7, 0.09, 4.05], [x * 1.18, 0.59, 0], ROOF_COLORS[0]).rotation.z = -x * 0.472;
           } else box(group, [4.85, 0.09, 4.05], [0, 0.73, 0], ROOF_COLORS[0]).rotation.z = Math.atan2(0.85, 4.7);
         }
-        if (!ghost) group.traverse(object => { if (object instanceof THREE.Mesh) roofMeshes.push(object); });
+        if (!ghost) {
+          roofMeshes.push(shapes.fuse(group));
+          roofDetail(group, kind);
+        }
       }
     }
     if (ghost) root.traverse(object => {
@@ -91,7 +138,10 @@ export function createHouseParts(shapes: Shapes, parent: THREE.Group) {
     appearance = key;
     tinted.forEach(({ mesh, role }) => { mesh.material = material(HOUSE_PALETTES[s.round.palette][role]); });
     roofs.forEach(({ group, kind }) => { group.visible = s.round.roof === kind; });
-    roofMeshes.forEach(mesh => { mesh.material = material(ROOF_COLORS[s.color]); });
+    const roofColor = ROOF_COLORS[s.color];
+    roofMeshes.forEach(mesh => { mesh.material = material(roofColor); });
+    const seamColor = '#' + new THREE.Color(roofColor).multiplyScalar(0.56).getHexString();
+    seams.forEach(mesh => { mesh.material = material(seamColor); });
     windows.forEach(mesh => { mesh.material = material(s.phase === 'complete' ? '#ffe4a0' : '#91b9ba', 'glass'); });
     windowGroups.forEach(group => { group.scale.set(s.round.roof === 'shed' ? 1.2 : 1, s.round.roof === 'gable' ? 1 : 0.82, 1); });
     crossbars.forEach(mesh => { mesh.visible = s.round.roof === 'flat'; });

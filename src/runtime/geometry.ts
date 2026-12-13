@@ -120,6 +120,29 @@ export function createShapes() {
     shade.scale.set(length, 1, width);
     parent.add(shade);
   };
+  // Moulded mudguard. Follow the tyre with a small gap and a flat crown.
+  // The arch belongs to the chassis and never rotates with the wheel.
+  const fender = (parent: THREE.Object3D, x: number, z: number, radius: number, depth: number, color: string) => {
+    const r = radius + 0.047;
+    const half = r + 0.039; // Allow adjacent guards on axles 1.1 units apart.
+    const outline = new THREE.Shape();
+    outline.moveTo(-half, 0.015);
+    outline.lineTo(-half, r * 0.44);
+    outline.lineTo(-r * 0.66, r + 0.077);
+    outline.lineTo(r * 0.66, r + 0.077);
+    outline.lineTo(half, r * 0.44);
+    outline.lineTo(half, 0.015);
+    for (let i = 0; i <= 10; i++) {
+      const angle = Math.PI * i / 10;
+      outline.lineTo(r * Math.cos(angle), r * Math.sin(angle));
+    }
+    outline.closePath();
+    const guard = new THREE.Mesh(new THREE.ExtrudeGeometry(outline, { depth, bevelEnabled: false }), material(color, 'paint'));
+    guard.position.set(x, radius, z - depth / 2);
+    guard.castShadow = guard.receiveShadow = true;
+    parent.add(guard);
+    return guard;
+  };
   // Wheel meshes of the same size share buffers within this scene. Each pivot
   // retains its own transform, including the free wheels on a towed car.
   const wheelGeometry = new Map<number, THREE.Mesh>();
@@ -144,7 +167,7 @@ export function createShapes() {
     wheelGeometry.set(radius, fuse(group, 'rubber'));
     return group;
   };
-  return { material, box, panel, oval, fuse, cylinder, hitbox, wheel, contact, disposeMaterials() {
+  return { material, box, panel, oval, fuse, cylinder, hitbox, wheel, fender, contact, disposeMaterials() {
     footprint = undefined;
     wheelGeometry.clear();
     const owned = Array.from(materials.values()); materials.clear();

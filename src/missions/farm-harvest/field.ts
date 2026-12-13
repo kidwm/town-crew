@@ -17,14 +17,25 @@ export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.Inst
   }
   box(site, [22.8, 0.08, 10.65], [0, -0.044, -1.68], '#d3ac75');
   box(site, [22.5, 0.08, 10.34], [0, -0.04, -1.68], '#e2bc81');
-  const house = createTownHouse(shapes, '#f1dcb1', '#b45d48');
-  house.scale.setScalar(0.61);
-  house.position.set(-7.9, 0, -9.7);
+  const house = createTownHouse(shapes, '#e0a177', '#a95641', 'barn');
+  house.scale.setScalar(0.56);
+  house.position.set(-7.9, 0, -9.28);
   site.add(house);
+  // Irrigation runs behind the fence, outside both turning headlands.
+  const farmstead = new THREE.Group(); site.add(farmstead);
+  box(farmstead, [13.3, 0.086, 0.81], [4.46, -0.043, -8.67], '#7dbbb4');
+  for (const z of [-9.08, -8.26]) box(farmstead, [13.4, 0.133, 0.129], [4.43, 0.022, z], '#d3b677');
+  for (let i = -2; i <= 2; i++) box(farmstead, [0.31, 0.104, 1.28], [i * 0.34, 0.133, -8.67], '#c19561');
+  cylinder(farmstead, 0.721, 2.37, [-5.41, 1.15, -9.19], '#bdc3ae', 12);
+  for (const y of [0.32, 1.69, 2.33]) cylinder(farmstead, 0.76, 0.109, [-5.41, y, -9.19], '#849d96', 12);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.82, 0.74, 12), material('#bc7356'));
+  cap.position.set(-5.41, 2.744, -9.19);
+  farmstead.add(cap);
+  shapes.fuse(farmstead);
   for (
     const [x, z, scale] of [
       [-11, -9, 0.8],
-      [-5.3, -10, 0.6],
+      [-4.13, -10.44, 0.55],
       [5.2, -10, 0.78],
       [8, -9.6, 0.6],
       [11, -10, 0.87],
@@ -118,6 +129,11 @@ export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.Inst
   const stalks = rows.flatMap((row) => {
     const z = depth(row);
     box(site, [9.75, 0.05, 3.77], [0, -0.011, z], '#b98151');
+    const furrows = new THREE.Group(); site.add(furrows);
+    for (let i = -4; i <= 4; i++) {
+      box(furrows, [9.41, 0.011, 0.076], [0, 0.017, z + i * 0.352], i % 2 ? '#a9774d' : '#c89154');
+    }
+    shapes.fuse(furrows);
     for (const edge of [-1, 1]) box(site, [9.75, 0.062, 0.112], [0, 0.012, z + edge * 1.855], '#c8955e');
     return Array.from({ length: 44 * 11 }, (_, i) => ({
       row,

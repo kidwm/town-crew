@@ -66,6 +66,14 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
   for (const x of [4.58, 6.02]) cylinder(island, 0.055, 2.1, [x, 1.2, 6.35], '#819d91', 8);
   box(island, [1.78, 0.06, 1.13], [5.3, 2.202, 6.1], '#fff0cf');
   shapes.panel(island, [1.8, 0.15, 1.15], [5.3, 2.3, 6.1], '#a2bdb0');
+  const shelter = new THREE.Group(); island.add(shelter);
+  for (const x of [4.62, 5.31, 6]) {
+    box(shelter, [0.096, 0.078, 1.14], [x, 2.385, 6.1], '#6a908e');
+  }
+  box(shelter, [1.91, 0.19, 0.103], [5.31, 2.234, 6.673], '#638e8d');
+  box(shelter, [1.55, 0.085, 0.087], [5.31, 1.365, 6.36], '#b19a71');
+  for (let i = 0; i < 9; i++) box(shelter, [1.84, 0.018, 0.052], [5.24, 0.175, 2.97 + i * 0.32], '#d5c7a3');
+  shapes.fuse(shelter);
   const taxiSignZ = MAIN_PLATFORM.walkZ + 0.6, taxiSignX = TAXI_BAY.right - 0.3;
   cylinder(island, 0.06, 2.3, [taxiSignX, 1.3, taxiSignZ], '#8b9f92', 8);
   box(island, [1.0, 0.75, 0.12], [taxiSignX, 2.35, taxiSignZ], '#fff0c6');
@@ -76,7 +84,9 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
   box(island, [0.9, 1, 0.14], [5.5, 2.8, 2.5], '#faf0d5');
   box(island, [0.65, 0.36, 0.1], [5.5, 2.93, 2.6], '#8db2a5');
   for (const x of [5.28, 5.72]) cylinder(island, 0.09, 0.06, [x, 2.64, 2.6], '#647e76', 10).rotation.x = Math.PI / 2;
-  const station = createStation(shapes, '#f1dfbd', '#9ab5ae'); station.position.set(STATION.x, 0, STATION.z); station.scale.set(1.25, 0.62, 0.85); scene.add(station);
+  const station = createStation(shapes, '#f1dfbd', '#9ab5ae', [1.25, 0.72, 0.85]);
+  station.position.set(STATION.x, 0, STATION.z);
+  scene.add(station);
   box(scene, [7.3, 0.13, 3.2], [STATION.x, -0.01, STATION.z], '#e2d8bd');
   for (const [x, z, scale] of [[13, -12, 0.8], [14, 7, 0.8], [-15, 7, 0.75], [-8, -13, 0.75]]) {
     const tree = createTownTree(shapes, x > 0); tree.position.set(x, 0, z); tree.scale.setScalar(scale); scene.add(tree);

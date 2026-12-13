@@ -62,22 +62,30 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
   }
   const shoulder = peaks.map(([x, h], i) => [x + Math.sin(i * 3.7), h * 0.55, -9.7 + Math.sin(i * 1.5)]);
   const verge = peaks.map(([x, h], i) => [x, h * 0.31, -8 + 0.37 * Math.cos(i * 2)]);
+  // Offset the distant crest, the cliff face and the foot of the bank.
+  slope(peaks.map(([x], i) => [x, 1.2, -12 + Math.cos(i)]),
+    peaks.map(([x, h], i) => [x - 2.7, h * 1.39 + 1.52, -17 + Math.sin(i)]), '#8fafa9');
   slope(shoulder, peaks.map(([x, h], i) => [x, h, -13 + Math.cos(i * 3)]), '#8cae9f');
   slope(verge, shoulder, '#85a88e');
   slope(peaks.map(([x], i) => [x, -0.2, -6.45 + 0.35 * Math.sin(i * 2.5)]), verge, '#9bb97e');
-  for (const x of [-11.5, -3, 9.5]) {
-    for (const i of [0, 1]) {
-      const seam = new THREE.Mesh(new THREE.DodecahedronGeometry(1), material(i ? '#baa98d' : '#a28f78'));
-      seam.scale.set(2.05 - i * 0.37, 0.47, 0.87);
-      seam.rotation.z = x > 0 ? 0.1 : -0.15;
-      seam.position.set(x + i * 0.19, 0.08 + i * 0.43, -6.95 - i * 0.38);
+  for (const [x, width, height] of [[-11.6, 2.2, 1.4], [-5.88, 2.1, 1], [-2.95, 1.66, 1.33], [3.26, 1.57, 0.75], [9.68, 1.93, 1.22]]) {
+    for (const [i, color] of ['#8b8373', '#b19e81', '#c0b090', '#90ae72'].entries()) {
+      const seam = new THREE.Mesh(new THREE.DodecahedronGeometry(1), material(color));
+      seam.scale.set(width * (1 - i * 0.068), height * (i === 3 ? 0.237 : 0.438), 0.98);
+      seam.rotation.set(0.07, 0.176 * Math.sin(x + i), 0.113 * Math.sin(x));
+      seam.position.set(x + i * 0.121, height * (0.176 + i * 0.466), -7.26 - i * 0.41);
       ridge.add(seam);
     }
+    for (const dir of [-1, 1]) shapes.oval(ridge, [0.63, 0.39, 0.44], [x + dir * width * 0.75, 0.21, -6.9], '#779c6b');
+  }
+  for (const [x, h] of [[-10.5, 0.79], [-8.1, 0.93], [-7.1, 0.59], [0.12, 0.88], [1.09, 0.61], [5.2, 0.81], [10.76, 0.97]]) {
+    const pine = createTownTree(shapes, x > 0, 'pine');
+    pine.scale.setScalar(h); pine.position.set(x, 0.61, -7.8); site.add(pine);
   }
   shapes.fuse(ridge);
   site.add(ridge);
   for (const [x, z, scale] of [[-8.5, -6.32, 0.8], [11.6, -6.18, 0.85], [13.3, -6.28, 1], [-12, 8, 0.75], [12, 9, 0.8]]) {
-    const tree = createTownTree(shapes, x > 0); tree.position.set(x, 0, z); tree.scale.setScalar(scale); site.add(tree);
+    const tree = createTownTree(shapes, x > 0, z < 0 ? 'pine' : 'broadleaf'); tree.position.set(x, 0, z); tree.scale.setScalar(scale); site.add(tree);
   }
   for (let x = -7; x <= 7; x += 1.75) {
     box(site, [0.12, 0.78, 0.12], [x, 0.35, GUARDRAIL_Z], '#899b8c');
@@ -91,7 +99,13 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
   car.root.scale.setScalar(0.72);
   const shuttle = createMountainShuttle(shapes); site.add(shuttle.root);
   const workers = [createPerson(shapes, true), createPerson(shapes, true)]; workers.forEach((w, i) => { w.root.position.set(6.7 + i * 0.85, 0, -6.3); site.add(w.root); });
-  const boulders = [0, 1, 2].map(i => { const b = createBoulder(shapes, 0.57, i); b.material = shapes.material('#80736d'); site.add(b); return b; });
+  const boulders = ['#887262', '#756b66', '#817366'].map((color, i) => {
+    const b = createBoulder(shapes, 0.57, i);
+    b.material = shapes.material(color);
+    b.scale.set(1 + 0.12 * (1 - i), 1 - 0.08 * Math.abs(i - 1), 0.96 + 0.04 * i);
+    site.add(b);
+    return b;
+  });
   const traces = PUSH_Z.map(() => shapes.oval(site, [0.82, 0.012, 0.54], [0, 0.028, 0], '#ae9572'));
   const soil = PUSH_Z.map((_, row) => { const root = createSoilPile(shapes, row); site.add(root); return root; });
   const residues = Array.from({ length: 24 }, (_, i) => {

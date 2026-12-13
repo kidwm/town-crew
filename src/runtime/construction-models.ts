@@ -13,12 +13,15 @@ export function createConstructionChassis(shapes: Shapes, color: string, long = 
   const root = new THREE.Group();
   const glass = new THREE.Group();
   shapes.panel(root, [long ? 5.8 : 4.7, 0.36, 1.65], [-0.55, 0.78, 0], '#4b6772');
-  const paintwork = [shapes.panel(root, [1.5, 1.45, 1.55], [-2.1, 1.63, 0], color)];
+  const paintwork: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>[] = [shapes.panel(root, [1.5, 1.45, 1.55], [-2.1, 1.63, 0], color)];
   shapes.panel(root, [1.65, 0.14, 1.72], [-2.1, 2.39, 0], '#f1ddaa');
   for (const z of [-0.8, 0.8]) {
     box(root, [1.07, 0.88, 0.053], [-2.05, 1.85, z * 0.977], '#405e69');
     shapes.panel(glass, [0.95, 0.76, 0.044], [-2.05, 1.85, z * 1.013], '#8fc2d0', 0.009, 'glass');
-    paintwork.push(shapes.panel(root, [1.18, 0.11, 0.39], [-2.1, 1, z * 1.19], color));
+    paintwork.push(shapes.fender(root, -2.1, z * 1.24, 0.46, 0.43, color));
+    box(root, [0.87, 0.51, 0.29], [-0.89, 0.68, z * 1.16], '#7d9593');
+    box(root, [0.77, 0.085, 0.36], [-0.89, 0.52, z * 1.23], '#ede1bb');
+    for (const x of long ? [0.4, 1.5] : [0.4]) shapes.fender(root, x, z * 1.24, 0.46, 0.43, '#465f69');
     box(root, [0.24, 0.07, 0.08], [-1.75, 1.33, z], '#f5e7c1');
     box(root, [0.22, 0.24, 0.13], [-2.7, 1.75, z * 1.15], '#4b6772');
   }

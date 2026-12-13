@@ -56,9 +56,19 @@ export const createScene = (host: HTMLElement, makeRenderer = () => new THREE.We
     tree.position.set(x, 0, z); tree.scale.setScalar(scale * 0.84); site.add(tree);
   }
   for (const x of [-4, 0, 3.5]) {
-    const house = createTownHouse(shapes, x === 0 ? '#f0d7a1' : '#c8d7c2', '#dfaa81');
+    const house = createTownHouse(shapes, x === 0 ? '#f0d7a1' : '#c8d7c2', x < 0 ? '#a0b59e' : x > 0 ? '#80a9af' : '#db9876');
     house.scale.set(0.42, 0.68, 0.56); house.position.set(x, -0.15, -10); site.add(house);
   }
+  const verge = new THREE.Group();
+  for (const x of [-4, 0, 3.5]) {
+    box(verge, [0.91, 0.05, 5.4], [x, -0.213, -5.99], '#e3d5af');
+    for (const dir of [-1, 1]) {
+      box(verge, [1, 0.37, 0.42], [x + dir * 1.08, -0.08, -5.6], '#80ac73');
+      for (const dx of [-0.44, 0.44]) box(verge, [0.13, 0.59, 0.15], [x + dir * 1.08 + dx, 0.02, -5.4], '#f2d9ad');
+    }
+  }
+  shapes.fuse(verge);
+  site.add(verge);
   const siteEquipment = new THREE.Group(); site.add(siteEquipment);
   for (const [x, z] of [[4.9, -1.7], [4.9, 1.7], [-6.5, -1.7]]) {
     const cone = createTrafficCone(shapes);

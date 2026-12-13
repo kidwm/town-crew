@@ -45,7 +45,7 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
   }
   for (let x = -11; x < 12; x += 1.3) box(bay, [0.65, 0.025, 0.07], [x, 0.02, ROAD.near], '#f4ead0');
   const parking = createParkingBay(bay, 'collection-parking', 8.2, 2.9, 1, 0.05, BAY_Z);
-  const houses = [-8.5, -1.8, 5.6].map((x, i) => { const h = createTownHouse(shapes, ['#e2c6a2', '#c7d2b5', '#e2c9ad'][i]); h.scale.set(0.85, 0.58, 0.7); h.position.set(x, 0.1, -9.8); site.add(h); return h; });
+  const houses = [-8.5, -1.8, 5.6].map((x, i) => { const h = createTownHouse(shapes, ['#e2c6a2', '#c7d2b5', '#e2c9ad'][i], ['#cb9079', '#81a7a3', '#c39a68'][i]); h.scale.set(0.85, 0.58, 0.7); h.position.set(x, 0.1, -9.8); site.add(h); return h; });
   for (const x of [-11, 10.5]) { const tree = createTownTree(shapes, x > 0); tree.scale.setScalar(0.8); tree.position.set(x, 0, -9.2); site.add(tree); }
   const bench = createTownBench(shapes); bench.scale.setScalar(0.55); bench.position.set(-5, 0.1, 7.0); site.add(bench);
   const garbage = createGarbageTruck(shapes), recycle = createRecyclingTruck(shapes, 0), food = createFoodTruck(shapes), sweeper = createSweeper(shapes);

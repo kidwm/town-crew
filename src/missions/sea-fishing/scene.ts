@@ -61,7 +61,7 @@ export const createFishingScene = (host: HTMLElement, makeRenderer = () => new T
       oval(island, shapes, [1.76, 0.33, 1.03], [x < 0 ? -0.6 : 0.66, 0.224, -0.27], '#a8c586');
       for (const i of [-1, 0, 1]) {
         if (x > 0 && i < 0) continue;
-        const tree = createTownTree(shapes, i !== 0);
+        const tree = createTownTree(shapes, i !== 0, i === 0 ? 'palm' : 'broadleaf');
         tree.scale.setScalar(i === 0 ? 0.74 : 0.51);
         tree.position.set(i * 1.1, 0.31, i * 0.32 - 0.2);
         island.add(tree);

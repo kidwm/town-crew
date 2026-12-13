@@ -26,11 +26,37 @@ export function createGarbageTruck(shapes: Shapes) {
   }
   for (const z of [-0.99, 0.99]) box(v.root, [0.85, 1.5, 0.16], [-3.02, 1.8, z], '#efc76e');
   shapes.panel(v.root, [0.85, 0.18, 2.12], [-3.02, 2.6, 0], '#f3d484');
+  const housing = new THREE.Group(); v.root.add(housing);
+  for (const dir of [-1, 1]) {
+    const z = dir * 1.122;
+    // Rounded shoulder over a folded side plate. The rear opening stays clear.
+    box(housing, [3.53, 0.15, 0.148], [-0.84, 2.84, z], '#f6d275');
+    box(housing, [0.39, 1.96, 0.14], [-2.28, 2.06, z], '#c58643').rotation.z = -0.18;
+    box(housing, [0.22, 1.93, 0.15], [-2.23, 2.06, z], '#ffde85').rotation.z = -0.18;
+    for (const [x, y] of [[-2.41, 1.14], [-2.07, 2.94]]) {
+      cylinder(housing, 0.156, 0.157, [x, y, z], '#566e74', 12).rotation.x = Math.PI / 2;
+      cylinder(housing, 0.079, 0.183, [x, y, z], '#f6d080', 10).rotation.x = Math.PI / 2;
+    }
+    box(housing, [0.19, 0.99, 0.17], [-2.85, 2.6, dir * 0.94], '#e7ad54').rotation.z = -0.93;
+    box(housing, [0.15, 0.24, 0.18], [-3.39, 2.44, dir * 1.016], '#d47554');
+    box(housing, [0.17, 0.09, 0.19], [-3.39, 2.36, dir * 1.016], '#fff0bd');
+  }
+  shapes.fuse(housing, 'paint');
   const plate = box(v.root, [0.14, 1.2, 1.77], [-2.55, 1.75, 0], '#576b67');
   const lift = new THREE.Group(); lift.position.set(-3.8, 0.12, 0); v.root.add(lift);
   box(lift, [0.8, 0.12, 1.1], [0, 0, 0], '#6e8882');
   for (const z of [-0.45, 0.45]) box(lift, [0.12, 0.45, 0.1], [0.23, 0.16, z], '#c7c9aa');
-  const arms = [-0.72, 0.72].map(z => cylinder(v.root, 0.07, 1, [0, 0, z], '#879b91', 8));
+  for (const z of [-0.72, 0.72]) {
+    box(lift, [0.43, 0.14, 0.29], [0.055, 0.018, z * 0.88], '#607e80');
+    cylinder(lift, 0.12, 0.26, [0, 0, z], '#e7ae54', 10).rotation.x = Math.PI / 2;
+  }
+  shapes.fuse(lift);
+  const arms = [-0.72, 0.72].map(z => {
+    const arm = cylinder(v.root, 0.074, 1, [0, 0, z], '#d4e0d8', 8);
+    cylinder(arm, 0.119, 0.58, [0, -0.21, 0], '#50737b', 10);
+    cylinder(arm, 0.133, 0.079, [0, 0.085, 0], '#ecb250', 10);
+    return arm;
+  });
   return { ...v, pose(raise: number, compact: number) {
     lift.position.set(-3.8 + raise * 0.15, 0.12 + raise * 2.3, 0);
     arms.forEach((arm, i) => link(arm, new THREE.Vector3(-2.8, 0.95, i ? 0.72 : -0.72), new THREE.Vector3(lift.position.x, lift.position.y, i ? 0.72 : -0.72)));

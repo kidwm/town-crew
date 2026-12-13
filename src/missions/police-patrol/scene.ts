@@ -10,7 +10,7 @@ import { createTowTruck } from '../../runtime/tow-truck.ts';
 import { createFlatbed } from '../../runtime/construction-models.ts';
 import { createPalletCargo } from '../../runtime/pallet-cargo.ts';
 import { createOfficer, createPerson, link } from '../../runtime/emergency-models.ts';
-import { createTownTree, createTownHouse, createTownBench } from '../../runtime/town-scenery.ts';
+import { createTownTree, createTownHouse, createTownBench, createStreetLamp } from '../../runtime/town-scenery.ts';
 import { createMotorcycle, createDetectiveVan } from './vehicles.ts';
 import { createTrafficCone } from '../../runtime/traffic-cone.ts';
 import { createRoadBarrier } from '../../runtime/road-barrier.ts';
@@ -57,8 +57,15 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
   const crossing = new THREE.Group(); scene.add(crossing);
   for (let z = -0.8; z < 5.6; z += 0.75) box(crossing, [0.8, 0.015, 0.28], [0, 0.066, z], '#e8dec4');
   for (const x of [-10, 10]) {
-    const house = createTownHouse(shapes, '#e4d6b5', '#9bbcaf'); house.position.set(x, 0, -10); house.scale.set(0.8, 0.65, 0.65); scene.add(house);
+    const house = createTownHouse(shapes, '#e4d6b5', x > 0 ? '#82a8a4' : '#cb9178', 'shop'); house.position.set(x, 0, -10); house.scale.set(0.8, 0.65, 0.65); scene.add(house);
     const tree = createTownTree(shapes, x > 0); tree.position.set(x, 0, 8.5); scene.add(tree);
+  }
+  for (const side of [-1, 1]) {
+    const lamp = createStreetLamp(shapes); lamp.position.set(side * 7.55, 0.08, -7.8); scene.add(lamp);
+    const planter = new THREE.Group();
+    box(planter, [2.3, 0.32, 0.76], [0, 0.15, 0], '#b49874');
+    for (const x of [-0.75, 0, 0.75]) shapes.oval(planter, [0.51, x ? 0.39 : 0.59, 0.39], [x, 0.41, 0], x ? '#89b17c' : '#73a378');
+    shapes.fuse(planter); planter.position.set(side * 7.7, 0.08, 7.3); scene.add(planter);
   }
   const bench = createTownBench(shapes); bench.scale.setScalar(0.5); bench.position.set(5, 0, 7.4); scene.add(bench);
   const police = createCar(shapes, true), bikes = [createMotorcycle(shapes), createMotorcycle(shapes, true)], van = createDetectiveVan(shapes), tow = createTowTruck(shapes);

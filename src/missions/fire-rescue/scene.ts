@@ -55,6 +55,15 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
     box(scene, [1.16, 0.96, 0.15], [x, 3.83, 0.75], '#98bfc0');
     box(scene, [0.065, 1.02, 0.18], [x, 3.83, 0.79], '#fff1ce');
   }
+  const facade = new THREE.Group(); scene.add(facade);
+  for (const y of [1.35, 3.82]) for (const z of [-2.02, -0.25]) {
+    box(facade, [0.105, 1.29, 1.13], [6.02, y, z], '#fff0cc');
+    box(facade, [0.067, 1.08, 0.93], [6.09, y, z], '#80acb4', 'glass');
+    box(facade, [0.29, 0.12, 1.33], [6.09, y - 0.62, z], '#b4c9af');
+  }
+  for (const x of [0.95, 5]) box(facade, [1.67, 0.12, 0.44], [x, 4.54, 0.81], '#9fbea8');
+  box(facade, [6.16, 0.123, 3.63], [3, 4.932, -1.1], '#9e9070');
+  shapes.fuse(facade);
   box(scene, [1.3, 1.92, 0.12], [3.05, 1.22, 0.68], '#fff0cd');
   box(scene, [1.05, 1.72, 0.16], [3.05, 1.22, 0.77], '#7baba5');
   box(scene, [0.08, 0.43, 0.15], [3.39, 1.22, 0.91], '#edd399');

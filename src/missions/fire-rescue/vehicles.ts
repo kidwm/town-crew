@@ -7,18 +7,29 @@ export { createAmbulance, createStretcher, createPerson, link } from '../../runt
 export function createEngine(shapes: Shapes) {
   const vehicle = chassis(shapes, '#ce7967'), { box, cylinder } = shapes;
   vehicle.root.name = 'fire-engine';
-  box(vehicle.root, [3.6, 1.4, 1.9], [-0.8, 1.62, 0], '#c97565');
+  const lockers = new THREE.Group();
+  vehicle.root.add(lockers);
+  box(lockers, [3.6, 1.4, 1.9], [-0.8, 1.62, 0], '#c97565');
   for (const z of [-0.98, 0.98]) {
-    box(vehicle.root, [3.5, 0.19, 0.07], [-0.8, 1.16, z], '#f9e9bd');
+    box(lockers, [3.5, 0.19, 0.07], [-0.8, 1.16, z], '#f9e9bd');
     for (const x of [-1.85, -0.75, 0.35]) {
-      box(vehicle.root, [0.98, 0.83, 0.08], [x, 1.8, z], '#bec8bd');
-      for (let y = 1.46; y < 2.17; y += 0.15) box(vehicle.root, [0.91, 0.025, 0.09], [x, y, z], '#8ca29b');
-      box(vehicle.root, [0.27, 0.07, 0.11], [x, 1.51, z], '#eee9d4');
+      box(lockers, [1.04, 0.95, 0.087], [x, 1.78, z], '#79534b');
+      box(lockers, [0.92, 0.79, 0.087], [x, 1.76, z * 1.024], '#9aafad');
+      for (const y of [1.61, 1.81, 2.01]) box(lockers, [0.87, 0.046, 0.09], [x, y, z * 1.037], '#e0e1ce');
+      box(lockers, [0.45, 0.113, 0.13], [x, 1.49, z * 1.059], '#3f5960');
     }
   }
-  const reel = cylinder(vehicle.root, 0.48, 0.27, [-1.8, 2.45, 0], '#7d9690'); reel.rotation.x = Math.PI / 2;
-  cylinder(vehicle.root, 0.32, 0.3, [-1.8, 2.45, 0], '#e6c88d').rotation.x = Math.PI / 2;
-  for (const z of [-0.7, 0.7]) box(vehicle.root, [2.6, 0.08, 0.09], [-0.2, 2.38, z], '#e4dfca');
+  for (const z of [-0.75, 0.75]) {
+    box(lockers, [3.42, 0.09, 0.1], [-0.78, 2.44, z], '#fff3da');
+    for (const x of [-2.39, -1, 0.84]) box(lockers, [0.09, 0.22, 0.1], [x, 2.38, z], '#956352');
+  }
+  for (const z of [-0.49, 0.49]) {
+    cylinder(lockers, 0.467, 0.109, [-1.8, 2.51, z], '#617c82', 16).rotation.x = Math.PI / 2;
+    cylinder(lockers, 0.165, 0.147, [-1.8, 2.51, z], '#fff0c1', 12).rotation.x = Math.PI / 2;
+  }
+  for (let i = -2; i <= 2; i++) cylinder(lockers, 0.37, 0.168, [-1.8, 2.51, i * 0.177], i % 2 ? '#df933b' : '#ffd066', 14).rotation.x = Math.PI / 2;
+  cylinder(lockers, 0.36, 0.2, [0.2, 2.38, 0], '#a45447', 14);
+  shapes.fuse(lockers, 'paint').name = 'hose-reel-and-lockers';
   const cannon = cylinder(vehicle.root, 0.12, 1, [0, 0, 0], '#567d82');
   const tip = new THREE.Vector3(0.7, 2.75, 0.1);
   return { ...vehicle, nozzle: new THREE.Vector3(), aim(target: THREE.Vector3) {
@@ -46,6 +57,12 @@ export function createLadder(shapes: Shapes) {
   }));
   const ladder = new THREE.Group(); vehicle.root.add(ladder);
   const rails = [-0.35, 0.35].map(x => box(ladder, [0.09, 1, 0.12], [x, 0, 0], '#f4e8c6'));
+  const extension = new THREE.Group(); ladder.add(extension);
+  for (const side of [-1, 1]) {
+    box(extension, [0.078, 1, 0.13], [side * 0.266, 0, 0.046], '#709394');
+    for (const y of [-0.46, 0.46]) box(extension, [0.2, 0.065, 0.16], [side * 0.317, y, 0.029], '#e7a64a');
+  }
+  shapes.fuse(extension);
   const rungs = Array.from({ length: 32 }, () => box(ladder, [0.72, 0.065, 0.12], [0, 0, 0], '#a5bcb3'));
   const inset = box(ladder, [0.23, 1, 0.15], [0, 0, -0.13], '#b7c7bd');
   const basket = new THREE.Group(); basket.name = 'rescue-basket'; vehicle.root.add(basket);
@@ -66,6 +83,8 @@ export function createLadder(shapes: Shapes) {
     const end = local.clone().add(new THREE.Vector3(0, 0.18, 0.2)), length = pivot.distanceTo(end);
     ladder.position.copy(pivot).add(end).multiplyScalar(0.5);
     ladder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), end.clone().sub(pivot).normalize());
+    extension.scale.y = length * 0.57;
+    extension.position.y = length * 0.187;
     rails.forEach(rail => { rail.scale.y = length; }); inset.scale.y = length * 0.5;
     const count = Math.min(rungs.length, Math.max(2, Math.ceil(length / 0.33)));
     rungs.forEach((rung, i) => { rung.visible = i < count; rung.position.y = -length / 2 + (i + 0.5) / count * length; });
