@@ -14,11 +14,12 @@ import { createPoliceCamera, fitPoliceCamera, policeExitDistance, policeChoiceMa
 import { createPolice, available, vehiclePose, inspectedPose, recoveryPose, officerPose, direction, duration, smooth, CHECKPOINT } from './police.ts';
 import type { Vehicle } from './police.ts';
 
+const checkpointSizes = [[1280, 800], [980, 800], [390, 844], [390, 619], [320, 568], [844, 390], [1280, 720], [740, 360]] as const;
 const shapes = createShapes(), police = createCar(shapes, true), van = createDetectiveVan(shapes), tow = createTowTruck(shapes);
 const vehicles = { police, van, tow, bike0: createMotorcycle(shapes), bike1: createMotorcycle(shapes, true) };
 const car = createCar(shapes), taxi = createTaxi(shapes), freight = createFlatbed(shapes, false), cone = createTrafficCone(shapes);
-test('both motorcycle choice rings stay separate and within all six canvases, including reduced-motion arrows', () => {
-  for (const [width, height] of [[1280, 800], [980, 800], [390, 844], [390, 619], [320, 568], [844, 390]]) for (const layout of [0, 1]) {
+test('both motorcycle choice rings stay separate and inside the canvas, including reduced-motion arrows', () => {
+  for (const [width, height] of checkpointSizes) for (const layout of [0, 1]) {
     const camera = createPoliceCamera(); fitPoliceCamera(camera, width, height);
     const state = createPolice('guard', { layout, color: 0, traffic: 'taxi-first' });
     const markers = (['bike0', 'bike1'] as const).map(id => policeChoiceMarker(camera, width, height, vehiclePose(state, id), direction(state.round)));
@@ -56,7 +57,7 @@ test('officer approach and escort clear the actual wanted car, open doors and pa
       position(officer.root, { ...p, yaw: 0 }); officer.arm.rotation.z = p.arm;
       position(wanted.root, inspectedPose(state)); wanted.openDoors(smooth((t - 3.5) / .3) * (1 - smooth((t - 4.3) / .3)), direction(s.round));
       for (const obstacle of [wanted.root, ...['police', 'bike0', 'bike1'].map(id => vehicles[id as Vehicle].root)]) clear(officer.root, obstacle, `${layout}/${selected}/${t}: officer crossed ${obstacle.name || 'car'}`);
-      for (const [width, height] of [[1280, 800], [980, 800], [390, 844], [390, 619], [320, 568], [844, 390]]) {
+      for (const [width, height] of checkpointSizes) {
         fitPoliceCamera(camera, width, height);
         for (const point of points(officer.root)) {
           point.project(camera); const y = (1 - point.y) * height / 2;
@@ -86,7 +87,7 @@ test('actual taxi, freight and recovery models clear parked crews and checkpoint
 });
 test('whole manual vehicles and fully opened doors fit desktop, portrait, narrow and short canvases', () => {
   const camera = createPoliceCamera();
-  for (const [width, height] of [[1280, 800], [980, 800], [390, 844], [390, 619], [320, 568], [844, 390]]) {
+  for (const [width, height] of checkpointSizes) {
     fitPoliceCamera(camera, width, height);
     for (const layout of [0, 1]) for (const phase of ['setup', 'guard', 'van', 'door', 'transport', 'tow'] as const) for (let n = 0; n <= 10; n++) {
       const s = createPolice(phase, { layout, color: 0, traffic: 'taxi-first' });
@@ -124,7 +125,7 @@ test('loaded car fits the original flatbed, stays attached, and fully leaves bot
 
 test('arriving motorcycles and van start wholly offscreen and stop at their visible manual start without a jump', () => {
   const camera = createPoliceCamera(); van.open(0, 1);
-  for (const [width, height] of [[1280, 800], [980, 800], [390, 844], [390, 619], [320, 568], [844, 390]]) {
+  for (const [width, height] of checkpointSizes) {
     fitPoliceCamera(camera, width, height); const exit = policeExitDistance(camera);
     for (const layout of [0, 1]) for (const phase of ['bikes-arrival', 'van-arrival'] as const) {
       const s = createPolice(phase, { layout, color: 0, traffic: 'taxi-first' });

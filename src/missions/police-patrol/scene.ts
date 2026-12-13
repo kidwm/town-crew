@@ -1,3 +1,4 @@
+import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { createParkingBay, parkingGrip } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
@@ -24,15 +25,12 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
   const canvas = renderer.domElement; canvas.setAttribute('aria-label', '警察臨檢現場：警車就位、三車臨檢、重機警戒、偵防車接送、平板拖吊'); host.append(canvas);
   const scene = yield* acquireScene();
   const camera = createPoliceCamera();
-  scene.add(new THREE.HemisphereLight('#fff7e0', '#a3b59c', 2.4));
-  const sun = new THREE.DirectionalLight('#fff1da', 2.5);
+  const sun = addDaylight(scene, [-10, 18, 8], { left: -25, right: 25, top: 22, bottom: -22, far: 65 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
-  sun.position.set(-10, 18, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.035;
-  Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 22, bottom: -22, far: 65 }); scene.add(sun);
   const shapes = createShapes();
   yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, cylinder } = shapes;
-  box(scene, [200, 0.4, 200], [0, -0.31, 0], '#b9cea7');
+  addGround(scene, 200, -0.11, '#b9cea7');
   // One continuous road with short parking lanes; no street-block detours.
   box(scene, [100, 0.1, 12], [0, 0, -0.4], '#a9ab9b');
   for (const z of [-7, 6.8]) box(scene, [100, 0.12, 2.3], [0, 0.025, z], '#e7dabe');

@@ -5,7 +5,7 @@ export function createRailCamera() {
   return camera;
 }
 export function resizeRailCamera(camera: THREE.OrthographicCamera, aspect: number) {
-  const height = Math.max(17.8, 24.9 / aspect);
+  const height = Math.max(16.4, 24.9 / aspect);
   camera.left = -height * aspect / 2; camera.right = height * aspect / 2; camera.top = height / 2; camera.bottom = -height / 2;
   camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
 }

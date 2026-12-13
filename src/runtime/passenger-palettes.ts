@@ -1,8 +1,8 @@
 export const PASSENGER_PALETTES = [
-  { bus: '#86b3a4', coach: '#a0acc5', case: '#cd997d' },
-  { bus: '#87acbd', coach: '#d3a28f', case: '#96b7a3' },
-  { bus: '#b1b88d', coach: '#8bb4b3', case: '#b0a2c4' },
-  { bus: '#b6a5bc', coach: '#d0b981', case: '#87adbd' },
+  { bus: '#86b3a4', coach: '#a0acc5', case: '#cf6246' },
+  { bus: '#87acbd', coach: '#d3a28f', case: '#328b74' },
+  { bus: '#b1b88d', coach: '#8bb4b3', case: '#9464b5' },
+  { bus: '#b6a5bc', coach: '#d0b981', case: '#387eae' },
 ] as const;
 
 export function validPassengerPalette(value: unknown): value is number {

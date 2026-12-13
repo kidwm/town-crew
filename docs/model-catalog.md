@@ -1,7 +1,7 @@
 # Town Crew 建模清單
 
 2026-12-13 更新，涵蓋十二個 Web 關卡的程序化 3D 模型、道具與場景物件。
-[十二關模型更新與驗收](scene-model-review.md)列出各關修改、共用範圍、取景與驗證結果。後方有日期的逐關盤點保留當時版本與來源。
+[十二關模型更新與驗收](scene-model-review.md)記錄造型與基本結構。[第一階段光影、材質與主體大小](scene-lighting-review.md)補充目前的固定取景、操作物尺寸與驗證結果。後方有日期的逐關盤點保留當時版本與來源。
 Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式建立，沒有集中存放的外部模型檔。
 
 **新增關卡或物件前，先查本清單，再搜尋原始碼。**
@@ -37,7 +37,8 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 修路傾卸車 | [dump-truck.ts](../src/runtime/dump-truck.ts) · `createDumpTruck` | 修馬路的運料車與清運車、山路清運車、農場稻穀貨車 | 斗緣使用窄倒角平板，側肋與暗色內板分層，保留四輪、後鉸鏈車斗、車斗前端抓取點與原運料車配色。清運變體採綠色車頭、棕色空斗；修馬路加入舊路面載料並設為 0.72 倍，山路採整車原尺寸，農場加尾板。 |
 | 工程底盤、材料平板車與吊車 | [construction-models.ts](../src/runtime/construction-models.ts) · `createConstructionChassis`、`createFlatbed`、`createCrane` | 修馬路、蓋房子、碼頭搬貨、清潔隊、農場 | 工程車的車頭、輪拱與玻璃分組，保留可換色車身、六輪平板車、四輪吊車、支撐腳及吊索。`createFlatbed` 預設保留原三層材料面板；碼頭傳入 `false`，改由關卡顯示棧板貨箱。 |
 | 發光停靠框 | [parking.ts](../src/runtime/parking.ts) · `createParkingBay`、`createParkingMarker` | [十個手動停靠關卡](../PROJECT_PLAN.md#停靠提示實作順序) | 矩形車格與凸多邊形泊位共用同一套材質。暖黃虛線、對準後的薄荷綠實線和停妥淡出都由既有場景時鐘控制。 |
-| 基本形體、車輪與材質 | [geometry.ts](../src/runtime/geometry.ts) · `createShapes` | 十二關 | `box`、`panel`、`cylinder`、`oval`、`wheel`、`material` 與透明 `hitbox`。`fuse` 將不再變動的單色零件烘成頂點色，保留群組支點。活動、換色及命中部件分開。 |
+| 基本形體、車輪與材質 | [geometry.ts](../src/runtime/geometry.ts) · `createShapes` | 十二關 | `box`、`panel`、`cylinder`、`oval`、`wheel`、`material`、底盤接觸陰影 `contact` 與透明 `hitbox`。`fuse` 保留不透明零件的顏色、玻璃明暗與群組支點。活動、換色及命中部件分開。 |
+| 日光與地表 | [daylight.ts](../src/runtime/daylight.ts) · `addDaylight`、`addGround` | 十二關共用光源，捕魚另設透明水面 | 保留各關的日照方向和投影範圍。地表用頂點色區分作業區與遠景，碼頭分岸邊和水面。 |
 
 小貓與小狗也已放入共用 [pets.ts](../src/runtime/pets.ts)，外觀與使用比例見下方人物／道具表。
 
@@ -72,7 +73,7 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | --- | --- | --- | --- |
 | 居民、消防員、警員、救護員 | [emergency-models.ts](../src/runtime/emergency-models.ts) · `createPerson`；制服變體見 [traffic-rescue/scene.ts](../src/missions/traffic-rescue/scene.ts) | 消防救援、交通救援、警察隊 | 人物基礎已共用，警員變體已抽為 `createOfficer`，保留原制服配色；其餘制服由場景設定。 |
 | 蓋房子住戶與小孩 | [resident.ts](../src/runtime/resident.ts) · `createResident`；[house-build/residents.ts](../src/missions/house-build/residents.ts) 保留家庭組合與動畫 | 蓋房子、山路搶通、乘客轉運站、清潔隊、列車轉乘、農場 | `addHead` 共用髮形、臉部與表情。`shirt` 用於換色，雙臂和鞋腿有各自的活動支點。山路乘客與農夫直接使用共用手臂。 |
-| 小貓 | [pets.ts](../src/runtime/pets.ts) · `createCat` | 消防救援、蓋房子、農場 | 共用尖耳、淡色胸口、口鼻、腳與可動翹尾。消防保留原匯出入口與 1.2 倍比例，蓋房子採 0.8 倍。 |
+| 小貓 | [pets.ts](../src/runtime/pets.ts) · `createCat` | 消防救援、蓋房子、農場 | 共用尖耳、淡色胸口、口鼻、腳與可動翹尾。消防保留原匯出入口，比例為 1.38 倍，蓋房子採 0.8 倍。 |
 | 小狗 | [pets.ts](../src/runtime/pets.ts) · `createDog` | 蓋房子、農場 | 新增共用模型：垂耳、口鼻、四腳、項圈及可動尾巴；蓋房子採 0.85 倍。 |
 | 交通錐 | [traffic-cone.ts](../src/runtime/traffic-cone.ts) · `createTrafficCone` | 修馬路、交通救援、山路搶通 | 已共用；原本直接寫在修路場景，第四關開發時抽出。 |
 | 可移動路障 | [road-barrier.ts](../src/runtime/road-barrier.ts) · `createRoadBarrier` | 修馬路、山路搶通 | 原修路路障抽為共用純模型，保留幾何、尺寸及配色；開閉／撤除仍由各關控制。 |
@@ -175,7 +176,7 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 公車 | 沿用：[passenger-bus.ts](../src/runtime/passenger-bus.ts) · `createBus(shapes, 'bus')` | 平車頭、低乘客艙、連續側窗、寬折門、座椅、中央走道、入口階梯與站牌式車頭／側面識別；四組柔和配色。乘客從實際門洞下車，不採工程卡車底盤。 |
 | 校車 | 沿用：[passenger-bus.ts](../src/runtime/passenger-bus.ts) · `createBus(shapes, 'school')` | 黃色長車頭、深色腰線、較短客艙、窄折門、階梯與隨開門展開的停車指示臂。與公車／遊覽車共用客艙建構基礎，但車頭、比例及辨識零件不同。 |
 | 遊覽車 | 沿用：[passenger-bus.ts](../src/runtime/passenger-bus.ts) · `createBus(shapes, 'coach')` | 高客艙、大側窗、乘客前門、下方中空行李艙與可掀側艙門，四組配色。行李平放後進入真正的艙內，旅客走階梯上車。 |
-| 行李箱 | 新增：同檔 · `createSuitcase` | 箱體、輪子、伸縮拉桿、提把與行李牌；下車時隨旅客帶到月台，幼兒拖入遊覽車行李艙。自動裝載時轉為平放，保留配色與身分。入艙後以車內固定座標同步車身位置與轉角，連提把都保留在艙內，離站不再偏離車體。 |
+| 行李箱 | 新增：同檔 · `createSuitcase` | 寬 1.02 的箱體、輪子、伸縮拉桿、提把與行李牌；下車時隨旅客帶到月台，幼兒拖入遊覽車行李艙。自動裝載時轉為平放，保留配色與身分。入艙後以車內固定座標同步車身位置與轉角，連提把都保留在艙內，離站不再偏離車體。 |
 | 六位乘客 | 沿用／既有變體：[resident.ts](../src/runtime/resident.ts) · `createResident` | 原蓋房子居民原樣抽出；原身體、頭、活動手臂與雙腿不變。兩位學童縮為 0.72 倍、加背包；居民／旅客採 0.86 倍，旅客加帽子；三種服裝組合。 |
 | 站務員 | 沿用：[emergency-models.ts](../src/runtime/emergency-models.ts) · `createPerson(shapes, true)` | 保留原制服人物，校車上客時走到入口引導再回原位；末班車離站時在月台邊揮白手套，使用原雙腿交替踏步走回候車亭入口。 |
 | 站房、樹木、長椅 | 沿用：[town-scenery.ts](../src/runtime/town-scenery.ts) | 站房以原背景房屋的 1.25 倍寬、0.62 倍高、0.85 倍深變體；原長椅採 0.45 倍，候車亭移至右端，不遮擋候車乘客。 |
@@ -212,7 +213,7 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | --- | --- | --- |
 | 六位乘客、站務員 | 沿用：[resident.ts](../src/runtime/resident.ts)、[emergency-models.ts](../src/runtime/emergency-models.ts) | 原人物輪廓、可動腿／手臂，成人及孩子比例；孩子背包沿用轉運站形體，不新增另一套人物。 |
 | 房屋、樹木、長椅 | 沿用：[town-scenery.ts](../src/runtime/town-scenery.ts) | 原模型縮放使用，站房降低、樹木與長椅退至兩端，讓出列車與轉乘路徑。 |
-| 高鐵、區間車、捷運、低地板輕軌 | 新增：[rail-transfer/vehicles.ts](../src/missions/rail-transfer/vehicles.ts) · `createTrain` | 2026-11-01 改為八節高鐵、六節區間車、六節捷運及雙節輕軌；各車身／首節門位置共用純 `domain/formation.ts`。高鐵為 2.35 長、同時收窄降低的流線鼻端；區間車較高銀色方頭、黃色端側面與窄門；捷運深色包覆前窗、每節雙寬門及雙冷氣箱；輕軌低入口、大窗與鉸接／集電弓。鋼輪轉向架位於客艙底部，長車體向畫面外延伸。四種配色，車輪隨位移轉動，換端時切換頭尾燈。 |
+| 高鐵、區間車、捷運、低地板輕軌 | 新增：[rail-transfer/vehicles.ts](../src/missions/rail-transfer/vehicles.ts) · `createTrain` | 2026-11-01 改為八節高鐵、六節區間車、六節捷運及雙節輕軌；各車身／首節門位置共用純 `domain/formation.ts`。高鐵為 2.35 長、同時收窄降低的流線鼻端；區間車較高銀色方頭、黃色端側面。高鐵和區間車門寬分別為 0.98 和 1，首節上車門採琥珀色；捷運深色包覆前窗、每節雙寬門及雙冷氣箱；輕軌低入口、大窗與鉸接／集電弓。鋼輪轉向架位於客艙底部，長車體向畫面外延伸。四種配色，車輪隨位移轉動，換端時切換頭尾燈。 |
 | 軌道、止衝擋、月台、緩坡與中央大廳 | 新增場景：[rail-transfer/scene.ts](../src/missions/rail-transfer/scene.ts) | 四條獨立軌道、枕木、實體止衝擋、近側月台及連通步道；2026-11-01 月台向兩側延伸至畫外，首節與上下車位置保留可見。左右配置由純 `domain/station.ts` 共用給模型、人物、抓取與提示。 |
 | 維修車、貨運列車 | [service-trains.ts](../src/missions/rail-transfer/service-trains.ts) | 前排黃色升降台維修車，後排柴油機車牽引雙貨櫃平車。共用鋼輪轉向架，停妥後整列可見。 |
 | 選關及四車圖示 | 新增手寫 SVG：[rail-art.ts](../src/app/rail-art.ts) | 沿用柔和配色，輪廓對應四種軌道車，沒有新增外部圖像資產。 |
@@ -235,6 +236,6 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 模型 | 來源 | 沿用與變體 |
 | --- | --- | --- |
 | 四船共用船殼、甲板、護欄、輪胎、水紋 | [boats.ts](../src/runtime/boats.ts) | 從碼頭搬貨抽出 `createCoastalBoat`、`cargoBoatOutline`、`waterStroke`。既有貨船保留後艙與配色。新船的原點、船形泊位和縮放使用同一船殼輪廓。 |
-| 釣魚小艇、升網漁船、捕蟹船、拖網船 | [vehicles.ts](../src/missions/sea-fishing/vehicles.ts) | 敞篷小艇加座板、舷外機、釣竿與紅白浮標。兩艘後艙船分用四角方網和浮球蟹籠。前艙拖網船有尾架、捲筒和錐形網袋。 |
+| 釣魚小艇、升網漁船、捕蟹船、拖網船 | [vehicles.ts](../src/missions/sea-fishing/vehicles.ts) | 敞篷小艇加座板、舷外機、釣竿與紅白浮標。小艇與捕蟹船共用加寬的浮標及白色腰帶。兩艘後艙船分用四角方網和浮球蟹籠。前艙拖網船有尾架、捲筒和錐形網袋。 |
 | 漁夫、碼頭接籃員、漁獲 | [catch.ts](../src/missions/sea-fishing/catch.ts)、[人物](../src/runtime/emergency-models.ts)、[共用籃框](../src/runtime/basket.ts) | `createPerson` 加帽沿與救生衣。清潔隊資源籃拆出 `addBasket`，漁獲籃放大加框。新增長尾魚、圓身魚、條紋魚、雙螯螃蟹。掛線、入網、起籠、入籃與卸岸依階段呈現。 |
 | 漁港、島礁與漁村 | [scene.ts](../src/missions/sea-fishing/scene.ts) | 沿用 [天然岩石](../src/runtime/rocks.ts)、[樹與房屋](../src/runtime/town-scenery.ts)、[停靠框](../src/runtime/parking.ts)。半透明海面下能看到網底。新木棧板、救生圈、繫纜與堆放區位在近岸。 |

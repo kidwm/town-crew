@@ -21,6 +21,10 @@ test('rail fixed view keeps the operating cab, doors and passenger routes visibl
           scene.render(s, 0);
           for (const train of s.selected ? [s.selected] : available(s)) {
             h.visible(train === 'tram' ? `rail-${train}` : `rail-${train}-cab`);
+            if (phase === 'door') {
+              const step = h.bounds(`rail-${train}-doorstep`);
+              assert.ok((step.max.x - step.min.x) * size[0] / 2 >= 12, `${train} doorway smaller than 12 CSS pixels on ${size}`);
+            }
             const task = scene.task(s, train);
             for (const p of [task.from, task.to]) assert.ok(p.x >= 12 && p.x <= size[0] - 12 && p.y >= 65 && p.y <= size[1] - 95, `task ${phase} outside usable canvas ${size}`);
           }

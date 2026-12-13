@@ -6,15 +6,16 @@ import { link } from './emergency-models.ts';
 export function createLoader(shapes: Shapes, tool: 'bucket' | 'grab' = 'bucket') {
   const root = new THREE.Group(), { box, cylinder } = shapes;
   root.name = tool === 'bucket' ? 'mountain-skid-loader' : 'farm-bale-loader';
+  shapes.contact(root, 2.48, 2.1, -0.09);
   shapes.panel(root, [2.35, 0.52, 1.45], [-0.12, 0.72, 0], '#cd913e');
   shapes.panel(root, [0.55, 1.08, 1.42], [-1, 1.25, 0], '#e4a54c');
   box(root, [0.08, 0.72, 1.12], [-1.3, 1.25, 0], '#475452');
   for (const z of [-0.4, 0, 0.4]) box(root, [0.1, 0.38, 0.08], [-1.35, 1.2, z], '#687269');
   shapes.panel(root, [1.24, 1.22, 1.17], [-0.18, 1.52, 0], '#425757');
   shapes.panel(root, [1.44, 0.14, 1.37], [-0.18, 2.2, 0], '#edbd6a');
-  box(root, [0.045, 0.85, 0.96], [0.46, 1.58, 0], '#acd3d2');
+  box(root, [0.045, 0.85, 0.96], [0.46, 1.58, 0], '#acd3d2', 'glass');
   for (const z of [-0.6, 0.6]) {
-    box(root, [1.03, 0.86, 0.035], [-0.18, 1.59, z], '#a6c8c4');
+    box(root, [1.03, 0.86, 0.035], [-0.18, 1.59, z], '#a6c8c4', 'glass');
     for (const x of [-0.59, -0.27, 0.05, 0.36]) box(root, [0.04, 0.92, 0.045], [x, 1.6, z * 1.02], '#425757');
     box(root, [1.12, 0.04, 0.045], [-0.15, 1.59, z * 1.02], '#425757');
     box(root, [0.55, 0.1, 0.19], [0.55, 0.9, z], '#777e6c');

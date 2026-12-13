@@ -23,7 +23,7 @@ export function createHouseParts(shapes: Shapes, parent: THREE.Group) {
       const group = new THREE.Group(); group.position.set(x, 1.15, z); group.rotation.y = yaw; root.add(group);
       const width = side ? 0.85 : 0.98;
       paint(group, [width, 1.06, 0.12], [0, 0, 0.1], 'trim');
-      const glass = box(group, [width - 0.21, 0.86, 0.14], [0, 0, 0.15], '#91b9ba');
+      const glass = box(group, [width - 0.21, 0.86, 0.14], [0, 0, 0.15], '#91b9ba', 'glass');
       if (!ghost) {
         windows.push(glass);
         paint(group, [width + 0.11, 0.09, 0.32], [0, -0.51, 0.17], 'trim');

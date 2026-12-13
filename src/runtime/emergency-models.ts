@@ -29,6 +29,7 @@ export function chassis(shapes: Shapes, color: string) {
   shapes.fuse(root, 'paint');
   shapes.fuse(glass, 'glass');
   root.add(glass);
+  shapes.contact(root, 5.5, 2.52);
   const lights = [-0.56, 0.56].map(z => shapes.panel(root, [0.47, 0.21, 0.48], [1.85, 2.73, z], '#dc8673'));
   const wheels = [-1.9, 1.9].flatMap(x => [-1.13, 1.13].map(z => wheel(root, x, z, 0.48)));
   const hit = shapes.hitbox(root, [5.8, 3, 2.7], [0, 1.35, 0]);

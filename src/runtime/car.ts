@@ -10,9 +10,9 @@ export function createCar(shapes: Shapes, police = false, options: { openingDoor
     box(root, [1.7, 0.16, 1.45], [-0.2, 0.48, 0], '#d88973'),
     shapes.panel(root, [1.75, 0.1, 1.4], [-0.2, 1.57, 0], '#d88973'),
   ] : [shapes.panel(root, [3.2, 0.5, 1.45], [0, 0.65, 0], '#d88973', 0.092), shapes.panel(root, [1.6, 0.64, 1.35], [-0.2, 1.2, 0], '#d88973', 0.125)];
-  const glass = options.openingDoors ? new THREE.MeshStandardMaterial({ color: '#b9dedd', transparent: true, opacity: 0.28, depthWrite: false, roughness: 0.35 }) : undefined;
+  const glass = options.openingDoors ? new THREE.MeshStandardMaterial({ color: '#b9dedd', transparent: true, opacity: 0.32, depthWrite: false, roughness: 0.23, vertexColors: true }) : undefined;
   for (const x of [0.64, -1.03]) {
-    const window = box(root, [0.06, 0.46, 1.19], [x, 1.26, 0], '#b9dedd');
+    const window = box(root, [0.06, 0.46, 1.19], [x, 1.26, 0], '#b9dedd', 'glass');
     if (glass) { window.material = glass; window.castShadow = false; }
   }
   for (const z of [-0.69, 0.69]) {
@@ -20,7 +20,7 @@ export function createCar(shapes: Shapes, police = false, options: { openingDoor
       for (const [hinge, width] of [[0.64, 0.77], [-0.15, 0.86]]) {
         const door = new THREE.Group(); door.position.set(hinge, 0, z); root.add(door); doors.push({ root: door, side: Math.sign(z), rear: hinge < 0 });
         panels.push(box(door, [width, 0.43, 0.07], [-width / 2, 0.78, 0], '#d88973'));
-        const window = box(door, [width - 0.05, 0.39, 0.035], [-width / 2, 1.26, 0], '#b9dedd');
+        const window = box(door, [width - 0.05, 0.39, 0.035], [-width / 2, 1.26, 0], '#b9dedd', 'glass');
         window.material = glass!; window.castShadow = false;
         box(door, [0.18, 0.05, 0.08], [-width + 0.15, 0.88, Math.sign(z) * 0.04], '#f1e6c9');
         box(door, [width, 0.055, 0.06], [-width / 2, 1.49, 0], '#f1e6c9');

@@ -133,11 +133,12 @@ export function basket(parent: THREE.Group, shapes: Shapes) {
 }
 export function buoy(parent: THREE.Group, shapes: Shapes) {
   const root = group(parent, 'bobber');
+  root.scale.set(1.34, 1.1, 1.34);
   const profile = [[0, -0.26], [0.24, -0.21], [0.35, -0.042], [0.36, 0.12],
     [0.33, 0.31], [0.18, 0.59], [0.096, 0.69], [0, 0.71]];
   const shell = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 16);
   root.add(new THREE.Mesh(shell, shapes.material('#ef4a32')));
-  shapes.cylinder(root, 0.365, 0.223, [0, 0.132, 0], ivory);
+  shapes.cylinder(root, 0.369, 0.255, [0, 0.132, 0], ivory);
   shapes.cylinder(root, 0.055, 0.434, [0, 0.805, 0], dark);
   shapes.cylinder(root, 0.09, 0.19, [0, 1.032, 0], '#ffc349');
   shapes.fuse(root, 'paint');

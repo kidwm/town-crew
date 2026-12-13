@@ -1,3 +1,4 @@
+import { addDaylight } from '../../runtime/daylight.ts';
 import { Effect } from 'effect';
 import * as THREE from 'three';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
@@ -42,15 +43,8 @@ export const createFarmScene = (host: HTMLElement, makeRenderer = () => new THRE
     camera.lookAt(0, 0.75, 0.25);
     const site = new THREE.Group();
     scene.add(site);
-    scene.add(new THREE.HemisphereLight('#fff7df', '#a4b49d', 2.28));
-    const sun = new THREE.DirectionalLight('#fff1d7', 2.42);
-    sun.position.set(-14, 25, 16);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.normalBias = 0.035;
-    Object.assign(sun.shadow.camera, { left: -21, right: 21, top: 18, bottom: -18, far: 90 });
+    const sun = addDaylight(scene, [-14, 25, 16], { left: -21, right: 21, top: 18, bottom: -18, far: 90 });
     yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
-    scene.add(sun);
     const shapes = createShapes();
     yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
     const batches: THREE.InstancedMesh[] = [];
@@ -82,7 +76,7 @@ export const createFarmScene = (host: HTMLElement, makeRenderer = () => new THRE
       if (!r.width || !r.height) return;
       width = r.width;
       height = r.height;
-      const h = Math.max(16.7, 24.2 * height / width);
+      const h = Math.max(15.4, 24.2 * height / width);
       scale = height / h;
       edge = width / scale / 2 + 6.5;
       Object.assign(camera, { left: -width / scale / 2, right: width / scale / 2, top: h / 2, bottom: -h / 2 });

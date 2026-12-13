@@ -72,6 +72,7 @@ export function createRollerVisual(shapes: Shapes) {
   const { box, cylinder } = shapes;
   const root = new THREE.Group();
   root.name = 'road-roller';
+  shapes.contact(root, 3.4, 2.26);
   shapes.panel(root, [2.8, 0.36, 1.65], [-0.25, 0.9, 0], '#cd9a43');
   shapes.panel(root, [1.35, 0.95, 1.45], [-1.05, 1.5, 0], '#e9b755');
   const tires = [-1.02, 1.02].map(z => shapes.wheel(root, -1.05, z, 0.62));

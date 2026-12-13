@@ -1,3 +1,4 @@
+import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { createParkingBay } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import * as THREE from 'three';
@@ -19,13 +20,11 @@ export const createRailScene = (host: HTMLElement, makeRenderer = () => new THRE
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const canvas = renderer.domElement; canvas.setAttribute('aria-label', '列車轉乘：拖列車靠站、拉開車門，幫乘客轉乘出發'); host.append(canvas);
   const scene = yield* acquireScene(), camera = createRailCamera();
-  scene.add(new THREE.HemisphereLight('#fff7df', '#a4b49d', 2.4));
-  const sun = new THREE.DirectionalLight('#fff1d7', 2.6); sun.position.set(-14, 25, 16); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.035; Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 18, bottom: -18, far: 90 });
-  yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose())); scene.add(sun);
+  const sun = addDaylight(scene, [-14, 25, 16], { left: -22, right: 22, top: 18, bottom: -18, far: 90 });
+  yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
   const shapes = createShapes(); yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, material, cylinder } = shapes;
-  box(scene, [220, 0.3, 220], [0, -0.21, 0], '#c4d6ac');
+  addGround(scene, 220, -0.06, '#c4d6ac');
   box(scene, [4.2, 0.25, 10.15], [0, 0.12, 1.82], '#e9ddbe');
   // Short dashed paths make the pedestrian concourse legible without covering the people.
   for (let z = -2.5; z < 6.5; z += 0.65) for (const x of [-0.6, 0.6]) box(scene, [0.12, 0.018, 0.25], [x, 0.26, z], '#c4bb98');

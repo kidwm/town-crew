@@ -6,6 +6,7 @@ export function createMotorcycle(shapes: Shapes, second = false) {
   const root = new THREE.Group(), lean = new THREE.Group(), { box, cylinder, wheel } = shapes; root.add(lean);
   root.name = second ? 'police-motorcycle-2' : 'police-motorcycle-1';
   const wheels = [-0.87, 0.87].map(x => wheel(root, x, 0, 0.38));
+  shapes.contact(root, 2.46, 0.95);
   box(lean, [1.8, 0.2, 0.35], [0, 0.51, 0], '#5c7479');
   const engine = cylinder(lean, 0.26, 0.48, [-0.04, 0.65, 0], '#839b9a', 8); engine.rotation.x = Math.PI / 2;
   for (const z of [-0.27, 0.27]) {

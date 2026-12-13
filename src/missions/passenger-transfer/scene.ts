@@ -1,3 +1,4 @@
+import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { createParkingBay, parkingGrip } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
@@ -21,15 +22,12 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
   const canvas = renderer.domElement; canvas.setAttribute('aria-label', '乘客轉運站：拖車進站、開門接送與裝行李'); host.append(canvas);
   const scene = yield* acquireScene();
   const camera = createTransferCamera();
-  scene.add(new THREE.HemisphereLight('#fff7df', '#a3b39a', 2.4));
-  const sun = new THREE.DirectionalLight('#fff1d5', 2.6);
+  const sun = addDaylight(scene, [-12, 24, 14], { left: -25, right: 25, top: 22, bottom: -22, far: 80 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
-  sun.position.set(-12, 24, 14); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.035;
-  Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 22, bottom: -22, far: 80 }); scene.add(sun);
   const shapes = createShapes();
   yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, cylinder, material } = shapes;
-  box(scene, [180, 0.35, 180], [0, -0.27, 0], '#bed2ac');
+  addGround(scene, 180, -0.095, '#bed2ac');
   box(scene, [100, 0.12, ROAD.front - ROAD.back], [0, -0.03, ROAD.centre], '#a4aaa0');
   const site = new THREE.Group(); scene.add(site);
   function surface(points: Point[], color: string, y = 0.03) {

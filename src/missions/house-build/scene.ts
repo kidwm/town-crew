@@ -1,3 +1,4 @@
+import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
 import { createParkingBay, directParking, parkingGrip } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
@@ -27,17 +28,13 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
   const camera = new THREE.OrthographicCamera(-12, 12, 8, -8, 0.1, 300);
   // Preserve the view axis while clearing the portrait ground from the near plane.
   camera.position.set(32, 34.6, 70.5); camera.lookAt(0, 1.8, 0.5);
-  scene.add(new THREE.HemisphereLight('#fff9ec', '#97ab91', 2.5));
-  const sun = new THREE.DirectionalLight('#fff1d3', 2.7);
+  const sun = addDaylight(scene, [-7, 14, 7], { left: -15, right: 15, top: 15, bottom: -15, far: 45 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
-  sun.position.set(-7, 14, 7); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.04;
-  Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, far: 45 }); scene.add(sun);
   const site = new THREE.Group(); scene.add(site);
   const shapes = createShapes();
   yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, cylinder, material } = shapes;
-  box(site, [300, 0.5, 300], [0, -0.5, 0], '#b7cf9e');
+  addGround(site, 300, -0.25, '#b7cf9e');
   box(site, [17.5, 0.12, 8], [0, -0.15, -0.2], '#e2cea7');
   box(site, [70, 0.09, 3.2], [0, -0.13, 5.1], '#c8b393');
   for (let x = -14; x < 16; x += 2) box(site, [0.85, 0.02, 0.08], [x, -0.075, 6.3], '#f9ebc7');
@@ -102,7 +99,7 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
   const resize = yield* Effect.acquireRelease(Effect.sync(() => new ResizeObserver(() => {
     const { width, height } = host.getBoundingClientRect(); if (!width || !height) return;
     // Roof lifts and the empty hook set the top edge; delivery sets the width.
-    const aspect = width / height, view = Math.max(14, 22 / aspect);
+    const aspect = width / height, view = Math.max(14, 21 / aspect);
     camera.left = -view * aspect / 2; camera.right = view * aspect / 2; camera.top = view / 2 + 1.68; camera.bottom = -view / 2 + 1.68;
     camera.updateProjectionMatrix(); renderer.setSize(width, height);
   })), value => Effect.sync(() => value.disconnect()));

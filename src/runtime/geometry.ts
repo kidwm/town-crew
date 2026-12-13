@@ -2,20 +2,34 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { releaseAll } from './cleanup.ts';
 
-const roughness = { matte: 0.85, paint: 0.55, glass: 0.29, rubber: 0.94 };
+const roughness = { matte: 0.85, paint: 0.43, glass: 0.23, rubber: 0.94 };
 type Finish = keyof typeof roughness;
+
+// A soft sky reflection baked into the pane. Keep the bottom darker and offset
+// the highlight towards one corner. No reflection pass or texture per window.
+function shadeGlass(geometry: THREE.BufferGeometry, [w, h, d]: number[]) {
+  const p = geometry.attributes.position;
+  const colors = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const side = w > d ? p.getX(i) / w : p.getZ(i) / d;
+    const t = 0.5 + 0.82 * p.getY(i) / h - 0.18 * side;
+    colors.set([0.31 + 1.05 * t, 0.49 + 0.84 * t, 0.65 + 0.66 * t], 3 * i);
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+}
 
 export function createShapes() {
   const materials = new Map<string, THREE.MeshStandardMaterial>();
   const material = (color: string, finish: Finish = 'matte') => {
     const key = `${finish}:${color}`;
-    if (!materials.has(key)) materials.set(key, new THREE.MeshStandardMaterial({ color, roughness: roughness[finish] }));
+    if (!materials.has(key)) materials.set(key, new THREE.MeshStandardMaterial({ color, roughness: roughness[finish], vertexColors: finish === 'glass' }));
     return materials.get(key)!;
   };
   // Keep the faces of sheet metal flat even on thin lids, visors and flanges.
   const panel = (parent: THREE.Object3D, size: number[], xyz: number[], color: string, bevel = 0.038, finish: Finish = 'paint') => {
     const radius = Math.min(bevel, Math.min(...size) * 0.22);
     const mesh = new THREE.Mesh(new RoundedBoxGeometry(size[0], size[1], size[2], 1, radius), material(color, finish));
+    if (finish === 'glass') shadeGlass(mesh.geometry, size);
     mesh.position.set(xyz[0], xyz[1], xyz[2]);
     mesh.castShadow = mesh.receiveShadow = true;
     parent.add(mesh);
@@ -30,22 +44,26 @@ export function createShapes() {
     parent.add(mesh);
     return mesh;
   };
-  // Bake a rigid collection of solid-colour parts before attaching moving joints,
+  // Bake opaque parts and their vertex tints before attaching moving joints,
   // transparent panes, lights or hit targets. Preserve the parent as the animation pivot.
   const fuse = (parent: THREE.Group, finish: Finish = 'matte') => {
     const vertices: number[] = [], normals: number[] = [], colors: number[] = [], indices: number[] = [];
     const v = new THREE.Vector3(), normal = new THREE.Matrix3();
     for (const mesh of parent.children) {
       if (!(mesh instanceof THREE.Mesh) || mesh.children.length || !(mesh.material instanceof THREE.MeshStandardMaterial)
-          || mesh.material.transparent || mesh.material.vertexColors || !mesh.visible) throw new Error('Expected static opaque parts');
+          || mesh.material.transparent || (mesh.material.vertexColors && mesh.geometry.attributes.color?.itemSize !== 3)
+          || !mesh.visible) throw new Error('Expected static opaque parts');
       mesh.updateMatrix();
       normal.getNormalMatrix(mesh.matrix);
-      const { position, normal: n } = mesh.geometry.attributes;
+      const { position, normal: n, color } = mesh.geometry.attributes;
+      const tint = mesh.material.color;
       const offset = vertices.length / 3, index = mesh.geometry.index;
       for (let i = 0; i < position.count; i++) {
         v.fromBufferAttribute(position, i).applyMatrix4(mesh.matrix).toArray(vertices, vertices.length);
         v.fromBufferAttribute(n, i).applyNormalMatrix(normal).toArray(normals, normals.length);
-        mesh.material.color.toArray(colors, colors.length);
+        if (mesh.material.vertexColors && color) {
+          colors.push(tint.r * color.getX(i), tint.g * color.getY(i), tint.b * color.getZ(i));
+        } else tint.toArray(colors, colors.length);
       }
       for (let i = 0; i < (index?.count ?? position.count); i++) indices.push(offset + (index ? index.getX(i) : i));
     }
@@ -61,8 +79,9 @@ export function createShapes() {
     parent.clear().add(solid);
     return solid;
   };
-  const box = (parent: THREE.Object3D, size: number[], xyz: number[], color: string) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), material(color));
+  const box = (parent: THREE.Object3D, size: number[], xyz: number[], color: string, finish: Finish = 'matte') => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), material(color, finish));
+    if (finish === 'glass') shadeGlass(mesh.geometry, size);
     mesh.position.set(xyz[0], xyz[1], xyz[2]);
     mesh.castShadow = mesh.receiveShadow = true;
     parent.add(mesh);
@@ -80,6 +99,26 @@ export function createShapes() {
     mesh.position.set(xyz[0], xyz[1], xyz[2]);
     parent.add(mesh);
     return mesh;
+  };
+  // One fading footprint per grounded chassis, never on a rolling wheel or a
+  // lifting joint. The scene owns the shared buffer and material like the wheels.
+  let footprint: THREE.Mesh | undefined;
+  const contact = (parent: THREE.Object3D, length: number, width: number, x = 0) => {
+    if (!footprint) {
+      const disk = new THREE.CircleGeometry(0.5, 20).rotateX(-Math.PI / 2);
+      const colors = new THREE.Float32BufferAttribute(new Float32Array(disk.attributes.position.count * 4), 4);
+      for (let i = 0; i < colors.count; i++) colors.setXYZW(i, 1, 1, 1, i === 0 ? 0.48 : 0);
+      disk.setAttribute('color', colors);
+      footprint = new THREE.Mesh(disk, new THREE.MeshBasicMaterial({
+        color: '#162e46', vertexColors: true, transparent: true, depthWrite: false,
+      }));
+      footprint.name = 'chassis-contact';
+    }
+    const shade = footprint.clone();
+    shade.raycast = () => {};
+    shade.position.set(x, 0.018, 0);
+    shade.scale.set(length, 1, width);
+    parent.add(shade);
   };
   // Wheel meshes of the same size share buffers within this scene. Each pivot
   // retains its own transform, including the free wheels on a towed car.
@@ -105,7 +144,8 @@ export function createShapes() {
     wheelGeometry.set(radius, fuse(group, 'rubber'));
     return group;
   };
-  return { material, box, panel, oval, fuse, cylinder, hitbox, wheel, disposeMaterials() {
+  return { material, box, panel, oval, fuse, cylinder, hitbox, wheel, contact, disposeMaterials() {
+    footprint = undefined;
     wheelGeometry.clear();
     const owned = Array.from(materials.values()); materials.clear();
     releaseAll(owned.map(value => () => value.dispose()));

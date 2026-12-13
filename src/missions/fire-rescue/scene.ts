@@ -1,3 +1,4 @@
+import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
 import { createParkingBay, directParking, parkingGrip } from '../../runtime/parking.ts';
 import { fireLines, fireInstructionId } from './domain/narration.ts';
@@ -25,16 +26,12 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
   // Same orthographic angle and framing, farther back along the view axis so
   // the near plane cannot cut through the ground on tall portrait screens.
   camera.position.set(32, 34, 70.5); camera.lookAt(0, 2, 0.5);
-  scene.add(new THREE.HemisphereLight('#fff6df', '#98b39e', 2.4));
-  const sun = new THREE.DirectionalLight('#fff1d6', 2.5);
+  const sun = addDaylight(scene, [-7, 14, 7], { left: -17, right: 17, top: 15, bottom: -15, far: 45 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
-  sun.position.set(-7, 14, 7); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.035;
-  Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 15, bottom: -15, far: 45 }); scene.add(sun);
   const shapes = createShapes();
   yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, cylinder, material } = shapes;
-  box(scene, [300, 0.5, 300], [0, -0.4, 0], '#b8cea3');
+  addGround(scene, 300, -0.15, '#b8cea3');
   const streetWidth = 3.5, forecourtBack = -4.55, forecourtFront = STREET_Z - streetWidth / 2;
   // Meet the road edge exactly: overlapping surfaces at y = 0 obscure the
   // back of the road and make the centred markings look uneven.
@@ -99,7 +96,7 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
   const connectorHit = shapes.hitbox(connector, [1.25, 1.1, 1.2], [0, 0, 0]);
   const hose = Array.from({ length: 20 }, () => cylinder(scene, 0.075, 1, [0, 0, 0], '#c3a479', 8));
   const hoseCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]);
-  const resident = createPerson(shapes), cat = createCat(shapes); cat.root.scale.setScalar(1.2);
+  const resident = createPerson(shapes), cat = createCat(shapes); cat.root.scale.setScalar(1.38);
   const crew = createPerson(shapes, true), escort = createPerson(shapes, true), basketCrew = createPerson(shapes, true);
   basketCrew.root.scale.setScalar(0.82); basketCrew.root.position.set(-0.4, 0.14, -0.05); aerial.basket.add(basketCrew.root);
   scene.add(resident.root, cat.root, crew.root, escort.root);
@@ -134,7 +131,7 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
   const ray = new THREE.Raycaster();
   const resize = yield* Effect.acquireRelease(Effect.sync(() => new ResizeObserver(() => {
     const { width, height } = host.getBoundingClientRect(); if (!width || !height) return;
-    const aspect = width / height, view = Math.max(14, 23 / aspect);
+    const aspect = width / height, view = Math.max(13.35, 23 / aspect);
     camera.left = -view * aspect / 2; camera.right = view * aspect / 2; camera.top = view / 2; camera.bottom = -view / 2;
     camera.updateProjectionMatrix(); renderer.setSize(width, height);
   })), value => Effect.sync(() => value.disconnect()));

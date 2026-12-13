@@ -14,13 +14,13 @@ export function createPalletCargo(shapes: Shapes, id?: number) {
     const face = new THREE.Group(); face.rotation.y = angle; root.add(face);
     const z = 0.604;
     if (id === 0) {
-      for (const x of [-0.081, 0.081]) shapes.oval(face, [0.223, 0.25, 0.061], [x, 0.67, z], '#cb6250').rotation.z = -x * 2;
+      for (const x of [-0.081, 0.081]) shapes.oval(face, [0.261, 0.285, 0.061], [x, 0.67, z], '#c94236').rotation.z = -x * 2;
       shapes.box(face, [0.06, 0.13, 0.05], [0, 0.97, z], '#8a795b');
       shapes.box(face, [0.21, 0.097, 0.05], [0.112, 0.981, z], '#46825f').rotation.z = 0.4;
     } else {
-      shapes.box(face, [0.322, 0.322, 0.06], [-0.172, 0.539, z], '#eba33c');
-      shapes.box(face, [0.322, 0.322, 0.06], [0.172, 0.539, z], '#48899d');
-      shapes.box(face, [0.322, 0.322, 0.06], [0, 0.887, z], '#d4755a');
+      shapes.box(face, [0.336, 0.336, 0.06], [-0.172, 0.539, z], '#f89b25');
+      shapes.box(face, [0.336, 0.336, 0.06], [0.172, 0.539, z], '#297693');
+      shapes.box(face, [0.336, 0.336, 0.06], [0, 0.887, z], '#d54e42');
     }
     shapes.fuse(face);
   }

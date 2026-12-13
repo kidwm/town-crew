@@ -43,6 +43,7 @@ export function createPassengerFerry(shapes: Shapes) {
 export { createPalletCargo } from '../../runtime/pallet-cargo.ts';
 export function createForklift(shapes: Shapes) {
   const root = new THREE.Group(); root.name = 'port-forklift';
+  shapes.contact(root, 2.05, 1.52);
   shapes.box(root, [1.45, 0.5, 1.95], [0, 0.57, 0.05], '#d79d72');
   shapes.box(root, [1.45, 0.66, 0.63], [0, 0.96, 0.77], '#e7b283');
   shapes.box(root, [0.73, 0.14, 0.64], [0, 0.86, 0.17], '#59716b');

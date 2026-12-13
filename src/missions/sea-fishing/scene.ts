@@ -1,3 +1,4 @@
+import { addDaylight } from '../../runtime/daylight.ts';
 import { Effect } from 'effect';
 import * as THREE from 'three';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
@@ -27,15 +28,8 @@ export const createFishingScene = (host: HTMLElement, makeRenderer = () => new T
     camera.position.set(0, 84.5, 96);
     camera.lookAt(0, 0.5, 0);
     const site = group(scene, 'bay');
-    scene.add(new THREE.HemisphereLight('#fff7de', '#a2c5c4', 2.14));
-    const sun = new THREE.DirectionalLight('#fff5df', 2.32);
+    const sun = addDaylight(scene, [-9, 19, 8], { left: -16, right: 16, top: 16, bottom: -16, far: 70 });
     yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
-    sun.position.set(-9, 19, 8);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.normalBias = 0.035;
-    Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, far: 70 });
-    scene.add(sun);
     const shapes = createShapes(), { box, cylinder } = shapes;
     yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
     // A single translucent surface reveals the bottom of the lowered nets.
@@ -44,7 +38,7 @@ export const createFishingScene = (host: HTMLElement, makeRenderer = () => new T
     const colors = [];
     for (let i = 0; i < sea.attributes.position.count; i++) {
       const z = sea.attributes.position.getZ(i);
-      const color = new THREE.Color(z < 0 ? '#469db7' : z > 0 ? '#98d5bd' : '#61bbca');
+      const color = new THREE.Color(z < 0 ? '#278fbc' : z > 0 ? '#a5ddbb' : '#51b9c9');
       colors.push(color.r, color.g, color.b);
     }
     sea.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -141,7 +135,7 @@ export const createFishingScene = (host: HTMLElement, makeRenderer = () => new T
       const r = host.getBoundingClientRect();
       if (!r.width || !r.height) return;
       width = r.width; height = r.height;
-      const h = Math.max(16.8, 22.4 * height / width);
+      const h = Math.max(15.65, 22.4 * height / width);
       scale = height / h;
       edge = width / scale / 2 + 5.5;
       Object.assign(camera, { left: -width / scale / 2, right: width / scale / 2, top: h / 2, bottom: -h / 2 });

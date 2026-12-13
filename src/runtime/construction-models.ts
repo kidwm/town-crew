@@ -31,6 +31,7 @@ export function createConstructionChassis(shapes: Shapes, color: string, long = 
   shapes.fuse(root, 'paint');
   shapes.fuse(glass, 'glass');
   root.add(glass, ...paintwork);
+  shapes.contact(root, long ? 5.75 : 4.52, 2.3, -0.55);
   const wheels = [-2.1, 0.4, ...(long ? [1.5] : [])].flatMap(x => [-1.03, 1.03].map(z => wheel(root, x, z, 0.46)));
   return {
     root, wheels,
@@ -57,11 +58,12 @@ export function createFlatbed(shapes: Shapes, withPanels = true) {
 export function createCrane(shapes: Shapes) {
   const { box, cylinder } = shapes;
   const root = new THREE.Group(); root.name = 'mobile-crane'; root.position.set(-4.7, 0, -3.8);
+  shapes.contact(root, 3.8, 2.23);
   box(root, [3.9, 0.45, 1.75], [0, 0.8, 0], '#d7a14a');
   shapes.panel(root, [1.2, 1.35, 1.65], [-1.25, 1.6, 0], '#edbf68');
   shapes.panel(root, [1.36, 0.117, 1.78], [-1.25, 2.31, 0], '#ffe19b');
-  box(root, [0.063, 0.75, 1.37], [-1.84, 1.8, 0], '#8cbfc9');
-  for (const z of [-0.84, 0.84]) box(root, [0.84, 0.74, 0.035], [-1.3, 1.8, z], '#afd6d6');
+  box(root, [0.063, 0.75, 1.37], [-1.84, 1.8, 0], '#8cbfc9', 'glass');
+  for (const z of [-0.84, 0.84]) box(root, [0.84, 0.74, 0.035], [-1.3, 1.8, z], '#afd6d6', 'glass');
   const wheels = [-1.2, 1.2].flatMap(x => [-1.04, 1.04].map(z => shapes.wheel(root, x, z, 0.48)));
   const supports: { beam: THREE.Mesh; legs: THREE.Group[] }[] = [];
   for (const x of [-1.3, 1.3]) {
@@ -89,11 +91,11 @@ export function createCrane(shapes: Shapes) {
   hook.add(grip); grip.add(block);
   const curve = new THREE.CatmullRomCurve3([
     [0, 0.54], [0, 0.37], [-0.15, 0.23], [-0.15, 0.06], [0, -0.02], [0.17, 0.04], [0.22, 0.18],
-  ].map(([x, y]) => new THREE.Vector3(x, y, 0)));
-  const steel = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.082, 8, false), shapes.material('#304652'));
+  ].map(([x, y]) => new THREE.Vector3(x * 1.27, y, 0)));
+  const steel = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.099, 8, false), shapes.material('#304652'));
   block.add(steel);
-  box(block, [0.46, 0.25, 0.29], [0, 0.51, 0], '#f2a326');
-  for (const [radius, depth, color] of [[0.31, 0.32, '#ffbd32'], [0.155, 0.35, '#69513a'], [0.077, 0.37, '#fff1b0']] as const) {
+  box(block, [0.55, 0.25, 0.34], [0, 0.51, 0], '#f2a326');
+  for (const [radius, depth, color] of [[0.39, 0.38, '#ffa724'], [0.21, 0.41, '#344656'], [0.097, 0.43, '#fff1b0']] as const) {
     cylinder(block, radius, depth, [0, 0.68, 0], color, 16).rotation.x = Math.PI / 2;
   }
   return { root, hook, grip, tip,

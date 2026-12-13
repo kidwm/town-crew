@@ -5,7 +5,7 @@ export function createSanitationCamera() {
 }
 export function resizeSanitationCamera(camera: THREE.OrthographicCamera, aspect: number) {
   // Preserve the collection-bay width; reduce background on wider screens.
-  const height = Math.max(13, 18.5 / aspect);
+  const height = Math.max(12.3, 18.5 / aspect);
   camera.left = -height * aspect / 2 + 0.4; camera.right = height * aspect / 2 + 0.4; camera.top = height / 2; camera.bottom = -height / 2;
   camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
 }

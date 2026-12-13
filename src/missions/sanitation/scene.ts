@@ -1,3 +1,4 @@
+import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { createParkingBay, parkingGrip } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import * as THREE from 'three';
@@ -21,14 +22,11 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
   const canvas = renderer.domElement; canvas.setAttribute('aria-label', '垃圾車清潔隊：收垃圾、升桶倒垃圾、搬回收物、收廚餘和清掃街道'); host.append(canvas);
   const scene = yield* acquireScene(), site = new THREE.Group(); scene.add(site);
   const camera = createSanitationCamera();
-  scene.add(new THREE.HemisphereLight('#fff9e8', '#94aa91', 2.4));
-  const sun = new THREE.DirectionalLight('#fff1da', 2.7); sun.position.set(-8, 18, 10); sun.castShadow = true;
+  const sun = addDaylight(scene, [-8, 18, 10], { left: -24, right: 24, top: 22, bottom: -22, far: 70 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
-  sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.035;
-  Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 22, bottom: -22, far: 70 }); scene.add(sun);
   const shapes = createShapes(); yield* Effect.addFinalizer(() => Effect.sync(shapes.disposeMaterials));
   const { box, material } = shapes;
-  box(site, [150, 0.4, 150], [0, -0.32, 0], '#bed0ac');
+  addGround(site, 150, -0.12, '#bed0ac');
   const road = box(site, [120, 0.12, ROAD.near - ROAD.far], [0, -0.07, ROAD.center], '#97a39e');
   road.name = 'main-road';
   box(site, [120, 0.18, 2.4], [0, 0, SIDEWALK_Z + 1.2], '#e2d7b9');

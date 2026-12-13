@@ -19,11 +19,12 @@ export function createExcavatorModel(shapes: Shapes) {
   shapes.panel(root, [2.6, 0.48, 1.6], [-4.8, 0.91, 0], '#e5a741');
   shapes.panel(root, [1.25, 1.45, 1.4], [-5.35, 1.83, 0], '#edb84f');
   shapes.panel(root, [1.4, 0.13, 1.55], [-5.35, 2.61, 0], '#ffda7e');
-  for (const z of [-0.71, 0.71]) box(root, [0.86, 0.88, 0.04], [-5.25, 1.97, z], '#b6e0e1');
-  box(root, [0.04, 0.88, 1.13], [-4.7, 1.97, 0], '#a0d2d9');
+  for (const z of [-0.71, 0.71]) box(root, [0.86, 0.88, 0.04], [-5.25, 1.97, z], '#b6e0e1', 'glass');
+  box(root, [0.04, 0.88, 1.13], [-4.7, 1.97, 0], '#a0d2d9', 'glass');
   box(root, [0.9, 0.95, 1.45], [-4.13, 1.46, 0], '#dba03d');
   for (const z of [-0.7, 0.7]) box(root, [0.99, 1.03, 0.032], [-5.25, 1.97, z], '#42616b');
   shapes.fuse(root, 'paint');
+  shapes.contact(root, 2.88, 2.15, -4.8);
   const boom = shapes.panel(root, [0.36, BOOM, 0.38], [0, 0, 0], '#efb54c');
   const stick = shapes.panel(root, [0.27, STICK, 0.29], [0, 0, 0], '#efb54c');
   const piston = cylinder(root, 0.061, 1, [0, 0, 0], '#e6e9dc', 10);

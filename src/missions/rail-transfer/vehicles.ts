@@ -34,7 +34,7 @@ export function createTrain(shapes: Shapes, kind: Train) {
     const mesh = box(parent, size, at, palettes[0][kind]); accents.push(mesh); return mesh;
   };
   function window(parent: THREE.Object3D, size: number[], at: number[]) {
-    const mesh = box(parent, size, at, '#8eafb3'); mesh.material = glass; mesh.castShadow = false; return mesh;
+    const mesh = box(parent, size, at, '#8eafb3', 'glass'); mesh.material = glass; mesh.castShadow = false; return mesh;
   }
   function rod(parent: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3) {
     const delta = b.clone().sub(a), mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, delta.length(), 6), material('#697f7e'));
@@ -130,20 +130,21 @@ export function createTrain(shapes: Shapes, kind: Train) {
       if (boarding) {
         const jambs = new THREE.Group(); car.add(jambs);
         for (const sign of [-1, 1]) {
-          box(jambs, [0.084, roof - floor, 0.121], [doorX + sign * (spec.doorWidth / 2 + 0.04), (roof + floor) / 2, side - 0.065], '#334f62');
+          box(jambs, [0.1, roof - floor, 0.121], [doorX + sign * (spec.doorWidth / 2 + 0.04), (roof + floor) / 2, side - 0.065], '#334f62');
         }
         box(jambs, [spec.doorWidth + 0.19, 0.111, 0.16], [doorX, roof - 0.05, side], '#334f62');
         shapes.fuse(jambs);
       }
       for (const direction of [-1, 1]) {
-        const panel = box(car, [spec.doorWidth / 2 - 0.025, roof - floor - 0.15, 0.08], [doorX + direction * spec.doorWidth / 4, (roof + floor) / 2, side + 0.06], boarding ? '#fff0c4' : regional ? '#a7b6b3' : metro ? '#8caaa9' : '#9db4ae');
+        const panel = box(car, [spec.doorWidth / 2 - 0.025, roof - floor - 0.15, 0.08], [doorX + direction * spec.doorWidth / 4, (roof + floor) / 2, side + 0.06], boarding ? '#ffcb63' : regional ? '#a7b6b3' : metro ? '#8caaa9' : '#9db4ae');
         if (boarding) {
-          box(panel, [0.042, roof - floor - 0.15, 0.052], [-direction * (spec.doorWidth / 4 - 0.028), 0, 0.039], '#436374');
+          box(panel, [0.053, roof - floor - 0.15, 0.052], [-direction * (spec.doorWidth / 4 - 0.028), 0, 0.039], '#436374');
         }
         window(panel, [spec.doorWidth / 2 - 0.09, metro || tram ? 0.86 : 0.62, 0.04], [0, 0.13, 0.06]);
         box(panel, [0.035, 0.18, 0.045], [-direction * 0.1, -0.22, 0.07], '#f4e9c8'); doors.push({ mesh: panel, x: panel.position.x, direction });
       }
-      box(car, [spec.doorWidth, 0.075, boarding ? 0.26 : 0.15], [doorX, floor - 0.042, side], boarding ? '#f4bb54' : '#e4d8b3');
+      const step = box(car, [spec.doorWidth, 0.075, boarding ? 0.26 : 0.15], [doorX, floor - 0.042, side], boarding ? '#f4bb54' : '#e4d8b3');
+      if (boarding) step.name = `rail-${kind}-doorstep`;
     }
     // The visible boarding car retains three seats; farther coaches have simple interiors.
     for (const x of segment.index === 0 ? [spec.door - 0.7, spec.door, spec.door + 0.7] : [centre - 0.55, centre + 0.55]) {

@@ -24,8 +24,8 @@ export function createCoastalBoat(shapes: Shapes, cabin: 'aft' | 'bow' | 'none' 
     shapes.box(house, [1.75, 1.35, 2.3], [-2.75, 1.28, 0], '#f1e3c3');
     shapes.panel(house, [2.11, 0.173, 2.59], [-2.69, 2.06, 0], '#cc8261');
     shapes.box(house, [2.03, 0.066, 2.51], [-2.7, 1.946, 0], '#986448');
-    for (const z of [-1.17, 1.17]) shapes.box(house, [1.25, 0.64, 0.035], [-2.75, 1.48, z], '#a7cecf');
-    shapes.box(house, [0.035, 0.64, 1.65], [-1.86, 1.48, 0], '#a7cecf');
+    for (const z of [-1.17, 1.17]) shapes.box(house, [1.25, 0.64, 0.035], [-2.75, 1.48, z], '#a7cecf', 'glass');
+    shapes.box(house, [0.035, 0.64, 1.65], [-1.86, 1.48, 0], '#a7cecf', 'glass');
     shapes.cylinder(house, 0.15, 1.3, [-3.1, 2.5, 0], '#748b83', 8);
     shapes.box(house, [0.58, 0.32, 0.04], [-2.79, 3.05, 0], '#e6bc66');
     for (const z of [-1.18, 1.18]) shapes.box(house, [0.075, 0.65, 0.056], [-2.71, 1.48, z], '#fff1ce');

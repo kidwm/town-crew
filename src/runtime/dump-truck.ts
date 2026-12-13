@@ -34,6 +34,7 @@ export function createDumpTruck(shapes: Shapes, cleanup = false) {
     box(truck, [0.16, 0.105, 0.05], [1.35, 0.8, side * 0.825], '#f49b58');
   }
   shapes.fuse(truck, 'paint');
+  shapes.contact(truck, 4.58, 2.46, -0.89);
   panel(truck, [0.1, 0.7, 1.21], [-2.99, 1.91, 0], '#86bfd0', 0.02, 'glass');
   for (const side of [-1, 1]) {
     panel(truck, [1.04, 0.7, 0.065], [-2.19, 1.92, side * 0.81], '#7ab5cc', 0.014, 'glass');

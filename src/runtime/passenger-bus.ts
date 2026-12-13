@@ -11,7 +11,8 @@ export function createBus(shapes: Shapes, kind: 'bus' | 'school' | 'coach') {
   const front = length / 2, rear = -front, doorX = coach ? 2.55 : school ? 1.5 : 2;
   const doorWidth = school ? 1 : coach ? 1.05 : 1.35, side = width / 2;
   const colored: THREE.Mesh[] = [];
-  const glazing = new THREE.MeshStandardMaterial({ color: '#93c6d0', transparent: true, opacity: 0.38, roughness: 0.3, depthWrite: false });
+  shapes.contact(root, length, width);
+  const glazing = new THREE.MeshStandardMaterial({ color: '#93c6d0', transparent: true, opacity: 0.47, vertexColors: true, roughness: 0.23, depthWrite: false });
   const body = (size: number[], p: number[]) => { const m = size[2] > 0.25 ? shapes.panel(root, size, p, '#86b3a4') : box(root, size, p, '#86b3a4'); colored.push(m); return m; };
   box(root, [length - 0.15, 0.22, width - 0.12], [0, 0.43, 0], '#586f74');
   box(root, [length - (school ? 1.2 : 0.12), 0.16, width - 0.12], [school ? -0.55 : 0, floor, 0], '#d5cbb0');
@@ -34,14 +35,14 @@ export function createBus(shapes: Shapes, kind: 'bus' | 'school' | 'coach') {
       const count = Math.max(1, Math.round((b - a) / 0.95));
       for (let n = 0; n <= count; n++) body([0.075, roof - floor - 0.36, 0.11], [a + (b - a) * n / count, (roof + floor + 0.36) / 2, z]);
       for (let n = 0; n < count; n++) {
-        const glass = box(root, [(b - a) / count - 0.07, roof - floor - 0.7, 0.035], [a + (b - a) * (n + 0.5) / count, (roof + floor + 0.55) / 2, z], '#b6d8d3');
+        const glass = box(root, [(b - a) / count - 0.07, roof - floor - 0.7, 0.035], [a + (b - a) * (n + 0.5) / count, (roof + floor + 0.55) / 2, z], '#b6d8d3', 'glass');
         glass.material = glazing; glass.castShadow = false;
       }
       box(root, [b - a, 0.11, 0.12], [(a + b) / 2, floor + 0.14, z + Math.sign(z) * 0.015], school ? '#667878' : '#f5e8c5');
     }
   }
   body([0.12, roof - floor - 0.25, width], [cabinFront - 0.04, (floor + roof) / 2, 0]);
-  box(root, [0.035, 0.8, width - 0.2], [cabinFront + 0.03, roof - 0.58, 0], '#a8cbc8');
+  box(root, [0.035, 0.8, width - 0.2], [cabinFront + 0.03, roof - 0.58, 0], '#a8cbc8', 'glass');
   box(root, [0.03, 0.66, width - 0.35], [rear - 0.02, roof - 0.61, 0], '#a0c4c2');
   if (school) {
     body([1.22, 0.45, width - 0.14], [front - 0.55, 1.05, 0]);

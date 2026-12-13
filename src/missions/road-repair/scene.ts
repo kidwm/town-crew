@@ -1,3 +1,4 @@
+import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
 import { createTrafficCone } from '../../runtime/traffic-cone.ts';
 import { Effect } from 'effect';
@@ -32,20 +33,13 @@ export const createScene = (host: HTMLElement, makeRenderer = () => new THREE.We
   // Move back along the same view axis so portrait ground is not near-clipped.
   camera.position.set(24, 30.8, 64);
   camera.lookAt(0, 0.4, 0);
-  scene.add(new THREE.HemisphereLight('#ffffff', '#7c9b7c', 2.5));
-  const sun = new THREE.DirectionalLight('#fff4dc', 3);
+  const sun = addDaylight(scene, [-5, 12, 8], { left: -12, right: 12, top: 12, bottom: -12, near: 0.5, far: 40 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
-  sun.position.set(-5, 12, 8);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 0.5, far: 40 });
-  sun.shadow.normalBias = 0.04;
-  scene.add(sun);
   const shapes = createShapes();
   yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, cylinder, material } = shapes;
 
-  box(site, [300, 0.5, 300], [0, -0.5, 0], '#99c98a');
+  addGround(site, 300, -0.25, '#99c98a');
   const surfaces = Object.fromEntries(DAMAGE_PATTERNS.map(pattern => {
     const surface = createRepairSurface(shapes, DAMAGE[pattern]); site.add(surface.root);
     return [pattern, surface];
@@ -123,7 +117,7 @@ export const createScene = (host: HTMLElement, makeRenderer = () => new THREE.We
     if (!width || !height) return;
     const aspect = width / height;
     // Keep both mirrored work sites; trim only the unused vertical surround.
-    const viewHeight = Math.max(10.25, 16 / aspect);
+    const viewHeight = Math.max(10.25, 15.4 / aspect);
     camera.left = -viewHeight * aspect / 2;
     camera.right = viewHeight * aspect / 2;
     camera.top = viewHeight / 2 + 1.2;

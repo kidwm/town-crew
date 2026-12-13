@@ -1,3 +1,4 @@
+import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { waterStroke } from '../../runtime/boats.ts';
 import { FAREWELL_PHRASE, BOAT_START, DEPARTURE_SECONDS, FERRY_ENTRANCE, TRUCK_START, farewellTime } from './domain/port.ts';
 import { Effect } from 'effect';
@@ -26,17 +27,14 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
   const site = new THREE.Group(); scene.add(site);
   // Same viewing axis, with enough depth for the tall portrait ground footprint.
   const camera = new THREE.OrthographicCamera(-12, 12, 8, -8, 0.1, 300); camera.position.set(28, 50.5, 83); camera.lookAt(0, 0.5, -1);
-  scene.add(new THREE.HemisphereLight('#fff8e6', '#97af9b', 2.5));
-  const sun = new THREE.DirectionalLight('#fff1d3', 2.7);
+  const sun = addDaylight(scene, [-7, 16, 9], { left: -18, right: 18, top: 16, bottom: -16, far: 50 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
-  sun.position.set(-7, 16, 9); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.04;
-  Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 16, bottom: -16, far: 50 }); scene.add(sun);
   const shapes = createShapes();
   yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, cylinder, material } = shapes;
   // Keep the shoreline at z=-3.6; only extend distant water and foreground land.
-  box(site, [300, 0.4, 150], [0, -0.25, 71.4], '#d9d0b3');
-  box(site, [300, 0.16, 150], [0, -0.55, -78.6], '#9dc8c6');
+  addGround(site, 300, -0.05, '#d9d0b3', { depth: 150, z: 71.4, edge: '#baaa8c' });
+  addGround(site, 300, -0.47, '#9dc8c6', { depth: 150, z: -78.6, edge: '#55a7be' });
   box(site, [70, 0.72, 0.38], [0, -0.26, -3.55], '#c3b89b');
   box(site, [70, 0.16, 0.12], [0, -0.38, -3.714], '#7d998e');
   box(site, [70, 0.088, 0.44], [0, 0.088, -3.55], '#e8d8af');

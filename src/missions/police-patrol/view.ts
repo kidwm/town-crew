@@ -7,7 +7,7 @@ export function createPoliceCamera() {
   return camera;
 }
 export function fitPoliceCamera(camera: THREE.OrthographicCamera, width: number, height: number) {
-  const aspect = width / height, span = Math.max(16, 18.5 / aspect, 11 * height / Math.max(140, height - 270));
+  const aspect = width / height, span = Math.max(15.25, 18.5 / aspect, 10.25 * height / Math.max(140, height - 260));
   camera.left = -span * aspect / 2; camera.right = span * aspect / 2; camera.top = span / 2; camera.bottom = -span / 2;
   camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
 }

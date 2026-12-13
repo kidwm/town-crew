@@ -1,3 +1,4 @@
+import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { createParkingBay, parkingGrip } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
@@ -28,15 +29,12 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
   const scene = yield* acquireScene();
   const site = new THREE.Group(); scene.add(site);
   const camera = new THREE.OrthographicCamera(-14, 14, 9, -9, 0.1, 200); camera.position.set(8, 19, 30); camera.lookAt(0, 0.4, -0.8);
-  scene.add(new THREE.HemisphereLight('#fff9e8', '#90a787', 2.4));
-  const sun = new THREE.DirectionalLight('#fff1d7', 2.7);
+  const sun = addDaylight(scene, [-8, 17, 10], { left: -25, right: 25, top: 24, bottom: -24, far: 60 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
-  sun.position.set(-8, 17, 10); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.035;
-  Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 24, bottom: -24, far: 60 }); scene.add(sun);
   const shapes = createShapes();
   yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, material } = shapes;
-  box(site, [150, 0.5, 150], [0, -0.42, 0], '#b6cc9b');
+  addGround(site, 150, -0.17, '#b6cc9b');
   const outline = new THREE.Shape();
   const vertices = [[-40, -4], [-12, -4], [-8, -2.7], [8, -2.7], [12, -4], [40, -4], [40, 1.7], [12, 1.7], [8, 6.8], [-8, 6.8], [-12, 1.7], [-40, 1.7]];
   vertices.forEach(([x, z], i) => i ? outline.lineTo(x, -z) : outline.moveTo(x, -z)); outline.closePath();
@@ -93,7 +91,7 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
   car.root.scale.setScalar(0.72);
   const shuttle = createMountainShuttle(shapes); site.add(shuttle.root);
   const workers = [createPerson(shapes, true), createPerson(shapes, true)]; workers.forEach((w, i) => { w.root.position.set(6.7 + i * 0.85, 0, -6.3); site.add(w.root); });
-  const boulders = [0, 1, 2].map(i => { const b = createBoulder(shapes, 0.57, i); site.add(b); return b; });
+  const boulders = [0, 1, 2].map(i => { const b = createBoulder(shapes, 0.57, i); b.material = shapes.material('#80736d'); site.add(b); return b; });
   const traces = PUSH_Z.map(() => shapes.oval(site, [0.82, 0.012, 0.54], [0, 0.028, 0], '#ae9572'));
   const soil = PUSH_Z.map((_, row) => { const root = createSoilPile(shapes, row); site.add(root); return root; });
   const residues = Array.from({ length: 24 }, (_, i) => {

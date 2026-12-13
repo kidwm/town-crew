@@ -32,7 +32,7 @@ export function createTownHouse(shapes: Shapes, color = '#e4c79e', roof = '#c891
   root.add(ridge);
   for (const x of [-1.6, 1.6]) {
     box(root, [1.13, 1.17, 0.14], [x, 1.6, 1.53], '#fff0d2');
-    box(root, [0.91, 0.94, 0.07], [x, 1.6, 1.585], '#92b9be');
+    box(root, [0.91, 0.94, 0.07], [x, 1.6, 1.585], '#92b9be', 'glass');
     box(root, [1.26, 0.13, 0.31], [x, 1.04, 1.61], '#f8e4bd');
   }
   box(root, [1.12, 1.92, 0.18], [0, 0.96, 1.56], '#ffebc7');
@@ -49,7 +49,7 @@ export function createStation(shapes: Shapes, color: string, roof: string) {
   box(root, [4.97, 1.1, 0.12], [0, 1.32, 1.5], '#8db4bf');
   box(root, [2.19, 2.1, 0.21], [0, 1.05, 1.58], '#527885');
   for (const side of [-1, 1]) {
-    box(root, [0.91, 1.93, 0.12], [side * 0.51, 0.97, 1.655], '#aed4d3');
+    box(root, [0.91, 1.93, 0.12], [side * 0.51, 0.97, 1.655], '#aed4d3', 'glass');
     box(root, [0.12, 2.1, 0.13], [side * 2.22, 1.05, 1.93], '#fff3d7');
   }
   shapes.panel(root, [5.53, 0.18, 0.8], [0, 2.15, 1.8], roof);

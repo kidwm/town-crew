@@ -1,3 +1,4 @@
+import { addGround } from '../../runtime/daylight.ts';
 import * as THREE from 'three';
 import type { Shapes } from '../../runtime/geometry.ts';
 import { createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
@@ -8,7 +9,7 @@ import { crop, depth, road } from './domain/site.ts';
 
 export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.InstancedMesh[]) {
   const { box, cylinder, material } = shapes;
-  box(site, [240, 0.2, 240], [0, -0.18, 0], '#b0cc8d');
+  addGround(site, 240, -0.08, '#b0cc8d');
   box(site, [220, 0.08, 3.8], [0, -0.047, road], '#e8cd9e');
   for (const z of [-1, 1]) {
     box(site, [220, 0.04, 0.33], [0, -0.022, road + z], '#ddbf8e');

@@ -17,8 +17,8 @@ function child(parent: THREE.Object3D, x: number, y: number, z = 0) {
 function cab(shapes: Shapes, root: THREE.Group, color: string) {
   const { box, cylinder } = shapes;
   shapes.panel(root, [1.43, 1.4, 1.55], [0, 0, 0], dark);
-  box(root, [1.24, 1.07, 1.59], [0, 0.03, 0], '#9eced2');
-  box(root, [1.45, 1.07, 1.34], [0, 0.03, 0], '#afd9d6');
+  box(root, [1.24, 1.07, 1.59], [0, 0.03, 0], '#9eced2', 'glass');
+  box(root, [1.45, 1.07, 1.34], [0, 0.03, 0], '#afd9d6', 'glass');
   shapes.panel(root, [1.69, 0.19, 1.8], [0, 0.73, 0], cream);
   for (const z of [-0.81, 0.81]) {
     box(root, [0.08, 1.13, 0.04], [-0.3, 0, z], dark);
@@ -58,6 +58,7 @@ function grain(shapes: Shapes, group: THREE.Group, width: number, length: number
 export function createCombine(shapes: Shapes) {
   const root = new THREE.Group(), { box, cylinder } = shapes;
   root.name = 'rice-combine';
+  shapes.contact(root, 3.21, 2.48, -0.08);
   box(root, [3.2, 0.69, 1.82], [-0.08, 1.14, 0], red);
   box(root, [1.6, 0.82, 1.74], [-0.91, 1.76, 0], cream);
   const wheels = [-1, 1].flatMap((z) => {
