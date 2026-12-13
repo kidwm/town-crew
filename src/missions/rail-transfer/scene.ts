@@ -2,6 +2,7 @@ import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { createParkingBay } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import * as THREE from 'three';
+import { motionPreference } from '../../runtime/motion.ts';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import { createShapes } from '../../runtime/geometry.ts';
 import { createResident } from '../../runtime/resident.ts';
@@ -22,7 +23,8 @@ export const createRailScene = (host: HTMLElement, makeRenderer = () => new THRE
   const scene = yield* acquireScene(), camera = createRailCamera();
   const sun = addDaylight(scene, [-14, 25, 16], { left: -22, right: 22, top: 18, bottom: -18, far: 90 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
-  const shapes = createShapes(); yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
+  const shapes = createShapes();
+  const reduced = motionPreference(); yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, material, cylinder } = shapes;
   addGround(scene, 220, -0.06, '#c4d6ac');
   box(scene, [4.2, 0.25, 10.15], [0, 0.12, 1.82], '#e9ddbe');
@@ -127,6 +129,7 @@ export const createRailScene = (host: HTMLElement, makeRenderer = () => new THRE
   }
   let workTrains: ReturnType<typeof createMaintenanceTrain>[] | undefined;
   function render(s: RailState, time: number) {
+    const idle = reduced.matches ? 0 : time;
     const choices = s.phase === 'choose' ? available(s) : [];
     for (const t of trains) {
       const p = trainPose(s, t, outside()), b = bay(s.round, t), model = models[t];
@@ -152,7 +155,12 @@ export const createRailScene = (host: HTMLElement, makeRenderer = () => new THRE
       person.shirt.material = material(['#dcaa7b', '#93b2a3', '#e9c26e', '#b2a0c2'][(id + s.round.cast) % 4]);
       person.root.position.set(p.x, p.y + 0.08, p.z); person.root.rotation.y = p.heading ?? 0;
       person.legs.forEach((leg, n) => { leg.rotation.x = walking ? Math.sin(time * 9 + id + n * Math.PI) * 0.48 : !leftSource || onDestination ? -0.9 : 0; });
-      person.arm.rotation.z = 0;
+      const waiting = !walking && leftSource && !onDestination && !boarding;
+      person.look(idle, id, waiting ? bay(s.round, destination).side * 0.42 : 0, boarding || onDestination);
+      person.root.rotation.z = waiting && idle ? 0.049 * Math.sin(idle * 1.74 + id * 2.3) : 0;
+      person.arm.rotation.x = walking ? -0.42 * Math.sin(time * 9 + id) : 0;
+      person.otherArm.rotation.x = -person.arm.rotation.x;
+      person.arm.rotation.z = onDestination && s.selected === destination ? 2.18 + Math.sin(idle * 5 + id) * 0.4 : 0.08;
     }
     const seconds = finaleTime(s);
     const serviceTime = seconds ?? -1;
@@ -174,6 +182,7 @@ export const createRailScene = (host: HTMLElement, makeRenderer = () => new THRE
       steward.arm.rotation.z = -0.12 + 2.5 * salute;
     }
     const celebrating = seconds !== undefined && seconds >= freightStop;
+    steward.look(idle, 7, s.selected && seconds === undefined ? bay(s.round, s.selected).side * 0.44 : 0, celebrating);
     confetti.forEach((m, i) => { m.visible = celebrating; if (celebrating) { m.position.set(Math.sin(i * 2.4) * 6, 3.5 + ((i * 0.37 - time * 0.8) % 3 + 3) % 3, 0.3 + Math.cos(i * 1.3) * 3); m.rotation.set(time + i, i, time * 0.7); } });
     renderer.render(scene, camera);
   }

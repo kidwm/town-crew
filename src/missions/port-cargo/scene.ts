@@ -4,6 +4,7 @@ import { FAREWELL_PHRASE, BOAT_START, DEPARTURE_SECONDS, FERRY_ENTRANCE, TRUCK_S
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import * as THREE from 'three';
+import { motionPreference, swell, rebound } from '../../runtime/motion.ts';
 import { createShapes } from '../../runtime/geometry.ts';
 import { createCrane, createFlatbed, link } from '../../runtime/construction-models.ts';
 import { createPerson } from '../../runtime/emergency-models.ts';
@@ -30,6 +31,7 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
   const sun = addDaylight(scene, [-7, 16, 9], { left: -18, right: 18, top: 16, bottom: -16, far: 50 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
   const shapes = createShapes();
+  const reduced = motionPreference();
   yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, cylinder, material } = shapes;
   // Keep the shoreline at z=-3.6; only extend distant water and foreground land.
@@ -297,8 +299,14 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
       return { from: info.from, to: info.to, via: info.via, direction: info.to.x < info.from.x ? 'left' : 'right', label: info.label };
     },
     render(s: PortState, time: number, cableDrop?: number) {
+      const idle = reduced.matches ? 0 : time;
       const i = stageIndex(s), sequence = missionStages(s.round.direction), outgoing = s.round.direction === 'load'; site.scale.x = s.round.layout ? -1 : 1;
       boat.root.visible = i < sequence.indexOf('arrival'); boat.root.position.set(boatX(s), 0, SHIP_Z); boat.color(s.round.palette);
+      // Ease into the fixed mooring height before the crane becomes active.
+      const atSea = s.phase === 'departure' ? smooth(s.elapsed / 0.85)
+        : s.phase === 'ship-transport' ? smooth(s.haul * 5) : 1 - smooth((s.boat - 0.78) / 0.22);
+      const heave = swell(idle) * atSea;
+      boat.root.position.y = heave;
       showParking(s, time);
       preview.root.visible = isCraneStage(s) && s.craneAttached || outgoing && s.phase === 'forklift' && s.carrying;
       if (preview.root.visible) {
@@ -317,11 +325,11 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
         round: s.round, time, position: s.load,
         dragging: isCraneStage(s) && s.action === 'dragging', cableDrop, alignment,
       });
-      const stowed = { x: crane.root.position.x + 0.5, z: -1.15, y: 1.1 }, idle = { ...craneHome(s.round.direction), y: EMPTY_HOOK_HEIGHT - 1.4 };
-      let raised = craneWaiting ? stowed : idle;
+      const stowed = { x: crane.root.position.x + 0.5, z: -1.15, y: 1.1 }, hookHome = { ...craneHome(s.round.direction), y: EMPTY_HOOK_HEIGHT - 1.4 };
+      let raised = craneWaiting ? stowed : hookHome;
       if (s.phase === 'crane-ready') {
         const t = smooth(s.elapsed / 1.2);
-        raised = { ...mix(stowed, idle, t), y: stowed.y + (idle.y - stowed.y) * t };
+        raised = { ...mix(stowed, hookHome, t), y: stowed.y + (hookHome.y - stowed.y) * t };
       } else if (isCraneStage(s)) {
         raised = s.craneAttached ? cargoPose(s, s.selected!, from) : { ...s.load, y: EMPTY_HOOK_HEIGHT - 1.4 };
       }
@@ -346,7 +354,10 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
         const suspended = s.craneAttached && n === s.selected && s.action !== 'hoisting';
         const p = suspended ? raised : cargoPose(s, n as Cargo);
         c.root.visible = !s.loaded.includes(n as Cargo) || (outgoing ? boat.root.visible : truck.root.visible);
-        c.root.position.set(p.x, p.y, p.z);
+        const aboard = outgoing ? s.loaded.includes(n as Cargo) : !s.unloaded.includes(n as Cargo);
+        const landed = (outgoing ? s.loaded : s.unloaded).at(-1) === n && (s.action === 'unhooking' || craneLeaving);
+        const settle = landed && !reduced.matches ? rebound(s.elapsed / 0.27) * 0.065 : 0;
+        c.root.position.set(p.x, p.y + (aboard ? heave : 0) + settle, p.z);
         c.root.rotation.y = cargoYaw(s, n as Cargo, f.yaw);
       });
       mooring.forEach((m, n) => { m.visible = s.boat === 1 && i < sequence.indexOf('departure') && (s.phase !== 'ship-transport' || s.haul === 0); link(m, new THREE.Vector3(n ? 2.4 : -3.5, 0.7, -4.65), new THREE.Vector3(n ? 4 : -5, 0.5, -3.32)); });
@@ -358,10 +369,15 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
         ferry.root.position.set(centre + (1 - 2 * crossing) * (camera.right * 1.1 + 6), -0.28 + 0.035 * Math.sin(farewell * 2.4), -10.1);
         ferry.passengers.forEach((person, i) => {
           const raised = smooth((farewell - FAREWELL_PHRASE - i * 0.18) / 0.8);
+          person.look(idle, i, 0.17, true);
           person.arm.rotation.z = 0.12 + raised * (2.4 + 0.4 * Math.sin(4.1 * farewell + i));
         });
       }
-      workers.forEach(p => { p.arm.rotation.z = s.phase === 'complete' || s.phase === 'arrival' ? -2 + Math.sin(time * 3) * 0.2 : -0.2; });
+      workers.forEach((p, i) => {
+        const waving = s.phase === 'complete' || s.phase === 'arrival';
+        p.look(idle, i, -0.49, waving);
+        p.arm.rotation.z = waving ? 2.31 + Math.sin(idle * 4 + i) * 0.41 : 0.13;
+      });
       waves.forEach((w, n) => {
         const t = (time / 12 + n * 0.137) % 1, fade = Math.sin(t * Math.PI);
         w.position.set(-13 + n % 8 * 3.7 + (t - 0.5) * 3.2, -0.455, -8.7 - Math.floor(n / 8) * 2.8);

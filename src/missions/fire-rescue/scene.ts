@@ -6,6 +6,7 @@ import { driveWorldX, driveStateX } from './drive-view.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import * as THREE from 'three';
+import { motionPreference } from '../../runtime/motion.ts';
 import { createShapes } from '../../runtime/geometry.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
 import { createEngine, createLadder, createAmbulance, createStretcher, createPerson, createCat, link } from './vehicles.ts';
@@ -29,6 +30,7 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
   const sun = addDaylight(scene, [-7, 14, 7], { left: -17, right: 17, top: 15, bottom: -15, far: 45 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
   const shapes = createShapes();
+  const reduced = motionPreference();
   yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, cylinder, material } = shapes;
   addGround(scene, 300, -0.15, '#b8cea3');
@@ -105,7 +107,7 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
   const connectorHit = shapes.hitbox(connector, [1.25, 1.1, 1.2], [0, 0, 0]);
   const hose = Array.from({ length: 20 }, () => cylinder(scene, 0.075, 1, [0, 0, 0], '#c3a479', 8));
   const hoseCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]);
-  const resident = createPerson(shapes), cat = createCat(shapes); cat.root.scale.setScalar(1.38);
+  const resident = createPerson(shapes), cat = createCat(shapes); cat.root.scale.setScalar(0.91);
   const crew = createPerson(shapes, true), escort = createPerson(shapes, true), basketCrew = createPerson(shapes, true);
   basketCrew.root.scale.setScalar(0.82); basketCrew.root.position.set(-0.4, 0.14, -0.05); aerial.basket.add(basketCrew.root);
   scene.add(resident.root, cat.root, crew.root, escort.root);
@@ -211,6 +213,7 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
       return { from: screen(handlePoint(s)), to: screen(goalPoint(target)), direction: s.phase === 'boarding' ? 'right' : 'up', label: fireLines[fireInstructionId(s)] };
     },
     render(s: FireState, time: number) {
+      const idle = reduced.matches ? 0 : time;
       const index = stages.indexOf(s.phase), t = s.elapsed;
       const engineExit = s.phase === 'stowing' ? smooth((t - 0.7) / 1.8) : 0;
       engine.root.visible = index <= 7;
@@ -259,19 +262,49 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
       water.forEach((jet, i) => { jet.visible = spraying; if (spraying) link(jet, arc(i / water.length), arc((i + 1) / water.length)); });
       droplets.forEach((drop, i) => {
         drop.visible = spraying;
-        if (spraying) { const u = (time * 1.7 + i / droplets.length) % 1; drop.position.copy(arc(u)).add(new THREE.Vector3(Math.sin(i * 5) * u * 0.22, Math.sin(i * 7 + time * 8) * u * 0.12, Math.cos(i * 7) * u * 0.22)); }
+        if (!spraying) return;
+        if (i < 16) {
+          const u = (time * 1.7 + i / 16) % 1;
+          drop.position.copy(arc(u));
+          drop.position.x += Math.sin(i * 5) * u * 0.19;
+          drop.position.z += Math.cos(i * 7) * u * 0.17;
+          return;
+        }
+        // Deflect the last twelve beads from the actual impact point.
+        drop.visible = !reduced.matches;
+        const u = (idle * 2.34 + i * 0.413) % 1, radius = u * (0.57 + 0.14 * (i % 3));
+        drop.position.set(destination.x + Math.cos(i * 2.4) * radius,
+          destination.y + u * (1.72 - 1.96 * u), destination.z + Math.sin(i * 2.4) * radius);
+        drop.scale.setScalar((1 - u * u) * 1.44);
       });
       steam.forEach(({ mesh, p, index: i, i: j }) => {
         mesh.visible = isSpraying(s) && s.fires[i] < 0.95;
         const rise = (time * 0.8 + j / 3) % 1; mesh.position.set(p.x + Math.sin(j * 5) * 0.4, p.y + rise * 1.4, p.z); mesh.scale.setScalar((0.25 + rise) * (1 - s.fires[i]));
       });
+      let sitting = 0, turn = 0;
       RESCUES.forEach((r, i) => {
         const object = i === 0 ? resident.root : cat.root;
         object.visible = !(i === 0 && (index >= 10 || (s.phase === 'stretcher' && s.action === 'working' && t >= 1)));
-        let position: Point = s.rescued[i] ? r.ground : r.at;
+        // Use the ledge and floor surfaces for the paws, keeping the rescue
+        // target at its original centre and tolerance.
+        const kitten = r.id === 'cat';
+        const waiting = kitten ? raised(r.at, 0.07) : r.at;
+        let position: Point = s.rescued[i] ? r.ground : waiting;
         if (s.phase === 'rescue' && s.passenger === r.id) {
-          const aboard = { x: s.basket.x + 0.23, y: s.basket.y + 0.12, z: s.basket.z };
-          position = s.action === 'working' ? mix(r.at, aboard, smooth((t - 0.5) / 0.6)) : s.action === 'unloading' ? mix(aboard, r.ground, smooth(t / 0.8)) : aboard;
+          const aboard = { x: s.basket.x + 0.23, y: s.basket.y + (kitten ? 0.157 : 0.12), z: s.basket.z + (kitten ? 0.065 : 0) };
+          const boarding = smooth((t - 0.5) / 0.6), landing = smooth(t / 0.8);
+          position = s.action === 'working' ? mix(waiting, aboard, boarding) : s.action === 'unloading' ? mix(aboard, r.ground, landing) : aboard;
+          if (kitten) {
+            if (s.action === 'working') {
+              position.y += 0.23 * 4 * boarding * (1 - boarding);
+              sitting = smooth((t - 0.87) / 0.23);
+            } else if (s.action === 'unloading') {
+              // Rise, turn towards the right rail and clear it before landing.
+              sitting = 1 - smooth(t / 0.17);
+              turn = 2.4 * smooth(t / 0.29) * (1 - smooth((t - 0.53) / 0.27));
+              position.y += 1.16 * 4 * landing * (1 - landing);
+            } else sitting = 1;
+          }
         }
         object.rotation.z = 0;
         if (i === 0 && s.phase === 'stretcher' && s.action === 'working') {
@@ -282,18 +315,24 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
         object.position.copy(vector(position));
         if (i === 0) object.scale.y = s.rescued[0] ? 0.84 : 1;
       });
-      resident.arm.rotation.z = s.rescued[0] ? -0.25 : -2.25 + Math.sin(time * 3) * 0.2;
-      cat.tail.rotation.y = Math.sin(time * 2) * 0.35;
       const celebration = s.phase === 'complete';
+      const safe = s.rescued[0];
+      resident.look(idle, 0, safe ? 0.32 : (basket.x - resident.root.position.x) * 0.16, safe);
+      resident.arm.rotation.z = safe && index >= 9 ? 0.15 : 2.26 + Math.sin(idle * (safe ? 5.1 : 3)) * (safe ? 0.46 : 0.21);
+      cat.root.rotation.y = cat.restYaw + turn;
+      cat.react(idle, 0.45 - 0.22 * sitting, s.rescued[1], { sitting });
+      crew.look(idle, 1, 0.39, celebration);
+      escort.look(idle, 2, -0.35, celebration);
+      basketCrew.look(idle, 3, 0.42, s.passenger !== null);
       crew.root.position.set(celebration ? 1.9 : -8.9, 0, celebration ? 2.2 : 0.1);
-      crew.arm.rotation.z = celebration ? -2.2 + Math.sin(time * 4) * 0.4 : -0.25;
+      crew.arm.rotation.z = celebration ? 2.36 + Math.sin(idle * 4) * 0.4 : 0.15;
       escort.root.visible = s.rescued[0] || celebration;
       escort.root.position.set(celebration ? 3.5 : -2.95, 0, celebration ? 2 : 0.5);
       if (s.phase === 'stretcher' || s.phase === 'boarding') {
         escort.root.position.set(s.stretcher.x + 0.1, 0, s.stretcher.z + 0.85);
         escort.root.visible = !(s.phase === 'boarding' && s.action === 'working' && t > 0.5);
       }
-      escort.arm.rotation.z = celebration ? -2.2 + Math.sin(time * 4 + 1) * 0.4 : -0.3;
+      escort.arm.rotation.z = celebration ? 2.36 + Math.sin(idle * 4 + 1) * 0.4 : 0.15;
       confetti.forEach((piece, i) => { piece.visible = celebration; const u = (time * 0.22 + i / confetti.length) % 1; piece.position.set(3 + Math.sin(i * 5) * 3.4, 7 - u * 6, 1 + Math.cos(i * 7) * 2); piece.rotation.set(time + i, time, i); piece.scale.setScalar(Math.sin(u * Math.PI)); });
       renderer.render(scene, camera);
     },

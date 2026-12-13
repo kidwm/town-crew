@@ -92,12 +92,12 @@ export function createPerson(shapes: Shapes, uniform = false) {
   });
   const cloth = uniform ? '#d3a968' : '#7faaa8';
   cylinder(root, 0.23, 0.55, [0, 0.72, 0], cloth, 12);
-  addHead(shapes, root, 1.15, 0.22, uniform ? 0 : 1);
+  const face = addHead(shapes, root, 1.15, 0.22, uniform ? 0 : 1);
   if (uniform) {
     cylinder(root, 0.235, 0.095, [0, 0.68, 0], '#f1e5ad', 12);
-    shapes.oval(root, [0.267, 0.176, 0.267], [0, 1.303, 0], '#efd27d');
-    cylinder(root, 0.3, 0.05, [0, 1.31, 0.025], '#efd27d', 14);
-    box(root, [0.079, 0.092, 0.045], [0, 1.368, 0.249], '#fff0bb');
+    shapes.oval(face.pivot, [0.267, 0.176, 0.267], [0, 0.153, 0], '#efd27d');
+    cylinder(face.pivot, 0.3, 0.05, [0, 0.16, 0.025], '#efd27d', 14);
+    box(face.pivot, [0.079, 0.092, 0.045], [0, 0.218, 0.249], '#fff0bb');
   }
   const [arm, otherArm] = [1, -1].map(side => {
     const pivot = new THREE.Group(); pivot.position.set(side * 0.27, 0.92, 0); root.add(pivot);
@@ -105,7 +105,16 @@ export function createPerson(shapes: Shapes, uniform = false) {
     shapes.oval(pivot, [0.078, 0.094, 0.082], [0, -0.318, 0], '#edbc94');
     return pivot;
   });
-  return { root, arm, otherArm, legs };
+  // Leg meshes are centred on the shin. Keep the hip end fixed as they swing.
+  function step(angle: number) {
+    legs.forEach((leg, i) => {
+      const swing = i ? angle : -angle;
+      leg.rotation.x = swing;
+      leg.position.z = -0.195 * Math.sin(swing);
+      leg.position.y = 0.23 + 0.195 * (1 - Math.cos(swing));
+    });
+  }
+  return { root, arm, otherArm, legs, step, ...face };
 }
 
 /** The existing traffic officer, with the original uniform colours. */

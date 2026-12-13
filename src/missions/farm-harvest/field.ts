@@ -1,5 +1,6 @@
 import { addGround } from '../../runtime/daylight.ts';
 import * as THREE from 'three';
+import { motionPreference } from '../../runtime/motion.ts';
 import type { Shapes } from '../../runtime/geometry.ts';
 import { createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
 import { createResident } from '../../runtime/resident.ts';
@@ -8,6 +9,7 @@ import { type FarmState, rows } from './domain/farm.ts';
 import { crop, depth, road } from './domain/site.ts';
 
 export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.InstancedMesh[]) {
+  const reduced = motionPreference();
   const { box, cylinder, material } = shapes;
   addGround(site, 240, -0.08, '#b0cc8d');
   box(site, [220, 0.08, 3.8], [0, -0.047, road], '#e8cd9e');
@@ -89,9 +91,9 @@ export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.Inst
   farmer.root.scale.setScalar(1.58);
   site.add(farmer.root);
   const hat = new THREE.Group();
-  hat.position.set(0, 1.13, 0);
+  hat.position.set(0, 0.15, 0);
   hat.rotation.x = -0.46;
-  farmer.root.add(hat);
+  farmer.pivot.add(hat);
   cylinder(hat, 0.38, 0.06, [0, 0, 0], '#efba56');
   cylinder(hat, 0.23, 0.19, [0, 0.1, 0], '#f8cf68');
   cylinder(hat, 0.24, 0.06, [0, 0.06, 0], '#b76340');
@@ -99,15 +101,19 @@ export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.Inst
   for (const pet of Object.values(pets)) {
     site.add(pet.root);
     pet.root.position.set(-0.95, 0, -7.7);
-    pet.root.scale.setScalar(1.15);
+    pet.root.scale.setScalar(pet === pets.cat ? 1.1 : 1.22);
   }
 
   // One draw per colour, independent of how many stalks are standing.
   const matrix = new THREE.Object3D();
-  function batch(color: string, size: number, shape: THREE.BufferGeometry) {
+  const wind = new THREE.Group();
+  wind.name = 'standing-rice';
+  wind.matrixAutoUpdate = false;
+  site.add(wind);
+  function batch(color: string, size: number, shape: THREE.BufferGeometry, parent = wind) {
     const mesh = new THREE.InstancedMesh(shape, material(color), size);
     owned.push(mesh);
-    site.add(mesh);
+    parent.add(mesh);
     mesh.frustumCulled = false;
     mesh.count = 0;
     return (x: number, y: number, z: number, sx: number, sy: number, sz: number, a = 0, b = 0) => {
@@ -125,7 +131,7 @@ export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.Inst
   grain.setAttribute('normal', grain.attributes.position.clone());
   grain.normalizeNormals();
   const head = [batch('#e7ae47', 2000, grain), batch('#f5c663', 2000, grain)];
-  const straw = batch('#ffdc86', 2600, new THREE.BoxGeometry());
+  const straw = batch('#ffdc86', 2600, new THREE.BoxGeometry(), site);
   const stalks = rows.flatMap((row) => {
     const z = depth(row);
     box(site, [9.75, 0.05, 3.77], [0, -0.011, z], '#b98151');
@@ -146,12 +152,19 @@ export function createField(site: THREE.Group, shapes: Shapes, owned: THREE.Inst
   });
   let prior = '';
   return (s: FarmState, time: number) => {
+    const idle = reduced.matches ? 0 : time;
     pets.cat.root.visible = s.round.pet === 'cat';
     pets.dog.root.visible = !pets.cat.root.visible;
-    pets[s.round.pet].tail.rotation.z = Math.sin(time * 6) * 0.43;
     const waving = ['dispatch', 'depart', 'complete'].includes(s.phase);
-    farmer.arm.position.y = waving ? 0.85 : 0.6;
-    farmer.arm.rotation.z = waving ? -0.68 + 0.49 * Math.sin(time * 6) : 0.28;
+    if (pets.cat.root.visible) pets.cat.react(idle, 0.45, waving);
+    else pets.dog.react(idle, 0.51, waving);
+    farmer.look(idle, 1, -0.13, waving);
+    farmer.arm.rotation.z = waving ? 2.37 + 0.46 * Math.sin(idle * 5.5) : 0.22;
+    // Shear once about soil height, including the ears and leaves. No per-frame
+    // rebuild of 968 plants. Cut straw stays on the ground.
+    const breeze = 0.116 * Math.sin(idle * 2.14) + 0.061 * Math.sin(idle * 3.65);
+    wind.matrix.makeShear(0, 0, breeze, Math.sin(idle * 1.55) * 0.047, 0, 0);
+    wind.matrixWorldNeedsUpdate = true;
     const crops = { near: crop(s, 'near'), far: crop(s, 'far') };
     const key = rows.map((r) => [crops[r].direction, crops[r].cut, crops[r].tail, crops[r].sweep, crops[r].picked].join(',')).join('/');
     if (prior === key) return;

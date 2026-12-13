@@ -51,18 +51,27 @@ export function createMotorcycle(shapes: Shapes, second = false) {
   const beacon = cylinder(lean, 0.1, 0.15, [-1.08, 1.3, 0], '#d58d7b');
   const rider = createOfficer(shapes); rider.root.position.set(-0.21, 0.88, 0); rider.root.rotation.y = Math.PI / 2; rider.root.scale.setScalar(0.77); lean.add(rider.root);
   // Helmet and visor retain the shared person's head and uniform silhouette.
-  shapes.oval(rider.root, [0.319, 0.271, 0.319], [0, 1.347, 0], '#fff6dd');
+  shapes.oval(rider.pivot, [0.319, 0.271, 0.319], [0, 0.197, 0], '#fff6dd');
   const stripe = second ? '#da9754' : '#41a498';
-  shapes.oval(rider.root, [0.331, 0.279, 0.085], [0, 1.347, 0], stripe);
-  box(rider.root, [0.37, 0.14, 0.055], [0, 1.33, 0.308], '#446b79');
-  box(rider.root, [0.16, 0.045, 0.05], [0, 1.51, 0.21], stripe);
-  rider.arm.rotation.x = -1.1;
+  shapes.oval(rider.pivot, [0.331, 0.279, 0.085], [0, 0.197, 0], stripe);
+  box(rider.pivot, [0.37, 0.14, 0.055], [0, 0.18, 0.308], '#446b79');
+  box(rider.pivot, [0.16, 0.045, 0.05], [0, 0.36, 0.21], stripe);
+  rider.arm.rotation.x = rider.otherArm.rotation.x = -1.12;
+  rider.legs.forEach((leg, i) => {
+    leg.position.set(i ? 0.31 : -0.31, 0.27, 0.18);
+    leg.rotation.x = -0.39;
+  });
   const hit = shapes.hitbox(root, [2.65, 2.8, 1.55], [0, 1.1, 0]);
-  return { root, hit, pose(distance: number, time: number, moving: boolean, waiting = false) {
+  return { root, hit, pose(distance: number, time: number, moving: boolean, waiting = false, idle = time) {
     wheels.forEach(w => { w.rotation.z = -distance / 0.38; });
-    lean.rotation.x = moving ? Math.sin(time * 2) * 0.04 : 0;
+    const bank = moving ? Math.sin(idle * 2) * 0.041 : 0;
+    lean.rotation.x = bank;
+    rider.root.rotation.x = moving ? 0.24 : 0.115;
+    rider.root.rotation.z = bank * 0.69;
+    rider.look(idle, second ? 2 : 1, waiting ? (second ? 0.43 : -0.43) : 0);
     beacon.material = shapes.material(Math.sin(time * 4) > 0 ? '#f4bea0' : '#d58d7b');
-    rider.arm.rotation.z = waiting ? -1.45 : 0;
+    rider.arm.rotation.x = waiting ? -0.18 : -1.12;
+    rider.arm.rotation.z = waiting ? 1.47 : 0;
   } };
 }
 

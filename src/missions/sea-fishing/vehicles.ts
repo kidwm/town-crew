@@ -33,7 +33,7 @@ export function fisher(parent: THREE.Group, shapes: Shapes) {
   const person = createPerson(shapes, true);
   const { root } = person;
   parent.add(root);
-  shapes.cylinder(root, 0.38, 0.06, [0, 1.32, 0], '#e9ac49');
+  shapes.cylinder(person.pivot, 0.38, 0.06, [0, 0.17, 0], '#e9ac49');
   for (const x of [-0.13, 0.13]) {
     shapes.box(root, [0.19, 0.45, 0.15], [x, 0.75, 0.16], '#ef7145');
     shapes.box(root, [0.17, 0.09, 0.035], [x, 0.8, 0.24], ivory);

@@ -35,9 +35,11 @@ export function createGarage(shapes: Shapes, parent: THREE.Group) {
     box(yard, [1.24, 0.324, 0.49], [x, 0.124, -0.696], '#7eac72');
     for (const dx of [-0.35, 0, 0.35]) shapes.oval(yard, [0.13, 0.113, 0.13], [x + dx, 0.32, -0.7], dx ? '#f8d283' : '#e09572');
   }
-  box(yard, [0.12, 0.79, 0.12], [5.62, 0.34, 0.51], '#ac8e69');
-  shapes.panel(yard, [0.5, 0.39, 0.42], [5.62, 0.87, 0.51], '#ce7154', 0.06);
-  box(yard, [0.33, 0.067, 0.04], [5.62, 0.91, 0.724], '#fff1d4');
+  // Outside the family's sightline in both the standard and mirrored yards.
+  const mailboxX = 6.82;
+  box(yard, [0.12, 0.79, 0.12], [mailboxX, 0.34, 0.51], '#ac8e69');
+  shapes.panel(yard, [0.5, 0.39, 0.42], [mailboxX, 0.87, 0.51], '#ce7154', 0.06);
+  box(yard, [0.33, 0.067, 0.04], [mailboxX, 0.91, 0.724], '#fff1d4');
   shapes.fuse(yard);
   let appearance = '';
   return { update(s: HouseState) {

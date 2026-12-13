@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { rebound } from '../../runtime/motion.ts';
 import type { Shapes } from '../../runtime/geometry.ts';
 import { createExcavatorModel } from '../../runtime/excavator-model.ts';
 import { createConstructionChassis } from '../../runtime/construction-models.ts';
@@ -30,7 +31,7 @@ export function createExcavatorVisual(shapes: Shapes) {
   const vec = (p: Point) => new THREE.Vector3(p.x, p.y, p.z);
   return {
     root, hitbox, chunks, halos, loaded,
-    render(state: ExcavatorState, active: boolean, offset: number, time: number, canInteract = true, damage: RoadDamage = DAMAGE.staggered) {
+    render(state: ExcavatorState, active: boolean, offset: number, time: number, canInteract = true, damage: RoadDamage = DAMAGE.staggered, reduced = false) {
       root.visible = active;
       root.position.x = offset;
       model.pose(state.bucket, state.action === 'unloading' ? -0.28 - smooth((state.elapsed - 0.65) / 0.2) * 0.8 : hasBucketLoad(state) ? -0.28 : 0);
@@ -50,7 +51,7 @@ export function createExcavatorVisual(shapes: Shapes) {
         if (i === state.carried && hasBucketLoad(state)) {
           rock.position.copy(vec(state.bucket)).add(new THREE.Vector3(0.2, -0.1, 0));
           if (state.action === 'unloading') {
-            const fall = smooth((state.elapsed - 0.7) / 0.2);
+            const fall = Math.max(0, Math.min(1, (state.elapsed - 0.7) / 0.2)) ** 2;
             rock.position.lerp(vec(cargoLanding(state.cleared)), fall);
             scale = 1 + (HAUL_SCALE - 1) * fall;
           }
@@ -60,7 +61,10 @@ export function createExcavatorVisual(shapes: Shapes) {
       loaded.forEach((rock, i) => {
         const slot = state.delivered.indexOf(i); rock.visible = slot >= 0;
         if (slot >= 0) {
-          const p = cargoLocal(slot); rock.position.set(p.x, p.y, p.z);
+          const p = cargoLocal(slot);
+          const contact = !reduced && state.action === 'returning' && slot === state.cleared - 1 ? rebound(state.elapsed / 0.31) : 0;
+          rock.position.set(p.x, p.y + 0.13 * contact, p.z);
+          rock.rotation.z = 0.19 * contact;
           rock.rotation.y = damage.rotations[i]; rock.scale.set(damage.scales[i][0], 1, damage.scales[i][1]);
         }
       });

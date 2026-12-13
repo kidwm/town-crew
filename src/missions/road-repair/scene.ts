@@ -5,6 +5,7 @@ import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import { createRoadBarrier } from '../../runtime/road-barrier.ts';
 import * as THREE from 'three';
+import { motionPreference, gravelFlight } from '../../runtime/motion.ts';
 import { pose } from './domain/dump-truck.ts';
 import type { Tuning } from './domain/dump-truck.ts';
 import { HAUL_EXIT, HAUL_Z, HAUL_SCALE, BARRIER_X, ROLLER_LEFT, ROLLER_RIGHT, roadPose, marchPhrase, trafficEnd } from './domain/road.ts';
@@ -36,6 +37,7 @@ export const createScene = (host: HTMLElement, makeRenderer = () => new THREE.We
   const sun = addDaylight(scene, [-5, 12, 8], { left: -12, right: 12, top: 12, bottom: -12, near: 0.5, far: 40 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
   const shapes = createShapes();
+  const reduced = motionPreference();
   yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, cylinder, material } = shapes;
 
@@ -237,7 +239,7 @@ export const createScene = (host: HTMLElement, makeRenderer = () => new THREE.We
       excavator.root.scale.setScalar(1);
       excavator.root.position.z = 0;
       excavator.root.position.y = 0;
-      excavator.render(state.excavator, state.phase === 'excavator', excavatorOffset, time, state.access === 'working', roadDamage(state.round));
+      excavator.render(state.excavator, state.phase === 'excavator', excavatorOffset, time, state.access === 'working', roadDamage(state.round), reduced.matches);
       truck.visible = state.phase === 'dump-truck';
       truck.scale.setScalar(1);
       truck.position.set(current.x - (state.truck.phase === 'complete' ? 10 * road.departure : 0), 0, 0);
@@ -272,12 +274,17 @@ export const createScene = (host: HTMLElement, makeRenderer = () => new THREE.We
         fillStones[i].position.y = (paved ? asphalt.position.y + 0.02 : fill.position.y + 0.08 * fill.scale.y) + 0.06 * fillStones[i].scale.y;
       }
       cargo.visible = current.fill < 0.95;
-      cargo.scale.y = Math.max(0.01, 1 - current.fill);
+      const remaining = Math.max(0.01, 1 - current.fill);
+      cargo.scale.x = cargo.scale.y = Math.sqrt(remaining);
+      cargo.position.set(-0.1 - 1.2 * cargo.scale.x, -0.035 + 0.115 * cargo.scale.y, 0);
       gravel.forEach((stone, i) => {
-        stone.visible = state.phase === 'dump-truck' && state.truck.phase === 'dumping' && current.fill > 0 && current.fill < 1;
-        const t = (time * 1.8 + i / gravel.length) % 1;
-        stone.position.set(0.25 + t * 2.2, 1.55 * (1 - t * t), Math.sin(i * 5) * 0.37);
-        stone.rotation.set(time * 4 + i, i, time * 3);
+        stone.visible = truck.visible && state.truck.phase === 'dumping' && current.fill > 0 && current.fill < 1;
+        if (!stone.visible) return;
+        const g = gravelFlight(current.fill, i, 4);
+        stone.visible = g.visible;
+        const contact = 0.13 + (reduced.matches ? 0 : 0.13 * g.bounce);
+        stone.position.set(0.14 + g.distance * 2.1, contact + 1.41 * g.height, Math.sin(i * 5) * (0.35 + 0.36 * g.distance));
+        stone.rotation.set(g.spin, i, g.spin * 0.71);
       });
       confetti.forEach((piece, i) => {
         piece.visible = celebrating;

@@ -4,6 +4,7 @@ import { createParkingBay, directParking, parkingGrip } from '../../runtime/park
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import * as THREE from 'three';
+import { gravelFlight, motionPreference } from '../../runtime/motion.ts';
 import { createShapes } from '../../runtime/geometry.ts';
 import { createDump, createMixer, createFlatbed, createCrane, link } from './vehicles.ts';
 import { HOUSE, PARTS, LOAD_HOME, EMPTY_HOOK_HEIGHT, pickupPoint, pickupHeight, POUR_TARGETS, DELIVERY_START, DELIVERY_STOP, isCrane, isDelivery, leavingDuration, smooth, partFor, pourIndex } from './domain/house.ts';
@@ -32,6 +33,7 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
   const site = new THREE.Group(); scene.add(site);
   const shapes = createShapes();
+  const reduced = motionPreference();
   yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, cylinder, material } = shapes;
   addGround(site, 300, -0.25, '#b7cf9e');
@@ -223,7 +225,10 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
       crane.roll(-craneTravel * 17);
       dump.root.visible = s.phase === 'gravel' && !finishing; dump.root.position.set(-2.6 - arriving * 12 - departing * 12, 0, 0); dump.roll(dump.root.position.x);
       dump.bed.rotation.z = s.action === 'dragging' ? -s.dragPx / 60 * 0.85 : s.action === 'working' ? -0.95 : s.action === 'leaving' ? -0.95 * (1 - Math.min(s.elapsed * 3, 1)) : 0;
-      dump.cargo.scale.y = Math.max(0.01, 1 - s.gravel); dump.cargo.visible = s.gravel < 1;
+      const remaining = Math.sqrt(Math.max(0.01, 1 - s.gravel));
+      dump.cargo.scale.x = dump.cargo.scale.y = remaining;
+      dump.cargo.position.set(-0.05 - 1.2 * remaining, 0.22 + 0.16 * remaining, 0);
+      dump.cargo.visible = s.gravel < 1;
       gravelFill.scale.x = Math.max(0.001, s.gravel); gravelFill.visible = s.gravel > 0;
       stones.forEach((stone, i) => {
         const zone = Math.min(2, Math.max(0, Math.floor((stone.position.x - (HOUSE.x - 2.4)) / 1.6)));
@@ -240,9 +245,12 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
       stream.visible = pouring; stream.position.set(s.chute.x, 0.65, s.chute.z);
       particles.forEach((particle, i) => {
         particle.visible = s.phase === 'gravel' && s.action === 'working' && s.gravel < 1;
-        const t = (time * 1.4 + i / particles.length) % 1;
-        particle.position.set(-1.05 + t * 3.6, 1.3 * (1 - t * t), Math.sin(i * 4) * t * 1.5);
-        particle.rotation.set(time + i, time * 2, i);
+        if (!particle.visible) return;
+        const g = gravelFlight(s.gravel, i, 6);
+        particle.visible = g.visible;
+        particle.position.set(-0.92 + g.distance * 3.3, 0.196 + 1.05 * g.height + (reduced.matches ? 0 : 0.16 * g.bounce),
+          Math.sin(i * 4) * (0.39 + g.distance));
+        particle.rotation.set(g.spin, g.spin * 1.35, i);
       });
       flatbed.root.visible = (delivery || craneStage || roofChoosing) && !finishing;
       const truckX = delivery ? s.truckX - arriving * 10 : DELIVERY_STOP + departing * 15;

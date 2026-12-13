@@ -1,7 +1,7 @@
 # Town Crew 建模清單
 
 2026-12-13 更新，涵蓋十二個 Web 關卡的程序化 3D 模型、道具與場景物件。
-[十二關模型更新與驗收](scene-model-review.md)記錄造型與基本結構。[第一階段光影、材質與主體大小](scene-lighting-review.md)記錄固定取景與材質。[第二階段車輛結構、建築與自然環境](scene-structure-review.md)列出十二關最新造型、主體尺寸與驗證結果。後方有日期的逐關盤點保留當時版本與來源。
+[十二關模型更新與驗收](scene-model-review.md)記錄造型與基本結構。[第一階段光影、材質與主體大小](scene-lighting-review.md)記錄固定取景與材質。[第二階段車輛結構、建築與自然環境](scene-structure-review.md)列出十二關的結構與尺寸。[第三階段人物、機械與環境動態](scene-motion-review.md)記錄各關動作、取景和驗證結果。後方有日期的逐關盤點保留當時版本與來源。
 Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式建立，沒有集中存放的外部模型檔。
 
 **新增關卡或物件前，先查本清單，再搜尋原始碼。**
@@ -30,7 +30,7 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 救援車底盤與駕駛室 | [emergency-models.ts](../src/runtime/emergency-models.ts) · `chassis` | 消防車、雲梯車、救護車、拖吊車、清掃車、垃圾車、廚餘車 | 固定輪拱、踏板、四輪、車窗、後視鏡、警示燈、位移帶動的車輪；上裝由各車型建立。不能因此視為所有工程車底盤都已統一。 |
 | 救護車 | [emergency-models.ts](../src/runtime/emergency-models.ts) · `createAmbulance` | 消防救援、交通救援 | 奶油白車身、綠色條紋、可開合後門與中空後艙，擔架可實際進入。 |
 | 擔架 | [emergency-models.ts](../src/runtime/emergency-models.ts) · `createStretcher` | 消防救援、交通救援 | 有輪底架、床墊、枕頭、護欄與乘員／毯子顯示狀態。 |
-| 居民與制服人物 | [emergency-models.ts](../src/runtime/emergency-models.ts) · `createPerson`、`createOfficer` | 消防救援、交通救援、警察隊、碼頭搬貨、山路搶通、乘客轉運站、清潔隊、列車轉乘、海上捕魚 | 與住戶共用頭部，保留獨立制服、帽子和雙臂。警員制服由共用函式設定，救護員由交通場景設定。 |
+| 居民與制服人物 | [emergency-models.ts](../src/runtime/emergency-models.ts) · `createPerson`、`createOfficer` | 消防救援、交通救援、警察隊、碼頭搬貨、山路搶通、乘客轉運站、清潔隊、列車轉乘、海上捕魚 | 與住戶共用頭部與眨眼表情，帽子跟隨頭部轉動。`step` 讓雙腿繞髖部前後擺動。警員制服由共用函式設定，救護員由交通場景設定。 |
 | 公車與山區小巴 | [passenger-bus.ts](../src/runtime/passenger-bus.ts) · `createBus` | 乘客轉運站、山路搶通 | 保留前門與行李艙開口，新增側面散熱格柵、輪拱及非校車的車頂空調。山路沿用平頭公車的客艙、車窗、座位及轉動車輪，採短車身比例，從轉運站公車的四種車色按局抽選。兩位乘客沿用 [resident.ts](../src/runtime/resident.ts)，在側窗內向施工人員揮手。轉運站保留原匯出入口。 |
 | 天然大石頭 | [rocks.ts](../src/runtime/rocks.ts) · `createBoulder` | 山路搶通／共用模型庫 | 原修馬路的十二面體大石頭；保留半徑 0.57、預設灰褐色材質及旋轉變體。山路場景另以三種深棕灰與長寬差異區分路面落石。可傳入 0.38 產生原小石頭尺寸。現在市區修路不再擺放天然巨石，模型仍可直接匯入。 |
 | 破損瀝青路面塊 | [rocks.ts](../src/runtime/rocks.ts) · `createAsphaltChunk` | 修馬路的待挖區、挖斗及清運車載料 | 新增扁平不規則路面塊，深灰瀝青表面、淺灰碎料斷面與裂紋；與天然石頭是不同模型，不覆蓋原模型。 |
@@ -75,9 +75,9 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 物件 | 來源／搜尋入口 | 使用關卡 | 目前狀態 |
 | --- | --- | --- | --- |
 | 居民、消防員、警員、救護員 | [emergency-models.ts](../src/runtime/emergency-models.ts) · `createPerson`；制服變體見 [traffic-rescue/scene.ts](../src/missions/traffic-rescue/scene.ts) | 消防救援、交通救援、警察隊 | 人物基礎已共用，警員變體已抽為 `createOfficer`，保留原制服配色；其餘制服由場景設定。 |
-| 蓋房子住戶與小孩 | [resident.ts](../src/runtime/resident.ts) · `createResident`；[house-build/residents.ts](../src/missions/house-build/residents.ts) 保留家庭組合與動畫 | 蓋房子、山路搶通、乘客轉運站、清潔隊、列車轉乘、農場 | `addHead` 共用髮形、臉部與表情。`shirt` 用於換色，雙臂和鞋腿有各自的活動支點。山路乘客與農夫直接使用共用手臂。 |
-| 小貓 | [pets.ts](../src/runtime/pets.ts) · `createCat` | 消防救援、蓋房子、農場 | 共用尖耳、淡色胸口、口鼻、腳與可動翹尾。消防保留原匯出入口，比例為 1.38 倍，蓋房子採 0.8 倍。 |
-| 小狗 | [pets.ts](../src/runtime/pets.ts) · `createDog` | 蓋房子、農場 | 新增共用模型：垂耳、口鼻、四腳、項圈及可動尾巴；蓋房子採 0.85 倍。 |
+| 蓋房子住戶與小孩 | [resident.ts](../src/runtime/resident.ts) · `createResident`；[house-build/residents.ts](../src/missions/house-build/residents.ts) 保留家庭組合與動畫 | 蓋房子、山路搶通、乘客轉運站、清潔隊、列車轉乘、農場 | `addHead` 共用髮形、臉部與表情，`look` 控制轉頭、眨眼及笑容。`shirt` 用於換色，雙臂和鞋腿有各自的活動支點。山路乘客與農夫直接使用共用手臂。 |
+| 小貓 | [pets.ts](../src/runtime/pets.ts) · `createCat` | 消防救援、蓋房子、農場 | 四足站姿、尖耳、淡色胸口與腳掌、背紋、翹尾。轉頭、眨眼、動耳與擺尾外，`react` 可依移動距離交替踏步，進吊籃時坐下抬頭。消防沿用原匯出入口，採 0.91 倍，蓋房子 0.71 倍，農場 1.1 倍。見[小貓比例與取景](scene-motion-review.md#小貓比例與取景)。 |
+| 小狗 | [pets.ts](../src/runtime/pets.ts) · `createDog` | 蓋房子、農場 | 蜜糖色短毛、垂耳、短口鼻、奶油色腳掌和尾尖、青綠色項圈與金色吊牌。與小貓共用對角踏步，步幅較長，垂耳隨步伐輕晃。蓋房子採 0.82 倍，農場採 1.22 倍。見[小狗比例與取景](scene-motion-review.md#小狗比例與取景)。 |
 | 交通錐 | [traffic-cone.ts](../src/runtime/traffic-cone.ts) · `createTrafficCone` | 修馬路、交通救援、山路搶通 | 已共用；原本直接寫在修路場景，第四關開發時抽出。 |
 | 可移動路障 | [road-barrier.ts](../src/runtime/road-barrier.ts) · `createRoadBarrier` | 修馬路、山路搶通 | 原修路路障抽為共用純模型，保留幾何、尺寸及配色；開閉／撤除仍由各關控制。 |
 | 天然岩石／破損路面 | [rocks.ts](../src/runtime/rocks.ts) · `createBoulder`、`createAsphaltChunk` | 共用模型庫／修馬路 | 原天然石頭已獨立保留；市區第一關使用扁平路面塊，裝入清運車，不再堆在路旁。詳見共用模型表。 |

@@ -144,6 +144,7 @@ export function createTrain(shapes: Shapes, kind: Train) {
       for (const direction of [-1, 1]) {
         const panel = box(car, [spec.doorWidth / 2 - 0.025, roof - floor - 0.15, 0.08], [doorX + direction * spec.doorWidth / 4, (roof + floor) / 2, side + 0.06], boarding ? '#ffcb63' : regional ? '#a7b6b3' : metro ? '#8caaa9' : '#9db4ae');
         if (boarding) {
+          panel.name = `rail-${kind}-door-${direction < 0 ? 'left' : 'right'}`;
           box(panel, [0.072, roof - floor - 0.15, 0.134], [direction * (spec.doorWidth / 4 - 0.039), 0, 0.005], '#bc7932');
           box(panel, [0.053, roof - floor - 0.15, 0.052], [-direction * (spec.doorWidth / 4 - 0.028), 0, 0.039], '#436374');
         }
@@ -196,7 +197,13 @@ export function createTrain(shapes: Shapes, kind: Train) {
   }
   return { root, pose(distance: number, opening: number, palette: number, direction: number) {
     accents.forEach(m => { m.material = material(palettes[palette][kind]); });
-    doors.forEach(d => { d.mesh.position.x = d.x + d.direction * opening * (spec.doorWidth / 2 + 0.015); });
+    // Release each leaf out of its recess before sliding past the window band.
+    const release = Math.min(1, opening / 0.18);
+    const slide = opening * release * (2 - release);
+    doors.forEach(d => {
+      d.mesh.position.z = side + 0.06 + 0.096 * release * (2 - release);
+      d.mesh.position.x = d.x + d.direction * slide * (spec.doorWidth / 2 + 0.015);
+    });
     wheels.forEach(w => { w.rotation.z = -distance / 0.25; });
     lamps.forEach(l => { l.mesh.material = material(l.end === direction ? '#fff0bd' : '#c58e7c'); });
   } };

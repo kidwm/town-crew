@@ -3,6 +3,7 @@ import { createParkingBay, parkingGrip } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import * as THREE from 'three';
+import { motionPreference, rebound } from '../../runtime/motion.ts';
 import { createShapes } from '../../runtime/geometry.ts';
 import { createBoulder } from '../../runtime/rocks.ts';
 import { createDumpTruck } from '../../runtime/dump-truck.ts';
@@ -32,6 +33,7 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
   const sun = addDaylight(scene, [-8, 17, 10], { left: -25, right: 25, top: 24, bottom: -24, far: 60 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
   const shapes = createShapes();
+  const reduced = motionPreference();
   yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, material } = shapes;
   addGround(site, 150, -0.17, '#b6cc9b');
@@ -206,6 +208,7 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
       return { from, to: t.to, direction: dy < 0 && Math.abs(dy) > Math.abs(dx) ? 'up' : dx < 0 ? 'left' : 'right', label: s.phase === 'load-soil' ? s.loaderDocked ? '向上拖曳，抬高鏟斗倒料' : s.loaderCarrying ? '拖鏟裝機到車斗後方停好' : '拖鏟裝機到任一土堆' : s.phase === 'excavate' ? s.carried !== null ? '拖挖斗到砂石車車斗' : '拖挖斗到任一大石頭' : s.phase === 'push' ? '拖推土機，把土石推到旁邊' : '按住車子，沿箭頭拖曳' };
     },
     render(s: MountainState, time: number) {
+      const idle = reduced.matches ? 0 : time;
       const docking = s.phase === 'load-soil' && s.loaderCarrying && !s.loaderDocked;
       parking.update(time, !docking ? undefined : s.motion === 'loader-park' ? 'parked'
         : s.action === 'ready' ? 'ready' : s.dwell > 0 ? 'aligned' : 'dragging');
@@ -235,8 +238,13 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
         const slot = s.delivered.indexOf(i); let point = source[i];
         b.visible = slot < 0 || truck.root.visible;
         if (slot >= 0) point = { ...cargo(slot), x: cargo(slot).x + truckX - HAUL_START };
-        else if (s.carried === i && (s.motion !== 'lift' || t >= 0.3)) { point = { ...s.bucket, x: s.bucket.x + 0.12, y: s.bucket.y + 0.15 }; if (s.motion === 'unload' && t > 0.9) point = mix(point, cargo(s.delivered.length), smooth((t - 0.9) / 0.25)); }
-        b.position.set(point.x, point.y + 0.04, point.z); b.rotation.set(0.2, i * 0.8, 0.1);
+        else if (s.carried === i && (s.motion !== 'lift' || t >= 0.3)) {
+          point = { ...s.bucket, x: s.bucket.x + 0.12, y: s.bucket.y + 0.15 };
+          if (s.motion === 'unload' && t > 0.9) point = mix(point, cargo(s.delivered.length), Math.min(1, (t - 0.9) / 0.25) ** 2);
+        }
+        const landing = !reduced.matches && s.motion === 'return' && slot === s.delivered.length - 1 ? rebound(t / 0.39) : 0;
+        b.position.set(point.x, point.y + 0.04 + 0.1 * landing, point.z);
+        b.rotation.set(0.2, i * 0.8, 0.1 + 0.16 * landing);
       });
       soil.forEach((mound, i) => {
         const point = soilPoint(i as SoilId, s.pushes[i]), remaining = soilRemaining(s, i as SoilId);
@@ -264,12 +272,13 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
       const u = s.phase === 'complete' ? 1 : s.phase === 'reopen' ? smooth((t - 1.2) / 4.8) : 0;
       const carDistance = exit() + 10, carX = -10 + carDistance * u, lane = mountainLane(carX);
       car.root.position.set(carX, 0.04, lane.z); car.root.rotation.y = lane.heading; car.pose('#d99679', u * carDistance, time, false, false);
-      shuttle.render(s.phase === 'reopen' ? t : 0, exit(), PASSENGER_PALETTES[s.round.palette].bus);
+      shuttle.render(s.phase === 'reopen' ? t : 0, exit(), PASSENGER_PALETTES[s.round.palette].bus, idle);
       workers.forEach((w, i) => {
         const greetCar = smooth(t - i * 0.2) * (1 - smooth((t - 4.5) / 1.2));
         const greetBus = smooth((t - 8.8 - i * 0.3) / 0.8) * (1 - smooth((t - 14) / 1.5));
         const wave = s.phase === 'reopen' ? greetCar + greetBus : 0;
-        w.arm.rotation.z = -0.2 + wave * (2.6 + Math.sin(t * 5 + i) * 0.4);
+        w.look(idle, i, ((reopened ? carX : p.x) - w.root.position.x) * 0.11, reopened);
+        w.arm.rotation.z = 0.12 + wave * (2.26 + Math.sin(idle * 5 + i) * 0.4);
       });
       dust.forEach((d, i) => {
         d.visible = (s.phase === 'push' || s.phase === 'sweep') && s.action !== 'ready'; const u = (time * 0.8 + i / 12) % 1;

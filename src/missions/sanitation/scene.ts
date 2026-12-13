@@ -2,6 +2,7 @@ import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { createParkingBay, parkingGrip } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import * as THREE from 'three';
+import { motionPreference, rebound } from '../../runtime/motion.ts';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import { createShapes } from '../../runtime/geometry.ts';
 import { createTownHouse, createTownTree, createTownBench } from '../../runtime/town-scenery.ts';
@@ -24,7 +25,9 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
   const camera = createSanitationCamera();
   const sun = addDaylight(scene, [-8, 18, 10], { left: -24, right: 24, top: 22, bottom: -22, far: 70 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
-  const shapes = createShapes(); yield* Effect.addFinalizer(() => Effect.sync(shapes.disposeMaterials));
+  const shapes = createShapes();
+  const reduced = motionPreference();
+  yield* Effect.addFinalizer(() => Effect.sync(shapes.disposeMaterials));
   const { box, material } = shapes;
   addGround(site, 150, -0.12, '#bed0ac');
   const road = box(site, [120, 0.12, ROAD.near - ROAD.far], [0, -0.07, ROAD.center], '#97a39e');
@@ -138,6 +141,7 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
   }
   let previousPalette = -1, previousCast = -1;
   function render(s: SanitationState, time: number) {
+    const idle = reduced.matches ? 0 : time;
     bay.position.x = shift(s.round);
     parking.update(time, s.phase.endsWith('-arrival') ? s.action === 'dragging' ? 'dragging' : 'ready'
       : ['bags', 'recycling', 'food-dock'].includes(s.phase) ? 'parked' : undefined);
@@ -175,13 +179,19 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
       if (id === s.held && (s.phase === 'bag-loading' || s.phase === 'recycle-loading')) {
         const t = smooth(s.elapsed / 0.9), slot = isRecyclable(id) ? cargoLocal(s.round, id) : undefined, p = parked(s.round), dest = s.phase === 'recycle-loading' && slot ? { x: p.x + slot.x, y: slot.y, z: p.z + slot.z } : destination(s.round, id);
         pos = { x: mix(pos.x, dest.x, t), y: mix(pos.y, dest.y, t) + Math.sin(t * Math.PI) * 0.6, z: mix(pos.z, dest.z, t) };
-        if (s.phase === 'bag-loading') object.scale.setScalar(1 - clamp((t - 0.65) / 0.35) * 0.6);
+        if (s.phase === 'bag-loading') {
+          const lift = Math.sin(t * Math.PI), tuck = clamp((t - 0.65) / 0.35);
+          const width = (1 - 0.063 * lift) * (1 - 0.57 * tuck);
+          object.scale.set(width, (1 + 0.14 * lift) * (1 - 0.72 * tuck), width);
+          object.rotation.z = -0.27 * lift;
+        }
       }
       if (isRecyclable(id) && s.recycled.includes(id)) { const local = cargoLocal(s.round, id), point = recycle.root.localToWorld(new THREE.Vector3(local.x, local.y, local.z)); pos = point; object.rotation.y = recycle.root.rotation.y; }
       object.position.set(pos.x, pos.y, pos.z);
     }
-    bins.bin.pose(s.phase === 'bin-tip' ? trashPose.lid : s.phase === 'bin-lift' ? 0.15 : 0, s.binEmpty || s.phase === 'bin-tip' && s.elapsed > 1.2);
-    bins.food.pose(s.phase === 'food-tip' ? foodPose.lid : 0, s.foodEmpty || s.phase === 'food-tip' && s.elapsed > 1.2);
+    const lidBounce = reduced.matches ? 0 : 0.16 * rebound((s.elapsed - 1.8) / 0.42);
+    bins.bin.pose(s.phase === 'bin-tip' ? trashPose.lid + lidBounce : 0, s.binEmpty || s.phase === 'bin-tip' && s.elapsed > 1.2);
+    bins.food.pose(s.phase === 'food-tip' ? foodPose.lid + lidBounce : 0, s.foodEmpty || s.phase === 'food-tip' && s.elapsed > 1.2);
     stream.forEach((bit, i) => {
       bit.visible = (s.phase === 'bin-tip' || s.phase === 'food-tip') && s.elapsed > 0.55 && s.elapsed < 1.4;
       const t = ((s.elapsed * 2 + i / stream.length) % 1), point = s.phase === 'food-tip' ? { x: parked(s.round).x - 0.7, y: 2.8, z: BAY_Z + 0.65 } : { x: parked(s.round).x - 3.2, y: 2.5, z: BAY_Z };
@@ -189,8 +199,14 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
     });
     scraps.forEach(leaf => { const work = (leaf.position.x - 0.9 - APPROACH) / (SWEEP_END - APPROACH); leaf.visible = s.swept === 0 || s.swept < work; });
     const celebrating = phase >= index('celebrate', s.round);
-    workers.forEach((w, i) => { w.arm.rotation.z = celebrating ? -0.7 + Math.sin(time * 5 + i) * 0.4 : -0.1; });
-    residents.forEach((r, i) => { r.arm.rotation.z = celebrating ? -0.8 + Math.sin(time * 4 + i) * 0.4 : -0.1; });
+    workers.forEach((w, i) => {
+      w.look(idle, i, celebrating ? 0.18 : -0.47, celebrating);
+      w.arm.rotation.z = celebrating ? 2.4 + Math.sin(idle * 5 + i) * 0.4 : 0.14;
+    });
+    residents.forEach((r, i) => {
+      r.look(idle, i + 2, celebrating ? 0 : 0.35, celebrating);
+      r.arm.rotation.z = celebrating ? 2.3 + Math.sin(idle * 4 + i) * 0.4 : 0.12;
+    });
     confetti.forEach((bit, i) => { bit.visible = s.phase === 'celebrate'; const t = (s.elapsed * 0.45 + i / confetti.length) % 1; bit.position.set(Math.sin(i * 8) * 8, 6 * (1 - t), Math.cos(i * 5) * 3 + 1); bit.rotation.set(time + i, time * 2, i); });
     renderer.render(scene, camera);
   }

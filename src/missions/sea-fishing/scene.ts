@@ -1,3 +1,4 @@
+import { swell } from '../../runtime/motion.ts';
 import { addDaylight } from '../../runtime/daylight.ts';
 import { Effect } from 'effect';
 import * as THREE from 'three';
@@ -150,10 +151,17 @@ export const createFishingScene = (host: HTMLElement, makeRenderer = () => new T
     function render(s: FishingState, time: number) {
       const n = boat(s.phase), p = pose(s, edge);
       site.scale.x = s.round.layout ? -1 : 1;
-      boats.forEach(({ root }, i) => {
+      const t = reduced.matches ? 0 : time;
+      const offshore = Math.min(1, Math.max(0, (dock.z - p.z) / 3));
+      boats.forEach(({ root, crew }, i) => {
         root.visible = n === i;
         if (!root.visible) return;
         put(root, p); root.rotation.y = p.yaw;
+        root.position.y += offshore * swell(t);
+        crew.look(t, n, n === 3 ? -0.43 : 0.38, offshore === 0);
+        const pull = s.phase === 'pull' || s.phase === 'lift' || s.phase === 'haul' ? s.travel : 0;
+        crew.arm.rotation.x = -0.24 - 1.16 * Math.sin(Math.PI * pull);
+        crew.otherArm.rotation.x = crew.arm.rotation.x * 0.79;
       });
       const unloading = fraction(s, unloadStages[n]);
       hawsers.visible = unloading > 0 && (unloading < 0.94 || n === 3);
@@ -163,7 +171,6 @@ export const createFishingScene = (host: HTMLElement, makeRenderer = () => new T
       });
       animateCatch(s, time, reduced.matches);
       markers.forEach(update => update(s, time));
-      const t = reduced.matches ? 0 : time;
       waves.forEach((w, i) => {
         const u = (t / 12 + i * 0.137) % 1, fade = Math.sin(u * Math.PI);
         w.position.set(-16 + (i * 7 % 11) * 3.1 + (u - 0.5) * 2.3, 0.012, 5.8 - Math.floor(i / 11) * 2.9 - (i % 4) * 0.56);

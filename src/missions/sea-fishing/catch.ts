@@ -41,10 +41,19 @@ export function catches(site: THREE.Group, shapes: Shapes, boats: Fleet) {
   const fry = fish(site, shapes, 2);
   const drops = Array.from({ length: 16 }, () => shapes.cylinder(site, 0.035, 0.18, [0, 0, 0], '#edffff', 5));
 
+  const rings = [0, 1].map(i => {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 32, 1, i * Math.PI, 5.43),
+      new THREE.MeshBasicMaterial({ color: '#e7fff5', transparent: true, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.name = 'lift-ripple';
+    site.add(ring);
+    return ring;
+  });
+
   return function animate(s: FishingState, time: number, reduced: boolean) {
     const n = boat(s.phase), ship = boats[n].root, f = (p: Stage) => fraction(s, p);
     const t = reduced ? 0 : time;
-    const local = (p: Point) => point(ship.position.x + p.x, p.y, ship.position.z + p.z);
+    const local = (p: Point) => point(ship.position.x + p.x, ship.position.y + p.y, ship.position.z + p.z);
     const onboard = (p: Point) => new THREE.Vector3(p.x, p.y, p.z).applyQuaternion(ship.quaternion).add(ship.position);
     const unload = f(unloadStages[n]);
     const walk = segment(unload, 0.27, 0.7);
@@ -58,8 +67,9 @@ export function catches(site: THREE.Group, shapes: Shapes, boats: Fleet) {
     const x = mix(mix(mix(4.12, hand.x, receive), destination.x, walk), 4.12, smooth(leave));
     put(worker.root, point(x, 0.47, 7.24 - 0.28 * walk * (1 - leave)));
     worker.root.rotation.y = unload > 0 && unload < 0.3 ? Math.PI : 0;
+    worker.look(t, 4, -0.31, s.phase === 'complete');
     worker.arm.rotation.z = s.phase === 'complete' ? 2.38 + 0.37 * Math.sin(4 * t) : Math.sin(walk * Math.PI) * 1.2;
-    worker.legs.forEach((leg, i) => { leg.rotation.x = Math.sin((walk + receive + leave) * Math.PI * 6 + i * Math.PI) * 0.32; });
+    worker.step(Math.sin((walk + receive + leave) * Math.PI * 6) * 0.32);
     const home = onboard(aboard(n));
     const carried = point(worker.root.position.x, hand.y, mix(hand.z, destination.z, walk));
     baskets.forEach((b, k) => {
@@ -177,9 +187,26 @@ export function catches(site: THREE.Group, shapes: Shapes, boats: Fleet) {
     }
     const spray = n === 1 ? f('lift') : n === 2 ? f('pull') : n === 3 ? f('haul') : 0;
     const centre = local(n === 1 ? square : n === 2 ? pot : bag);
+    const draining = !reduced && spray > 0.04 && spray < 1;
+    const width = n === 1 ? 1.56 : n === 2 ? 1.09 : 0.63;
     drops.forEach((d, i) => {
-      d.visible = spray > 0.12 && spray < 1 && !reduced;
-      if (d.visible) d.position.set(centre.x + Math.sin(i * 5), centre.y * (1 - (i * 0.23 + 3 * spray) % 1), centre.z + Math.cos(i));
+      d.visible = draining && centre.y > 0.18;
+      if (!d.visible) return;
+      // Each bead falls from a different part of the wet rim. It accelerates
+      // downwards even if the child briefly holds the load still.
+      const u = (i * 0.381 + t * 2.17) % 1;
+      const x = width * (i % 8 - 3.5) / 3.5;
+      d.position.set(centre.x + x, 0.065 + (centre.y - 0.065) * (1 - u * u), centre.z + (i % 2 ? 1 : -1) * width * 0.68);
+      d.scale.set(1.45, 0.55 + 1.14 * u, 1.45);
+    });
+    rings.forEach((ring, i) => {
+      ring.visible = draining;
+      if (!draining) return;
+      const age = (t * 1.14 + 0.5 * i) % 1;
+      const span = width * (0.83 + age * 0.98);
+      ring.position.set(centre.x, 0.034, centre.z);
+      ring.scale.set(span, span * 0.76, 1);
+      ring.material.opacity = 0.82 * Math.sin(age * Math.PI) * Math.sin(spray * Math.PI);
     });
   };
 }

@@ -3,6 +3,7 @@ import { createParkingBay, parkingGrip } from '../../runtime/parking.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import * as THREE from 'three';
+import { motionPreference } from '../../runtime/motion.ts';
 import { createShapes } from '../../runtime/geometry.ts';
 import { createCar } from '../../runtime/car.ts';
 import { createTaxi } from '../../runtime/taxi.ts';
@@ -28,6 +29,7 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
   const sun = addDaylight(scene, [-10, 18, 8], { left: -25, right: 25, top: 22, bottom: -22, far: 65 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
   const shapes = createShapes();
+  const reduced = motionPreference();
   yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
   const { box, cylinder } = shapes;
   addGround(scene, 200, -0.11, '#b9cea7');
@@ -164,6 +166,7 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
       return { from, to, via, direction: to.x < from.x ? 'left' : 'right', label: s.phase === 'door' ? '沿箭頭拉開側滑門' : '按住車子，沿亮起的路線拖曳' };
     },
     render(s: PoliceState, time: number, preferred?: Vehicle, showRoute = true) {
+      const idle = reduced.matches ? 0 : time;
       const i = at(s.phase), d = direction(s.round), w = s.work, complete = s.phase === 'complete', t = s.elapsed;
       const exit = exitDistance();
       sign.position.set(d * 3.6, 0, -5.5); crossing.position.x = -d * 0.4; inspectionBay.position.x = d * CHECKPOINT.x;
@@ -178,7 +181,7 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
         vehicle.root.visible = !complete && (v === 'police' ? true : v === 'van' ? i >= at('van-arrival') : v === 'tow' ? i >= at('tow-arrival') : i >= at('bikes-arrival'));
       });
       police.pose('#eee8d5', pose(s, 'police').distance, time, false, false);
-      bikes.forEach((b, n) => b.pose(pose(s, n ? 'bike1' : 'bike0').distance, time, s.active === `bike${n}` || s.phase === 'bikes-arrival' || s.phase === 'lead' || s.phase === 'depart', i >= at('inspect') && i < at('lead')));
+      bikes.forEach((b, n) => b.pose(pose(s, n ? 'bike1' : 'bike0').distance, time, s.active === `bike${n}` || s.phase === 'bikes-arrival' || s.phase === 'lead' || s.phase === 'depart', i >= at('inspect') && i < at('lead'), idle));
       van.pose(pose(s, 'van').distance, time, true);
       const opening = s.phase === 'door' ? w.door : s.phase === 'boarding' ? 1 - smooth((t - CREW_ABOARD_AT) / 0.65) : 0;
       van.open(opening, vanDoorSide(s.round));
@@ -217,7 +220,19 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
       const step = s.phase === 'boarding' ? smooth((t - 1.2) / 0.6) * 0.65 : 0;
       suspect.root.position.set(person.x, step, person.z); officer.root.position.set(companion.x, companion.y, companion.z);
       suspect.root.rotation.y = s.phase === 'boarding' ? Math.PI : 0; officer.root.rotation.y = suspect.root.rotation.y;
-      officer.arm.rotation.z = companion.arm;
+      officer.arm.rotation.z = -companion.arm;
+      officer.look(idle, 0, (inspected.x - companion.x) * 0.19);
+      driver.look(idle, 1, d * 0.46);
+      suspect.look(idle, 2, (companion.x - person.x) * 0.38);
+      const walking = s.phase === 'boarding' ? smooth(t / 1.8)
+        : s.phase === 'inspect' && s.checked === 2 ? smooth((t - 3.8) / 3.4) : 0;
+      const stride = Math.sin(walking * Math.PI * 10) * 0.38;
+      suspect.step(stride);
+      const escort = s.phase === 'boarding' ? smooth((t - 0.35) / 1.8)
+        : s.phase === 'inspect' && s.checked === 2 ? smooth((t - 4) / 3.2) : 0;
+      officer.step(Math.sin(escort * Math.PI * 12) * 0.37);
+      suspect.arm.rotation.x = stride;
+      suspect.otherArm.rotation.x = -stride;
       // The second officer returns to the patrol car before the recovery truck enters.
       driver.root.visible = i >= at('guard') && i <= at('tow-arrival') && !(s.phase === 'tow-arrival' && t >= 1.6);
       const returning = s.phase === 'tow-arrival' ? smooth(t / 1.6) : 0;
