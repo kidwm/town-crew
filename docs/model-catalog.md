@@ -106,7 +106,7 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 火苗、水柱、水滴、蒸氣及水漬 | [fire-rescue/scene.ts](../src/missions/fire-rescue/scene.ts) · `flameGroups`、`water`、`droplets`、`steam` | 由幾何與材質建立的動態效果，不是外部素材。 |
 | 倒料／澆灌粒子、掃地揚塵、完工紙花 | 各關 `scene.ts`，搜尋 `gravel`、`particles`、`stream`、`dust`、`confetti` | 多個場景內實作；依實際共用需求抽取。 |
 | 小手拖曳示範 | [drag-hint.ts](../src/runtime/drag-hint.ts) · `createDragHint` | 十二關共用 SVG 提示。警用重機、行李、浮標從側邊指向目標，列車開門從下方指向門縫。提示偏移不改變手勢投影。 |
-| 選關插圖 | [menu.ts](../src/app/menu.ts) 的 `roadArt`、`houseArt`；[fire-art.ts](../src/app/fire-art.ts)；[traffic-art.ts](../src/app/traffic-art.ts) | 手寫 SVG，與 3D 模型分開；外觀有辨識性修改時需一起核對。 |
+| 選關插圖 | [menu.ts](../src/app/menu.ts) 組合十二關手寫 SVG。修路、蓋房子位於 [construction-art.ts](../src/app/construction-art.ts)，消防與交通救援見 [fire-art.ts](../src/app/fire-art.ts)、[traffic-art.ts](../src/app/traffic-art.ts)。 | 與配樂封面共用，獨立於 3D 模型。挖臂、水柱、升桶架與漁船的動作只用於[標題與選關](mission-design.md#標題與選關)。 |
 | 車輛圖示、目標光圈及完成畫面插圖 | 各關 `ui.ts` 與 [style.css](../src/style.css) | 介面資產；不能用圖示是否存在判斷 3D 模型是否存在。 |
 
 ## 尚未共用的同類模型

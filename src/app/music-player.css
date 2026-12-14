@@ -1,10 +1,5 @@
 .music-sprites { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
-.menu-audio .record-launch {
-  width: auto; padding: 0 15px; display: inline-flex; align-items: center; gap: 7px;
-  border: 1px solid #bdceb7; border-radius: 24px; background: #e2ebd9; color: #34604f;
-  font-size: 15px; font-weight: 650; white-space: nowrap;
-}
-.record-launch svg, .record-button svg, .record-disc svg { width: 24px; height: 24px; }
+.record-button svg, .record-disc svg { width: 24px; height: 24px; }
 .record-panel {
   color: #294c53; background: #fffdf5; padding: 0; width: min(964px, 95vw); max-height: 94dvh;
   border: 1px solid #f6f5e8; border-radius: 27px; box-shadow: 0 12px 40px #21352c33; overflow: auto;
@@ -65,8 +60,6 @@
 .record-panel :focus-visible, .record-launch:focus-visible { outline: 3px solid #2c797e; outline-offset: 2px; }
 .record-row:focus-visible { outline-offset: -3px; }
 @media (max-width: 650px) {
-  .menu-brand { gap: 8px; }.menu-audio .record-launch { padding: 0 10px; gap: 4px; font-size: 14px; }
-  .menu-brand strong { white-space: nowrap; }.record-launch svg { width: 19px; height: 19px; }
   .record-panel[open] { display: flex; flex-direction: column; position: fixed; inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 100%; height: min(695px, 95dvh); max-height: 95dvh; border-radius: 24px 24px 0 0; padding: 15px 0 env(safe-area-inset-bottom); overflow: hidden; }
   .record-panel::before { content: ''; position: absolute; top: 8px; left: calc(50% - 23px); width: 46px; height: 4px; border-radius: 2px; background: #c7d0c1; }
   .record-head { padding: 8px 19px 12px; gap: 12px; }.record-head h2 { font-size: 24px; }
@@ -77,10 +70,6 @@
   .record-time, .record-controls { grid-column: 1 / -1; }.record-time { padding: 7px 2px 0; }.record-controls { padding: 7px 9px 0; }
   .record-library { border-top: 1px solid #dce2d4; padding: 12px 12px 0; flex: 1; }.record-rows { flex: 1; max-height: none; }
   .record-row { min-height: 56px; }.record-description b { font-size: 15px; }
-}
-@media (max-width: 365px) {
-  .menu-brand strong { font-size: 14px; }.menu-brand { gap: 5px; }.menu-audio .record-launch { padding: 0 7px; }
-  .town-menu { padding-inline: 12px; }
 }
 @media (max-height: 550px) {
   .record-cover { height: 78px; }.record-album { height: 87%; width: auto; }

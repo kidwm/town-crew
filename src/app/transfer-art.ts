@@ -6,4 +6,21 @@ export const transferIcons: Record<Vehicle, string> = {
   school: `<svg viewBox="0 0 116 64" aria-hidden="true"><path d="M8 11h78v17h17l8 8v12H8Z" fill="#e4bb65"/><path d="M14 17h48v14H14Z M70 16h12v28H70Z" fill="#b5d4cc"/><path d="M29 16v16m17-16v16" stroke="#e4bb65" stroke-width="4"/><path d="M9 35h55m-55 6h55" stroke="#71857a" stroke-width="3"/>${wheels}</svg>`,
   coach: `<svg viewBox="0 0 116 64" aria-hidden="true"><path d="M7 10h91l11 9v29H7Z" fill="#a2aec6"/><path d="M13 15h77l12 8v8H13Z" fill="#c4dcd9"/><path d="M33 15v17m24-17v17m24-17v17" stroke="#a2aec6" stroke-width="3"/><path d="M46 36h29v11H46Z" fill="#8999b4" stroke="#e7dfc8" stroke-width="1.5"/><path d="m14 37 22 4m42-3 22-7" stroke="#f2e4c7" stroke-width="3"/>${wheels}</svg>`,
 };
-export const transferArt = `<svg viewBox="0 0 560 330" aria-hidden="true"><rect width="560" height="330" fill="#dce8dc"/><path d="M0 186h560v144H0Z" fill="#bed0aa"/><path d="M0 219 560 174v100L0 319Z" fill="#a2aaa0"/><path d="M0 265 560 220" stroke="#f5eac9" stroke-width="4" stroke-dasharray="24 20"/><path d="M282 81h211v101H282Z" fill="#eddbb8"/><path d="M271 75h232v15H271Z" fill="#99b8ac"/><path d="M307 116h43v34h-43Z M426 116h43v34h-43Z" fill="#b0ceca"/><path d="M369 120h36v62h-36Z" fill="#8fab9e"/><path d="M24 280 325 256v42L24 322Z" fill="#eee0bf"/><g transform="translate(25 129) scale(2.12)">${transferIcons.bus.replace('<svg viewBox="0 0 116 64" aria-hidden="true">', '').replace('</svg>', '')}</g><g transform="translate(326 218) scale(1.65)">${transferIcons.taxi.replace('<svg viewBox="0 0 116 64" aria-hidden="true">', '').replace('</svg>', '')}</g><g stroke="#7d9988" stroke-width="5"><path d="M275 182v76"/><path d="M254 179h43v31h-43Z" fill="#fbefcf"/></g><g><circle cx="105" cy="276" r="10" fill="#e3b693"/><path d="M96 287h18v26H96Z" fill="#b7a4bd"/><circle cx="151" cy="275" r="9" fill="#e3b693"/><path d="M143 285h17v23h-17Z" fill="#8eafa2"/></g><path d="M526 139v52" stroke="#a78c65" stroke-width="9"/><circle cx="526" cy="119" r="30" fill="#8bb28d"/></svg>`;
+export const transferArt = `<svg viewBox="0 0 560 330" aria-hidden="true">
+  <rect width="560" height="330" fill="#c5e6e6"/>
+  <path d="M0 143Q79 27 257 93T560 98V330H0Z" fill="#abc995"/>
+  <path d="M0 176h560v154H0Z" fill="#84999e"/>
+  <path d="M0 272h560v58H0Z" fill="#f7daa4"/>
+  <path d="M308 69h197v111H308Z" fill="#ffdfaa"/><path d="M292 55h227v22H292Z" fill="#da805a"/>
+  <path d="M326 98h37v29h-37Zm119 0h37v29h-37Z" fill="#78b1b8"/>
+  <circle cx="406" cy="65" r="33" fill="#fff7d5" stroke="#448881" stroke-width="7"/>
+  <path d="M406 44v21l14 9" stroke="#3c5e66" stroke-width="6" fill="none"/>
+  <path d="M311 124v125" stroke="#315c66" stroke-width="10"/><rect x="284" y="94" width="54" height="52" rx="10" fill="#3f8a9e"/>
+  <path d="M296 111h31v17h-31Z" fill="#fff4d2"/>
+  ${transferIcons.bus.replace('<svg ', '<svg x="-50" y="41" width="345" height="192" ').replaceAll('#8bb5a6', '#298a79')}
+  ${transferIcons.taxi.replace('<svg ', '<svg x="233" y="131" width="319" height="174" ').replaceAll('#e2b65d', '#ffbd30')}
+  <path d="M31 249h47m31 0h47" stroke="#fff2ce" stroke-width="8"/>
+  <circle cx="184" cy="230" r="19" fill="#ae6846"/><circle cx="239" cy="241" r="16" fill="#e9a573"/>
+  <path d="M166 255h36v42h-36Z" fill="#a1607c"/><path d="M222 262h33v35h-33Z" fill="#5087a2"/>
+  <path d="M176 297v22m16-22v22m39-22v22m15-22v22" stroke="#3f5862" stroke-width="8"/>
+</svg>`;

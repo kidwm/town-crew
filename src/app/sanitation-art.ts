@@ -6,4 +6,28 @@ export const sanitationIcons = {
   food: truck('#a6b987', '<path d="M5 14h35v22H5Z" fill="#bac69d"/><path d="M12 10h20v5H12Z" fill="#8ba17a"/><path d="m19 21 8 3-7 9Z" fill="#d59a65"/><path d="m25 20 3-5m-2 5 6-1" stroke="#6e9069" stroke-width="2"/>'),
   sweeper: icons.sweeper,
 };
-export const sanitationArt = `<svg viewBox="0 0 560 330" aria-hidden="true"><rect width="560" height="330" fill="#dbe8d5"/><path d="M0 202h560v128H0Z" fill="#9caaa0"/><path d="M0 293h560" stroke="#eee3c4" stroke-width="12"/><path d="M335 66h133v128H335Z" fill="#e5caa3"/><path d="M325 66h153v17H325Z" fill="#c7967c"/><g fill="#abcac3" stroke="#f9edcd" stroke-width="7"><path d="M351 101h35v33h-35Z"/><path d="M415 101h35v33h-35Z"/></g><path d="M388 151h28v43h-28Z" fill="#8faf9b"/><path d="M60 132v68m444-65v60" stroke="#ae9472" stroke-width="12"/><g fill="#8fb390"><circle cx="60" cy="112" r="34"/><circle cx="506" cy="110" r="29"/></g><g transform="translate(172 91) scale(3.5)">${sanitationIcons.garbage.replace(/<svg[^>]*>|<\/svg>/g, '')}</g><g transform="translate(113 171) rotate(-30)"><path d="M-25 0h50v61h-50Z" fill="#7e9f97"/><path d="M-29-6h58v10h-58Z" fill="#5c8078"/><circle cx="-17" cy="62" r="6" fill="#47645c"/><circle cx="17" cy="62" r="6" fill="#47645c"/></g><path d="M124 158q16-46 53-41" fill="none" stroke="#faf1cd" stroke-width="8" stroke-linecap="round"/><path d="m167 106 15 12-18 6" fill="none" stroke="#faf1cd" stroke-width="7"/><g transform="translate(438 231) scale(1.5)">${sanitationIcons.recycle.replace(/<svg[^>]*>|<\/svg>/g, '')}</g></svg>`;
+export const sanitationArt = `<svg viewBox="0 0 560 330" aria-hidden="true">
+  <rect width="560" height="330" fill="#d6ebe0"/>
+  <path d="M0 146Q200 42 344 136T560 122V330H0Z" fill="#a4c990"/>
+  <path d="M0 220h560v110H0Z" fill="#8ca6a3"/>
+  <path d="M0 311h560" stroke="#fff2cc" stroke-width="8" stroke-dasharray="49 29"/>
+  <path d="M378 71h99v116h-99Z" fill="#ffe1b4"/><path d="M355 77l74-57 68 57Z" fill="#d97b5e"/>
+  <path d="M393 91h26v27h-26Zm40 0h27v27h-27Z" fill="#75b1b3"/>
+  <path d="M58 107v110m470-96v97" stroke="#a88053" stroke-width="14"/>
+  <g fill="#64a78a"><circle cx="58" cy="86" r="47"/><circle cx="528" cy="107" r="37"/></g>
+  <ellipse cx="333" cy="274" rx="202" ry="16" fill="#72928e"/>
+  ${sanitationIcons.garbage.replace('<svg ', '<svg x="136" y="4" width="397" height="298" ')}
+  <path d="M172 69h218v24H172ZM411 111h70l12 21h-82Z" fill="#ef9928"/>
+  <path d="M400 186h122v18H400Z" fill="#f7ab3f"/>
+  <path d="M147 102h52v107h-52Z" fill="#617c77"/>
+  <g class="bin-lift">
+    <path d="M176 165l-69-34" stroke="#3a595b" stroke-width="17"/>
+    <g transform="translate(96 133) rotate(-28)">
+      <path d="M-40 0h80l-7 89h-66Z" fill="#288578"/>
+      <path d="M-48 2h96" stroke="#235959" stroke-width="18"/>
+      <path d="M-14 22v50m26-50v50" stroke="#60b49a" stroke-width="9"/>
+      <g fill="#344f56"><circle cx="-25" cy="89" r="10"/><circle cx="25" cy="89" r="10"/></g>
+    </g>
+  </g>
+  <circle cx="176" cy="165" r="13" fill="#ffedbb"/>
+</svg>`;

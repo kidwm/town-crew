@@ -1,1 +1,32 @@
-export const fireArt = `<svg viewBox="0 0 560 330" aria-hidden="true"><rect width="560" height="330" fill="#e8e0c1"/><path d="M0 247L560 201v129H0Z" fill="#bcd0ac"/><path d="M0 281l560-44v93H0Z" fill="#b1b9a7"/><path d="M293 100l91-17 103 40v133l-99 24-95-40Z" fill="#efdab4"/><path d="M384 84l103 39v133l-99 24Z" fill="#dfbd92"/><path d="M282 99l96-23 121 45-111 25Z" fill="#adc3a4"/><path d="M290 167l99 36 98-22v9l-98 24-99-36Z" fill="#fff0cc"/><g fill="#99bfba" stroke="#fff2d5" stroke-width="6"><path d="M317 120l31 12v31l-31-12Z"/><path d="M409 150l31-7v29l-31 7Z"/><path d="M409 211l31-7v29l-31 7Z"/></g><path d="M311 206l44 17v37l-44-17Z" fill="#83aaa2"/><g transform="translate(99 213)"><path d="M-56-30h86v62H-56Z" fill="#cc7968"/><path d="M30-42h47l28 24v50H30Z" fill="#d78f75"/><path d="M40-33h29l22 22H40Z" fill="#c0dfd9"/><path d="M-60 20h170v10H-60Z" fill="#fff0c7"/><path d="M-48-22h30v33h-30m40-33h30v33H-8" fill="#bcc8b6"/><path d="M-60 32h170" stroke="#6c847d" stroke-width="9"/><path d="M35-50h43" stroke="#efc585" stroke-width="9"/><g fill="#4d6862"><circle cx="-25" cy="37" r="19"/><circle cx="76" cy="37" r="19"/></g><g fill="#acbeb0"><circle cx="-25" cy="37" r="9"/><circle cx="76" cy="37" r="9"/></g><path d="M-6-33L122-157m-109 134L139-142M22-60l15 14m6-33 15 14m7-34 15 14m7-34 15 14" fill="none" stroke="#9aaa98" stroke-width="7"/><path d="M116-160h64v37h-64Z" fill="#edcc91" stroke="#fff1cf" stroke-width="5"/></g><path d="M206 198Q259 114 310 201" fill="none" stroke="#c5e8e5" stroke-width="8" stroke-dasharray="17 7"/><g transform="translate(359 243)"><path d="M-19 0Q-37-21-12-45q-4 20 8 12Q8-52 8-64q31 38 17 61Z" fill="#e8995e"/><path d="M-10 0Q-18-17 0-32Q17-10 9 0Z" fill="#ffe1a0"/></g><g transform="translate(425 98)"><ellipse cy="1" rx="12" ry="15" fill="#dcae79"/><circle cy="-16" r="11" fill="#e9bd89"/><path d="M-10-21l-1-13 10 9m3 0 8-9v14" fill="#dcae79"/><path d="M9 5q25 5 19-16" fill="none" stroke="#dcae79" stroke-width="6"/><g fill="#62786c"><circle cx="-4" cy="-16" r="1.5"/><circle cx="4" cy="-16" r="1.5"/></g></g></svg>`;
+export const fireArt = `<svg viewBox="0 0 560 330" aria-hidden="true">
+  <rect width="560" height="330" fill="#f6e7bc"/>
+  <path d="M0 179Q84 92 160 148T371 142H560V330H0Z" fill="#a9c891"/>
+  <path d="M0 266L560 221V330H0Z" fill="#91a398"/>
+  <path d="M29 298L560 255" stroke="#fff1c8" stroke-dasharray="48 35" stroke-width="8"/>
+  <path d="M327 114h196v138H327Z" fill="#e8ad78"/><path d="M473 114h50v138h-50Z" fill="#cc875d"/>
+  <path d="M315 102h220v23H315Z" fill="#559485"/>
+  <path d="M351 145h41v36h-41ZM419 145h37v36h-37ZM485 145h25v36h-25Z" fill="#83b4b5" stroke="#fff1c8" stroke-width="7"/>
+  <path d="M323 193h202v10H323Z" fill="#ffe1a9"/>
+  <path d="M378 101q-42-4-31-30" fill="none" stroke="#cd682c" stroke-width="12" stroke-linecap="round"/>
+  <ellipse cx="401" cy="88" rx="30" ry="22" fill="#dc8238"/>
+  <path d="M375 59l-2-35 21 15h19l24-15-3 34Q434 82 405 82T375 59Z" fill="#f29540"/>
+  <path d="M393 94h24M397 65h12" stroke="#fff4d8" stroke-width="11" stroke-linecap="round"/>
+  <g fill="#493e38"><circle cx="389" cy="56" r="4"/><circle cx="417" cy="56" r="4"/><circle cx="403" cy="63" r="3"/></g>
+  <path d="M370 245q-31-34-2-74l10 27q23-23 20-61 64 67 19 108Z" fill="#ed6741"/>
+  <path d="M381 245q-19-15 1-40l7 8 10-26q29 49 5 58Z" fill="#ffcf4f"/>
+  <g transform="translate(68 184) rotate(-35)" fill="none" stroke="#527779" stroke-width="9">
+    <path d="M0 0h231M0 28h231"/>
+    <path d="M38 0v28M71 0v28M104 0v28M137 0v28M170 0v28M203 0v28"/>
+  </g>
+  <path d="M237 38h78v56h-78Z" fill="#e45b45"/><path d="M234 41h84m-81 35h78" stroke="#fff2ce" stroke-width="9"/>
+  <path d="M253 209Q316 100 391 211" fill="none" stroke="#e6fcfa" stroke-width="16"/>
+  <path class="water-jet" d="M253 209Q316 100 391 211" fill="none" stroke="#58bdd6" stroke-width="10" stroke-linecap="round" stroke-dasharray="17 13"/>
+  <path d="M248 213l23-28" stroke="#345a64" stroke-width="18"/>
+  <path d="M31 172h156v80H31Z" fill="#cb463b"/><path d="M184 155h64l39 48v49H184Z" fill="#ec5841"/>
+  <path d="M200 168h40l26 34h-66Z" fill="#81c3ca" stroke="#fff1ce" stroke-width="6"/>
+  <path d="M205 149h36" stroke="#f08c24" stroke-width="13"/>
+  <path d="M47 185h53v33H47Zm64 0h58v33h-58Z" fill="#bdd4c8"/>
+  <path d="M30 232h258" stroke="#fff0bf" stroke-width="11"/><path d="M24 252h272" stroke="#385963" stroke-width="12"/>
+  <g fill="#374e56"><circle cx="79" cy="258" r="30"/><circle cx="227" cy="258" r="30"/></g>
+  <g fill="#e1ddc4"><circle cx="79" cy="258" r="13"/><circle cx="227" cy="258" r="13"/></g>
+</svg>`;

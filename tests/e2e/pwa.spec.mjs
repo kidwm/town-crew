@@ -187,11 +187,51 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
   }
 });
 
+test('the illustrated menu fits its controls and keeps each mission a single target', async ({ page }) => {
+  await page.goto('/');
+  const cards = page.locator('.mission-card');
+  await expect(cards).toHaveCount(12);
+  for (const [width, height, visible] of [[1280, 720, 12], [390, 844, 8], [320, 568, 6], [844, 390, 8]]) {
+    await page.setViewportSize({ width, height });
+    const menu = page.locator('.town-menu');
+    expect(await menu.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    await expect(page.getByRole('button', { name: '背景音樂' })).toBeInViewport({ ratio: 1 });
+    const full = await cards.evaluateAll(buttons => buttons.filter(button => {
+      const rect = button.getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= innerHeight;
+    }).length);
+    expect(full, `${width} × ${height}`).toBeGreaterThanOrEqual(visible);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await page.locator('.town-menu').evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
+test('returning from the last mission restores its position and keyboard focus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const fishing = page.getByRole('button', { name: '海上捕魚', exact: true });
+  await fishing.scrollIntoViewIfNeeded();
+  const offset = () => page.locator('.town-menu').evaluate(el => el.scrollTop);
+  const before = await offset();
+  expect(before).toBeGreaterThan(0);
+  await fishing.locator('.card-art').click();
+  await page.getByRole('button', { name: '回到選關', exact: true }).click();
+  await expect(fishing).toBeFocused();
+  await expect(fishing).toBeInViewport({ ratio: 1 });
+  expect(await offset()).toBe(before);
+  await fishing.press('Enter');
+  await expect(page.locator('canvas')).toBeVisible();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goBack();
+  await expect(fishing).toBeInViewport({ ratio: 1 });
+});
+
 test('game labels reject selection while fields and menu scrolling remain usable', async ({ page }, info) => {
   const touch = !!info.project.use.hasTouch;
-  if (touch) await page.setViewportSize({ width: 390, height: 844 });
+  // A short viewport keeps the port on the third row below the fold.
+  await page.setViewportSize({ width: 390, height: 480 });
   await page.goto('/');
-  for (const selector of ['.menu-intro h1', '.card-title', '.card-description']) {
+  for (const selector of ['.menu-intro h1', '.card-title', '.menu-intro p']) {
     await expect(page.locator(selector).first()).toHaveCSS('user-select', 'none');
   }
   await page.locator('.menu-intro h1').dblclick();

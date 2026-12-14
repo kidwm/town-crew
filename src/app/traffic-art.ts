@@ -1,1 +1,23 @@
-export const trafficArt = `<svg viewBox="0 0 560 330" aria-hidden="true"><rect width="560" height="330" fill="#dae8da"/><path d="M0 225L560 172v158H0Z" fill="#a2aa99"/><path d="M0 282L560 229" stroke="#fff0cc" stroke-width="5" stroke-dasharray="25 20"/><path d="M0 215L560 162" stroke="#e8daba" stroke-width="16"/><g fill="#89af8d"><circle cx="61" cy="111" r="36"/><circle cx="487" cy="81" r="37"/></g><path d="M61 140v53M487 111v45" stroke="#ad9270" stroke-width="11"/><path d="M287 71h114v94H287Z" fill="#ecd4ac"/><path d="M279 70h131" stroke="#95b7a6" stroke-width="12"/><g fill="#a6ceca" stroke="#fff1ce" stroke-width="5"><path d="M300 90h25v30h-25Z"/><path d="M367 90h25v30h-25Z"/></g><path d="M336 119h23v46h-23Z" fill="#89aaa3"/><g transform="translate(201 163)"><path d="M0 61h207v23H0Z" fill="#7e9890"/><path d="M171-1h52l21 30v52h-73Z" fill="#e3b45e"/><path d="M181 9h34l16 22h-50Z" fill="#b2d9d3"/><path d="M173-8h33" stroke="#efcd85" stroke-width="8"/><path d="M-14 69L-36 85" stroke="#b6c5ac" stroke-width="10"/><path d="M21 27h121v34H21Z" fill="#d98c78"/><path d="M48-2h61l21 30H32Z" fill="#d98c78"/><path d="M54 5h43v19H43Z" fill="#bee0d9"/><path d="M102 6h7l14 18h-21Z" fill="#bee0d9"/><g fill="#4d6c66"><circle cx="44" cy="62" r="11"/><circle cx="123" cy="62" r="11"/><circle cx="33" cy="89" r="19"/><circle cx="204" cy="89" r="19"/></g><g fill="#b0c3ae"><circle cx="33" cy="89" r="9"/><circle cx="204" cy="89" r="9"/></g></g><g transform="translate(38 210)"><path d="M0 20h123v38H0Z" fill="#f1e7cd"/><path d="M23-9h59l21 31H9Z" fill="#f1e7cd"/><path d="M31-3h41v22H18Z" fill="#b4d7d2"/><path d="M0 43h121" stroke="#7095a6" stroke-width="10"/><path d="M43-16h30" stroke="#d88b7a" stroke-width="8"/><circle cx="23" cy="57" r="13" fill="#4d6c66"/><circle cx="101" cy="57" r="13" fill="#4d6c66"/></g><g transform="translate(477 253)"><path d="M0 42L13 0h7l14 42Z" fill="#ee9550"/><ellipse cx="16.5" cy="1" rx="4.5" ry="2.5" fill="#f5ad68"/><ellipse cx="16.5" cy="1" rx="3" ry="1.7" fill="#81492e"/><path d="M7 23h20" stroke="#fff0d0" stroke-width="9"/><path d="M-5 45h44" stroke="#efe4c5" stroke-width="6"/></g></svg>`;
+export const trafficArt = `<svg viewBox="0 0 560 330" aria-hidden="true">
+  <rect width="560" height="330" fill="#d2e8e1"/>
+  <path d="M0 146Q143 48 300 132T560 93V330H0Z" fill="#a6c894"/>
+  <path d="M0 212L560 185V330H0Z" fill="#83989b"/>
+  <path d="M0 305L560 277" stroke="#fff5ce" stroke-width="7" stroke-dasharray="54 26"/>
+  <path d="M258 61h141v115H258Z" fill="#f7ddb3"/><path d="M244 56h170v18H244Z" fill="#70a7a3"/>
+  <path d="M275 88h37v29h-37ZM349 88h33v29h-33Z" fill="#94c4bf" stroke="#fff1cd" stroke-width="6"/>
+  <path d="M52 92v112m443-108v91" stroke="#ab8761" stroke-width="15"/>
+  <g fill="#71a683"><circle cx="52" cy="91" r="42"/><circle cx="495" cy="89" r="53"/></g>
+  <ellipse cx="311" cy="270" rx="210" ry="14" fill="#637e81"/>
+  <path d="M115 194h294v39H115Z" fill="#3e646b"/><path d="M104 193h275" stroke="#fce9b5" stroke-width="11"/>
+  <path d="M370 111h81l48 62v65H370Z" fill="#f6b439"/>
+  <path d="M387 125h55l32 47h-87Z" fill="#69aab0" stroke="#fff1c7" stroke-width="7"/>
+  <path d="M389 104h49" stroke="#ed8030" stroke-width="17"/>
+  <path d="M371 194h128v33H371Z" fill="#ec9424"/>
+  <path d="M384 197l-16 27m51-27-16 27m51-27-16 27m51-27-16 27" stroke="#fff3ca" stroke-width="13"/>
+  <path d="M106 134l26-7 39-51h100l40 53 32 9v37H106Z" fill="#de624c"/>
+  <path d="M158 126l26-36h27v36Zm66 0V90h39l26 36Z" fill="#b3dbda"/>
+  <path d="M104 152h22m193 0h26" stroke="#ffdb74" stroke-width="11"/>
+  <g fill="#394f58"><circle cx="164" cy="172" r="21"/><circle cx="292" cy="172" r="21"/><circle cx="180" cy="241" r="36"/><circle cx="432" cy="241" r="36"/></g>
+  <g fill="#dfdbc2"><circle cx="164" cy="172" r="9"/><circle cx="292" cy="172" r="9"/><circle cx="180" cy="241" r="16"/><circle cx="432" cy="241" r="16"/></g>
+  <path d="M24 287l27-80h13l28 80Z" fill="#ef783a"/><path d="M39 251h37m-62 36h88" stroke="#fff7d9" stroke-width="13"/>
+</svg>`;

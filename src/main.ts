@@ -11,6 +11,7 @@ import { clearProgress, isMuted, isMusicMuted } from './app/progress.ts';
 import { registerPwa } from './app/pwa.ts';
 import { createNavigation } from './app/navigation.ts';
 import './style.css';
+import './app/menu.css';
 
 const stopPwa = registerPwa();
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -47,8 +48,10 @@ function route(): MissionId | undefined {
 }
 function home() { location.hash = 'menu'; }
 let requestedMission: MissionId | undefined;
+let menuScrollTop = 0;
 function show() {
   const mission = route();
+  const previous = requestedMission;
   requestedMission = mission;
   return navigation.show(isCurrent => Effect.gen(function* () {
     for (const key of Object.keys(app.dataset)) delete app.dataset[key];
@@ -57,10 +60,11 @@ function show() {
     if (!mission) {
       fromMenu = true;
       app.dataset.screen = 'menu';
-      yield* Effect.acquireRelease(Effect.sync(() => mountMenu(app, id => {
+      yield* Effect.acquireRelease(Effect.sync(() => mountMenu(app, (id, scrollTop) => {
+        menuScrollTop = scrollTop;
         if (!isMuted() && !isMusicMuted()) entryAudio.select(id);
         location.hash = id;
-      })), dispose => Effect.sync(dispose));
+      }, previous, menuScrollTop)), dispose => Effect.sync(dispose));
       return yield* runMenuMusic(app);
     }
     const fresh = fromMenu; fromMenu = false;

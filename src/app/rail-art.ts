@@ -9,4 +9,25 @@ const bodies = {
   tram: '<path d="M7 27q0-10 12-10h60q14 0 14 14v16H7Z" fill="#c3a1b5"/><path d="M48 17h7v30h-7Z" fill="#647b7c"/><path d="M13 23h18v17H13Zm47 0h17v17H60Zm20-2q10 0 10 12v9H80Z" fill="#658b98"/><path d="M34 22h10v25H34Zm-5 3h-5v14h5Z" fill="#b9d4cc"/><path d="M60 15 50 7l17-4M48 3h26" fill="none" stroke="#728a84" stroke-width="2.5"/>',
 };
 export const railIcons = Object.fromEntries(Object.entries(bodies).map(([kind, body]) => [kind, `<svg viewBox="0 0 100 64" aria-hidden="true">${track}${wheels(kind === 'tram')}${body}</svg>`]));
-export const railArt = `<svg viewBox="0 0 560 330" aria-hidden="true"><rect width="560" height="330" fill="#dfe8cb"/><path d="M0 151h560M0 164h560M0 278h560M0 291h560" stroke="#899c91" stroke-width="4"/><g fill="#e9dcbb"><path d="M0 169h232v37H0Zm328 0h232v37H328ZM0 296h232v34H0Zm328 0h232v34H328Z"/><path d="M232 167h96v163h-96Z"/></g><path d="M269 182v133M292 182v133" stroke="#c6b991" stroke-width="3" stroke-dasharray="8 9"/><path d="M241 59h78v45h-78Z" fill="#eddfbd"/><path d="M235 59h90v8h-90Z" fill="#a4b79f"/><path d="M272 78h17v26h-17Z" fill="#9cb9ac"/>${railIcons['high-speed'].replace('<svg ', '<svg x="-8" y="27" width="240" height="145" ')}<g transform="translate(560 0) scale(-1 1)">${railIcons.regional.replace('<svg ', '<svg x="-8" y="27" width="240" height="145" ')}</g>${railIcons.metro.replace('<svg ', '<svg x="-8" y="155" width="240" height="145" ')}<g transform="translate(560 0) scale(-1 1)">${railIcons.tram.replace('<svg ', '<svg x="-8" y="155" width="240" height="145" ')}</g><g fill="#819a87"><circle cx="256" cy="227" r="7"/><circle cx="306" cy="257" r="7"/></g><path d="M256 235v17M306 265v17" stroke="#c19b78" stroke-width="10"/></svg>`;
+export const railArt = `<svg viewBox="0 0 560 330" aria-hidden="true">
+  <rect width="560" height="330" fill="#b9dee5"/>
+  <path d="M0 86Q138 14 290 75T560 40V330H0Z" fill="#8db998"/>
+  <path d="M0 137h560v193H0Z" fill="#ffdfa6"/>
+  <path d="M0 125h560v33H0ZM0 258h560v44H0Z" fill="#96a7a2"/>
+  <path d="M0 142h560M0 160h560M0 274h560M0 296h560" stroke="#506b71" stroke-width="7"/>
+  <path d="M0 56h260v18H0ZM65 74h21v55H65Zm127 0h21v55h-21Z" fill="#517783"/>
+  <path d="M0 169h560M0 312h560" stroke="#fff9d9" stroke-dasharray="35 12" stroke-width="9"/>
+  <g transform="translate(581 0) scale(-1 1)">
+    ${railIcons.metro.replace('<svg ', '<svg x="0" y="0" width="260" height="165" ').replaceAll('#8aa9bd', '#277ca1')}
+  </g>
+  <g transform="translate(-44 67) scale(4.05)">
+    ${wheels()}
+    <path d="M0 16h48c19 0 29 16 48 23q7 5-2 8H0Z" fill="#fffbed"/>
+    <path d="M0 36h76l21 8H0Z" fill="#ef7937"/>
+    <path d="M0 22h16v9H0Zm19 0h16v9H19Zm35-2q12 1 25 14l-19-4Z" fill="#385c6d"/>
+    <path d="M40 20h8v26h-8Z" fill="#c3d2d1"/><path d="M42 22h4v10h-4Z" fill="#56828c"/>
+  </g>
+  <path d="M475 193v85" stroke="#47747a" stroke-width="11"/>
+  <rect x="422" y="177" width="104" height="53" rx="9" fill="#308979"/>
+  <path d="M441 203h64m-16-15 17 15-17 15" stroke="#fffada" stroke-width="8" fill="none"/>
+</svg>`;

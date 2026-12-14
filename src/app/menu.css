@@ -1,0 +1,122 @@
+/* Reserve space for three rows on a wide screen, but never shrink the toys to fit a short one. */
+.town-menu {
+  --menu-width: clamp(960px, 137svh, 1160px);
+  --gutter: 24px;
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background: #fbf3e1;
+  padding: max(12px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+           max(22px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+}
+.menu-brand, .mission-cards { max-width: var(--menu-width); margin-inline: auto; }
+.menu-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.menu-brand img { width: 76px; height: auto; border-radius: 45%; margin-left: -6px; }
+.menu-intro { white-space: nowrap; }
+.menu-intro h1 { font-size: 31px; font-weight: 850; letter-spacing: .045em; line-height: 1.12; color: #144d51; margin: 0; }
+.menu-intro h1 span { color: #0b817a; }
+.menu-intro p { font-size: 15px; font-weight: 600; letter-spacing: .05em; color: #476966; margin: 5px 0 0; }
+.controls.menu-audio { position: static; margin-inline-start: auto; gap: 8px; }
+.menu-audio button { flex: none; background: #fffcf3; border: 1px solid #e9ddc3; box-shadow: 0 2px #dfd4bd; color: #245c60; }
+.menu-audio .record-launch {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: auto;
+  margin-right: 12px; padding: 0 14px; border-radius: 24px; background: #e2eddc;
+  border-color: #cadbc6; box-shadow: 0 2px #c7d9c0; font-size: 15px; font-weight: 650;
+}
+.record-launch svg { width: 24px; height: 24px; }
+
+.mission-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.mission-card {
+  background: #fffdf6; border: 3px solid #fffdf6; border-radius: 22px; padding: 0;
+  box-shadow: 0 4px #e1d7bf, 0 5px 10px #7d6b4c14; scroll-margin-block: 8px;
+  touch-action: manipulation;
+}
+.mission-card:active { border-color: #efb135; box-shadow: 0 2px #d9caab; }
+.card-art { position: relative; display: block; overflow: hidden; border-radius: 18px 18px 8px 8px; }
+.card-art > svg { display: block; width: 100%; height: auto; }
+.completed-mark {
+  position: absolute; right: 6px; top: 6px; display: grid; place-items: center;
+  background: #267467; color: white; border: 2px solid #fffdf6; border-radius: 50%;
+  width: 30px; height: 30px; font-size: 18px; font-weight: 700;
+}
+.card-title {
+  display: flex; align-items: center; justify-content: space-between; padding: 9px 10px 7px 13px;
+  line-height: 1.25; font-size: 20px; font-weight: 750; letter-spacing: .04em; color: #204f50;
+}
+.card-go { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #ffda79; color: #335954; }
+.card-go svg { width: 60%; height: 60%; }
+@media (max-width: 974px) {
+  .mission-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .town-menu { --gutter: 14px; }
+  .menu-brand { gap: 5px; }
+  .menu-brand img { width: 58px; }
+  .menu-intro h1 { font-size: 22px; letter-spacing: .015em; }
+  .menu-intro p { font-size: 12px; letter-spacing: .015em; margin-top: 4px; }
+  .controls.menu-audio { gap: 5px; }
+  .menu-audio button { width: 44px; height: 44px; }
+  .menu-audio .record-launch { margin-right: 3px; font-size: 14px; gap: 4px; padding: 0 9px; }
+  .record-launch svg { width: 19px; height: 19px; }
+  .mission-cards { gap: 14px 12px; }
+  .mission-card { border-radius: 18px; }
+  .card-art { border-radius: 15px 15px 6px 6px; }
+  .card-title { padding: 8px 7px 7px 9px; font-size: 17px; letter-spacing: .02em; }
+  .card-go { width: 26px; height: 26px; }
+  .completed-mark { width: 24px; height: 24px; font-size: 15px; }
+}
+@media (max-width: 599px) {
+  .mission-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 385px) {
+  .town-menu { --gutter: 10px; }
+  .menu-brand img { width: 50px; }
+  .menu-intro h1 { font-size: 20px; }
+  .menu-audio .record-launch { width: 44px; padding: 0; }
+  .record-launch span { display: none; }
+  .record-launch svg { width: 22px; height: 22px; }
+  .card-title { padding-inline: 6px; font-size: 15px; letter-spacing: 0; }
+  .card-go { width: 23px; height: 23px; }
+}
+@media (max-height: 500px) and (min-width: 540px) {
+  .town-menu { --gutter: 16px; padding-top: max(7px, env(safe-area-inset-top)); }
+  .menu-brand { margin-bottom: 9px; }
+  .menu-brand img { width: 55px; }
+  .menu-intro h1 { font-size: 23px; }
+  .menu-intro p { font-size: 12px; margin-top: 3px; }
+  .mission-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+  .card-title { font-size: 16px; letter-spacing: 0; padding: 6px 8px; }
+  .card-go { width: 23px; height: 23px; }
+}
+@media (max-height: 500px) and (min-width: 710px) {
+  .mission-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* The four illustrations take turns for the first quarter of their cycle. */
+@media (prefers-reduced-motion: no-preference) {
+  .mission-card { transition: transform .16s ease-out; }
+  @media (hover: hover) {
+    .mission-card:hover { transform: translateY(-3px); }
+  }
+  .mission-card:active { transform: translateY(2px); }
+  .just-played { animation: menu-return 1.8s ease-out; }
+  .card-art .digger-arm { transform-origin: 203px 195px; animation: menu-dig 12s ease-in-out infinite; }
+  .card-art .water-jet { animation: menu-spray 12s linear 3s infinite; }
+  .card-art .bin-lift { transform-origin: 176px 165px; animation: menu-lift 12s ease-in-out 6s infinite; }
+  .card-art .fishing-boat { transform-origin: 285px 230px; animation: menu-bob 12s ease-in-out 9s infinite; }
+  .town-menu:has(+ .record-panel[open]) .card-art * { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .just-played { border-color: #e7ad36; }
+}
+@keyframes menu-return {
+  0%, 42% { border-color: #e7ad36; box-shadow: 0 0 0 4px #ffd46975, 0 4px #e1d7bf; }
+}
+@keyframes menu-dig { 12% { transform: rotate(-9deg); } 25%, 100% { transform: rotate(0); } }
+@keyframes menu-spray { 25%, 100% { stroke-dashoffset: -150; } }
+@keyframes menu-lift { 12% { transform: rotate(24deg); } 25%, 100% { transform: rotate(0); } }
+@keyframes menu-bob {
+  8% { transform: translateY(-9px) rotate(-2deg); }
+  18% { transform: translateY(6px) rotate(1deg); }
+  25%, 100% { transform: none; }
+}

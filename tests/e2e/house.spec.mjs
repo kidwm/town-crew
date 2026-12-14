@@ -140,7 +140,7 @@ test('build a varied two-storey home with hook pickup, reload and a fresh round'
   await page.reload(); await wait('complete'); await expect(app).toHaveAttribute('data-color', expectedColor);
   await page.locator('.finish-home').click();
   await expect(page.locator('.house-build .completed-mark')).toBeVisible();
-  await expect(page.locator('.house-build .card-play')).toContainText('再玩一次');
+  await expect(page.locator('.mission-card.house-build')).toHaveAccessibleDescription(/已完成，再玩一次/);
   await page.getByRole('button', { name: '蓋房子', exact: true }).click(); await wait('gravel');
   await expect(app).toHaveAttribute('data-placed', '0'); await expect(app).toHaveAttribute('data-pours', '0');
   await expect(app).not.toHaveAttribute('data-roof', initialRoof);
