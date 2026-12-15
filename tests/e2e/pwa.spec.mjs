@@ -5,8 +5,8 @@ import { gesture } from './gesture.mjs';
 import { cloudflarePreview } from './cloudflare-preview.mjs';
 
 async function waitForOfflineReady(page) {
-  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
-  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await expect(page.locator('.offline-status')).toHaveAttribute('data-state', 'ready', { timeout: 45_000 });
+  expect(await page.evaluate(() => navigator.serviceWorker.controller?.state)).toBe('activated');
 }
 
 test('music links open a paused player and round-trip through menu history', async ({ page }) => {
@@ -110,6 +110,45 @@ test('Cloudflare HTML redirects remain safe for offline navigation and reopening
   }
 });
 
+test('a missing clip prevents readiness and can be retried without reloading', async ({ page }) => {
+  let unavailable = true, requests = 0;
+  const preview = await cloudflarePreview({ unavailable: path => {
+    if (!path.startsWith('/voice/sea-fishing/')) return false;
+    requests++;
+    return unavailable;
+  } });
+  try {
+    await page.goto(preview.url);
+    const retry = page.getByRole('button', { name: '重試離線下載' });
+    await expect(retry).toBeVisible({ timeout: 45_000 });
+    expect(requests).toBeGreaterThan(0);
+    await expect(page.locator('.mission-card')).toHaveCount(12);
+    unavailable = false;
+    await retry.click();
+    await waitForOfflineReady(page);
+    const before = requests;
+    // Evict one clip after installation. A controlling worker alone cannot prove readiness.
+    const clip = await page.evaluate(async () => {
+      const name = (await caches.keys()).find(name => name.startsWith('town-crew-precache-'));
+      const cache = await caches.open(name);
+      const file = (await cache.keys()).find(file => file.url.includes('/voice/sea-fishing/'));
+      if (!file || !await cache.delete(file)) throw new Error('No cached recording');
+      return new URL(file.url).pathname;
+    });
+    await page.reload();
+    await waitForOfflineReady(page);
+    expect(requests).toBe(before + 1);
+    await preview.close();
+    // Safari can request just the start of an audio file.
+    expect(await page.evaluate(async url => {
+      const response = await fetch(url, { headers: { Range: 'bytes=0-3' } });
+      return [response.status, await response.text()];
+    }, clip)).toEqual([206, 'OggS']);
+  } finally {
+    await preview.close();
+  }
+});
+
 test('menu reloads and all previously unopened missions load offline', async ({ page, context, browserName }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -118,7 +157,8 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
     await page.goto(preview?.url ?? '/');
     await expect(page.locator('.mission-card')).toHaveCount(12);
     await waitForOfflineReady(page);
-    const missions = ['road-repair', 'house-build', 'fire-rescue', 'traffic-rescue', 'police-patrol', 'port-cargo', 'mountain-clearance', 'passenger-transfer', 'sanitation', 'rail-transfer', 'farm-harvest', 'sea-fishing'];
+    const missions = await page.locator('.mission-card').evaluateAll(cards => cards.map(card => card.dataset.mission));
+    expect(new Set(missions).size).toBe(12);
     const expected = Object.keys(musicTitles).map(tune => `/music/${tune}.mid`);
     expected.push('/music/generaluser-ensemble.sf3');
     for (const mission of missions) {
@@ -141,6 +181,7 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
     else await context.setOffline(true);
     await page.reload();
     await expect(page.locator('.mission-card')).toHaveCount(12);
+    await waitForOfflineReady(page);
     await page.locator('.menu-intro h1').click();
     await expect(page.getByRole('button', { name: '背景音樂' })).toHaveAttribute('data-tune', openingMusic.menu);
     await expect(page.locator('.music-toggle')).toHaveAttribute('data-renderer', 'worker');

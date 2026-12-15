@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export async function cloudflarePreview() {
+export async function cloudflarePreview({ unavailable = () => false } = {}) {
   const directory = new URL('../../dist/', import.meta.url);
   const files = new Map();
   const types = { '.ogg': 'audio/ogg', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
@@ -22,7 +22,8 @@ export async function cloudflarePreview() {
       return;
     }
     const path = url.pathname === '/' ? '/index.html' : url.pathname;
-    const content = files.get(path);
+    // Like an SPA host returning the shell with status 200 for a missing asset.
+    const content = files.get(unavailable(path) ? '/index.html' : path);
     response.writeHead(content ? 200 : 404, {
       'Content-Type': types[extname(path)] ?? 'application/octet-stream',
       'Cache-Control': 'no-cache',

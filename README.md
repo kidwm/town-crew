@@ -45,14 +45,23 @@ The production build is a PWA. Use the browser's install action, or on iPhone/iP
 choose Share → Add to Home Screen. It opens in its own window with the toy-block town
 and road-loop icon. Installation requires HTTPS or localhost ([PWA installation requirements](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable)).
 
-On the first online visit, the service worker caches the menu and **all twelve missions**,
-including their lazy-loaded JavaScript. After that initial cache completes, reloads
-and switching to previously unopened missions work offline. New builds wait until
+Open the game online once from the browser or Home Screen icon you plan to use.
+Wait for **「✓ 全關可離線玩」** under the title. You can then close and reopen the game,
+reload, or enter any of the **twelve missions** offline without visiting each one first.
+The download includes the menu, mission code, published voice clips, music scores,
+sound bank and music worker. You can play while the download runs.
+If it fails, reconnect or tap 「重試離線下載」. If the device clears site data, open
+the game online again and wait for the check mark.
+
+New builds wait until
 all existing game tabs/windows close before activating, keeping a running mission
 on one consistent version. Saved progress and sound preferences keep their existing
 storage behavior. Service workers are disabled in Vite development mode.
 
-`vite-plugin-pwa` generates `dist/sw.js` with Workbox revisioned precaching.
+`vite-plugin-pwa` injects the build manifest into [the Workbox service worker](src/sw.ts).
+Each launch checks the active build's cache keys and refills missing entries.
+Downloads are checked against SHA-256 hashes so an HTML fallback cannot replace a missing clip.
+Cached media supports byte ranges.
 Workbox copies redirected HTML responses before caching them: Cloudflare Pages
 redirects `/index.html` to `/`, and returning that raw redirected response from a
 worker prevents navigation in Safari. The PWA tests reproduce this 308 redirect,
@@ -640,7 +649,7 @@ road-repair sequence.
   defines their contracts and source entry points.
 - Each mission’s `persistence.ts`, `services.ts` and `startup.ts`: current-version recovery, injectable persistence,
   scoped audio and startup composition. Mission-specific differences belong in the [mission table](docs/effect-usage.md#各任務差異).
-- `src/app/navigation.ts` and `pwa.ts`: navigation cleanup barriers and optional cancellable PWA registration.
+- `src/app/navigation.ts` and `pwa.ts` manage navigation cleanup and cancellable offline readiness checks.
 - `tests/manual/effect-*.html`: Vite-only fault controls for Codex built-in browser verification;
   see the [coverage and procedures](docs/effect-verification.md). All four mission selectors cover all twelve missions; dated execution results remain in the history.
 - `tests/e2e/`: repeatable production and development browser checks.

@@ -18,7 +18,7 @@
 | E05／E06 存檔 | storage／snapshot、任務 persistence；正式／開發部分進度、memory 優先、刪除遮蔽、同步 pagehide。 | 當前格式續玩、舊／缺欄位／矛盾格式開新局、storage 拒絕、重新選關與重載。 |
 | E07／E08 組裝／診斷 | service 隔離、audio Layer 生命週期、四階段故障、平行載入、summary／logger／clock 失敗。 | success／failure／cancelled 摘要、快速導航、reload／HMR、正式 lazy 載入。 |
 | E09 autosave | TestClock 首次等待、正常週期、hidden、取消、save／frame 互相監督；正式／開發 session。 | 凍結 rAF 仍存檔、hidden 不定期寫、pagehide 同步、離場停止、故障清理。 |
-| 全站導航／PWA | navigation／PWA 測試；連續取消仍等待最早清理、有界重試、load／backoff／結果觀察取消。 | 快速切關及延遲 close、PWA 故障頁；改快取策略時另驗正式離線／更新。 |
+| 全站導航／PWA | navigation／PWA 測試涵蓋連續取消的清理屏障、有界重試、安裝與快取確認、重連及取消。 | 快速切關及延遲 close、PWA 故障頁、正式版下載中斷、離線開關卡、補檔及版本更新。 |
 | 新關卡 | 上述適用邊界、任務登記、fixture、共用 adapters 與 runner；核對 [新增清單](effect-usage.md#設計與新增關卡)。 | 新關實際互動、reload／HMR、離場與正式入口；缺少手動測試入口時先補入口才使用該套案例。 |
 
 跨模組、runtime、服務組裝或瀏覽器行為變更執行 `npm run check`（離線語音核對、完整 Node 測試、TypeScript 與正式建置）。
@@ -162,7 +162,8 @@ runtime 故障頁使用實際 storage keys，應使用可丟棄的本機測試�
 - waiting-load 狀態未送 load 時零次嘗試；可恢復網路錯誤按 1／2 秒間隔、最多三次，非網路錯誤不重試。
 - pagehide 在 load 等待或 backoff 時取消後，不再註冊／重試；未完成 register 晚到拒絕不產生未處理拒絕或過期警告。
 - 最終失敗只警告一次且不阻擋遊戲；必要時使用頁面約 3.6 秒的觀察窗口，實際 timer 可較晚。
-- 此頁不驗 Workbox 快取、安裝、離線或更新；相關變更另跑 [PWA 瀏覽器套件](../tests/e2e/pwa.spec.mjs) 與正式來源驗證。
+- Workbox 另以正式建置驗證。使用全新來源，讓一個語音檔回傳首頁內容，確認只出現「重試離線下載」。恢復檔案並重試，等到「全關可離線玩」。模擬快取遺失一個語音檔，重新載入後應只補回缺項。
+- 停止預覽伺服器，重開首頁及帶查詢參數的入口，逐一進入尚未開過的關卡、重載並返回選關，確認已發布的提示、配樂與語音 Range 回應。更新測試須在同一來源切換建置，舊關卡仍可操作，關閉所有分頁後才讓新版接管。自動化入口見 [PWA 瀏覽器套件](../tests/e2e/pwa.spec.mjs)。
 
 ## 正式建置與實際遊玩
 

@@ -5,7 +5,7 @@ export class PwaRegistrationError extends Data.TaggedError('PwaRegistrationError
 }> {}
 
 /** At most three attempts; only TypeError and NetworkError qualify for retry. */
-export const registerWithRetry = (register: () => Promise<unknown>) => Effect.tryPromise({
+export const registerWithRetry = (register: (signal: AbortSignal) => Promise<unknown>) => Effect.tryPromise({
   try: register, catch: cause => new PwaRegistrationError({ cause }),
 }).pipe(Effect.retry({
   times: 2, schedule: Schedule.exponential('1 second'),
@@ -13,7 +13,10 @@ export const registerWithRetry = (register: () => Promise<unknown>) => Effect.tr
   while: error => error.cause instanceof TypeError || error.cause instanceof DOMException && error.cause.name === 'NetworkError',
 }), Effect.asVoid);
 
-export function startPwaRegistration(register: () => Promise<unknown>,
+type OfflineStatus = 'preparing' | 'ready' | 'failed';
+export type OfflineGame = ReturnType<typeof startPwaRegistration>;
+
+export function startPwaRegistration(register: (signal: AbortSignal) => Promise<unknown>,
   events: EventTarget = window, loaded = () => document.readyState === 'complete',
   report: (error: PwaRegistrationError) => void = error => console.warn('小小城市隊離線快取暫時無法啟用。', error),
 ) {
@@ -23,23 +26,90 @@ export function startPwaRegistration(register: () => Promise<unknown>,
     events.addEventListener('load', onLoad, { once: true });
     return Effect.sync(() => events.removeEventListener('load', onLoad));
   });
-  const fiber = Effect.runFork(ready.pipe(Effect.andThen(registerWithRetry(register)), Effect.catchTag('PwaRegistrationError', error => Effect.sync(() => {
-    try { report(error); } catch { /* Optional diagnostics must not create an unhandled rejection. */ }
-  }))));
-  const completed = Effect.runPromise(Fiber.await(fiber));
+  const changes = new EventTarget();
+  let status: OfflineStatus = 'preparing', closed = false;
+  function publish(next: OfflineStatus) {
+    status = next;
+    changes.dispatchEvent(new Event('change'));
+  }
+  const prepare = ready.pipe(Effect.andThen(registerWithRetry(register)), Effect.match({
+    onSuccess: () => publish('ready'),
+    onFailure: error => {
+      publish('failed');
+      try { report(error); } catch { /* Optional diagnostics must not create an unhandled rejection. */ }
+    },
+  }));
+  let fiber = Effect.runFork(prepare);
+  function retry() {
+    if (closed || status !== 'failed') return;
+    publish('preparing');
+    fiber = Effect.runFork(prepare);
+  }
   function dispose() {
+    closed = true;
     events.removeEventListener('pagehide', onHide);
-    return Promise.all([completed, Effect.runPromise(Fiber.interrupt(fiber))]).then(() => {});
+    events.removeEventListener('online', retry);
+    return Effect.runPromise(Fiber.interrupt(fiber));
   }
   function onHide() { void dispose(); }
   events.addEventListener('pagehide', onHide, { once: true });
-  return dispose;
+  events.addEventListener('online', retry);
+  return {
+    dispose, retry,
+    observe(listener: (status: OfflineStatus) => void, signal: AbortSignal) {
+      changes.addEventListener('change', () => listener(status), { signal });
+      listener(status);
+    },
+  };
+}
+
+// Registration resolves before the install event finishes. Only the worker
+// controlling this page knows which revisions are needed by the running game.
+export async function prepareOfflineGame(workers: ServiceWorkerContainer, base: string, signal: AbortSignal) {
+  const registration = await workers.register(base + 'sw.js', { scope: base, updateViaCache: 'none' })
+    .catch(error => {
+      if (!workers.controller) throw error;
+      // An offline launch can still check the installed build.
+    });
+  signal.throwIfAborted();
+  const worker = workers.controller ?? registration?.active ?? registration?.installing ?? registration?.waiting;
+  if (!worker) throw new TypeError('No game worker available');
+  return verifyWorker(workers, worker, signal);
+}
+
+function verifyWorker(workers: ServiceWorkerContainer, worker: ServiceWorker, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const { port1, port2 } = new MessageChannel();
+    const timeout = setTimeout(() => finish(new TypeError('Offline check timed out')), 120_000);
+    function finish(error?: unknown) {
+      clearTimeout(timeout);
+      signal.removeEventListener('abort', cancel);
+      workers.removeEventListener('controllerchange', check);
+      worker.removeEventListener('statechange', check);
+      port1.close();
+      port2.close();
+      if (error) reject(error);
+      else resolve();
+    }
+    function cancel() { finish(signal.reason); }
+    function check() {
+      if (worker.state === 'redundant') return finish(new TypeError('Game worker installation failed'));
+      if (worker.state !== 'activated' || workers.controller !== worker) return;
+      worker.removeEventListener('statechange', check);
+      workers.removeEventListener('controllerchange', check);
+      port1.onmessage = ({ data }) => finish(data === true ? undefined : new TypeError('Offline cache incomplete'));
+      try { workers.controller.postMessage('prepare-game', [port2]); }
+      catch (error) { finish(error); }
+    }
+    signal.addEventListener('abort', cancel, { once: true });
+    workers.addEventListener('controllerchange', check);
+    worker.addEventListener('statechange', check);
+    check();
+  });
 }
 
 export function registerPwa() {
   // Development stays on Vite's network paths so HMR is never cached.
-  if (!import.meta.env?.PROD || !window.isSecureContext || !('serviceWorker' in navigator)) return () => Promise.resolve();
-  return startPwaRegistration(() => navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, {
-    scope: import.meta.env.BASE_URL, updateViaCache: 'none',
-  }));
+  if (!import.meta.env?.PROD || !window.isSecureContext || !('serviceWorker' in navigator)) return;
+  return startPwaRegistration(signal => prepareOfflineGame(navigator.serviceWorker, import.meta.env.BASE_URL, signal));
 }

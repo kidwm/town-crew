@@ -136,13 +136,14 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 - hidden 跳過定期寫入，但 timer 並非完全暫停。visibilitychange、pagehide、最後存檔與既有手勢／階段 checkpoint 仍同步保存。
 - 不在 rAF 裡另設第二份週期存檔時戳。一般 storage 失敗降級；worker 內未處理的失敗轉為 AutosaveError。
 - [導航 Fiber](../src/app/navigation.ts) 保留所有先前的清理等待與最新 revision 判斷；不能用 timeout 放棄仍在使用的資源。
-- [PWA](../src/app/pwa.ts) 僅在安全來源的正式建置註冊，等待 load（已 complete 則立即開始）；TypeError／NetworkError 最多重試兩次，1 秒、2 秒間隔，總計三次。其他錯誤直接降級。
-- PWA 最終只警告一次，診斷失敗不阻擋遊戲；pagehide／HMR 取消 load 等待、backoff 與結果觀察，Workbox 快取／更新策略由原實作管理。
+- [PWA](../src/app/pwa.ts) 僅在安全來源的正式建置註冊，等待 load（已 complete 則立即開始）。全站 Fiber 等候控制本頁的 worker 啟用，透過 MessageChannel 確認當版快取完整才通知選關頁。每次註冊後最多等候 120 秒，安裝失敗、補檔失敗與逾時視為可重試錯誤。離線時註冊失敗仍可向既有控制者確認。
+- 每輪 TypeError／NetworkError 最多重試兩次，間隔 1 秒、2 秒，其他錯誤直接降級。最終失敗只警告一次，連線恢復或使用者點擊重試可再啟動一輪，不並行。選關只訂閱狀態，離場時解除訂閱，不中斷下載。pagehide／HMR 中斷 Fiber 並移除 load、online、安裝監聽、逾時計時與訊息埠。瀏覽器仍管理原生註冊與 [worker](../src/sw.ts) 的安裝及補檔，失敗不阻擋線上遊戲。
 
 ## 各任務差異
 
 下表依十二關的 persistence、session、services 與 main 的載入分支核對。關卡名稱連到 persistence，組裝入口連到 startup；同目錄的 scene／session／services 負責各自邊界。
 選關與十二關共用上述 E04 樂句合成與釋放方式。各關的開場曲、短句與換曲點列於[配樂表](mission-music.md)。
+表中十二關共用 E09 離線準備。各關程式、已發布語音與配樂由同一份建置清單管理，無個別關卡下載工作或存檔變更。
 表內「共用」語音指十一關的 voice-controls／mission-narration；消防保留原控制器與閒置提醒。所有錄音的實際完成狀態以[語音清單](voice-narration.md#目前進度)為準。
 十二關皆已有 Node 整合與四個手動故障頁入口；各入口用途與實際執行範圍由驗證指南及歷史分別維護。
 

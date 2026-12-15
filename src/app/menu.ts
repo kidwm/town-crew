@@ -3,6 +3,7 @@ import { farmArt } from './farm-art.ts';
 import { audioButtonsMarkup } from './audio-buttons.ts';
 import { isCompleted } from './progress.ts';
 import type { MissionId } from './progress.ts';
+import type { OfflineGame } from './pwa.ts';
 import { trafficArt } from './traffic-art.ts';
 import { policeArt } from './police-art.ts';
 import { fireArt } from './fire-art.ts';
@@ -47,17 +48,33 @@ function card({ id, title, detail, vehicles, art }: typeof missions[number]) {
 }
 
 export function mountMenu(app: HTMLElement, enter: (id: MissionId, scrollTop: number) => void,
-  previous?: MissionId, scrollTop = 0) {
+  previous?: MissionId, scrollTop = 0, offlineGame?: OfflineGame) {
   app.innerHTML = `<main class="town-menu" aria-label="關卡選擇">
     <header class="menu-brand">
       <img src="/icons/icon-192.png" width="192" height="192" alt="" draggable="false">
-      <div class="menu-intro"><h1><span>小小</span>城市隊</h1><p>今天想幫什麼忙？</p></div>
+      <div class="menu-intro">
+        <h1><span>小小</span>城市隊</h1>
+        <p><span class="menu-greeting">今天想幫什麼忙？</span><span class="offline-status" role="status"></span></p>
+      </div>
       <div class="controls menu-audio">${musicPlayerEntry}${audioButtonsMarkup}</div>
     </header>
     <div class="mission-cards">${missions.map(card).join('')}</div>
   </main>`;
   const events = new AbortController();
   const menu = app.firstElementChild as HTMLElement;
+  offlineGame?.observe(status => {
+    const offline = menu.querySelector<HTMLElement>('.offline-status')!;
+    offline.dataset.state = status;
+    if (status === 'failed') {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = '重試離線下載';
+      retry.addEventListener('click', offlineGame.retry, { once: true, signal: events.signal });
+      offline.replaceChildren(retry);
+    } else {
+      offline.textContent = status === 'ready' ? '全關可離線玩' : '準備離線遊玩…';
+    }
+  }, events.signal);
   for (const button of app.querySelectorAll<HTMLButtonElement>('[data-mission]')) {
     const id = button.dataset.mission as MissionId;
     button.addEventListener('click', () => enter(id, menu.scrollTop), { signal: events.signal });

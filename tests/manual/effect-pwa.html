@@ -11,16 +11,16 @@
 <div id="status">尚未開始</div><div id="result"></div><pre id="log"></pre>
 <script type="module">
   import { startPwaRegistration } from '/src/app/pwa.ts';
-  let events, stop, reject, attempts = 0, warnings = 0, errors = 0, log = [], started = 0;
+  let events, task, reject, attempts = 0, warnings = 0, errors = 0, log = [], started = 0;
   function render() {
     document.querySelector('#status').textContent = `註冊嘗試 ${attempts} 次；最終 warning ${warnings}；未處理拒絕 ${errors}`;
     document.querySelector('#log').textContent = log.join('\n');
   }
   window.addEventListener('unhandledrejection', () => { errors++; render(); });
   document.querySelector('#start').onclick = async () => {
-    await stop?.(); events = new EventTarget(); attempts = 0; warnings = 0; errors = 0; log = []; reject = undefined; started = performance.now();
+    await task?.dispose(); events = new EventTarget(); attempts = 0; warnings = 0; errors = 0; log = []; reject = undefined; started = performance.now();
     const kind = document.querySelector('#case').value, loaded = document.querySelector('#ready').value === 'loaded';
-    stop = startPwaRegistration(() => {
+    task = startPwaRegistration(() => {
       attempts++; log.push(`${Math.round(performance.now() - started)} ms：第 ${attempts} 次 register`); render();
       if (kind === 'late') return new Promise((resolve, fail) => { reject = fail; });
       if (kind === 'security') return Promise.reject(new DOMException('blocked', 'SecurityError'));
@@ -30,12 +30,12 @@
     document.querySelector('#result').textContent = ''; render();
   };
   document.querySelector('#load').onclick = () => events?.dispatchEvent(new Event('load'));
-  document.querySelector('#hide').onclick = async () => { events?.dispatchEvent(new Event('pagehide')); await stop?.(); log.push('pagehide：取消完成'); render(); };
+  document.querySelector('#hide').onclick = async () => { events?.dispatchEvent(new Event('pagehide')); await task?.dispose(); log.push('pagehide：取消完成'); render(); };
   document.querySelector('#reject').onclick = () => { reject?.(new TypeError('late network failure')); reject = undefined; log.push('晚到的 Promise 拒絕'); render(); };
   document.querySelector('#observe').onclick = event => {
     const button = event.target; button.disabled = true; document.querySelector('#result').textContent = '觀察中…';
     setTimeout(() => { document.querySelector('#result').textContent = '觀察完成'; button.disabled = false; render(); }, 3600);
   };
-  window.addEventListener('pagehide', () => { void stop?.(); });
+  window.addEventListener('pagehide', () => { void task?.dispose(); });
 </script>
 </html>

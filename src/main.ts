@@ -13,7 +13,7 @@ import { createNavigation } from './app/navigation.ts';
 import './style.css';
 import './app/menu.css';
 
-const stopPwa = registerPwa();
+const offlineGame = registerPwa();
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const params = new URLSearchParams(location.search);
 const dev = import.meta.env.DEV && params.get('dev') === '1';
@@ -64,7 +64,7 @@ function show() {
         menuScrollTop = scrollTop;
         if (!isMuted() && !isMusicMuted()) entryAudio.select(id);
         location.hash = id;
-      }, previous, menuScrollTop)), dispose => Effect.sync(dispose));
+      }, previous, menuScrollTop, offlineGame)), dispose => Effect.sync(dispose));
       return yield* runMenuMusic(app);
     }
     const fresh = fromMenu; fromMenu = false;
@@ -243,6 +243,6 @@ if (import.meta.hot) {
   import.meta.hot.accept();
   import.meta.hot.dispose(() => {
     events.abort();
-    import.meta.hot!.data.cleanup = Promise.all([navigation.dispose(), Effect.runPromise(entryAudio.dispose()), stopPwa()]);
+    import.meta.hot!.data.cleanup = Promise.all([navigation.dispose(), Effect.runPromise(entryAudio.dispose()), offlineGame?.dispose()]);
   });
 }
