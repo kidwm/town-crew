@@ -16,7 +16,7 @@ export const lines = {
 type Id = keyof typeof lines;
 const cues = {
   gravel: ['gravel'], concrete: ['concrete'], 'delivery-one': ['delivery'], 'crane-one': ['pickup', 'place'],
-  'delivery-two': ['delivery'], 'crane-two': ['pickup', 'place'], 'roof-color': [], decorate: [], complete: ['complete'],
+  'delivery-two': ['delivery'], 'crane-two': ['pickup', 'place'], 'roof-color': [], complete: ['complete'],
 } as const satisfies Record<Stage, readonly Id[]>;
 export const voicePlan: VoicePlan<HouseState, Id> = {
   mission: 'house-build', lines, cues,

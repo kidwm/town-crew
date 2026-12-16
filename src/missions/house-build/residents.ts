@@ -19,14 +19,14 @@ export function createResidents(shapes: Shapes, parent: THREE.Group) {
   const cat = createCat(shapes), dog = createDog(shapes);
   cat.root.name = 'house-cat'; cat.root.scale.setScalar(0.71); dog.root.scale.setScalar(0.82);
   for (const pet of [cat, dog]) { pet.root.position.set(3.7, 0, 2.65); parent.add(pet.root); }
-  return { update(s: HouseState, time: number) {
+  return { update(s: HouseState, time: number, startX?: number) {
     const idle = reduced.matches ? 0 : time;
-    const family = FAMILIES[s.round.family], t = arrivalTime(s), pose = arrivalCar(t);
+    const family = FAMILIES[s.round.family], t = arrivalTime(s), pose = arrivalCar(t, startX);
     car.root.visible = t >= 0; car.root.position.set(pose.x, pose.y, pose.z); car.root.rotation.y = pose.yaw;
     car.pose(HOUSE_PALETTES[s.round.palette].door, pose.distance / FAMILY_CAR_SCALE, time, false, false);
     car.openDoors(arrivalDoors(t)); car.headlights(t >= 0 && t < ARRIVAL.parked);
     residents.forEach(({ root, arm, otherArm, legs, look }, i) => {
-      const p = arrivingResident(t, i);
+      const p = arrivingResident(t, i, pose);
       root.visible = t >= 0 && i < family.length;
       root.scale.setScalar(family[i] ?? 1);
       root.position.set(p.x, p.y + (p.walking ? Math.abs(Math.sin(t * 9 + i)) * 0.035 : 0), p.z);

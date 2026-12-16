@@ -13,7 +13,7 @@
 | 固定取景／相機範圍／進出場 | 沿用幾何變更檢查，核對全階段與配置的投影範圍、整車／工具極限、手動起終點及自動離場距離；只做文件評估則依純文件列。 | 按[取景驗收](mission-design.md#取景驗收)比較同畫布尺寸前後主體大小，逐邊說明保留／裁減；實際操作、取消、部分工作重載與交接，不能只拍停車畫面。 |
 | E01／E02 資源／初始化 | scene、connection 的部分初始化與獨立清理；分類錯誤、純取消與混合 cleanup defect。 | 啟動失敗、離場、單一 canvas、音效 close 失敗後仍清理。 |
 | E03／E04 frame／音效 | 首次及後續排程、frame／HUD 拋錯；同步／非同步 unlock 失敗、pending 合併與取消。 | 手勢內解鎖、重試、故障離場；消防另驗水聲部分初始化回滾。 |
-| 選關與各關 MIDI 配樂 | [配樂測試](../src/runtime/mission-music.test.ts)解碼發布樂譜，驗證卡農聲部應答、鐵砧敲擊拍點、樂句銜接、插曲返回、旁白壓低音量、隱藏／靜音取消與讀檔重試。[音色測試](../src/runtime/music-render.test.ts)涵蓋 25 首聲部分配、鋼琴短音、實際 SF3 解碼與 worker 清理。 | 點卡片後先檢查開場曲，再操作場景或提示；另驗配樂／總靜音、消防兩位救援對象落地收梯換曲、蓋房子家人的車進場換曲、碼頭兩方向貨船離岸換曲、客船揮手時重玩／回選關、修馬路、交通救援及山路搶通的通車換曲、末班接送車及第四班列車離站換曲、清潔隊交班、稻穀貨車首次移動、拖網船收袋後掉頭、重機移動插曲；[PWA 案例](../tests/e2e/pwa.spec.mjs)核對樂譜、音色庫預快取，以及離線開場的實際合成路徑。 |
+| 選關與各關 MIDI 配樂 | [配樂測試](../src/runtime/mission-music.test.ts)解碼發布樂譜，驗證卡農聲部應答、鐵砧敲擊拍點、樂句銜接、插曲返回、旁白壓低音量、隱藏／靜音取消與讀檔重試。[音色測試](../src/runtime/music-render.test.ts)涵蓋 25 首聲部分配、鋼琴短音、實際 SF3 解碼與 worker 清理。 | 點卡片後先檢查開場曲，再操作場景或提示；另驗配樂／總靜音、消防兩位救援對象落地收梯換曲、蓋房子吊車離場換曲、碼頭兩方向貨船離岸換曲、客船揮手時重玩／回選關、修馬路、交通救援及山路搶通的通車換曲、末班接送車及第四班列車離站換曲、清潔隊交班、稻穀貨車首次移動、拖網船收袋後掉頭、重機移動插曲；[PWA 案例](../tests/e2e/pwa.spec.mjs)核對樂譜、音色庫預快取，以及離線開場的實際合成路徑。 |
 | 各關預錄語音／台詞 | `voice:check`、runtime／各關 narration、共用與修路 lifecycle；缺檔、台詞／設定／cue／音檔修改及過期轉錄紀錄拒絕。 | 介紹／提示交接、重播、靜音、續玩、離場、直向手機及正式離線播放。 |
 | E05／E06 存檔 | storage／snapshot、任務 persistence；正式／開發部分進度、memory 優先、刪除遮蔽、同步 pagehide。 | 當前格式續玩、舊／缺欄位／矛盾格式開新局、storage 拒絕、重新選關與重載。 |
 | E07／E08 組裝／診斷 | service 隔離、audio Layer 生命週期、四階段故障、平行載入、summary／logger／clock 失敗。 | success／failure／cancelled 摘要、快速導航、reload／HMR、正式 lazy 載入。 |
@@ -43,6 +43,8 @@
 入口登記與實際執行分開記錄；清潔隊本次四頁的模式、故障與結果見[驗證歷史](history/effect-adoption.md#2026-10-24-清潔隊手動故障頁補齊)。
 警察臨檢改版沿用上述入口：fixture 為 version 3 的部分重機行程與已選角色，另含明確 version 2 五步舊檔（domain 另拒絕 version 1）及缺少選中重機的矛盾完成狀態。共用 adapters 遍歷左右配置、兩台重機、兩種一般車順序、三個查驗索引、所有階段、兩種自動進場及警員走向車旁／陪同／上車的中途快照；[警察 CI 案例](../tests/e2e/police.spec.mjs) 與 development spec 同步改為六步臨檢／拖吊流程。實際執行見[歷史](history/effect-adoption.md)。
 PWA 故障頁測試全站註冊控制器，不按關卡分列。歷史八關瀏覽器結果的範圍保持原樣，不視為每次已重跑九關。
+
+蓋房子 v7 的[規則測試](../src/missions/house-build/domain/arrival.test.ts)核對交接、附屬設施順序及入住時間。[投影測試](../src/missions/house-build/domain/framing.test.ts)檢查工程車出入、車庫、庭院和家庭車。[共用 services](../src/missions/services.test.ts)驗證離場時只發一次徽章、提早離場存檔及續播至終點。[正式案例](../tests/e2e/house.spec.mjs)檢查提前回選關、車庫與家庭車中途重載、換曲及重玩。[開發案例](../tests/e2e/development.spec.mjs)從 `stage=complete` 驗證入住步行時 HMR。實際執行範圍見[完工演出](mission-design.md#蓋房子完工演出)。
 
 警察二選一提示另有純提示時鐘與六尺寸底圈／箭頭投影測試；police／development CI 維護輪播、直接抓另一台、點按取消、部分續玩、減少動態及提示清理案例。一般提示的實際驗證範圍與限制見[關卡設計紀錄](police-checkpoint-proposal.md#2026-10-28-提示實作與驗證)，不追加 Effect 採用歷史。
 

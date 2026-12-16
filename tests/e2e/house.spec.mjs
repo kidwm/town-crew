@@ -21,7 +21,7 @@ test('build a varied two-storey home with hook pickup, reload and a fresh round'
   const wait = (phase, action = 'ready') => page.locator(`#app[data-phase="${phase}"][data-action="${action}"]`).waitFor();
   async function project(x, y, z) {
     const rect = await page.locator('canvas').boundingBox();
-    const aspect = rect.width / rect.height, height = Math.max(14, 22 / aspect);
+    const aspect = rect.width / rect.height, height = Math.max(14, 21 / aspect);
     const camera = new THREE.OrthographicCamera(-height * aspect / 2, height * aspect / 2, height / 2 + 1.68, -height / 2 + 1.68, 0.1, 300);
     camera.position.set(32, 34.6, 70.5); camera.lookAt(0, 1.8, 0.5); camera.updateMatrixWorld(true);
     const sign = await app.getAttribute('data-layout') === '1' ? -1 : 1;
@@ -135,7 +135,7 @@ test('build a varied two-storey home with hook pickup, reload and a fresh round'
   await expect(app).toHaveAttribute('data-color', expectedColor);
   await expect(page.locator('.roof-picker, .start-roof')).toHaveCount(0);
   await expect(page.getByRole('button', { name: '按門鈴，歡迎入住' })).toHaveCount(0);
-  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+  await expect(page.getByRole('progressbar', { includeHidden: true })).toHaveAttribute('aria-valuenow', '100');
   await page.screenshot({ path: info.outputPath('complete.png') });
   await page.reload(); await wait('complete'); await expect(app).toHaveAttribute('data-color', expectedColor);
   await page.locator('.finish-home').click();
@@ -178,7 +178,7 @@ for (const [index, roof] of ['gable', 'shed', 'flat'].entries()) test(`${roof}: 
   const app = page.locator('#app'), cdp = await page.context().newCDPSession(page);
   const ready = () => expect(app).toHaveAttribute('data-action', 'ready');
   await ready();
-  const rect = await page.locator('canvas').boundingBox(), aspect = rect.width / rect.height, height = Math.max(14, 22 / aspect);
+  const rect = await page.locator('canvas').boundingBox(), aspect = rect.width / rect.height, height = Math.max(14, 21 / aspect);
   const camera = new THREE.OrthographicCamera(-height * aspect / 2, height * aspect / 2, height / 2 + 1.68, -height / 2 + 1.68, 0.1, 300);
   camera.position.set(32, 34.6, 70.5); camera.lookAt(0, 1.8, 0.5); camera.updateMatrixWorld(true);
   const project = (x, y, z) => {
@@ -210,7 +210,7 @@ for (const [index, roof] of ['gable', 'shed', 'flat'].entries()) test(`${roof}: 
   await expect(app).toHaveAttribute('data-roof', roof); await expect(app).toHaveAttribute('data-layout', String(layout));
   await install(5);
   await expect(app).toHaveAttribute('data-phase', 'complete', { timeout: 30000 });
-  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+  await expect(page.getByRole('progressbar', { includeHidden: true })).toHaveAttribute('aria-valuenow', '100');
   await expect(app).toHaveAttribute('data-pet', round.pet);
   await page.screenshot({ path: info.outputPath(`${roof}-complete.png`) });
   await page.reload(); await expect(app).toHaveAttribute('data-phase', 'complete');
@@ -222,14 +222,10 @@ for (const [index, roof] of ['gable', 'shed', 'flat'].entries()) test(`${roof}: 
   expect(errors).toEqual([]);
 });
 
-for (const { phase, next, placed, before, after } of [
-  { phase: 'gravel', next: 'concrete', placed: 0, before: [0, 0, 0, 0], after: [1, 0, 0, 0] },
-  { phase: 'concrete', next: 'delivery-one', placed: 0, before: [1, 0, 0, 0], after: [1, 1, 0, 0] },
-  { phase: 'crane-one', next: 'delivery-two', placed: 3, before: [1, 1, 0, 0], after: [1, 1, 1, 0] },
-  { phase: 'crane-two', next: 'decorate', placed: 6, before: [1, 1, 1, 0], after: [1, 1, 1, 1] },
-]) test(`garage additions wait for ${phase} to leave, survive reload and finish before ${next}`, async ({ page }, info) => {
+for (const [phase, next, placed] of [
+  ['gravel', 'concrete', 0], ['concrete', 'delivery-one', 0], ['crane-one', 'delivery-two', 3], ['crane-two', 'complete', 6],
+]) test(`${phase} goes straight to ${next} with an empty yard`, async ({ page }, info) => {
   const { createHouse, leavingDuration } = await import('../../src/missions/house-build/domain/house.ts');
-  const { SITE_FINISH_SECONDS } = await import('../../src/missions/house-build/domain/arrival.ts');
   const { DEFAULT_ROUND } = await import('../../src/missions/house-build/domain/round.ts');
   const touch = info.project.name === 'tablet-touch';
   if (touch) await page.setViewportSize({ width: 390, height: 844 });
@@ -247,40 +243,31 @@ for (const { phase, next, placed, before, after } of [
     await page.clock.runFor(32);
   }
   const app = page.locator('#app');
-  const garage = async () => {
-    const { gravel, slab, walls, roof } = JSON.parse(await app.getAttribute('data-garage'));
-    expect(walls[0]).toBe(walls[1]); return [gravel, slab, walls[0], roof];
-  };
+  const emptyYard = async () => expect(Object.values(JSON.parse(await app.getAttribute('data-garage'))).flat().every(n => n === 0)).toBe(true);
   await page.goto('/#house-build'); await mounted();
   await page.clock.runFor(150);
-  await expect(app).toHaveAttribute('data-action', 'leaving'); expect(await garage()).toEqual(before);
+  await expect(app).toHaveAttribute('data-action', 'leaving');
+  await expect(page.locator('.finish-actions')).toBeHidden();
+  await emptyYard();
   await page.clock.runFor(400);
-  await expect(app).toHaveAttribute('data-phase', phase); await expect(app).toHaveAttribute('data-action', 'finishing');
+  await expect(app).toHaveAttribute('data-phase', next);
+  await expect(app).toHaveAttribute('data-action', next === 'complete' ? 'ready' : 'entering');
   await expect(app).toHaveAttribute('data-arrival', 'waiting');
   await expect(page.locator('.drag-hint')).toBeHidden();
   await expect(page.getByRole('img', { name: '吊車放置位置' })).toBeHidden();
-  await expect(page.locator('.house-detail')).toBeEmpty();
-  const partial = await garage();
-  partial.forEach((value, i) => {
-    if (before[i] === after[i]) expect(value).toBe(before[i]);
-    else { expect(value).toBeGreaterThan(before[i]); expect(value).toBeLessThan(after[i]); }
-  });
-  await page.screenshot({ path: info.outputPath(`${phase}-handoff.png`) });
-  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
-  const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem('town-crew:play:v1:house-build')));
-  await page.reload(); await mounted();
-  await expect(app).toHaveAttribute('data-action', 'finishing');
-  const resumed = await garage(); resumed.forEach((value, i) => expect(Math.abs(value - partial[i])).toBeLessThan(0.1));
-  await page.clock.runFor(Math.ceil((SITE_FINISH_SECONDS - saved.elapsed + 0.08) * 1000));
-  await expect(app).toHaveAttribute('data-phase', next);
-  await expect(app).toHaveAttribute('data-action', next === 'decorate' ? 'ready' : 'entering');
-  await expect(app).toHaveAttribute('data-arrival', next === 'decorate' ? 'driving' : 'waiting');
-  expect(await garage()).toEqual(after);
+  await emptyYard();
   await page.screenshot({ path: info.outputPath(`${next}-begins.png`) });
+  if (next === 'complete') {
+    await expect(page.getByRole('progressbar', { includeHidden: true })).toHaveAttribute('aria-valuenow', '100');
+    await expect(page.locator('.finish-actions')).toBeVisible();
+    await page.locator('.finish-home').click();
+    await expect(page.locator('.house-build .completed-mark')).toBeVisible();
+  }
   expect(errors).toEqual([]);
 });
 
-test('garage arrival parks, unloads and walks home automatically, with reload during the journey', async ({ page }, info) => {
+test('the optional garage, garden and family arrival resume on one clock after completion', async ({ page }, info) => {
+  const { YARD_SECONDS } = await import('../../src/missions/house-build/domain/arrival.ts');
   const { createHouse } = await import('../../src/missions/house-build/domain/house.ts');
   const { DEFAULT_ROUND } = await import('../../src/missions/house-build/domain/round.ts');
   const touch = info.project.name === 'tablet-touch';
@@ -310,8 +297,32 @@ test('garage arrival parks, unloads and walks home automatically, with reload du
   await expect(app).toHaveAttribute('data-arrival', 'waiting');
   await page.clock.runFor(3400);
   await expectTune('canon-in-d');
+  await expect(app).toHaveAttribute('data-phase', 'complete');
+  await expect(page.locator('.finish-actions')).toBeVisible();
+  await expect(app).toHaveAttribute('data-arrival', 'waiting');
+  const garage = async () => JSON.parse(await app.getAttribute('data-garage'));
+  async function yardAt(seconds) {
+    const elapsed = Number(await app.getAttribute('data-show-time'));
+    await page.clock.runFor(Math.ceil(Math.max(0, seconds - elapsed) * 1000));
+  }
+  await yardAt(2.1);
+  const walls = (await garage()).walls;
+  expect(walls[0]).toBeGreaterThan(walls[1]); expect(walls[0]).toBeLessThan(1);
+  await page.screenshot({ path: info.outputPath('garage-walls.png') });
+  await page.reload(); await mounted();
+  expect(Math.abs((await garage()).walls[0] - walls[0])).toBeLessThan(0.16);
+  await yardAt(3.6);
+  expect((await garage()).roof).toBe(1);
+  expect((await garage()).path).toBeGreaterThan(0); expect((await garage()).path).toBeLessThan(1);
+  expect((await garage()).mailbox).toBe(0);
+  await page.screenshot({ path: info.outputPath('garden-path.png') });
+  await yardAt(4.65);
+  expect((await garage()).blooms[0]).toBe(1); expect((await garage()).mailbox).toBeLessThan(1);
+  await yardAt(5.1);
+  expect((await garage()).mailbox).toBe(1);
   await expect(app).toHaveAttribute('data-arrival', 'driving');
-  await expect(page.locator('.finish-actions')).toBeHidden();
+  await page.getByRole('button', { name: '再聽一次提示' }).click({ force: true });
+  await expectTune('canon-in-d');
   async function at(seconds, name) {
     const elapsed = Number(await app.getAttribute('data-arrival-time'));
     await page.clock.runFor(Math.ceil(Math.max(0, seconds - elapsed) * 1000));
@@ -322,7 +333,7 @@ test('garage arrival parks, unloads and walks home automatically, with reload du
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
   const before = await page.evaluate(() => JSON.parse(sessionStorage.getItem('town-crew:play:v1:house-build')));
   await page.reload(); await mounted();
-  expect(Math.abs(Number(await app.getAttribute('data-arrival-time')) - before.elapsed)).toBeLessThan(0.05);
+  expect(Math.abs(Number(await app.getAttribute('data-arrival-time')) + YARD_SECONDS - before.elapsed)).toBeLessThan(0.05);
   await expect(app).toHaveAttribute('data-layout', String(round.layout));
   await page.getByRole('button', { name: '再聽一次提示' }).click({ force: true });
   await expectTune('canon-in-d');
@@ -330,10 +341,10 @@ test('garage arrival parks, unloads and walks home automatically, with reload du
   await expect(music).toHaveAttribute('data-tune', 'canon-in-d');
   await at(5.1, 'family-unloading'); await expect(app).toHaveAttribute('data-arrival', 'unloading');
   await expect(music).toHaveAttribute('data-tune', 'canon-in-d');
-  await at(7.2, 'walking-to-door'); await expect(page.locator('.finish-actions')).toBeHidden();
+  await at(7.2, 'walking-to-door'); await expect(page.locator('.finish-actions')).toBeVisible();
   await at(10.1, 'garage-complete');
-  await expect(app).toHaveAttribute('data-phase', 'complete');
-  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+  await expect(app).toHaveAttribute('data-arrival', 'home');
+  await expect(page.getByRole('progressbar', { includeHidden: true })).toHaveAttribute('aria-valuenow', '100');
   await page.reload(); await mounted(); await expect(app).toHaveAttribute('data-arrival', 'home');
   await page.locator('.finish-restart').click(); await page.clock.runFor(32);
   await expect(app).toHaveAttribute('data-arrival', 'waiting'); await expect(app).toHaveAttribute('data-placed', '0');

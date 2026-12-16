@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Shapes } from '../../runtime/geometry.ts';
+import { familyHome } from './domain/arrival.ts';
 import { PARTS, ROOF_COLORS } from './domain/house.ts';
 import type { HouseState } from './domain/house.ts';
 import { HOUSE_PALETTES, ROOF_TYPES } from './domain/round.ts';
@@ -133,7 +134,7 @@ export function createHouseParts(shapes: Shapes, parent: THREE.Group) {
   const parts = PARTS.map((_, i) => part(i)), ghosts = PARTS.map((_, i) => part(i, true));
   let appearance = '';
   return { parts, ghosts, update(s: HouseState) {
-    const key = `${s.round.roof}/${s.round.palette}/${s.color}/${s.phase === 'complete'}`;
+    const key = `${s.round.roof}/${s.round.palette}/${s.color}/${familyHome(s)}`;
     if (appearance === key) return;
     appearance = key;
     tinted.forEach(({ mesh, role }) => { mesh.material = material(HOUSE_PALETTES[s.round.palette][role]); });
@@ -142,7 +143,7 @@ export function createHouseParts(shapes: Shapes, parent: THREE.Group) {
     roofMeshes.forEach(mesh => { mesh.material = material(roofColor); });
     const seamColor = '#' + new THREE.Color(roofColor).multiplyScalar(0.56).getHexString();
     seams.forEach(mesh => { mesh.material = material(seamColor); });
-    windows.forEach(mesh => { mesh.material = material(s.phase === 'complete' ? '#ffe4a0' : '#91b9ba', 'glass'); });
+    windows.forEach(mesh => { mesh.material = material(familyHome(s) ? '#ffe4a0' : '#91b9ba', 'glass'); });
     windowGroups.forEach(group => { group.scale.set(s.round.roof === 'shed' ? 1.2 : 1, s.round.roof === 'gable' ? 1 : 0.82, 1); });
     crossbars.forEach(mesh => { mesh.visible = s.round.roof === 'flat'; });
   } };

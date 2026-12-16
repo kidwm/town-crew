@@ -56,7 +56,7 @@ test('road keyboard selection and carrying choose the corresponding action witho
   assert.equal('bucketSelected' in s, false);
 });
 
-coverage(house, houseStages.map(p => ({ ...createHouse(p), action: 'ready' as const })), houseStages, s => !['roof-color', 'decorate', 'complete'].includes(s.phase));
+coverage(house, houseStages.map(p => ({ ...createHouse(p), action: 'ready' as const })), houseStages, s => !['roof-color', 'complete'].includes(s.phase));
 
 test('house crane prompts distinguish pickup and placement; pickup alone is not installation', () => {
   const state = { ...createHouse('crane-one'), action: 'ready' as const };

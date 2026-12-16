@@ -30,7 +30,7 @@ test('missing or invalid house rounds are rejected without supplying defaults', 
   const legacy = { ...createHouse('concrete'), version: 2, pours: [1, 0.4, 0], color: 2 };
   delete (legacy as { round?: unknown }).round;
   assert.equal(resumeHouse(legacy), undefined);
-  assert.equal(resumeHouse({ ...legacy, version: 6 }), undefined);
+  assert.equal(resumeHouse({ ...legacy, version: 7 }), undefined);
   for (const field of [{ roof: 'unknown' }, { layout: 2 }, { palette: NaN }, { family: -1 }, { pet: 'lion' }]) {
     assert.equal(resumeHouse({ ...createHouse(), round: { ...DEFAULT_ROUND, ...field } }), undefined);
   }

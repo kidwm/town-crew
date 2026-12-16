@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { advance, createHouse, grab, release, dragGravel, moveChute, drive, moveLoad, resumeHouse, progress, PARTS, HOUSE, pickupPoint, POUR_TARGETS, DELIVERY_STOP, DELIVERY_START } from './house.ts';
 import type { HouseState } from './house.ts';
 import { DEFAULT_ROUND, ROOF_TYPES } from './round.ts';
-import { ARRIVAL, SITE_FINISH_SECONDS, arrivalStep, arrivalTime } from './arrival.ts';
+import { SHOW_END, YARD_SECONDS, arrivalStep, arrivalTime, familyHome } from './arrival.ts';
 function tick(s: HouseState, seconds = 2) { for (let i = 0; i < Math.ceil(seconds * 60); i++) s = advance(s, 1 / 60); return s; }
 function lift(s: HouseState) { return tick(release(moveLoad(grab(s), pickupPoint(s)))); }
 
@@ -12,7 +12,7 @@ for (const roof of ROOF_TYPES) for (const layout of [0, 1] as const) for (const 
 test(`${roof}/${layout}: four vehicles and six lifts complete after pouring ${order}`, () => {
   const round = { ...DEFAULT_ROUND, roof, layout };
   let s = tick(createHouse('gravel', round));
-  s = tick(dragGravel(grab(s), 75), 4 + SITE_FINISH_SECONDS); assert.equal(s.phase, 'concrete');
+  s = tick(dragGravel(grab(s), 75), 4); assert.equal(s.phase, 'concrete');
   s = tick(s);
   for (const i of order) {
     s = tick(moveChute(grab(s), POUR_TARGETS[i]), 1.3);
@@ -28,8 +28,8 @@ test(`${roof}/${layout}: four vehicles and six lifts complete after pouring ${or
     }
     s = tick(s, 4);
   }
-  assert.equal(s.phase, 'decorate');
-  s = tick(s, ARRIVAL.duration);
+  assert.equal(s.phase, 'complete'); assert.equal(progress(s), 1); assert.equal(familyHome(s), false);
+  s = tick(s, SHOW_END); assert.ok(familyHome(s));
   assert.equal(s.phase, 'complete'); assert.equal(s.color, 0); assert.equal(progress(s), 1);
 });
 test('the fifth placement leaves an empty hook for roof pickup and preserves its matched colour through reload', () => {
@@ -39,7 +39,7 @@ test('the fifth placement leaves an empty hook for roof pickup and preserves its
   assert.equal(s.attached, false);
   s = tick(resumeHouse(s)!);
   assert.equal(s.phase, 'crane-two'); assert.equal(s.placed, 5); assert.equal(s.color, 2);
-  s = tick(release(moveLoad(grab(lift(s)), HOUSE)), 4 + SITE_FINISH_SECONDS + ARRIVAL.duration);
+  s = tick(release(moveLoad(grab(lift(s)), HOUSE)), 4 + SHOW_END);
   assert.equal(s.phase, 'complete'); assert.equal(s.placed, 6); assert.equal(s.color, 2);
 });
 test('parking and walking finish without input after the crane leaves', () => {
@@ -49,16 +49,18 @@ test('parking and walking finish without input after the crane leaves', () => {
   s = tick(s, 2);
   assert.equal(s.phase, 'crane-two'); assert.ok(progress(s) < 1);
   s = tick(resumeHouse(s)!, 1);
-  assert.equal(s.phase, 'crane-two'); assert.equal(s.action, 'finishing'); assert.equal(arrivalStep(arrivalTime(s)), 'waiting');
-  s = tick(resumeHouse(s)!, SITE_FINISH_SECONDS);
-  assert.equal(s.phase, 'decorate'); assert.equal(arrivalStep(arrivalTime(s)), 'driving'); assert.ok(progress(s) < 1);
-  s = tick(s, ARRIVAL.duration);
+  assert.equal(s.phase, 'complete'); assert.equal(progress(s), 1);
+  assert.equal(arrivalStep(arrivalTime(s)), 'waiting');
+  s = tick(resumeHouse(s)!, YARD_SECONDS);
+  assert.equal(arrivalStep(arrivalTime(s)), 'driving'); assert.equal(progress(s), 1);
+  s = tick(s, SHOW_END);
+  assert.equal(familyHome(s), true);
   assert.equal(s.phase, 'complete'); assert.equal(s.color, 1); assert.equal(progress(s), 1);
   assert.deepEqual(tick(s), s);
-  for (const version of [1, 2, 3]) assert.equal(resumeHouse({ ...createHouse('decorate'), version, elapsed: 42 }), undefined);
+  for (const version of [1, 2, 3]) assert.equal(resumeHouse({ ...createHouse('complete'), version, elapsed: 42 }), undefined);
 });
 test('obsolete house versions are rejected while current completion keeps its colour', () => {
-  for (const version of [1, 2, 3, 4, 5]) for (const phase of ['crane-two', 'roof-color', 'complete'] as const) {
+  for (const version of [1, 2, 3, 4, 5, 6]) for (const phase of ['crane-two', 'roof-color', 'complete'] as const) {
     assert.equal(resumeHouse({ ...createHouse(phase), version, color: 2 }), undefined);
   }
   assert.equal(resumeHouse({ ...createHouse('complete'), color: 2 })!.color, 2);

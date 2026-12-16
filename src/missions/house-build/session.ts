@@ -16,7 +16,7 @@ import { icons as roadIcons } from '../road-repair/ui.ts';
 import { createHouse, grab, release, dragGravel, moveChute, drive, moveLoad, advance, progress, stages, PARTS, isCrane, isDelivery } from './domain/house.ts';
 import { CRANE_TARGET_RADIUS } from './domain/crane-target.ts';
 import { chooseRound, validRound, DEFAULT_ROUND, ROOF_TYPES, ROOF_NAMES, HOUSE_PALETTES } from './domain/round.ts';
-import { arrivalTime, arrivalStep, garageBuild } from './domain/arrival.ts';
+import { arrivalTime, arrivalStep, garageBuild, familyHome } from './domain/arrival.ts';
 import { housePlan } from './round-card.ts';
 import { nearOutline, type ScreenPoint } from '../../runtime/crane-control.ts';
 import type { HouseState, Stage, Point } from './domain/house.ts';
@@ -29,11 +29,11 @@ const icons = {
   flatbed: '<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M3 15h12v16H3Z" fill="#7aab93"/><path d="M5 17h7v7H5Z" fill="#c7e4dd"/><path d="M2 29h44v4H2Z" fill="#a78564"/><path d="M18 18h26v10H18Z" fill="#dfc999"/><path d="M22 18v10m17-10v10" stroke="#9a9f83" stroke-width="3"/><circle cx="9" cy="33" r="5" fill="#526c66"/><circle cx="36" cy="33" r="5" fill="#526c66"/></svg>',
   crane: '<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M3 22h37v11H3Z" fill="#e0af54"/><path d="M5 12h12v14H5Z" fill="#ecc874"/><path d="M21 24L28 4l15 5" fill="none" stroke="#d3a04e" stroke-width="4"/><path d="M43 9v12q-6 6-6 0" fill="none" stroke="#607970" stroke-width="2"/><circle cx="10" cy="33" r="5" fill="#526c66"/><circle cx="33" cy="33" r="5" fill="#526c66"/></svg>',
 };
-const names: Record<Stage, string> = { gravel: '砂石車 · 鋪好基底', concrete: '水泥車 · 澆灌地基', 'delivery-one': '平板車 · 第一批材料', 'crane-one': '吊車 · 蓋好一樓', 'delivery-two': '平板車 · 第二批材料', 'crane-two': '吊車 · 蓋好二樓', 'roof-color': '吊車 · 準備屋頂', decorate: '新家蓋好了！', complete: '兩層小樓蓋好了！' };
-const instructions: Record<Stage, string> = { gravel: '按住車斗前端，往上拉', concrete: '把出料口拖到任一光圈，三區都填滿', 'delivery-one': '按住車子，往右拖到停車位', 'crane-one': '把材料拖到房子上，吊車幫你放好', 'delivery-two': '按住車子，往右拖到停車位', 'crane-two': '把材料拖到房子上，吊車幫你放好', 'roof-color': '吊車正在吊起屋頂', decorate: '歡迎入住！', complete: '歡迎搬進新家！' };
+const names: Record<Stage, string> = { gravel: '砂石車 · 鋪好基底', concrete: '水泥車 · 澆灌地基', 'delivery-one': '平板車 · 第一批材料', 'crane-one': '吊車 · 蓋好一樓', 'delivery-two': '平板車 · 第二批材料', 'crane-two': '吊車 · 蓋好二樓', 'roof-color': '吊車 · 準備屋頂', complete: '兩層小樓蓋好了！' };
+const instructions: Record<Stage, string> = { gravel: '按住車斗前端，往上拉', concrete: '把出料口拖到任一光圈，三區都填滿', 'delivery-one': '按住車子，往右拖到停車位', 'crane-one': '把材料拖到房子上，吊車幫你放好', 'delivery-two': '按住車子，往右拖到停車位', 'crane-two': '把材料拖到房子上，吊車幫你放好', 'roof-color': '吊車正在吊起屋頂', complete: '歡迎搬進新家！' };
 function iconFor(phase: Stage) { return phase === 'gravel' ? icons.gravel : phase === 'concrete' ? icons.concrete : phase.startsWith('delivery') ? icons.flatbed : icons.crane; }
 
-const houseMusic = (state: HouseState) => arrivalTime(state) >= 0 ? 'canon-in-d' : openingMusic['house-build'];
+const houseMusic = (state: HouseState) => state.phase === 'complete' ? 'canon-in-d' : openingMusic['house-build'];
 
 export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: () => void, fresh = false, persistence = housePersistence) {
   const params = new URLSearchParams(location.search), query = params.get('stage');
@@ -66,7 +66,7 @@ export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: ()
       if (isCrane(next) && isDelivery(state)) audio.play('delivered');
       const checkpoint = next.phase !== state.phase || next.placed !== state.placed
         || next.attached !== state.attached
-        || (next.action !== state.action && (next.action === 'finishing' || state.action === 'finishing'));
+        || (familyHome(next) && !familyHome(state));
       const completed = next.phase === 'complete' && state.phase !== 'complete';
       if (completed) { audio.play('complete'); if (!dev) persistence.markCompleted(); }
       state = next;
@@ -165,13 +165,10 @@ export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: ()
         footprint.querySelector('polygon')!.setAttribute('points', drop.footprint.map(p => `${p.x},${p.y}`).join(' '));
         craneTarget.setAttribute('aria-label', drop.pickup ? '吊車取貨位置' : '吊車放置位置');
       }
-      label('.house-instruction', narration.text() ?? (state.action === 'finishing'
-        ? ({ gravel: '補好車庫地基', concrete: '鋪好車庫地板與走道', 'crane-one': '補好車庫牆面', 'crane-two': '蓋好車庫屋頂' } as Partial<Record<Stage, string>>)[state.phase] ?? ''
-        : state.phase === 'crane-one' && state.action === 'leaving'
+      label('.house-instruction', narration.text() ?? (state.phase === 'crane-one' && state.action === 'leaving'
         ? '一樓蓋好了！準備二樓的材料'
         : state.phase === 'crane-two' && state.action === 'leaving'
         ? '房子蓋好了！工程車收工囉'
-        : state.phase === 'decorate' ? ({ driving: '一家人開車來囉！', parked: '停好車，準備下車', unloading: '一起下車，搬進新家', walking: '走到門口，歡迎回家！', waiting: '', home: '歡迎搬進新家！' })[arrivalStep(arrivalTime(state))]
         : state.action === 'placing' ? '吊車正在幫忙放好'
         : state.action === 'pickup' ? '掛好材料，吊車幫你抬高'
         : state.action === 'unhooking' ? '放好材料，收回吊鉤'
@@ -183,6 +180,7 @@ export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: ()
       app.dataset.layout = String(state.round.layout); app.dataset.roof = state.round.roof;
       app.dataset.palette = String(state.round.palette); app.dataset.family = String(state.round.family); app.dataset.pet = state.round.pet;
       app.dataset.pourValues = JSON.stringify(state.pours);
+      app.dataset.showTime = state.phase === 'complete' ? String(state.elapsed) : '';
       app.dataset.arrival = arrivalStep(arrivalTime(state));
       app.dataset.arrivalTime = String(arrivalTime(state));
       app.dataset.garage = JSON.stringify(garageBuild(state));
@@ -192,13 +190,13 @@ export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: ()
       app.querySelector<HTMLElement>('.progress span')!.style.transform = `scaleX(${value})`;
       app.querySelector('.progress')!.setAttribute('aria-valuenow', String(Math.round(value * 100)));
       app.querySelector<HTMLElement>('.finish-actions')!.hidden = state.phase !== 'complete';
-      scene.canvas.style.cursor = state.action === 'dragging' ? 'grabbing' : state.action === 'ready' && !['roof-color', 'decorate', 'complete'].includes(state.phase) ? 'grab' : 'default';
-      label('.house-detail', state.action === 'finishing' ? '' : state.phase === 'roof-color' ? '屋頂 · 6 / 6' : isCrane(state) && state.action !== 'leaving' ? `${PARTS[state.placed]?.name ?? ''} · ${state.placed + 1} / 6` : state.phase === 'concrete' ? `${state.pours.filter(v => v === 1).length} / 3` : state.phase === 'crane-one' && state.action === 'leaving' ? '一樓完成了！二樓的材料正在路上' : '');
+      scene.canvas.style.cursor = state.action === 'dragging' ? 'grabbing' : state.action === 'ready' && !['roof-color', 'complete'].includes(state.phase) ? 'grab' : 'default';
+      label('.house-detail', state.phase === 'roof-color' ? '屋頂 · 6 / 6' : isCrane(state) && state.action !== 'leaving' ? `${PARTS[state.placed]?.name ?? ''} · ${state.placed + 1} / 6` : state.phase === 'concrete' ? `${state.pours.filter(v => v === 1).length} / 3` : state.phase === 'crane-one' && state.action === 'leaving' ? '一樓完成了！二樓的材料正在路上' : '');
       if (displayed !== state.phase) {
         label('#vehicle-name', names[state.phase]);
         app.querySelector('.badge-icon')!.innerHTML = iconFor(state.phase);
         const active = state.phase === 'gravel' ? 0 : state.phase === 'concrete' ? 1 : isDelivery(state) ? 2 : 3;
-        app.querySelectorAll<HTMLElement>('[data-step]').forEach((el, i) => { el.dataset.state = state.phase === 'complete' || state.phase === 'decorate' || i < active ? 'done' : i === active ? 'active' : 'upcoming'; });
+        app.querySelectorAll<HTMLElement>('[data-step]').forEach((el, i) => { el.dataset.state = state.phase === 'complete' || i < active ? 'done' : i === active ? 'active' : 'upcoming'; });
         if (select) select.value = state.phase;
         displayed = state.phase;
       }

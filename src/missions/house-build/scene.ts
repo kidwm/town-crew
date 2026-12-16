@@ -14,6 +14,7 @@ import { craneTargetReached } from './domain/crane-target.ts';
 import { siteX } from './domain/round.ts';
 import { createHouseParts } from './house-model.ts';
 import { createResidents } from './residents.ts';
+import { familyHome } from './domain/arrival.ts';
 import { createGarage } from './garage.ts';
 import { createCraneFollow, craneDragPoint } from '../../runtime/crane-motion.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
@@ -28,10 +29,15 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
   const scene = yield* acquireScene();
   const camera = new THREE.OrthographicCamera(-12, 12, 8, -8, 0.1, 300);
   // Preserve the view axis while clearing the portrait ground from the near plane.
-  camera.position.set(32, 34.6, 70.5); camera.lookAt(0, 1.8, 0.5);
+  const target = new THREE.Vector3(0, 1.8, 0.5);
+  camera.position.set(32, 34.6, 70.5); camera.lookAt(target);
+  const site = new THREE.Group(); scene.add(site);
+  const slope = camera.position.x / (camera.position.z - target.z);
+  // Local X at the edge of each lane, plus clearance for the vehicle overhang.
+  const offscreen = (z: number, side: -1 | 1, clearance: number) =>
+    (z - target.z) * slope * site.scale.x + side * (camera.right * Math.hypot(1, slope) + clearance);
   const sun = addDaylight(scene, [-7, 14, 7], { left: -15, right: 15, top: 15, bottom: -15, far: 45 });
   yield* Effect.addFinalizer(() => Effect.sync(() => sun.shadow.dispose()));
-  const site = new THREE.Group(); scene.add(site);
   const shapes = createShapes();
   const reduced = motionPreference();
   yield* Effect.addFinalizer(() => Effect.sync(() => shapes.disposeMaterials()));
@@ -210,20 +216,21 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
       return index >= 0 ? { ...POUR_TARGETS[index] } : aim;
     },
     render(s: HouseState, time: number, cableDrop?: number) {
-      site.scale.x = siteX(s.round, 1); home.update(s); residents.update(s, time); garage.update(s);
+      site.scale.x = siteX(s.round, 1);
+      home.update(s); residents.update(s, time, offscreen(5.1, -1, 2.1)); garage.update(s);
       const craneStage = isCrane(s), delivery = isDelivery(s), roofChoosing = s.phase === 'roof-color';
-      const finishing = s.action === 'finishing';
       const interactive = s.action === 'ready' || s.action === 'dragging';
       const arriving = s.action === 'entering' ? 1 - smooth(s.elapsed / 1.2) : 0;
       const departing = s.action === 'leaving' ? smooth(s.elapsed / leavingDuration(s)) : 0;
       const craneLeaving = s.phase === 'crane-two' && s.action === 'leaving';
       const craneTravel = craneLeaving ? smooth((s.elapsed - 0.9) / (leavingDuration(s) - 0.9)) : 0;
-      crane.root.visible = s.phase !== 'decorate' && s.phase !== 'complete' && !(s.phase === 'crane-two' && finishing);
-      // The rear service lane clears the garage, its pillars and the fence.
-      crane.root.position.set(-2.6 - craneTravel * 17, 0, -4.2);
+      crane.root.visible = s.phase !== 'complete';
+      const craneOffset = craneTravel * (offscreen(-4.2, -1, 4.2) + 2.6);
+      crane.root.position.set(-2.6 + craneOffset, 0, -4.2);
       crane.retract(craneLeaving ? smooth((s.elapsed - 0.5) / 0.4) : 0);
-      crane.roll(-craneTravel * 17);
-      dump.root.visible = s.phase === 'gravel' && !finishing; dump.root.position.set(-2.6 - arriving * 12 - departing * 12, 0, 0); dump.roll(dump.root.position.x);
+      crane.roll(craneOffset);
+      dump.root.visible = s.phase === 'gravel';
+      dump.root.position.set(THREE.MathUtils.lerp(-2.6, offscreen(0, -1, 3.4), arriving + departing), 0, 0); dump.roll(dump.root.position.x);
       dump.bed.rotation.z = s.action === 'dragging' ? -s.dragPx / 60 * 0.85 : s.action === 'working' ? -0.95 : s.action === 'leaving' ? -0.95 * (1 - Math.min(s.elapsed * 3, 1)) : 0;
       const remaining = Math.sqrt(Math.max(0.01, 1 - s.gravel));
       dump.cargo.scale.x = dump.cargo.scale.y = remaining;
@@ -237,8 +244,10 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
       slabs.forEach((slab, i) => { slab.visible = s.pours[i] > 0; slab.scale.z = Math.max(0.001, s.pours[i]); });
       pourZones.forEach((zone, i) => { zone.visible = s.phase === 'concrete' && s.pours[i] < 1; zone.position.y = pourSurface(s, i); });
       completeSlab.visible = s.pours.every(v => v >= 1);
-      mixer.root.visible = s.phase === 'concrete' && !finishing; mixer.root.position.set(-3.2 - arriving * 12 - departing * 12, 0, 0.3); mixer.roll(mixer.root.position.x); mixer.drum.rotation.y = time * 1.1;
-      chute.visible = chuteTip.visible = s.phase === 'concrete' && !finishing && arriving === 0 && departing === 0;
+      mixer.root.visible = s.phase === 'concrete';
+      mixer.root.position.set(THREE.MathUtils.lerp(-3.2, offscreen(0.3, -1, 3.8), arriving + departing), 0, 0.3);
+      mixer.roll(mixer.root.position.x); mixer.drum.rotation.y = time * 1.1;
+      chute.visible = chuteTip.visible = s.phase === 'concrete' && arriving === 0 && departing === 0;
       chuteTip.position.set(s.chute.x, 1.1, s.chute.z);
       link(chute, new THREE.Vector3(-1.6, 1.82, 0.3), chuteTip.position);
       const pouring = s.phase === 'concrete' && s.action === 'dragging' && pourIndex(s) >= 0;
@@ -252,8 +261,9 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
           Math.sin(i * 4) * (0.39 + g.distance));
         particle.rotation.set(g.spin, g.spin * 1.35, i);
       });
-      flatbed.root.visible = (delivery || craneStage || roofChoosing) && !finishing;
-      const truckX = delivery ? s.truckX - arriving * 10 : DELIVERY_STOP + departing * 15;
+      flatbed.root.visible = delivery || craneStage || roofChoosing;
+      const truckX = delivery ? THREE.MathUtils.lerp(s.truckX, offscreen(5.1, -1, 4.4), arriving)
+        : THREE.MathUtils.lerp(DELIVERY_STOP, offscreen(5.1, 1, 3.7), departing);
       flatbed.root.position.set(truckX, 0, 5.1); flatbed.root.rotation.y = Math.PI; flatbed.roll(-truckX);
       const delivered = s.placed % 3;
       const carrying = s.attached && (s.action !== 'pickup' || s.elapsed >= CRANE_ATTACH_SECONDS);
@@ -277,7 +287,7 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
         load.set(from.x + (HOUSE.x - from.x) * align, definition.lift + (definition.base - definition.lift) * lower, from.z + (HOUSE.z - from.z) * align);
       }
       if (s.attached && s.action !== 'pickup') load.y -= drop;
-      const holding = craneStage && s.attached && s.action !== 'leaving' && !finishing;
+      const holding = craneStage && s.attached && s.action !== 'leaving';
       parts.forEach((piece, i) => {
         piece.visible = i < s.placed || (holding && carrying && i === s.placed) || (roofChoosing && i === 5);
         piece.position.set(HOUSE.x, PARTS[i].base, HOUSE.z);
@@ -318,7 +328,7 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
         ring.material.color.set(pouring && pourIndex(s) === i ? '#bfe0a1' : '#fff2b4');
       });
       confetti.forEach((piece, i) => {
-        piece.visible = s.phase === 'complete' || (s.phase === 'crane-one' && s.action === 'leaving');
+        piece.visible = familyHome(s) || (s.phase === 'crane-one' && s.action === 'leaving');
         const t = (time * 0.25 + i / confetti.length) % 1;
         piece.position.set(HOUSE.x + Math.sin(i * 5) * 3.1, 7 - t * 6, HOUSE.z + Math.cos(i * 7) * 2);
         piece.rotation.set(time + i, time, i); piece.scale.setScalar(Math.sin(t * Math.PI));

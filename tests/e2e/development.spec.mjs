@@ -373,13 +373,13 @@ test('traffic development reload and HMR retain partial cleaning and colours wit
 test('house arrival HMR keeps the parked car and ongoing walk at the same instant', async ({ page }) => {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.clock.install(); await page.clock.pauseAt(Date.now() + 1000);
-  await page.goto('/?dev=1&mission=house-build&stage=decorate&layout=1&family=2&pet=cat');
+  await page.goto('/?dev=1&mission=house-build&stage=complete&layout=1&family=2&pet=cat');
   const app = page.locator('#app');
   async function mounted() {
     await expect(page.locator('canvas')).toHaveCount(1); await expect(page.locator('.loading')).toHaveCount(0);
     await page.clock.runFor(32);
   }
-  await mounted(); await page.clock.runFor(7200);
+  await mounted(); await page.clock.runFor(12200);
   await expect(app).toHaveAttribute('data-arrival', 'walking');
   const before = Number(await app.getAttribute('data-arrival-time'));
   const world = await page.locator('.world').elementHandle(), now = new Date();
@@ -389,7 +389,7 @@ test('house arrival HMR keeps the parked car and ongoing walk at the same instan
   await expect(app).toHaveAttribute('data-arrival', 'walking');
   expect(Math.abs(Number(await app.getAttribute('data-arrival-time')) - before)).toBeLessThan(0.05);
   await expect(app).toHaveAttribute('data-layout', '1'); await expect(app).toHaveAttribute('data-pet', 'cat');
-  await page.clock.runFor(3000); await expect(app).toHaveAttribute('data-phase', 'complete');
+  await page.clock.runFor(3000); await expect(app).toHaveAttribute('data-arrival', 'home');
   expect(errors).toEqual([]);
 });
 

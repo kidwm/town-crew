@@ -23,6 +23,7 @@ import { clearProgress, loadProgress, saveProgress } from '../app/progress.ts';
 import { loadDevelopment, saveDevelopment } from '../app/development.ts';
 import { browser, Element } from '../../tests/helpers/lifecycle.ts';
 import { snapshotFixtures } from '../../tests/helpers/snapshots.ts';
+import { SHOW_END } from './house-build/domain/arrival.ts';
 import * as house from './house-build/domain/house.ts';
 import * as fire from './fire-rescue/domain/fire.ts';
 import * as traffic from './traffic-rescue/domain/traffic.ts';
@@ -72,7 +73,10 @@ const adapters = {
     return stage === 'complete' ? [state, fishing.advance(state, 15), fishing.advance(state, fishing.showEnd)] : [state];
   })), create: createFishingSession, connect: (session: ReturnType<typeof createFishingSession>) => session.connect(scene() as unknown as FishingScene, audio()) },
   sanitation: { decode: decodeSanitationSnapshot, resume: sanitation.resumeSanitation, states: () => sanitation.stages.flatMap(stage => ([0, 1] as const).map(layout => sanitation.createSanitation(stage, { layout, palette: 2, cast: 1 }))), create: createSanitationSession, connect: (session: ReturnType<typeof createSanitationSession>) => session.connect(scene() as unknown as SanitationScene, audio()) },
-  'house-build': { decode: decodeHouseSnapshot, resume: house.resumeHouse, states: () => house.stages.flatMap(stage => (['gable', 'shed', 'flat'] as const).flatMap(roof => ([0, 1] as const).map(layout => house.createHouse(stage, { roof, layout, palette: 2, family: 1, pet: 'dog' })))), create: createHouseSession, connect: (session: ReturnType<typeof createHouseSession>) => session.connect(scene() as unknown as HouseScene, audio()) },
+  'house-build': { decode: decodeHouseSnapshot, resume: house.resumeHouse, states: () => house.stages.flatMap(stage => (['gable', 'shed', 'flat'] as const).flatMap(roof => ([0, 1] as const).flatMap(layout => {
+    const state = house.createHouse(stage, { roof, layout, palette: 2, family: 1, pet: 'dog' });
+    return stage === 'complete' ? [0, 2.1, 3.7, 4.55, 7.3, 12, SHOW_END].map(elapsed => ({ ...state, elapsed })) : [state];
+  }))), create: createHouseSession, connect: (session: ReturnType<typeof createHouseSession>) => session.connect(scene() as unknown as HouseScene, audio()) },
   'fire-rescue': { decode: decodeFireSnapshot, resume: fire.resumeFire, states: () => fire.stages.map(stage => fire.createFire(stage)), create: createFireSession, connect: (session: ReturnType<typeof createFireSession>) => session.connect(scene() as unknown as FireScene, audio()) },
   'traffic-rescue': { decode: decodeTrafficSnapshot, resume: traffic.resumeTraffic, states: () => traffic.stages.flatMap(stage => ([0, 1] as const).map(first => traffic.createTraffic(stage, [1, 3], first ? ['wheel-lift', 'flatbed'] : ['flatbed', 'wheel-lift'], first))), create: createTrafficSession, connect: (session: ReturnType<typeof createTrafficSession>) => session.connect(scene() as unknown as TrafficScene, audio()) },
   'police-patrol': { decode: decodePoliceSnapshot, resume: police.resumePolice, states: () => police.stages.flatMap(stage => [0, 1].flatMap(layout => (['bike0', 'bike1'] as const).flatMap(selected => (['taxi-first', 'freight-first'] as const).flatMap(traffic => (stage === 'inspect' ? [0, 1, 2] : [0]).flatMap(checked => { const state = police.createPolice(stage, { layout, color: 2, traffic }, selected, checked); const times = stage === 'inspect' && checked === 2 ? [2.2, 4.7] : stage === 'boarding' ? [1.2] : ['bikes-arrival', 'van-arrival'].includes(stage) ? [0.9] : []; return [state, ...times.map(elapsed => ({ ...state, elapsed }))]; }))))), create: createPoliceSession, connect: (session: ReturnType<typeof createPoliceSession>) => session.connect(scene() as unknown as PoliceScene, audio()) },

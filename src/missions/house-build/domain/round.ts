@@ -3,10 +3,10 @@ export type RoofType = typeof ROOF_TYPES[number];
 export const ROOF_NAMES: Record<RoofType, string> = { gable: '尖屋頂', shed: '單斜屋頂', flat: '平屋頂' };
 export const ROOF_HEIGHTS: Record<RoofType, number> = { gable: 1.2, shed: 1.2, flat: 0.4 };
 export const HOUSE_PALETTES = [
-  { lower: '#ead0a4', upper: '#f2dfbb', trim: '#fff0d2', door: '#829f8b' },
-  { lower: '#a8c5b4', upper: '#c4d8bf', trim: '#fff0d2', door: '#b87f68' },
-  { lower: '#acc7d6', upper: '#cfdee2', trim: '#fcf0d7', door: '#b58b62' },
-  { lower: '#dbb4a5', upper: '#edceba', trim: '#fff2dc', door: '#729899' },
+  { lower: '#ead0a4', upper: '#f2dfbb', trim: '#fff0d2', door: '#829f8b', flower: '#ef8064' },
+  { lower: '#a8c5b4', upper: '#c4d8bf', trim: '#fff0d2', door: '#b87f68', flower: '#f2ac51' },
+  { lower: '#acc7d6', upper: '#cfdee2', trim: '#fcf0d7', door: '#b58b62', flower: '#d96d87' },
+  { lower: '#dbb4a5', upper: '#edceba', trim: '#fff2dc', door: '#729899', flower: '#b48ad4' },
 ] as const;
 export interface HouseRound {
   roof: RoofType; layout: 0 | 1; palette: number; family: 0 | 1 | 2; pet: 'none' | 'cat' | 'dog';

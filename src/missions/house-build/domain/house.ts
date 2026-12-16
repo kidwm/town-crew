@@ -1,11 +1,11 @@
 import { DEFAULT_ROUND, ROOF_HEIGHTS, validRound } from './round.ts';
 import type { HouseRound } from './round.ts';
-import { ARRIVAL, SITE_FINISH_SECONDS } from './arrival.ts';
+import { SHOW_END } from './arrival.ts';
 import { nearCranePickup, CRANE_ATTACH_SECONDS, CRANE_RELEASE_SECONDS } from '../../../runtime/crane-control.ts';
 
-export const stages = ['gravel', 'concrete', 'delivery-one', 'crane-one', 'delivery-two', 'crane-two', 'roof-color', 'decorate', 'complete'] as const;
+export const stages = ['gravel', 'concrete', 'delivery-one', 'crane-one', 'delivery-two', 'crane-two', 'roof-color', 'complete'] as const;
 export type Stage = typeof stages[number];
-export type Action = 'entering' | 'ready' | 'dragging' | 'working' | 'leaving' | 'finishing' | 'pickup' | 'placing' | 'resetting' | 'unhooking';
+export type Action = 'entering' | 'ready' | 'dragging' | 'working' | 'leaving' | 'pickup' | 'placing' | 'resetting' | 'unhooking';
 export interface Point { x: number; z: number }
 export const HOUSE = { x: 2, z: -0.4 };
 export const POUR_TARGETS = [{ x: 0.4, z: -0.4 }, { x: 2, z: -0.4 }, { x: 3.6, z: -0.4 }];
@@ -32,7 +32,7 @@ export const DELIVERY_STOP = 0.5;
 export const pickupPoint = (_s: HouseState): Point => ({ x: DELIVERY_STOP - 0.25, z: 5.1 });
 export const pickupHeight = (s: HouseState) => 1.3 + (2 - s.placed % 3) * 0.28;
 export interface HouseState {
-  version: 6; round: HouseRound; phase: Stage; action: Action; elapsed: number; attached: boolean;
+  version: 7; round: HouseRound; phase: Stage; action: Action; elapsed: number; attached: boolean;
   gravel: number; pours: number[]; chute: Point; placed: number;
   truckX: number; dragPx: number; load: Point; from: Point; color: number;
 }
@@ -45,14 +45,14 @@ export const isDelivery = (s: HouseState) => s.phase === 'delivery-one' || s.pha
 export function createHouse(phase: Stage = 'gravel', round: HouseRound = DEFAULT_ROUND): HouseState {
   const index = stages.indexOf(phase);
   return {
-    version: 6, round: { ...round }, phase, action: index >= 6 || phase.startsWith('crane') ? 'ready' : 'entering', elapsed: 0, attached: false,
+    version: 7, round: { ...round }, phase, action: index >= 6 || phase.startsWith('crane') ? 'ready' : 'entering', elapsed: 0, attached: false,
     gravel: index > 0 ? 1 : 0, pours: index > 1 ? [1, 1, 1] : [0, 0, 0], chute: { x: -0.8, z: 1.8 },
     placed: phase === 'roof-color' ? 5 : index >= 7 ? 6 : index >= 4 ? 3 : 0, truckX: DELIVERY_START,
     dragPx: 0, load: { ...HOOK_HOME }, from: { ...HOOK_HOME }, color: round.palette % ROOF_COLORS.length,
   };
 }
 export function grab(s: HouseState): HouseState {
-  return s.action === 'ready' && !['roof-color', 'decorate', 'complete'].includes(s.phase) ? { ...s, action: 'dragging', dragPx: 0 } : s;
+  return s.action === 'ready' && !['roof-color', 'complete'].includes(s.phase) ? { ...s, action: 'dragging', dragPx: 0 } : s;
 }
 export function dragGravel(s: HouseState, upward: number): HouseState {
   if (s.phase !== 'gravel' || s.action !== 'dragging' || !Number.isFinite(upward)) return s;
@@ -91,19 +91,13 @@ function startRoofLift(s: HouseState): HouseState {
   return s.phase === 'roof-color' ? { ...s, phase: 'crane-two', action: 'pickup', attached: true, elapsed: 0, load: { ...LOAD_HOME }, from: { ...LOAD_HOME } } : s;
 }
 export function advance(s: HouseState, delta: number): HouseState {
-  if (!Number.isFinite(delta) || delta <= 0 || s.phase === 'complete') return s;
-  // Old colour-choice saves keep their colour and automatically start the final lift.
+  if (!Number.isFinite(delta) || delta <= 0) return s;
+  // The development roof entry starts with the final pickup.
   if (s.phase === 'roof-color') return startRoofLift(s);
   const dt = Math.min(delta, 0.1), elapsed = s.elapsed + dt;
-  // One persisted clock drives driving, parking, disembarking and walking.
-  if (s.phase === 'decorate') return elapsed >= ARRIVAL.duration
-    ? { ...s, phase: 'complete', elapsed: 0 } : { ...s, elapsed };
-  let next = { ...s, elapsed };
-  if (s.action === 'finishing') {
-    if (elapsed < SITE_FINISH_SECONDS) return next;
-    const phase: Stage = s.phase === 'gravel' ? 'concrete' : s.phase === 'concrete' ? 'delivery-one' : s.phase === 'crane-one' ? 'delivery-two' : 'decorate';
-    return { ...next, phase, action: phase === 'decorate' ? 'ready' : 'entering', elapsed: 0, truckX: DELIVERY_START, dragPx: 0 };
-  }
+  // The award is final. Only the optional scene continues on the saved clock.
+  if (s.phase === 'complete') return s.elapsed === SHOW_END ? s : { ...s, elapsed: Math.min(elapsed, SHOW_END) };
+  const next = { ...s, elapsed };
   if (s.action === 'entering' && elapsed >= 1.2) return { ...next, action: 'ready', elapsed: 0 };
   if (s.phase === 'gravel' && s.action === 'working') {
     next.gravel = clamp(elapsed / 1.9);
@@ -132,7 +126,8 @@ export function advance(s: HouseState, delta: number): HouseState {
     }
   }
   if (s.action === 'leaving' && elapsed >= leavingDuration(s)) {
-    return { ...next, action: 'finishing', elapsed: 0 };
+    const phase = s.phase === 'gravel' ? 'concrete' : s.phase === 'concrete' ? 'delivery-one' : s.phase === 'crane-one' ? 'delivery-two' : 'complete';
+    return { ...next, phase, action: phase === 'complete' ? 'ready' : 'entering', elapsed: 0, truckX: DELIVERY_START, dragPx: 0 };
   }
   return next;
 }
@@ -140,8 +135,8 @@ function finitePoint(p: Point) { return p && Number.isFinite(p.x) && Number.isFi
 export function resumeHouse(value: unknown): HouseState | undefined {
   if (!value || typeof value !== 'object') return;
   const s = value as HouseState;
-  if (s.version !== 6) return;
-  if (typeof s.attached !== 'boolean' || !validRound(s.round) || !stages.includes(s.phase) || !['entering', 'ready', 'dragging', 'working', 'leaving', 'finishing', 'pickup', 'placing', 'resetting', 'unhooking'].includes(s.action)
+  if (s.version !== 7) return;
+  if (typeof s.attached !== 'boolean' || !validRound(s.round) || !stages.includes(s.phase) || !['entering', 'ready', 'dragging', 'working', 'leaving', 'pickup', 'placing', 'resetting', 'unhooking'].includes(s.action)
     || ![s.elapsed, s.gravel, s.truckX, s.dragPx, s.placed, s.color].every(Number.isFinite)
     || s.elapsed < 0 || s.elapsed > 1e7 || s.gravel < 0 || s.gravel > 1
     || !Array.isArray(s.pours) || s.pours.length !== 3 || !s.pours.every(v => Number.isFinite(v) && v >= 0 && v <= 1)
@@ -150,18 +145,18 @@ export function resumeHouse(value: unknown): HouseState | undefined {
     || s.dragPx < 0 || s.dragPx > 60) return;
   const minPlaced = s.phase === 'roof-color' ? 5 : stages.indexOf(s.phase) >= 7 ? 6 : stages.indexOf(s.phase) >= 4 ? 3 : 0;
   const maxPlaced = isCrane(s) ? (s.phase === 'crane-one' ? 3 : 6) : minPlaced;
-  if (s.placed < minPlaced || s.placed > maxPlaced || (isCrane(s) && (s.placed === maxPlaced) !== (s.action === 'leaving' || s.action === 'finishing'))) return;
+  if (s.placed < minPlaced || s.placed > maxPlaced || (isCrane(s) && (s.placed === maxPlaced) !== (s.action === 'leaving'))) return;
   const index = stages.indexOf(s.phase);
   if ((index > 0 && s.gravel !== 1) || (index > 1 && !s.pours.every(v => v === 1)) || (index === 0 && s.pours.some(v => v !== 0))) return;
-  if (s.attached && !isCrane(s) || isCrane(s) && (['pickup', 'placing', 'resetting'].includes(s.action) && !s.attached || ['leaving', 'finishing', 'unhooking'].includes(s.action) && s.attached)) return;
-  const allowed: readonly Action[] = isCrane(s) ? ['pickup', 'ready', 'dragging', 'placing', 'resetting', 'unhooking', 'leaving', 'finishing']
+  if (s.attached && !isCrane(s) || isCrane(s) && (['pickup', 'placing', 'resetting'].includes(s.action) && !s.attached || ['leaving', 'unhooking'].includes(s.action) && s.attached)) return;
+  const allowed: readonly Action[] = isCrane(s) ? ['pickup', 'ready', 'dragging', 'placing', 'resetting', 'unhooking', 'leaving']
     : isDelivery(s) ? ['entering', 'ready', 'dragging', 'working']
-    : index >= 6 ? ['ready'] : ['entering', 'ready', 'dragging', 'working', 'leaving', 'finishing'];
-  if (!allowed.includes(s.action) || (s.phase === 'concrete' && ['working', 'leaving', 'finishing'].includes(s.action) && s.pours.some(v => v < 1))) return;
-  if (s.action === 'finishing' && (s.elapsed >= SITE_FINISH_SECONDS || s.gravel !== 1)) return;
-  if (s.phase === 'decorate' && s.elapsed >= ARRIVAL.duration) return;
+    : index >= 6 ? ['ready'] : ['entering', 'ready', 'dragging', 'working', 'leaving'];
+  if (!allowed.includes(s.action) || (s.phase === 'concrete' && ['working', 'leaving'].includes(s.action) && s.pours.some(v => v < 1))) return;
+  if (s.action === 'leaving' && (s.elapsed >= leavingDuration(s) || s.gravel !== 1)) return;
+  if (s.phase === 'complete' && s.elapsed > SHOW_END) return;
   return release(structuredClone(s), true);
 }
 export function progress(s: HouseState) {
-  return (s.gravel + s.pours.reduce((a, b) => a + b, 0) / 3 + (stages.indexOf(s.phase) >= 3 ? 1 : 0) + (stages.indexOf(s.phase) >= 5 ? 1 : 0) + s.placed + (s.phase === 'complete' ? 1 : s.phase === 'decorate' ? s.elapsed / ARRIVAL.duration : 0)) / 11;
+  return (s.gravel + s.pours.reduce((a, b) => a + b, 0) / 3 + (stages.indexOf(s.phase) >= 3 ? 1 : 0) + (stages.indexOf(s.phase) >= 5 ? 1 : 0) + s.placed + (s.phase === 'complete' ? 1 : 0)) / 11;
 }

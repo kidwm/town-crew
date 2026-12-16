@@ -144,31 +144,31 @@ sessionStorage snapshots per mission; completion badges and mute preferences use
 localStorage. Domain-specific restoration validates stored data and releases stale
 pointer gestures through `resumeRoad`, `resumeHouse` and `resumeFire`. Development snapshots
 use separate versioned keys and do not award completion badges.
-House snapshots use schema version 6 and include roof style, mirrored layout,
+House snapshots use schema version 7 and include roof style, mirrored layout,
 palette, family and pet. Work coordinates remain in the original site's local frame;
 the scene mirrors its entire site group and converts input/projection at that boundary.
 The same transform drives vehicles, buildings, crane targets and hints. Each concrete
 region accepts partial pouring in any order. New rounds avoid repeating roof style,
 layout and palette; a separate last-round summary survives restarting work. Development
 selectors retain the round on stage resets, and explicitly select variants for testing.
-Only complete version-6 homes resume. New play moves from the fifth installation to
+Only complete version-7 snapshots resume. New play moves from the fifth installation to
 empty-hook roof pickup; the roof-color development entry remains available. Empty and attached hooks
 share the 144 CSS px grip, stroke geometry and attachment and release animation
 durations in `runtime/crane-control.ts`. The shared crane builder exposes the
-pulley centre, cable endpoint and boom tip. The crane leaves before the
-automatic welcome, and phase/placement/attachment checkpoints are saved immediately. `decorate`
-now holds a ten-second arrival clock: car route, door opening, passengers and pets
-are derived from its persisted `elapsed`. Reload/HMR resumes the same instant; a
-completed snapshot renders the parked car and family at home without replaying.
-A persisted 0.7-second `finishing` action separates each work vehicle's departure
-from the next arrival. Garage gravel, floor/path, walls and roof grow only in these
-four gaps, after the dump truck, mixer, first flatbed and final crane leave respectively.
-The crane remains parked during the first flatbed handoff. Departed vehicles and
-interaction prompts stay hidden during finishing; phase, placement and finishing
-boundaries are saved immediately. Garage progress derives from phase/action/elapsed,
-without an extra work counter, and reload/HMR resumes a partial addition.
-A rear crane lane clears the garage;
-the shared car's optional opening cabin leaves existing traffic/police cars unchanged.
+pulley centre, cable endpoint and boom tip. When a work vehicle leaves, the next one enters directly.
+After the final lift, both the flatbed and crane clear the fixed view before the
+session enters `complete`, records the badge and enables replay and selection.
+The session saves phase, placement and attachment changes immediately.
+
+The optional finale uses `complete.elapsed` from 0 to 15 seconds. The garage,
+driveway, paving stones, flowers and mailbox use the first five seconds. The
+family car, doors, residents and pets use the next ten. The session saves again
+when the clock reaches 15 and the windows light up. Reload and HMR resume this
+clock, including its terminal pose. Version 6 used separate handoffs and an
+arrival stage, so earlier snapshots start a new round. Completion badges are
+stored separately. The shared car's optional opening cabin leaves existing
+traffic and police cars unchanged.
+
 Fire snapshots keep each fire's remaining heat, the two independent rescue flags,
 the current passenger and animation progress. Restoration rejects impossible
 stage/action/heat/rescue combinations and releases stale pointer input. Water

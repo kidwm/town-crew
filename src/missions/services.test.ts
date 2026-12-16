@@ -27,6 +27,8 @@ import { missionFailureMessage } from '../runtime/mission-lifecycle.ts';
 import { browser, Element } from '../../tests/helpers/lifecycle.ts';
 import { snapshotFixtures } from '../../tests/helpers/snapshots.ts';
 import { createHousePersistence, HousePersistence } from './house-build/services.ts';
+import { createHouse, leavingDuration } from './house-build/domain/house.ts';
+import { SHOW_END } from './house-build/domain/arrival.ts';
 import { prepareHouseMission } from './house-build/startup.ts';
 import type { createHouseScene } from './house-build/scene.ts';
 import { createFirePersistence, FirePersistence } from './fire-rescue/services.ts';
@@ -303,3 +305,52 @@ for (const fixture of snapshotFixtures) {
     }).pipe(Effect.provide(TestClock.layer())));
   });
 }
+
+test('house-build: the crane exit awards once and saves before the optional show, including early departure', async t => {
+  const env = browser(t), store = isolated(), app = new Element();
+  app.queries.set('#vehicle-name', new Element());
+  const key = 'town-crew:play:v1:house-build';
+  const crane = createHouse('crane-two');
+  store.progress.saveProgress('house-build', { ...crane, placed: 6, action: 'leaving', elapsed: leavingDuration(crane) - 0.15 });
+  const awards = t.mock.method(store.progress, 'markCompleted');
+  const scene = () => Effect.succeed({ canvas: new Element(), render() {}, dragHint() {} });
+  const audio = () => ({ musicContext: () => undefined, unlock: async () => {}, play() {}, setMuted() {}, setSpraying() {}, dispose: async () => {} });
+  const saved = () => JSON.parse(store.data.get(key)!);
+  const frame = (now: number) => {
+    const [id, callback] = env.frames.entries().next().value!;
+    env.frames.delete(id); callback(now);
+    assert.equal(env.frames.size, 1);
+  };
+  for (const resume of [false, true]) {
+    const program = Effect.scoped(Effect.gen(function* () {
+      const run = yield* adapters['house-build'].prepare(store,
+        { app: app as unknown as HTMLDivElement, dev: false, home() {}, fresh: false }, scene, audio,
+        createStartupDiagnostics('house-build', false, () => {}));
+      yield* run;
+    }));
+    await Effect.runPromise(Effect.gen(function* () {
+      const fiber = yield* Effect.forkChild(program);
+      yield* TestClock.adjust(1);
+      let now = performance.now() + 120;
+      frame(now);
+      if (!resume) {
+        assert.equal(store.progress.isCompleted('house-build'), false);
+        frame(now += 100);
+        assert.equal(saved().phase, 'complete'); assert.equal(saved().elapsed, 0);
+        assert.equal(store.progress.isCompleted('house-build'), true);
+        assert.equal((app as unknown as HTMLElement).querySelector<HTMLElement>('.finish-actions')!.hidden, false);
+        for (let i = 0; i < 21; i++) frame(now += 100);
+      } else {
+        assert.equal(app.dataset.arrival, 'waiting');
+        assert.ok(JSON.parse(app.dataset.garage).walls[0] > 0);
+        for (let i = 0; i < 135; i++) frame(now += 100);
+        assert.equal(app.dataset.arrival, 'home');
+        assert.equal(saved().elapsed, SHOW_END);
+      }
+      yield* Fiber.interrupt(fiber);
+    }).pipe(Effect.provide(TestClock.layer())));
+    assert.equal(env.frames.size, 0);
+    assert.equal(awards.mock.callCount(), 1);
+    if (!resume) assert.ok(saved().elapsed > 2 && saved().elapsed < 2.2);
+  }
+});

@@ -12,6 +12,7 @@ import { accept, advance, createFire, grab } from './fire-rescue/domain/fire.ts'
 import { createFireScene } from './fire-rescue/scene.ts';
 import { createHouse } from './house-build/domain/house.ts';
 import { DEFAULT_ROUND } from './house-build/domain/round.ts';
+import { SHOW_END, YARD_SECONDS } from './house-build/domain/arrival.ts';
 import { createResidents } from './house-build/residents.ts';
 import { createHouseScene } from './house-build/scene.ts';
 import { createTrain } from './rail-transfer/vehicles.ts';
@@ -53,7 +54,7 @@ test('family pets stay in frame from garage to doorstep in both house layouts', 
       for (const layout of [0, 1] as const) for (const pet of ['cat', 'dog'] as const) {
         const round = { ...DEFAULT_ROUND, family: 2 as const, layout, pet };
         for (const elapsed of [5.4, 6.9, 8.3, 9.7, 10]) {
-          const state = elapsed === 10 ? createHouse('complete', round) : { ...createHouse('decorate', round), elapsed };
+          const state = { ...createHouse('complete', round), elapsed: YARD_SECONDS + elapsed };
           view.render(state, elapsed);
           h.visible(pet === 'cat' ? 'house-cat' : 'family-dog');
         }
@@ -71,11 +72,11 @@ test('the puppy resumes the same step and keeps its route with reduced motion', 
   const dog = site.getObjectByName('family-dog')!;
   const paws = dog.getObjectsByProperty('name', 'dog-foreleg').map(mesh => mesh.parent!);
   const round = { ...DEFAULT_ROUND, family: 2, pet: 'dog' } as const;
-  const walking = { ...createHouse('decorate', round), elapsed: 8.3 };
+  const walking = { ...createHouse('complete', round), elapsed: YARD_SECONDS + 8.3 };
   family.update(walking, 8.3);
   const position = dog.position.clone(), step = paws.map(paw => paw.position.clone());
   assert.ok(step.some(p => p.y > 0.01));
-  family.update(createHouse('complete', round), 10);
+  family.update({ ...createHouse('complete', round), elapsed: SHOW_END }, 10);
   assert.ok(paws.every(paw => paw.position.y === 0));
   family.update(walking, 0);
   assert.deepEqual(paws.map(paw => paw.position), step);

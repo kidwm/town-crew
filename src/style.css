@@ -521,7 +521,13 @@ input[type='range'] { width: 100%; display: block; margin: 14px 0 0; accent-colo
 /* Keep the family visible between the front step and the garage. */
 #app[data-phase='complete'] .house-world { container: new-home / size; }
 .house-world .finish-actions { bottom: max(20px, env(safe-area-inset-bottom)); }
-@container new-home (max-width: 900px) or (max-height: 550px) {
+/* Leave the foreground lane clear during the drive, including the mirrored turn. */
+@container new-home (orientation: landscape) {
+  .house-world .finish-actions { left: max(12px, env(safe-area-inset-left)); transform: none; }
+  .house-world .mission-badge { display: none; }
+  #app[data-layout='1'] .house-world :is(.mission-steps, .progress) { display: none; }
+}
+@container new-home (max-width: 900px) or (max-height: 650px) {
   .house-world .finish-actions { padding: 7px; gap: 8px; }
   .house-world .finish-actions button { min-width: 106px; padding: 8px 12px; font-size: 14px; }
   .house-world :is(.mission-badge, .progress, .mission-steps) { display: none; }

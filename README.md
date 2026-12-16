@@ -405,27 +405,24 @@ All emergency vehicles leave before the final celebration.
    After installing both walls, drag the hook to pick up the coordinated-colour roof.
    Drag the hook or roof into place without a colour-selection screen or another confirmation.
    There are six lifts across the two deliveries, with a celebration after the first floor.
-6. After the crane leaves, a ten-second welcome plays automatically: the family car
-   turns into the garage, parks, switches off its lights and opens its doors. The
-   residents and optional pet get out and walk along the path to the front door.
-   Windows then light up, residents wave, and replay/selection buttons appear.
+6. When the crane and flatbed leave, the mission is complete. The badge, replay
+   and return to selection are available immediately. The first five seconds of
+   the optional finale show the open garage going up, the driveway and path
+   taking shape, the flowers blooming and the mailbox appearing.
+7. The family car then turns into the garage, parks and opens its doors. The
+   family and optional pet follow the path to the front door. At the end of
+   this ten-second arrival the windows light up and the residents wave.
 
-The open single-car garage takes shape during short, automatic vehicle handoffs:
-gravel after the dump truck exits, floor/driveway/path after the mixer exits, walls
-after the first flatbed exits, and roof after the final crane exits. Each addition
-finishes in 0.7 seconds before the next vehicle or family car enters; it stays still
-during the child's work. No extra gestures or lifts are needed. Its palette matches
-the house; the entire garage, approach and walking route mirror with the site.
-A rear service lane keeps the crane and its supports clear. Handoff and welcome
-clocks survive reload/HMR; completed homes stay completed with the car parked and
-the family at the door.
+The garage, flowers and mailbox follow the house palette. The whole yard and
+the family route mirror with the site. Reloading during the finale resumes the
+same scene. After it ends, the car stays parked and the family stays at the door.
 
 Each fresh round changes the roof style (gable, shed or flat), mirrors the site to the
 opposite side and changes the wall/door palette. Three family arrangements and an
 optional cat or dog greet the finished house. The illustrated plan previews the
 actual roof and palette without requiring a tap. All variants remain two-storey homes
 with four vehicle types, two deliveries and six lifts. Reload retains the same home,
-family, pet, colour and partial work in complete version-6 snapshots. Older versions start a fresh round.
+family, pet, colour and partial work in complete version-7 snapshots. Older versions start a fresh round.
 
 Crane loads travel above the completed structure before automatically lowering.
 The grip spans 144 CSS pixels around the pulley and also accepts the cable
@@ -514,7 +511,7 @@ restarting the mission draws a new round. Normal gameplay ignores these shortcut
 
 House-building development entries use `?dev=1&mission=house-build&stage=…`:
 `gravel`, `concrete`, `delivery-one`, `crane-one`, `delivery-two`, `crane-two`,
-`decorate`, and `complete`. The `roof-color` development entry automatically starts the final pickup.
+and `complete` (start of the optional finale). The `roof-color` development entry automatically starts the final pickup.
 Add `roof=gable|shed|flat`, `layout=0|1`, `palette=0..3`, `family=0..2`, and
 `pet=none|cat|dog` to select a development round. The panel exposes the same selectors;
 changing or resetting stages retains the configuration. The development panel can jump to or reset each stage,
@@ -688,7 +685,7 @@ ordered loading and hauling, cancelled/partial haul movement, rejection of obsol
 exit clearance and waiting for the loaded cleanup truck to fully leave. House tests also cover
 all concrete pouring orders, partial delivery, cancelled placement, hook pickup and roof installation,
 current snapshot recovery and rejection of old formats, assembly outlines, fast swipes and offset grips,
-load clearance, garage construction between vehicle departures/arrivals, whole-car turning clearance and the family walking
+load clearance, garage and yard construction after completion, whole-car turning clearance and the family walking
 route. Arrival checks cover automatic completion, mid-animation reload and completed saves.
 Fire tests cover both rescue orders, continuous extinguishing, interruption,
 one passenger per trip, transport, and rejection of contradictory snapshots.

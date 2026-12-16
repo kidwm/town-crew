@@ -34,7 +34,7 @@ export const snapshotFixtures = [
   },
   { id: 'house-build', title: '蓋房子', prefix: 'house', initial: 'gravel', stage: 'concrete',
     valid: () => ({ ...createHouse('concrete'), action: 'ready', pours: [0.4, 0, 1] }),
-    legacy: () => { const { round, attached, ...state } = createHouse('concrete'); return { ...state, version: 2, action: 'ready', pours: [1, 0.4, 0] }; },
+    legacy: () => ({ ...createHouse('complete'), version: 6, phase: 'decorate', elapsed: 3.5 }),
     invalid: () => ({ ...createHouse('complete'), gravel: 0 }),
   },
   { id: 'fire-rescue', title: '救火', prefix: 'fire', initial: 'dispatch', stage: 'ground-fire',
