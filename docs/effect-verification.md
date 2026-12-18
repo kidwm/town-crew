@@ -84,6 +84,8 @@ TestClock 適合精準檢查 `interval - 1` 尚未寫入、再前進 1 ms 首次
 
 同日加入海上捕魚後為十二關 195 個條目，161 個已有核對紀錄。使用者同意另外只將[捕魚清單](../src/missions/sea-fishing/voice-assets.json)目前指定的 19 句列為待補，發布後逐句移除。嚴格模式仍核對全數。
 
+2026-12-18 [農場 24 句已補齊](voice-narration.md#2026-12-18-農場補齊)。一般 CI 也會核對全部農場台詞，即使再加回 `pending` 也無法略過缺項。十二關中只有海上捕魚原列的 19 句可暫緩核對。
+
 ### 消防預錄語音與 CI
 
 [domain/narration.ts](../src/missions/fire-rescue/domain/narration.ts) 是基本畫面提示及配音的共同來源，共 19 句；設定為 Gemini `gemini-3.8-flash-tts`／`Sulafat`、臺灣華語、溫柔適合幼兒。13 個階段、開場、閒置教學、剩餘救援對象及滅火完成／角色上籃的 cue 對應納入來源雜湊。成功回饋只在狀態轉換時觸發，操作中的其他短暫視覺回饋不逐幀朗讀。

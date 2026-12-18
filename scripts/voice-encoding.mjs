@@ -18,7 +18,7 @@ async function replaceFile(path, bytes) {
 }
 
 export function clearPublishedCue(mission, manifest, id) {
-  if (!manifest.pending || !['farm-harvest', 'sea-fishing'].includes(mission) || !Object.hasOwn(manifest.clips, id)) return;
+  if (mission !== 'sea-fishing' || !manifest.pending || !Object.hasOwn(manifest.clips, id)) return;
   manifest.pending = manifest.pending.filter(pendingId => pendingId !== id);
   if (!manifest.pending.length) delete manifest.pending;
 }

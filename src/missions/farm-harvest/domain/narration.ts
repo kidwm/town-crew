@@ -10,9 +10,9 @@ const lines = {
   park: '把貨車拖到收割機旁邊的車位。',
   pipe: '把長管子拖到貨車的車斗，停一下。',
   haul: '沿著箭頭拖貨車，把稻穀載走。',
-  straw: '把曳引機拖到想先捲的那一排。',
+  straw: '選一排稻草，把綠色的車子拖過去。',
   bale: '拉著曳引機沿箭頭走，把稻草捲起來。',
-  again: '拉著曳引機沿箭頭走，捲完另一排。',
+  again: '沿著箭頭拖綠色的車子，走完另一排。',
   gate: '往上拉車子後面的蓋子，讓草捲滾出來。',
   pick: '把夾草機拖到想先夾的草捲，停一下。',
   last: '把夾草機拖到最後一個草捲，停一下。',
@@ -24,7 +24,7 @@ const lines = {
   rolled: '好大一個草捲！',
   both: '兩個草捲都做好了！',
   lifted: '夾起來了！',
-  placed: '放好一捲了！',
+  placed: '第一個放好了！',
   loaded: '兩個草捲都上車了！',
 } as const;
 type Id = keyof typeof lines;
@@ -86,6 +86,11 @@ export const voicePlan: VoicePlan<FarmState, Id> = {
   mission: 'farm-harvest',
   lines,
   cues,
+  pronunciation: {
+    carry: '讀音提示：「夾草機」是用夾子夾起草捲的車。把「夾、草、機」三個字念清楚，接著再念「拖到平板車上的光圈」。只念台詞，不念提示。',
+    harvested: '讀音提示：「稻子」是稻田裡的作物。「稻」讀作 dào，第四聲，念清楚開頭的 d 音。「了」輕輕收尾。只念台詞，不念提示。',
+    loaded: '讀音提示：「草捲」是捲起來的稻草。最後三個字讀作 shàng chē le，「了」讀輕聲 le，輕柔短促地收尾。只念台詞，不念提示。',
+  },
   events: { introduction: 'intro', ...successes },
   initial: (s) => s.phase === 'intro',
   interacting: (s) => s.action === 'dragging',

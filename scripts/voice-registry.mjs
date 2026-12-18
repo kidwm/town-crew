@@ -25,11 +25,10 @@ const fishingPending = new Set([
   'pull', 'set', 'tow', 'haul', 'dock', 'fish', 'net', 'crab', 'complete',
 ]);
 export function releaseVoiceLines(entry, manifest) {
-  if (!manifest.pending?.length || !['farm-harvest', 'sea-fishing'].includes(entry.mission)) return entry.lines;
+  if (entry.mission !== 'sea-fishing' || !manifest.pending?.length) return entry.lines;
   const lines = { ...entry.lines };
   for (const id of manifest.pending) {
-    if (entry.mission === 'sea-fishing' && !fishingPending.has(id)) continue;
-    if (!Object.hasOwn(manifest.clips, id)) delete lines[id];
+    if (fishingPending.has(id) && !Object.hasOwn(manifest.clips, id)) delete lines[id];
   }
   return lines;
 }

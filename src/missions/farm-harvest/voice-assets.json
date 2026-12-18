@@ -1,9 +1,5 @@
 {
   "version": 2,
-  "pending": [
-    "again", "both", "carry", "complete", "dispatch", "filled", "harvested", "haul",
-    "last", "lifted", "loaded", "pick", "placed", "rolled", "straw"
-  ],
   "clips": {
     "parked": {
       "textHash": "f5a52729ddd89d557387d6ad34c75dac70335b9fdae87d2110dcb136fc6a0c00",
@@ -575,6 +571,981 @@
       },
       "file": "voice/farm-harvest/gate.f400731384d9.ogg",
       "opusHash": "f400731384d9afafae3283dc05ba9485679697617cf8fc5956cc71ab2b890150"
+    },
+    "last": {
+      "textHash": "f3704110485dc1a07eaba9ac25a2f1e55a126b7057977f155b4891c6721fe058",
+      "sourceHash": "2548347ebba6ba55f3bf56cca9107a4ada7597a56518fdbd6b848003c3afb61b",
+      "audioHash": "089ec12e28750f4415eba00438d414ca21f5ee8d46b1575bf5425d376ae25000",
+      "generation": {
+        "sourceHash": "2548347ebba6ba55f3bf56cca9107a4ada7597a56518fdbd6b848003c3afb61b",
+        "speechHash": "5375e29796c69410d9107e33424cac1afd3ddbebe06be282449ea1d0eeec598a",
+        "audioHash": "089ec12e28750f4415eba00438d414ca21f5ee8d46b1575bf5425d376ae25000",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-15T10:15:43.428Z",
+        "usage": {
+          "total_tokens": 126,
+          "total_input_tokens": 15,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 15
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 111,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 111
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 15
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "把夾草機拖到最後一個草捲，停一下。",
+        "sourceHash": "2548347ebba6ba55f3bf56cca9107a4ada7597a56518fdbd6b848003c3afb61b",
+        "audioHash": "089ec12e28750f4415eba00438d414ca21f5ee8d46b1575bf5425d376ae25000",
+        "reviewedAt": "2026-12-15T10:17:11.158Z",
+        "usage": {
+          "total_tokens": 180,
+          "total_input_tokens": 166,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 111
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 14,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 166
+        }
+      },
+      "file": "voice/farm-harvest/last.8103b689d71a.ogg",
+      "opusHash": "8103b689d71afec8921b56bf0b8b4e2708b0a9cffe3328a568d6e1169d5f2e23"
+    },
+    "haul": {
+      "textHash": "39f8f9012a5139caca373424e3e613c6bf3d954957f784f2688cae7bd40870a2",
+      "sourceHash": "232ff72d4652c50a95af391ab9637430b93a9d3aa34107e19d7d9efdf96e6902",
+      "audioHash": "16b578d1bc9f5db1f7a3dda18701c96bffda51ef5f1afe818f4644621865e8b4",
+      "generation": {
+        "sourceHash": "232ff72d4652c50a95af391ab9637430b93a9d3aa34107e19d7d9efdf96e6902",
+        "speechHash": "64cebe6f72efb39ca563928fc26c7991e561f1d3b0cea451fcbceeff9dfb3508",
+        "audioHash": "16b578d1bc9f5db1f7a3dda18701c96bffda51ef5f1afe818f4644621865e8b4",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-12T00:54:45.187Z",
+        "usage": {
+          "total_tokens": 100,
+          "total_input_tokens": 15,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 15
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 85,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 85
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 15
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.6-flash",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "沿著箭頭拖貨車，把稻穀載走",
+        "sourceHash": "232ff72d4652c50a95af391ab9637430b93a9d3aa34107e19d7d9efdf96e6902",
+        "audioHash": "16b578d1bc9f5db1f7a3dda18701c96bffda51ef5f1afe818f4644621865e8b4",
+        "reviewedAt": "2026-12-15T10:17:32.457Z",
+        "usage": {
+          "total_tokens": 663,
+          "total_input_tokens": 140,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 85
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 13,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 510,
+          "initial_input_tokens": 140
+        }
+      },
+      "file": "voice/farm-harvest/haul.b94f04507c25.ogg",
+      "opusHash": "b94f04507c250e9fc695ac27b180c8e1b5a41e1a155bcd8fcb207717f3463044"
+    },
+    "dispatch": {
+      "textHash": "9a6e8fe4d1e3a1563b0ec2adfeecd992c7afb66c9f3ba0accc1bb0d2c04d9030",
+      "sourceHash": "1fedeeae8e5f517b7c50bc20acc0270826a17392a2604433a5c38efb826a582e",
+      "audioHash": "6e31bfb468936e445f874b5ce133c93a4709dafbe199567edc279e51a37b12a4",
+      "generation": {
+        "sourceHash": "1fedeeae8e5f517b7c50bc20acc0270826a17392a2604433a5c38efb826a582e",
+        "speechHash": "13c6539c10b1b0238db60f1788c6258591220ff79baf221b23bcec6dde0c9481",
+        "audioHash": "6e31bfb468936e445f874b5ce133c93a4709dafbe199567edc279e51a37b12a4",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-15T10:17:45.478Z",
+        "usage": {
+          "total_tokens": 120,
+          "total_input_tokens": 15,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 15
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 105,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 105
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 15
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "沿著箭頭拖平板車，把草捲載走。",
+        "sourceHash": "1fedeeae8e5f517b7c50bc20acc0270826a17392a2604433a5c38efb826a582e",
+        "audioHash": "6e31bfb468936e445f874b5ce133c93a4709dafbe199567edc279e51a37b12a4",
+        "reviewedAt": "2026-12-15T10:18:11.708Z",
+        "usage": {
+          "total_tokens": 174,
+          "total_input_tokens": 160,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 105
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 14,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 160
+        }
+      },
+      "file": "voice/farm-harvest/dispatch.59daf2b20e12.ogg",
+      "opusHash": "59daf2b20e12136b5fdd781df4da56dc89511a4be64a317cc17b0286b4358997"
+    },
+    "complete": {
+      "textHash": "dfedc9cec61e8e27f67fde39755f378c3a4105e63bbd8d9d65dfded180b92539",
+      "sourceHash": "8db4d545e78da6890e34db496444b8ef3976ca9b1932a63a729317d036c6c321",
+      "audioHash": "4184a45146bf589511e97bbca6e06c0631ecc49dbfee86a8f1313d1fca4cfa5d",
+      "generation": {
+        "sourceHash": "8db4d545e78da6890e34db496444b8ef3976ca9b1932a63a729317d036c6c321",
+        "speechHash": "2dbf723ea19397d34f2bd585cb457d1edaf797b4d928bb967acff9e789d57cc2",
+        "audioHash": "4184a45146bf589511e97bbca6e06c0631ecc49dbfee86a8f1313d1fca4cfa5d",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-15T10:18:14.873Z",
+        "usage": {
+          "total_tokens": 83,
+          "total_input_tokens": 10,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 10
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 73,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 73
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 10
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "農場大豐收，謝謝你。",
+        "sourceHash": "8db4d545e78da6890e34db496444b8ef3976ca9b1932a63a729317d036c6c321",
+        "audioHash": "4184a45146bf589511e97bbca6e06c0631ecc49dbfee86a8f1313d1fca4cfa5d",
+        "reviewedAt": "2026-12-15T10:18:28.648Z",
+        "usage": {
+          "total_tokens": 137,
+          "total_input_tokens": 128,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 73
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 9,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 128
+        }
+      },
+      "file": "voice/farm-harvest/complete.1616cbc79370.ogg",
+      "opusHash": "1616cbc7937026572e3b53ca4e8ec19f9095338498f1eec814d65b54e884e7df"
+    },
+    "pick": {
+      "textHash": "83f5a4749015665149c91f96f11407fab0966e2ecbdb04b264349fe11bfdff9d",
+      "sourceHash": "0ee004f200d491ce928daf4d04334113fa829c5b3cc175fc26071c9897048558",
+      "audioHash": "b9f7f2b32749047d1a2cdecb745161272114c924cbbf3aa7d5b758e565c3fb26",
+      "generation": {
+        "sourceHash": "0ee004f200d491ce928daf4d04334113fa829c5b3cc175fc26071c9897048558",
+        "speechHash": "c8cd5cb2b3b81beaa3b40c3b129ee603beb928b724a3c1c8bb4560da4d45daac",
+        "audioHash": "b9f7f2b32749047d1a2cdecb745161272114c924cbbf3aa7d5b758e565c3fb26",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-15T10:15:22.766Z",
+        "usage": {
+          "total_tokens": 127,
+          "total_input_tokens": 17,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 17
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 110,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 110
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 17
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.6-flash",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "把夾草機拖到想先夾的草捲，停一下",
+        "sourceHash": "0ee004f200d491ce928daf4d04334113fa829c5b3cc175fc26071c9897048558",
+        "audioHash": "b9f7f2b32749047d1a2cdecb745161272114c924cbbf3aa7d5b758e565c3fb26",
+        "reviewedAt": "2026-12-15T10:18:37.731Z",
+        "usage": {
+          "total_tokens": 436,
+          "total_input_tokens": 165,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 110
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 15,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 256,
+          "initial_input_tokens": 165
+        }
+      },
+      "file": "voice/farm-harvest/pick.026bc27bb525.ogg",
+      "opusHash": "026bc27bb5256e8f4b2126393376d9fc486cdb940e55e82a3504568bfce211c8"
+    },
+    "rolled": {
+      "textHash": "d2807ff3ea5bdd88744b49118c525556e26b3ca0e46f12cb71cb894284346c1a",
+      "sourceHash": "86e60131d0cd50cc2ab42b3867b3638a1d8f06c3d3af289f754b04dde3da7a8e",
+      "audioHash": "991dbad60b45d7f6cb7a1883c35f25d800f27e040572af79b4d905333621bc7e",
+      "generation": {
+        "sourceHash": "86e60131d0cd50cc2ab42b3867b3638a1d8f06c3d3af289f754b04dde3da7a8e",
+        "speechHash": "b4a21228136fad61b9ee742247481512bebbdc50413630f62e61b4886d403e8a",
+        "audioHash": "991dbad60b45d7f6cb7a1883c35f25d800f27e040572af79b4d905333621bc7e",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-15T10:19:40.424Z",
+        "usage": {
+          "total_tokens": 62,
+          "total_input_tokens": 7,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 7
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 55,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 55
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 7
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "好大一個草捲。",
+        "sourceHash": "86e60131d0cd50cc2ab42b3867b3638a1d8f06c3d3af289f754b04dde3da7a8e",
+        "audioHash": "991dbad60b45d7f6cb7a1883c35f25d800f27e040572af79b4d905333621bc7e",
+        "reviewedAt": "2026-12-15T10:19:43.359Z",
+        "usage": {
+          "total_tokens": 116,
+          "total_input_tokens": 110,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 6,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 110
+        }
+      },
+      "file": "voice/farm-harvest/rolled.feb68ec4a74e.ogg",
+      "opusHash": "feb68ec4a74eb9cd56d47bed88d5fdff51e3bd732c9e302e2a61a3e8dfd3e251"
+    },
+    "both": {
+      "textHash": "c00fa32a2fd0f4f1086143e1f2a3d0b7406d30b4529bae624d0d58ce18867f85",
+      "sourceHash": "d6b970fb9c8e9d60c7fe055d38b2c59133dce9f03e19cb051914fbac6c95031f",
+      "audioHash": "1d35f0d13830ba7374ccbeb9fb9e1f708bb33942b9db4448a01f99abbb6f7e50",
+      "generation": {
+        "sourceHash": "d6b970fb9c8e9d60c7fe055d38b2c59133dce9f03e19cb051914fbac6c95031f",
+        "speechHash": "b7c1ca9758a86fd06d27bd9df70a2b4cdc9a3f002c2793ec67307da3840b1353",
+        "audioHash": "1d35f0d13830ba7374ccbeb9fb9e1f708bb33942b9db4448a01f99abbb6f7e50",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-15T10:20:01.528Z",
+        "usage": {
+          "total_tokens": 71,
+          "total_input_tokens": 8,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 8
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 63,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 63
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 8
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "兩個草捲都做好了。",
+        "sourceHash": "d6b970fb9c8e9d60c7fe055d38b2c59133dce9f03e19cb051914fbac6c95031f",
+        "audioHash": "1d35f0d13830ba7374ccbeb9fb9e1f708bb33942b9db4448a01f99abbb6f7e50",
+        "reviewedAt": "2026-12-15T10:20:19.089Z",
+        "usage": {
+          "total_tokens": 125,
+          "total_input_tokens": 118,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 63
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 7,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 118
+        }
+      },
+      "file": "voice/farm-harvest/both.9aa6c3da0bf6.ogg",
+      "opusHash": "9aa6c3da0bf6c984d30f5de91ebdafebf706305900f5f955f7867efa2c807f5c"
+    },
+    "lifted": {
+      "textHash": "ea9c6ce599726b230d72de249d35b7093bcdeede93ef564d32bb808f790580a8",
+      "sourceHash": "5804183082a28de70c0809b3ca5ac7a68669888a59bb070e91e56bd504b8d446",
+      "audioHash": "9cbf2874f7592bd429e5b3c08c842f4b9687779c0e152ab64f0ffdc0b7641506",
+      "generation": {
+        "sourceHash": "5804183082a28de70c0809b3ca5ac7a68669888a59bb070e91e56bd504b8d446",
+        "speechHash": "e6cdc2bbfb03eb8ef1a564338a4cf3935203c82065d4532032ed1bf98d2a938f",
+        "audioHash": "9cbf2874f7592bd429e5b3c08c842f4b9687779c0e152ab64f0ffdc0b7641506",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-15T10:20:21.926Z",
+        "usage": {
+          "total_tokens": 31,
+          "total_input_tokens": 5,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 5
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 26,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 26
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 5
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "夾起來了。",
+        "sourceHash": "5804183082a28de70c0809b3ca5ac7a68669888a59bb070e91e56bd504b8d446",
+        "audioHash": "9cbf2874f7592bd429e5b3c08c842f4b9687779c0e152ab64f0ffdc0b7641506",
+        "reviewedAt": "2026-12-15T10:20:41.449Z",
+        "usage": {
+          "total_tokens": 85,
+          "total_input_tokens": 81,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 26
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 4,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 81
+        }
+      },
+      "file": "voice/farm-harvest/lifted.74eda0f99879.ogg",
+      "opusHash": "74eda0f9987905183e95496fa0f030c1fc0db3ea1295505e0af8d1b3dada284c"
+    },
+    "filled": {
+      "textHash": "4b395917281fdd0bef1162493722e1b14b84f5356b07cb7c5b76ca1a7173f3a5",
+      "sourceHash": "ce636cfa946602eb3202e42d15fad624c4f627ef807971192f6d0d537fab6523",
+      "audioHash": "6c523d831246b47dfe958544415bc9994c0f8d24e59602472f075277a25bc0b3",
+      "generation": {
+        "sourceHash": "ce636cfa946602eb3202e42d15fad624c4f627ef807971192f6d0d537fab6523",
+        "speechHash": "c5259688115d939b186226adee99414e5ed842f5a76298a6944178e359efb202",
+        "audioHash": "6c523d831246b47dfe958544415bc9994c0f8d24e59602472f075277a25bc0b3",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-15T10:18:57.298Z",
+        "usage": {
+          "total_tokens": 39,
+          "total_input_tokens": 6,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 6
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 33,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 33
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 6
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.6-flash",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "稻穀裝好了",
+        "sourceHash": "ce636cfa946602eb3202e42d15fad624c4f627ef807971192f6d0d537fab6523",
+        "audioHash": "6c523d831246b47dfe958544415bc9994c0f8d24e59602472f075277a25bc0b3",
+        "reviewedAt": "2026-12-15T10:24:19.480Z",
+        "usage": {
+          "total_tokens": 484,
+          "total_input_tokens": 88,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 33
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 4,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 392,
+          "initial_input_tokens": 88
+        }
+      },
+      "file": "voice/farm-harvest/filled.c533e8c09694.ogg",
+      "opusHash": "c533e8c096943b4bb2ddbaba35bdf94d25569b0b2ace2cef192a3bfb439a67b4"
+    },
+    "carry": {
+      "textHash": "580b1ee0b562b304565a7a1592717a16a96eb3b300ab3cd6607ed3af43edb6dd",
+      "sourceHash": "1172b3e33bd51f6d7463b963fecc310328475b7e59d919d2bb168a7ca94f557e",
+      "audioHash": "3fa0022c7f8392fb8fec45dce3ae03892301152a81a3cddedc4fb3e2f442e009",
+      "generation": {
+        "sourceHash": "1172b3e33bd51f6d7463b963fecc310328475b7e59d919d2bb168a7ca94f557e",
+        "speechHash": "34cef43e72ff6b1435fd4b593387f561a142a07c7da8af0aec930f251d3561fb",
+        "audioHash": "3fa0022c7f8392fb8fec45dce3ae03892301152a81a3cddedc4fb3e2f442e009",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-18T10:09:00.723Z",
+        "usage": {
+          "total_tokens": 106,
+          "total_input_tokens": 13,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 13
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 93,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 93
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 13
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "把夾草機拖到平板車上的光圈。",
+        "sourceHash": "1172b3e33bd51f6d7463b963fecc310328475b7e59d919d2bb168a7ca94f557e",
+        "audioHash": "3fa0022c7f8392fb8fec45dce3ae03892301152a81a3cddedc4fb3e2f442e009",
+        "reviewedAt": "2026-12-18T10:09:02.841Z",
+        "usage": {
+          "total_tokens": 160,
+          "total_input_tokens": 148,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 93
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 12,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 148
+        }
+      },
+      "file": "voice/farm-harvest/carry.b1cc511096e9.ogg",
+      "opusHash": "b1cc511096e97d3c84121efdef98b7d42ab937e8f5360e4c4c71c56a9bbcffa9"
+    },
+    "harvested": {
+      "textHash": "dd4870697369888b95e99057ccf2edf0a86f8c582a803d1a72536e396ded7dcf",
+      "sourceHash": "0b8cd77658dda4ea5a094b95f1cf21168b2980cef0461fe7a25354e46086049a",
+      "audioHash": "779c2673d97f6d08a4e3075a4bdcd25e65e70c8e4a4ef99b6739cc17a8ba7adc",
+      "generation": {
+        "sourceHash": "0b8cd77658dda4ea5a094b95f1cf21168b2980cef0461fe7a25354e46086049a",
+        "speechHash": "5d5bb74de9b644a99eac5666cb4a17c62b9dd19192654ee71ef75fa387b35214",
+        "audioHash": "779c2673d97f6d08a4e3075a4bdcd25e65e70c8e4a4ef99b6739cc17a8ba7adc",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-18T10:11:08.409Z",
+        "usage": {
+          "total_tokens": 43,
+          "total_input_tokens": 6,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 6
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 37,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 37
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 6
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "稻子收好了。",
+        "sourceHash": "0b8cd77658dda4ea5a094b95f1cf21168b2980cef0461fe7a25354e46086049a",
+        "audioHash": "779c2673d97f6d08a4e3075a4bdcd25e65e70c8e4a4ef99b6739cc17a8ba7adc",
+        "reviewedAt": "2026-12-18T10:11:09.490Z",
+        "usage": {
+          "total_tokens": 97,
+          "total_input_tokens": 92,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 37
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 5,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 92
+        }
+      },
+      "file": "voice/farm-harvest/harvested.cf73145723eb.ogg",
+      "opusHash": "cf73145723eb6b6800c132f0f05826771e26008bf12cc78ab98790e0f322e705"
+    },
+    "straw": {
+      "textHash": "1a3659ae5eefbc4377a99eee7e4bf2601c622b16b5055ab9790fefd81d6f128e",
+      "sourceHash": "d8724ed7c676d6a455e323c8d88ed87c2013403df1a52bb7733a6564a139c348",
+      "audioHash": "c3c78ea809e84fa12327a79dbde29fe1126397353728dabec8af232c7e0e0a92",
+      "generation": {
+        "sourceHash": "d8724ed7c676d6a455e323c8d88ed87c2013403df1a52bb7733a6564a139c348",
+        "speechHash": "55c5c927c7c0033eaf282ae8dd6f3daa41f9bed5c912ab7b8a18a11f028a0d9f",
+        "audioHash": "c3c78ea809e84fa12327a79dbde29fe1126397353728dabec8af232c7e0e0a92",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-18T10:13:09.167Z",
+        "usage": {
+          "total_tokens": 124,
+          "total_input_tokens": 15,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 15
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 109,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 109
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 15
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "選一排稻草，把綠色的車子拖過去。",
+        "sourceHash": "d8724ed7c676d6a455e323c8d88ed87c2013403df1a52bb7733a6564a139c348",
+        "audioHash": "c3c78ea809e84fa12327a79dbde29fe1126397353728dabec8af232c7e0e0a92",
+        "reviewedAt": "2026-12-18T10:13:10.236Z",
+        "usage": {
+          "total_tokens": 178,
+          "total_input_tokens": 164,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 109
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 14,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 164
+        }
+      },
+      "file": "voice/farm-harvest/straw.72d25b9a6ba7.ogg",
+      "opusHash": "72d25b9a6ba77db391e080804cd61bb3e86ebf7643bd9797b78375884cc28732"
+    },
+    "again": {
+      "textHash": "47dbcb567b66bf82c2757f1fdba0c261f3d64b06271c5f9bf48fc1af31c5c3e0",
+      "sourceHash": "701b69dfe6141ffdbad8f9259ee6d3d7f12691de0b24568d07a49f6fb83e83f2",
+      "audioHash": "0093ae9822cc86af1b33c1f227198cae30315a87152b2dc8fa5a0954e86c9dda",
+      "generation": {
+        "sourceHash": "701b69dfe6141ffdbad8f9259ee6d3d7f12691de0b24568d07a49f6fb83e83f2",
+        "speechHash": "fccf83217600d80f46db42345344323799a5a54948e75eebe80e6399afda06d1",
+        "audioHash": "0093ae9822cc86af1b33c1f227198cae30315a87152b2dc8fa5a0954e86c9dda",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-18T10:14:34.974Z",
+        "usage": {
+          "total_tokens": 113,
+          "total_input_tokens": 16,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 16
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 97,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 97
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 16
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "沿著箭頭拖綠色的車子，走完另一排。",
+        "sourceHash": "701b69dfe6141ffdbad8f9259ee6d3d7f12691de0b24568d07a49f6fb83e83f2",
+        "audioHash": "0093ae9822cc86af1b33c1f227198cae30315a87152b2dc8fa5a0954e86c9dda",
+        "reviewedAt": "2026-12-18T10:14:37.275Z",
+        "usage": {
+          "total_tokens": 167,
+          "total_input_tokens": 152,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 97
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 15,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 152
+        }
+      },
+      "file": "voice/farm-harvest/again.808135cc053b.ogg",
+      "opusHash": "808135cc053bf3e1bc65aa4b2874c09d2020fa70a1ef5dbce078619342ecf781"
+    },
+    "placed": {
+      "textHash": "92fe13bc5324323a1f177618718cd5efda7ff25c108c1e33521818af77eb136d",
+      "sourceHash": "ef51f17d91b2811cce42172f7277ea99cacfb31875493d53d65189dc992aaba2",
+      "audioHash": "07ff6c99efc7a8994768a28ea32f3eb813a2423ff185879ece5f46159d882f09",
+      "generation": {
+        "sourceHash": "ef51f17d91b2811cce42172f7277ea99cacfb31875493d53d65189dc992aaba2",
+        "speechHash": "91a1f7115ca4585b5b8b80d01834da2d063480019319f56c9d9f199aa3ef9329",
+        "audioHash": "07ff6c99efc7a8994768a28ea32f3eb813a2423ff185879ece5f46159d882f09",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-18T10:16:14.949Z",
+        "usage": {
+          "total_tokens": 47,
+          "total_input_tokens": 5,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 5
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 42,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 42
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 5
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "第一個放好了。",
+        "sourceHash": "ef51f17d91b2811cce42172f7277ea99cacfb31875493d53d65189dc992aaba2",
+        "audioHash": "07ff6c99efc7a8994768a28ea32f3eb813a2423ff185879ece5f46159d882f09",
+        "reviewedAt": "2026-12-18T10:16:16.130Z",
+        "usage": {
+          "total_tokens": 101,
+          "total_input_tokens": 97,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 42
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 4,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 97
+        }
+      },
+      "file": "voice/farm-harvest/placed.5b33000ce002.ogg",
+      "opusHash": "5b33000ce002adabf6a4f04ac316c8fb5b265eed86fd011a84d679fa2f68cadb"
+    },
+    "loaded": {
+      "textHash": "d93690497affb1c765ff6132ba153089fc4373db348309ef9d0eca4f7bdfc74d",
+      "sourceHash": "2b860b50260bfe1b6425be78468d09a8f5e629b4a172a18f46269baa2da0de2d",
+      "audioHash": "6cd3758518568a1b10085cd52f5752a44c2c936410583090843cd0094cd71fd7",
+      "generation": {
+        "sourceHash": "2b860b50260bfe1b6425be78468d09a8f5e629b4a172a18f46269baa2da0de2d",
+        "speechHash": "6f88ff724a53761d8e671d8f31e34839e1cf63de965fedf201392e8584459214",
+        "audioHash": "6cd3758518568a1b10085cd52f5752a44c2c936410583090843cd0094cd71fd7",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-18T10:12:05.387Z",
+        "usage": {
+          "total_tokens": 72,
+          "total_input_tokens": 9,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 9
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 63,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 63
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 9
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.8-flash",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "兩個草捲都上車了",
+        "sourceHash": "2b860b50260bfe1b6425be78468d09a8f5e629b4a172a18f46269baa2da0de2d",
+        "audioHash": "6cd3758518568a1b10085cd52f5752a44c2c936410583090843cd0094cd71fd7",
+        "reviewedAt": "2026-12-18T10:23:01.836Z",
+        "usage": {
+          "total_tokens": 1873,
+          "total_input_tokens": 118,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 63
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 7,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 1748,
+          "initial_input_tokens": 118
+        }
+      },
+      "file": "voice/farm-harvest/loaded.969cc0443414.ogg",
+      "opusHash": "969cc0443414ceddf763924d936f3b9d6124a438f2b16e37aff7dd6a907d5f32"
     }
   }
 }
