@@ -18,13 +18,13 @@ import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
 export const createPortAudio = (context?: AudioContext) => createAudio({
-  moored: 'ship-moor', emptyMoor: 'empty-moor', parked: 'brake', freightStop: 'freight-stop',
+  moored: 'ship-moor', emptyMoor: 'empty-moor', parked: 'empty-flatbed-stop', freightStop: 'freight-stop',
   pickup: 'cargo-hook', lower: 'cargo-winch', fork: 'forklift', highFork: 'fork-high', withdraw: 'fork-out',
   fruit: 'fruit-crate', toys: 'toy-crate', raise: 'fork-raise',
   ship: 'container', fullShip: 'deck-full', truck: 'truck-seat', fullTruck: 'flatbed-full',
   sail: 'ship-wake', emptyWake: 'empty-wake',
   deploy: { clip: 'hydraulic', rate: 1, trim: 0.72 }, retract: 'outrigger',
-  craneDepart: { clip: 'diesel', rate: 1, trim: 0.6 },
+  craneDepart: { clip: 'crane-start', rate: 1, trim: 0.6 },
   freightDepart: { clip: 'freight-start', rate: 1, trim: 0.65 },
   emptyTruck: { clip: 'diesel', rate: 1, trim: 0.7 },
   forkDepart: { clip: 'fork-exit', rate: 1, trim: 0.65 },

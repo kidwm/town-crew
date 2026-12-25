@@ -2,10 +2,12 @@ import { createAudio } from '../../runtime/audio.ts';
 
 export const createFarmAudio = (context?: AudioContext) => createAudio({
   stalks: 'stalks', pickup: 'baler-pickup', firstGrain: 'grain-empty', grain: 'grain', lastGrain: 'grain-full',
-  rolled: 'straw', grip: 'bale-grip', placed: 'bale-seat', lastBale: 'bale-full', parked: 'brake',
+  rolled: 'straw', grip: 'bale-grip', placed: 'bale-seat', lastBale: 'bale-full',
+  parked: 'brake', flatbedStop: 'empty-flatbed-stop',
   haul: { clip: 'grain-start', trim: 0.65, rate: 1 },
   loaderDepart: { clip: 'loader-start', trim: 0.6, rate: 1 },
-  tractorDepart: { clip: 'diesel', trim: 0.6, rate: 1 },
+  tractorDepart: { clip: 'tractor-start', trim: 0.6, rate: 1 },
+  combineDepart: { clip: 'diesel', trim: 0.6, rate: 1 },
   combineTurn: 'combine-turn', tractorTurn: 'tractor-turn', loaderStop: 'loader-stop', lift: 'bale-lift',
   header: 'header-down', raise: 'header-up', strap: 'bale-strap', gate: 'baler-gate', closeGate: 'baler-close',
   pipe: 'auger', stow: 'auger-stow', lower: 'loader-lower',

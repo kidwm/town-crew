@@ -29,8 +29,8 @@ import {
 } from './domain/farm.ts';
 import { drag, type Held } from './domain/gesture.ts';
 import {
-  baleContact, baleGripped, baleOnDeck, balerClosed, crop, emptyClampLowering, fieldTurnStart, headerLowering, headerRaised,
-  loaderTurnedOut, pipeStowed, tractorExitStart, vehicle,
+  baleContact, baleGripped, baleOnDeck, balerClosed, combineExitStart, crop, dockTurnStart, emptyClampLowering,
+  fieldTurnStart, headerLowering, headerRaised, loaderTurnedOut, pipeStowed, tractorExitStart, vehicle,
 } from './domain/site.ts';
 import type { FarmScene } from './scene.ts';
 import { mountFarmUI, names } from './ui.ts';
@@ -65,19 +65,19 @@ export function farmSound(s: FarmState, next: FarmState) {
       if (s.elapsed < start && next.elapsed >= start) return 'closeGate';
     }
     // Give the cutter or gate time to settle before the turn or drive off.
-    if (s.phase === 'turn' || s.phase === 'tractor-turn') {
-      const start = times[s.phase] * fieldTurnStart + 0.2;
-      if (s.elapsed < start && next.elapsed >= start) return s.phase === 'turn' ? 'combineTurn' : 'tractorTurn';
-    }
-    if (s.phase === 'tractor-out') {
-      const start = times[s.phase] * tractorExitStart + 0.3;
-      if (s.elapsed < start && next.elapsed >= start) return 'tractorDepart';
+    if (s.phase === 'turn' || s.phase === 'dock' || s.phase === 'tractor-turn') {
+      const start = times[s.phase] * (s.phase === 'dock' ? dockTurnStart : fieldTurnStart) + 0.2;
+      if (s.elapsed < start && next.elapsed >= start) return s.phase === 'tractor-turn' ? 'tractorTurn' : 'combineTurn';
     }
     if (s.phase === 'pipe' && s.travel === 0 && next.travel > 0) return 'pipe';
     if (s.phase === 'combine-out') {
       // The tube lands in its cradle 0.4 seconds into the clip.
       const start = pipeStowed * times[s.phase] - 0.4;
       if (s.elapsed < start && next.elapsed >= start) return 'stow';
+    }
+    if (s.phase === 'combine-out' || s.phase === 'tractor-out') {
+      const start = times[s.phase] * (s.phase === 'combine-out' ? combineExitStart : tractorExitStart) + 0.3;
+      if (s.elapsed < start && next.elapsed >= start) return s.phase === 'combine-out' ? 'combineDepart' : 'tractorDepart';
     }
     if ((s.phase === 'retreat' || s.phase === 'loader-out') && !emptyClampLowering(s) && emptyClampLowering(next)) return 'lower';
     if (s.phase === 'loader-out' && fraction(s, 'loader-out') < loaderTurnedOut && fraction(next, 'loader-out') >= loaderTurnedOut) return 'loaderDepart';
@@ -97,7 +97,8 @@ export function farmSound(s: FarmState, next: FarmState) {
   if (lifting(s.phase)) return 'gate';
   if (s.phase === 'loader-in' && next.phase === 'pick') return 'loaderStop';
   if (next.phase === 'place' || next.phase === 'place-last') return 'lift';
-  if (next.phase === 'pipe' || (s.phase === 'flat-in' && next.phase === 'loader-in')) return 'parked';
+  if (next.phase === 'pipe') return 'parked';
+  if (s.phase === 'flat-in' && next.phase === 'loader-in') return 'flatbedStop';
   if (s.phase === 'dispatch' && next.phase === 'depart') return s.round.pet;
 }
 

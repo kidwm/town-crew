@@ -19,7 +19,7 @@ import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
 import type { TrafficScene } from './scene.ts';
 import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from './ui.ts';
 export const trafficSounds = {
-  photo: 'shutter', clamp: 'wheel-clamp', open: 'rear-open', patrolStop: 'taxi-stop', patrolDepart: 'taxi-start',
+  photo: 'shutter', clamp: 'wheel-clamp', open: 'rear-open', patrolStop: 'patrol-stop', patrolDepart: 'patrol-start',
   ambulanceStop: 'ambulance-stop', ambulanceDepart: ambulanceDepartureSound,
   flatbedDepart: flatbedDepartureSound,
   wheelLiftDepart: { clip: 'wheel-lift-start', trim: 0.65, rate: 1 },
@@ -29,7 +29,7 @@ export const trafficSounds = {
   sweeperStop: 'sweeper-stop', sweeperDepart: { clip: 'sweeper-start', trim: 0.65, rate: 1 },
   stretcherStop: 'stretcher-stop', lower: 'ramp-down',
   pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', lift: 'wheel-raise', ambulance: 'ambulance',
-  connected: 'tow-hook', cone: 'cone', sweep: 'debris', parked: 'brake', bump: 'bumper', strap: 'ratchet',
+  connected: 'tow-hook', cone: 'cone', sweep: 'debris', parked: 'wheel-lift-stop', bump: 'bumper', strap: 'ratchet',
   patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
 } as const;
 

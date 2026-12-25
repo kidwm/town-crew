@@ -1447,13 +1447,25 @@ test('each train gets its own motor in every pairing, including the last, after 
   }
 });
 
-test('the farm flatbed and loader each stop once on arrival', () => {
+test('the grain truck keeps its own brake when it parks beside the combine', () => {
+  const aimed = farm.drive(farm.grab(farm.createFarm('park')), 0.5);
+  const partial = listen(aimed, farm.advance, farmSound, 10);
+  assert.deepEqual(partial.events, []);
+  const paused = farm.release(partial.state, true);
+  assert.equal(farmSound(partial.state, paused), undefined);
+  const resumed = farm.grab(farm.resumeFarm(paused)!);
+  const parked = listen(farm.release(farm.drive(resumed, 1), false), farm.advance, farmSound, 25);
+  assert.equal(parked.state.phase, 'pipe');
+  assert.deepEqual(parked.events, ['parked']);
+});
+
+test('the empty farm flatbed and loader each stop once on arrival', () => {
   for (const layout of [0, 1] as const) {
     const approach = listen(farm.createFarm('flat-in', { layout, pet: 'dog' }), farm.advance, farmSound, 43);
     assert.deepEqual(approach.events, []);
     const parked = listen(farm.resumeFarm(approach.state)!, farm.advance, farmSound, 2);
     assert.equal(parked.state.phase, 'loader-in');
-    assert.deepEqual(parked.events, ['parked']);
+    assert.deepEqual(parked.events, ['flatbedStop']);
     const approachLoader = listen(farm.resumeFarm(parked.state)!, farm.advance, farmSound, 37);
     assert.deepEqual(approachLoader.events, []);
     const stopped = listen(farm.resumeFarm(approachLoader.state)!, farm.advance, farmSound, 4);
@@ -1486,10 +1498,11 @@ test('the cutter rises and the baler shuts once per row, even across a reload', 
   }
 });
 
-test('field turns and tractor departure follow the implement sound once in either row order', () => {
+test('field turns and departures follow the implement sound once in either row order', () => {
   for (const row of ['near', 'far'] as const) {
     for (const [phase, frames, first, second] of [
-      ['turn', 16, 'raise', 'combineTurn'], ['tractor-turn', 19, 'closeGate', 'tractorTurn'],
+      ['turn', 16, 'raise', 'combineTurn'], ['dock', 17, 'raise', 'combineTurn'],
+      ['combine-out', 21, 'stow', 'combineDepart'], ['tractor-turn', 19, 'closeGate', 'tractorTurn'],
       ['tractor-out', 15, 'closeGate', 'tractorDepart'],
     ] as const) {
       const start = farm.createFarm(phase, undefined, { cutFirst: row, baleFirst: row });
@@ -1512,7 +1525,7 @@ test('the cutter lowers once for either row, after raising on the turn', () => {
       assert.deepEqual(listen(farm.resumeFarm(lowering.state)!, farm.advance, farmSound, 20).events, []);
     }
   }
-  assert.deepEqual(listen(farm.createFarm('dock'), farm.advance, farmSound, 67).events, ['raise']);
+  assert.deepEqual(listen(farm.createFarm('dock'), farm.advance, farmSound, 67).events, ['raise', 'combineTurn']);
 });
 
 test('farm plays only on forward cutting progress, plus three spaced pours per unload', () => {
@@ -1556,15 +1569,15 @@ test('the auger sounds on first travel and each baler gate only when fully lifte
 });
 
 test('the auger stows after grain stops and both empty clamps lower once during withdrawal', () => {
-  for (const [phase, frames, cue] of [
-    ['combine-out', 6, 'stow'], ['retreat', 8, 'lower'], ['loader-out', 8, 'lower'],
+  for (const [phase, frames, cue, departure] of [
+    ['combine-out', 6, 'stow', ['combineDepart']], ['retreat', 8, 'lower', []], ['loader-out', 8, 'lower', ['loaderDepart']],
   ] as const) {
     const before = listen(farm.createFarm(phase), farm.advance, farmSound, frames);
     assert.deepEqual(before.events, []);
     const start = listen(farm.resumeFarm(before.state)!, farm.advance, farmSound, 1);
     assert.deepEqual(start.events, [cue]);
     const away = listen(farm.resumeFarm(start.state)!, farm.advance, farmSound, 55);
-    assert.deepEqual(away.events, phase === 'loader-out' ? ['loaderDepart'] : []);
+    assert.deepEqual(away.events, departure);
   }
 });
 

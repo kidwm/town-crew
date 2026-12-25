@@ -152,7 +152,7 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 ## 動作音效
 
-依[共用準則](mission-design.md#動作與材質音效)，巡邏警車完成 `setup` 時沿用[小車輕煞](../src/runtime/sfx/taxi-stop.ogg)，和交通救援相同。選定的重機從 `guard` 進入 `inspect` 時播一次[收油停穩聲](../src/runtime/sfx/bike-stop.ogg)。兩側配置與兩台重機都依實際到位判斷，選車、待命、半途放手或續玩已完成的停靠都不響。偵防車從 `van` 進入 `door` 才播一次[引擎降轉與輪胎輕擦](../src/runtime/sfx/van-stop.ogg)，約 0.43 秒，增益 72%。兩側配置都等停妥才響，之後側門全開再播滑門聲。拖吊車停穩仍用[煞車洩氣](../src/runtime/sfx/brake.ogg)。小客車裝妥時，兩條固定帶合用一段棘輪聲。
+依[共用準則](mission-design.md#動作與材質音效)，巡邏警車完成 `setup` 時播[降轉、輪胎輕煞和底盤回彈](../src/runtime/sfx/patrol-stop.ogg)，與交通救援共用，增益 72%。選定的重機從 `guard` 進入 `inspect` 時播一次[收油停穩聲](../src/runtime/sfx/bike-stop.ogg)。兩側配置與兩台重機都依實際到位判斷，選車、待命、半途放手或續玩已完成的停靠都不響。偵防車從 `van` 進入 `door` 才播一次[引擎降轉與輪胎輕擦](../src/runtime/sfx/van-stop.ogg)，約 0.43 秒，增益 72%。兩側配置都等停妥才響，之後側門全開再播滑門聲。平板拖吊車完成 `tow` 進入 `tow-load` 時播一次[氣煞和鋼板回震](../src/runtime/sfx/tow-stop.ogg)，增益 72%。全長 0.464 秒，在斜板聲前結束。小客車裝妥時，兩條固定帶合用一段棘輪聲。
 
 前兩輛受檢車不開門，停妥和查驗時保持安靜，放行開始駛離時各響一次。聲音與[車輛動畫](../src/missions/police-patrol/domain/police.ts)共用 `INSPECTION_RELEASE_AT`，在各自的 `inspect` 第 2.9 秒，依 `inspectionKind` 取當前車種。計程車沿用[小車起步聲](../src/runtime/sfx/taxi-start.ogg)，增益 72%。載貨平板車沿用碼頭的[載貨起步聲](../src/runtime/sfx/freight-start.ogg)，柴油升轉時帶棧板與貨箱回震，增益 65%。兩者都用原速。左右配置、計程車或貨車先到都相同。已過放行時刻才續玩或解除靜音不補播。詳見[工程車收工交棒與載重停車聲](mission-design.md#工程車收工交棒與載重停車聲)。
 
@@ -172,7 +172,7 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 拖吊車載著小客車先離場。固定帶出現 0.3 秒後就進入 `depart`，此時棘輪聲還沒結束。等 `depart` 第 0.55 秒，才沿用一次交通救援的[平板車載重起步聲](../src/runtime/sfx/flatbed-start.ogg)，用[共用設定](../src/runtime/tow-ramp.ts)的原速與 65% 增益。兩種配置相同，續玩已過起音點的離場動畫不補播。
 
-`depart` 第 2.4 秒巡邏警車開始移動時，沿用一次[小車起步聲](../src/runtime/sfx/taxi-start.ogg)。依[巡邏警車位置](../src/missions/police-patrol/domain/police.ts)的 `PATROL_DEPART_AT` 判斷，保留原速和較輕增益。拖吊車先走時不提早響。
+`depart` 第 2.4 秒巡邏警車開始移動時，播一次[巡邏警車的汽油引擎升轉](../src/runtime/sfx/patrol-start.ogg)，和計程車放行聲分開。依[巡邏警車位置](../src/missions/police-patrol/domain/police.ts)的 `PATROL_DEPART_AT` 判斷，原速，增益 72%。拖吊車先走時不提早響。
 
 車輛離場後，`depart` 第 6.2 秒開始移開路障，沿用修路和山路的[路障底座擦地聲](../src/runtime/sfx/barrier.ogg)。與畫面共用 [CLEAR_START](../src/missions/police-patrol/domain/police.ts)，左右兩種配置都只響一次。路錐和標誌同步收起，第 7.2 秒恢復通車。設置臨檢站、撤收後續玩或解除靜音不補播。
 

@@ -22,6 +22,8 @@ export const pipeStowed = 0.31;
 export const headerRaised = { turn: 0.2, dock: 0.15 } as const;
 export const balerClosed = 0.2;
 export const fieldTurnStart = 0.24;
+export const dockTurnStart = 0.2;
+export const combineExitStart = 0.32;
 export const tractorExitStart = 0.21;
 export const loaderTurnedOut = 0.55;
 export const headerLowering = { align: 0.7, turn: 0.8 } as const;
@@ -72,8 +74,8 @@ export function fieldPose(s: FarmState, tractor: boolean, edge: number) {
     x -= move;
     distance += move;
   } else if (exit > 0) {
-    const lead = segment(exit, 0, 0.2), arc = segment(exit, 0.2, 0.66);
-    const finish = segment(exit, 0.66, 1), leave = (edge + 0.55) * segment(f('combine-out'), 0.32, 1);
+    const lead = segment(exit, 0, dockTurnStart), arc = segment(exit, dockTurnStart, 0.66);
+    const finish = segment(exit, 0.66, 1), leave = (edge + 0.55) * segment(f('combine-out'), combineExitStart, 1);
     x = -end - (7.15 - end) * lead - 1.62 * Math.sin(pi * arc) + 7.7 * finish + leave;
     z = mix(depth(other(row)), dockZ, (1 - Math.cos(pi * arc)) / 2);
     yaw = side * pi + arc * pi;

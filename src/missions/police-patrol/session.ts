@@ -20,7 +20,7 @@ import type { PoliceScene } from './scene.ts';
 import { mountPoliceUI, names, instruction, doorIcon, towIcon, inspectionIcons } from './ui.ts';
 import { patrolIcon, bikeIcon, vanIcon } from '../../app/police-art.ts';
 export const createPoliceAudio = (context?: AudioContext) => createAudio({
-  patrolStop: 'taxi-stop', patrolDepart: 'taxi-start', bikeStop: 'bike-stop', vanStop: 'van-stop', parked: 'brake',
+  patrolStop: 'patrol-stop', patrolDepart: 'patrol-start', bikeStop: 'bike-stop', vanStop: 'van-stop', parked: 'tow-stop',
   door: 'door', vanClose: 'van-close', carOpen: { clip: 'latch', rate: 1, trim: 0.65 }, carDoor: 'taxi-door',
   vanDepart: { clip: 'van-start', trim: 0.65, rate: 1 }, lower: 'ramp-down',
   taxiDepart: 'taxi-start', freightDepart: { clip: 'freight-start', trim: 0.65, rate: 1 },

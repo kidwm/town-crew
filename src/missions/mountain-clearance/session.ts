@@ -21,7 +21,7 @@ import { mountainIcons } from '../../app/mountain-art.ts';
 export const createMountainAudio = (context?: AudioContext) => createAudio({
   push: 'dozer', scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', stacked: 'rock-stack',
   soil: 'soil', pour: 'sand',
-  sweep: 'brush', parked: 'brake', tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
+  sweep: 'brush', parked: 'empty-dump-stop', tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
   excavatorStop: 'excavator-stop', loaderStop: 'loader-stop', lower: 'loader-lower', turn: 'dozer-turn', cover: 'soil-on-rocks',
   dozerDepart: { clip: 'dozer-start', trim: 0.6, rate: 1 },
   excavatorDepart: { clip: 'excavator-start', trim: 0.65, rate: 1 },
