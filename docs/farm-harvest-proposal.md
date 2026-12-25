@@ -103,8 +103,9 @@
 - 捲兩排稻草（`bale`、`again`）時，曳引機前輪先經過，等後方拾取輪真正碰到稻草、[圓窗草捲進度](../src/missions/farm-harvest/domain/site.ts)首次大於零才播[滾輪捲入乾草](../src/runtime/sfx/baler-pickup.ogg)。每排各響一次，依選排順序判斷。半途放手再拖、重載已開始捲草的行程都不補播。
 - 兩次拉起圓捆機後蓋，都等升到頂、進入 `roll` 或 `roll-last` 才播一次[後蓋到位聲](../src/runtime/sfx/baler-gate.ogg)。拉一半放手、轉向和離場收蓋都不響。後蓋聲約 0.80 秒，在草捲落地前結束。
 - 兩捲乾草都在首次碰地時播一次[乾草摩擦和輕落聲](../src/runtime/sfx/straw.ogg)。`roll` 和 `roll-last` 取用畫面的 [baleContact](../src/missions/farm-harvest/domain/site.ts)，在 1.45 秒動畫的 59% 處觸發。回彈、滾停、曳引機轉向和觸地後續玩都不再響。
-- 夾具抱緊乾草時播一次[草梗擠壓和夾具輕扣聲](../src/runtime/sfx/bale-grip.ogg)。兩捲分別在 `clamp`、`clamp-last` 的 80% 處觸發，和草捲開始隨夾具抬起共用 [baleGripped](../src/missions/farm-harvest/domain/site.ts)。選取、開始搬運或過了夾緊時刻才續玩都不再響。放上平板車仍用木板輕叩聲，放妥後退開不另加音。靜音時用稻茬、車斗高度、草捲位置辨識結果。
-- 最後一捲放妥後進入 `secure`。在 1.45 秒綁紮動畫的 55% 處，兩條束帶都已拉起，合播一段[棘輪拉緊聲](../src/runtime/sfx/ratchet.ogg)。讓木板輕叩先收尾，第二條束帶不另起一聲。上述短音都遵守[收合與固定](mission-design.md#收合與固定)的續玩規則。
+- 夾具抱緊乾草時播一次[草梗擠壓和夾具輕扣聲](../src/runtime/sfx/bale-grip.ogg)。兩捲分別在 `clamp`、`clamp-last` 的 80% 處觸發，和草捲開始隨夾具抬起共用 [baleGripped](../src/missions/farm-harvest/domain/site.ts)。選取、開始搬運或過了夾緊時刻才續玩都不再響。靜音時用稻茬、車斗高度、草捲位置辨識結果。
+- 兩捲草在 `place`、`place-last` 的 78% 處碰到平板車，這時播一次[厚草壓上車板的悶響](../src/runtime/sfx/bale-seat.ogg)，保留草梗摩擦的尾音。聲音、車板承重與夾具鬆開共用 [baleOnDeck](../src/missions/farm-harvest/domain/site.ts)，比等到 1.8 秒動畫結束早約 0.4 秒。先搬哪捲都相同，退開或從落座後續玩不再響。
+- 最後一捲放妥後進入 `secure`。在 1.45 秒綁紮動畫的 55% 處，兩條束帶都已拉起，合播一段[棘輪拉緊聲](../src/runtime/sfx/ratchet.ogg)。讓草捲落座聲先收尾，第二條束帶不另起一聲。上述短音都遵守[收合與固定](mission-design.md#收合與固定)的續玩規則。
 - 農夫揮手時，等孩子把最後一輛平板車拖到出口、開始自動駛離（`dispatch` → `depart`），才依 `round.pet` 播一聲[貓叫](../src/runtime/sfx/farm-cat.ogg)或[狗叫](../src/runtime/sfx/farm-dog.ogg)。按住、半途取消、送行中重載和完成畫面搖尾巴都不重播。保留結尾旁白的空間，詳見[動物反應](mission-design.md#動物反應)。
 
 ### 語音與畫面共用台詞

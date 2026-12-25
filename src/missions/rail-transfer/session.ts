@@ -17,13 +17,16 @@ import { createGesture, gestureValue, type RailGesture } from './domain/gesture.
 import type { RailScene } from './scene.ts';
 import { mountRailUI, instruction, names } from './ui.ts';
 import { railIcons, railNames } from '../../app/rail-art.ts';
-export const createRailAudio = (context?: AudioContext) => createAudio({ parked: 'rail-brake', door: 'train-door', latch: 'latch', depart: 'train' }, context);
+export const createRailAudio = (context?: AudioContext) => createAudio({
+  parked: 'rail-brake', door: 'train-door', latch: 'latch',
+  'high-speed': 'hsr', regional: 'train', metro: 'metro', tram: 'tram',
+}, context);
 
 export function railSound(s: RailState, next: RailState) {
   if (s.phase === 'approach' && next.phase === 'door') return 'parked';
   if (s.phase === 'door' && next.phase === 'passengers') return 'latch';
   if (s.phase === 'passengers' && next.phase === 'closing') return 'door';
-  if (s.phase === 'exit' && next.phase === 'departure') return 'depart';
+  if (s.phase === 'exit' && next.phase === 'departure' && s.selected) return s.selected;
 }
 
 function railMusic(state: RailState) {

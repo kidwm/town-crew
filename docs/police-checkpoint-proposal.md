@@ -164,6 +164,8 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 `tow-load` 到第 5.5 秒，平板回正、鋼索收起、兩條固定帶出現時播一次[棘輪拉緊聲](../src/runtime/sfx/ratchet.ogg)。畫面與音效共用 [STRAPS_ON_AT](../src/missions/police-patrol/domain/police.ts)。取代原本第 5.8 秒進入離場時的金屬扣聲。已過固定時刻才續玩、跳到離場或解除靜音都不補播。
 
+車輛離場後，`depart` 第 6.2 秒開始移開路障，沿用修路和山路的[路障底座擦地聲](../src/runtime/sfx/barrier.ogg)。與畫面共用 [CLEAR_START](../src/missions/police-patrol/domain/police.ts)，左右兩種配置都只響一次。路錐和標誌同步收起，第 7.2 秒恢復通車。設置臨檢站、撤收後續玩或解除靜音不補播。
+
 ## Effect 整合清單
 
 六步改版修改 domain、scene、session、UI 與快照，沒有生命週期變更或新服務。共用 runtime 抽出純模型與原有提示週期計算，原呼叫端 API／模型與單一提示行為不變；本次二選一提示沒有再修改快照。

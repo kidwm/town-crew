@@ -15,7 +15,7 @@ import { createTownTree, createTownHouse, createTownBench, createStreetLamp } fr
 import { createMotorcycle, createDetectiveVan } from './vehicles.ts';
 import { createTrafficCone } from '../../runtime/traffic-cone.ts';
 import { createRoadBarrier } from '../../runtime/road-barrier.ts';
-import { route, pathPose, pathLength, vehiclePose, inspectedPose, inspectionKind, recoveryPose, CHECKPOINT, workPath, inspectionWalk, boardingRoute, WANTED_MATCH_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, CREW_ABOARD_AT, STRAPS_ON_AT, officerPose, vanDoorSide, available, job, direction, at, smooth, PALETTE } from './domain/police.ts';
+import { route, pathPose, pathLength, vehiclePose, inspectedPose, inspectionKind, recoveryPose, CHECKPOINT, workPath, inspectionWalk, boardingRoute, WANTED_MATCH_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, CREW_ABOARD_AT, STRAPS_ON_AT, CLEAR_START, ROAD_OPEN_AT, officerPose, vanDoorSide, available, job, direction, at, smooth, PALETTE } from './domain/police.ts';
 import type { PoliceState, Vehicle, Point } from './domain/police.ts';
 import { createPoliceCamera, fitPoliceCamera, policeExitDistance, policeChoiceMarker } from './view.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
@@ -171,8 +171,8 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
       const exit = exitDistance();
       sign.position.set(d * 3.6, 0, -5.5); crossing.position.x = -d * 0.4; inspectionBay.position.x = d * CHECKPOINT.x;
       barrier.position.x = d * 3.7;
-      checkpoint.visible = !complete && !(s.phase === 'depart' && t >= 7.2);
-      const clear = s.phase === 'depart' ? smooth((t - 6.2) / 1) : 0;
+      checkpoint.visible = !complete && !(s.phase === 'depart' && t >= ROAD_OPEN_AT);
+      const clear = s.phase === 'depart' ? smooth((t - CLEAR_START) / (ROAD_OPEN_AT - CLEAR_START)) : 0;
       cones.forEach(c => { c.position.y = 0.07 - clear; });
       barrier.position.z = -6.5 - clear * 2; sign.position.y = -clear * 3;
       Object.entries(vehicles).forEach(([id, vehicle]) => {
@@ -237,8 +237,8 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
       driver.root.visible = i >= at('guard') && i <= at('tow-arrival') && !(s.phase === 'tow-arrival' && t >= 1.6);
       const returning = s.phase === 'tow-arrival' ? smooth(t / 1.6) : 0;
       driver.root.position.set(d * (-1.3 + returning * 0.9), 0, -3.9 - returning * 0.65);
-      const pass = pathPose(route(s.round, [[-exit, CHECKPOINT.z], [exit, CHECKPOINT.z]]), smooth((t - 7.2) / 2.3));
-      passing.root.visible = s.phase === 'depart' && t >= 7.2;
+      const pass = pathPose(route(s.round, [[-exit, CHECKPOINT.z], [exit, CHECKPOINT.z]]), smooth((t - ROAD_OPEN_AT) / 2.3));
+      passing.root.visible = s.phase === 'depart' && t >= ROAD_OPEN_AT;
       passing.root.position.set(pass.x, 0.07, pass.z); passing.root.rotation.y = pass.yaw; passing.pose('#91b69a', pass.distance, time, false, false);
       confetti.forEach((p, n) => { p.visible = complete; const u = (time * 0.25 + n / 30) % 1; p.position.set(Math.sin(n * 5) * 7, 7 - u * 6, Math.cos(n * 7) * 3); p.rotation.set(time, n, time + n); p.scale.setScalar(Math.sin(u * Math.PI)); });
       const eligible = available(s), selected = s.active ?? (preferred && eligible.includes(preferred) ? preferred : eligible[0]);

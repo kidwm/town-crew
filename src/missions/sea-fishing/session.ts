@@ -22,14 +22,14 @@ import { fishingIcons, fishingNames } from '../../app/fishing-art.ts';
 export function createFishingAudio(context?: AudioContext) {
   return createAudio({
     sail: 'wake', moored: 'mooring', splash: 'splash', net: 'net-splash', unfold: 'net-open', trap: 'trap-splash',
-    bite: 'bobber', reel: 'reel', drain: 'wet-net', drum: 'winch',
-    landed: 'catch', crabs: 'crabs', basket: 'wood', cat: 'harbor-cat',
+    bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: 'winch',
+    landed: 'catch', crabs: 'crabs', basket: 'fish-basket', cat: 'harbor-cat',
   }, context);
 }
 
 const sounds: Partial<Record<Stage, Parameters<ReturnType<typeof createFishingAudio>['play']>[0]>> = {
   bite: 'splash', 'bite-last': 'splash', gather: 'net', crawl: 'trap', tow: 'net',
-  land: 'reel', 'land-last': 'reel', tip: 'drain', empty: 'reel', hoist: 'drum',
+  land: 'reel', 'land-last': 'reel', tip: 'drain', empty: 'pot', hoist: 'drum',
 };
 
 export function fishingSound(s: FishingState, next: FishingState, reducedMotion = false) {

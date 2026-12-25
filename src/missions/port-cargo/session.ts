@@ -19,6 +19,7 @@ import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
 export const createPortAudio = (context?: AudioContext) => createAudio({
   moored: 'mooring', parked: 'brake', pickup: 'hook', lower: 'winch', fork: 'forklift', placed: 'wood', seated: 'container', retract: 'outrigger', sail: 'wake',
+  emptyTruck: { clip: 'diesel', rate: 1, trim: 0.7 },
 }, context);
 
 export function portSound(s: PortState, next: PortState) {
@@ -30,6 +31,8 @@ export function portSound(s: PortState, next: PortState) {
   // Leave room for the last container, then line up the hydraulic stop with the feet folding in.
   const retractAt = RETRACT_SECONDS - 0.5;
   if (s.phase === 'crane-exit' && s.elapsed < retractAt && next.elapsed >= retractAt) return 'retract';
+  // Only the outbound route sends the empty flatbed away with the forklift.
+  if (s.round.direction === 'load' && s.phase === 'forklift-exit' && s.elapsed < 0.2 && next.elapsed >= 0.2) return 'emptyTruck';
   if (!s.carrying && next.carrying) return 'fork';
   // Both routes stage pallets on the quay, then seat them on the ship or flatbed.
   if (next.unloaded.length > s.unloaded.length) return 'placed';

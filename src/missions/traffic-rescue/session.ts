@@ -20,7 +20,7 @@ import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from '
 export const trafficSounds = {
   photo: 'shutter', clamp: 'wheel-clamp', open: 'latch',
   pull: 'winch', ramp: 'ramp-tyres', lift: 'hydraulic', ambulance: 'ambulance',
-  connected: 'hook', cone: 'cone', sweep: 'brush', parked: 'brake', stretcher: 'stretcher', closed: 'rear-doors', bump: 'bumper', strap: 'ratchet',
+  connected: 'hook', cone: 'cone', sweep: 'debris', parked: 'brake', stretcher: 'stretcher', closed: 'rear-doors', bump: 'bumper', strap: 'ratchet',
 } as const;
 
 export function trafficSound(s: TrafficState, next: TrafficState) {

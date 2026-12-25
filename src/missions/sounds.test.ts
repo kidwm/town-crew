@@ -24,6 +24,7 @@ import * as rail from './rail-transfer/domain/rail.ts';
 import { railSound } from './rail-transfer/session.ts';
 import * as farm from './farm-harvest/domain/farm.ts';
 import { farmSound } from './farm-harvest/session.ts';
+import { balePose } from './farm-harvest/domain/site.ts';
 import * as fishing from './sea-fishing/domain/fishing.ts';
 import { kittenHeadLift } from './sea-fishing/domain/harbor.ts';
 import { unloadStages } from './sea-fishing/domain/site.ts';
@@ -407,6 +408,30 @@ test('police inspections stay quiet until the car door closes, then towing follo
   }
 });
 
+test('the checkpoint barrier moves once after the vehicles leave in either layout', () => {
+  for (const layout of [0, 1] as const) {
+    const round = { ...police.createPolice().round, layout };
+    const before = listen(police.createPolice('depart', round), police.advance, policeSound, 123);
+    assert.deepEqual(before.events, []);
+    const clear = listen(police.resumePolice(before.state)!, police.advance, policeSound, 2);
+    assert.deepEqual(clear.events, ['reopen']);
+    assert.deepEqual(listen(police.resumePolice(clear.state)!, police.advance, policeSound, 80).events, []);
+  }
+});
+
+test('only loading a ship sends the empty flatbed away with the forklift', () => {
+  for (const direction of ['load', 'unload'] as const) for (const layout of [0, 1] as const) {
+    const start = port.createPort('forklift-exit', { layout, direction, palette: 0 });
+    const before = listen(start, port.advance, portSound, 3);
+    assert.deepEqual(before.events, []);
+    const leaving = listen(port.resumePort(before.state)!, port.advance, portSound, 2);
+    assert.deepEqual(leaving.events, direction === 'load' ? ['emptyTruck'] : []);
+    const done = listen(port.resumePort(leaving.state)!, port.advance, portSound, 68);
+    assert.equal(done.state.phase, direction === 'load' ? 'crane-ready' : 'transport');
+    assert.deepEqual(done.events, []);
+  }
+});
+
 test('both cargo routes secure the ship once when docking is committed', () => {
   for (const direction of ['load', 'unload'] as const) {
     const boat = port.grab(port.createPort('boat', { layout: 0, palette: 0, direction }));
@@ -637,6 +662,17 @@ test('the compactor waits for both bags and does not repeat on the return stroke
   assert.deepEqual(listen(sanitation.resumeSanitation(pressed.state)!, sanitation.advance, sanitationSound, 32).events, []);
 });
 
+test('sweeping leaves sounds once per new quarter even after backtracking and a reload', () => {
+  const first = sanitation.drive(sanitation.grab(sanitation.createSanitation('sweep')), 0.55);
+  const half = listen(first, sanitation.advance, sanitationSound, 25);
+  assert.deepEqual(half.events, ['sweep', 'sweep']);
+  const retraced = listen(sanitation.drive(half.state, 0.15), sanitation.advance, sanitationSound, 20);
+  assert.deepEqual(retraced.events, []);
+  const saved = sanitation.release(retraced.state, true);
+  const again = sanitation.drive(sanitation.grab(sanitation.resumeSanitation(saved)!), 1);
+  assert.deepEqual(listen(again, sanitation.advance, sanitationSound, 45).events, ['sweep', 'sweep']);
+});
+
 test('each recyclable has its own cue only after the cargo settles, in either pickup order', () => {
   for (const pair of sanitation.cargoPairs) {
     for (const order of [pair, [...pair].reverse()]) {
@@ -702,16 +738,16 @@ test('all four trains close once, without restarting the pneumatic slide after a
   }
 });
 
-test('each train accelerates once on departure, including the last, after a partial exit and reload', () => {
-  for (let visit = 0; visit < 4; visit++) {
-    const s = rail.createRail('exit', undefined, visit);
+test('each train gets its own motor in every pairing, including the last, after a partial exit and reload', () => {
+  for (const direction of rail.directions) for (let visit = 0; visit < 4; visit++) {
+    const s = rail.createRail('exit', { ...rail.createRail().round, direction }, visit);
     const partial = listen(rail.drive(rail.grab(s, s.selected!), 0.5), rail.advance, railSound, 9);
     assert.deepEqual(partial.events, []);
     const cancelled = rail.release(partial.state, true);
     assert.equal(railSound(partial.state, cancelled), undefined);
     const drag = rail.grab(rail.resumeRail(cancelled)!, s.selected!);
     const exit = listen(rail.release(rail.drive(drag, 1)), rail.advance, railSound, 25);
-    assert.deepEqual(exit.events, ['depart']);
+    assert.deepEqual(exit.events, [s.selected]);
     assert.equal(exit.state.phase, 'departure');
     assert.deepEqual(listen(rail.resumeRail(exit.state)!, rail.advance, railSound, 80).events, []);
   }
@@ -783,6 +819,20 @@ test('the gripper crunches as each bale is held, before the loader can move', ()
     assert.equal(lifted.state.phase, phase);
     assert.deepEqual(lifted.events, ['grip']);
     assert.deepEqual(listen(farm.resumeFarm(lifted.state)!, farm.advance, farmSound, 14).events, []);
+  }
+});
+
+test('both bales sound at deck contact before the jaws open, never again when retreating or securing', () => {
+  for (const loadFirst of ['near', 'far'] as const) for (const phase of ['place', 'place-last'] as const) {
+    const row = phase === 'place' ? loadFirst : farm.other(loadFirst);
+    const before = listen(farm.createFarm(phase, undefined, { loadFirst }), farm.advance, farmSound, 28);
+    assert.equal(balePose(before.state, row, 16).owner, 'loader');
+    assert.deepEqual(before.events, []);
+    const contact = listen(farm.resumeFarm(before.state)!, farm.advance, farmSound, 1);
+    assert.equal(balePose(contact.state, row, 16).owner, 'flat');
+    assert.deepEqual(contact.events, ['placed']);
+    const after = listen(farm.resumeFarm(contact.state)!, farm.advance, farmSound, 30);
+    assert.deepEqual(after.events, phase === 'place' ? [] : ['strap']);
   }
 });
 
@@ -860,9 +910,9 @@ test('the bobber sounds once on the second dip for either fish, including across
   }
 });
 
-test('completed fishing gestures distinguish the wet net and trawl drum from the reel', () => {
+test('completed fishing gestures distinguish wet net, crab pot and trawl drum from the reel', () => {
   for (const [phase, sound] of [
-    ['reel', 'reel'], ['reel-last', 'reel'], ['lift', 'drain'], ['pull', 'reel'], ['haul', 'drum'],
+    ['reel', 'reel'], ['reel-last', 'reel'], ['lift', 'drain'], ['pull', 'pot'], ['haul', 'drum'],
   ] as const) {
     const moving = fishing.drive(fishing.grab(fishing.createFishing(phase)), 1);
     assert.equal(fishingSound(moving, fishing.release(moving, true)), undefined);

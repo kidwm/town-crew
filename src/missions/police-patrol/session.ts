@@ -13,13 +13,13 @@ import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts'
 import { createChoiceMarkers } from './choice-markers.ts';
 import { choosingBike, createBikeHintClock, advanceBikeHint } from './domain/choice-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { createPolice, escortingSuspect, CREW_ABOARD_AT, WANTED_MATCH_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, recoveryPose, WINCH_START, STRAPS_ON_AT, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
+import { createPolice, escortingSuspect, CREW_ABOARD_AT, WANTED_MATCH_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, recoveryPose, WINCH_START, STRAPS_ON_AT, CLEAR_START, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
 import type { Stage, Vehicle, PoliceState, Bike } from './domain/police.ts';
 import type { PoliceScene } from './scene.ts';
 import { mountPoliceUI, names, instruction, doorIcon, towIcon, inspectionIcons } from './ui.ts';
 import { patrolIcon, bikeIcon, vanIcon } from '../../app/police-art.ts';
 export const createPoliceAudio = (context?: AudioContext) => createAudio({
-  parked: 'brake', door: 'door', carDoor: 'taxi-door', secured: 'ratchet', lead: 'motorbike', pull: 'winch', ramp: 'ramp-tyres',
+  parked: 'brake', door: 'door', carDoor: 'taxi-door', secured: 'ratchet', lead: 'motorbike', pull: 'winch', ramp: 'ramp-tyres', reopen: 'barrier',
 }, context);
 
 export function policeSound(s: PoliceState, next: PoliceState) {
@@ -33,6 +33,7 @@ export function policeSound(s: PoliceState, next: PoliceState) {
     if (!recoveryPose(s).rearOnRamp && recoveryPose(next).rearOnRamp) return 'ramp';
     if (s.elapsed < STRAPS_ON_AT && next.elapsed >= STRAPS_ON_AT) return 'secured';
   }
+  if (s.phase === 'depart' && s.elapsed < CLEAR_START && next.elapsed >= CLEAR_START) return 'reopen';
   if (s.phase === next.phase) return;
   if (s.phase === 'boarding' && next.phase === 'lead') return 'lead';
   if (s.phase === 'setup' || s.phase === 'guard' || s.phase === 'van' || s.phase === 'tow') return 'parked';

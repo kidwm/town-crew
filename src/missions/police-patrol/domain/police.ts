@@ -118,6 +118,7 @@ export function inspectedPose(s: PoliceState, exit = 24) {
 }
 export const WINCH_START = 1.4;
 export const STRAPS_ON_AT = 5.5;
+export const CLEAR_START = 6.2, ROAD_OPEN_AT = CLEAR_START + 1;
 /** Car tyre contact follows the original flatbed surface as the winch pulls it up and the bed rises. */
 export function recoveryPose(s: PoliceState, exit = 24) {
   const loading = s.phase === 'tow-load', carried = at(s.phase) >= at('depart'), t = s.elapsed;
