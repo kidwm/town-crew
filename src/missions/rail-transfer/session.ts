@@ -17,7 +17,14 @@ import { createGesture, gestureValue, type RailGesture } from './domain/gesture.
 import type { RailScene } from './scene.ts';
 import { mountRailUI, instruction, names } from './ui.ts';
 import { railIcons, railNames } from '../../app/rail-art.ts';
-export const createRailAudio = (context?: AudioContext) => createAudio({ parked: [440, 660], door: [523, 659], depart: [392, 523], complete: [523, 659, 784, 1047] }, context);
+export const createRailAudio = (context?: AudioContext) => createAudio({ parked: 'brake', door: 'door', latch: 'latch' }, context);
+
+export function railSound(s: RailState, next: RailState) {
+  if (s.phase === 'approach' && next.phase === 'door') return 'parked';
+  if (s.phase === 'door' && next.phase === 'passengers') return 'latch';
+  if (s.phase === 'passengers' && next.phase === 'closing') return 'door';
+}
+
 function railMusic(state: RailState) {
   return finaleTime(state) !== undefined ? 'figaro-overture' : openingMusic['rail-transfer'];
 }
@@ -36,7 +43,7 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
     let previous = performance.now(), time = 0, choiceTime = 0, muted = persistence.isMuted();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)'); let wasReduced = reduced.matches;
     const unlockAudio = createAudioUnlocker('rail-transfer', audio, events.signal, dev);
-    const music = yield* acquireMusicControls(app, audio.musicContext, railMusic(state), persistence, muted, unlockAudio, events.signal);
+    const music = yield* acquireMusicControls(app, audio, railMusic(state), persistence, muted, unlockAudio, events.signal);
     music.preload('figaro-overture');
     const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal, onStatus: music.voiceStatus });
     yield* Effect.addFinalizer(() => Effect.sync(save)); audio.setMuted(muted);
@@ -48,7 +55,8 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
       if (phaseChanged) {
         const tune = railMusic(next);
         if (tune !== railMusic(state)) music.restart(tune);
-        audio.play(next.phase === 'complete' ? 'complete' : next.phase === 'exit' ? 'depart' : next.phase === 'door' ? 'parked' : 'door');
+        const cue = railSound(state, next);
+        if (cue) audio.play(cue);
         choiceTime = 0;
       }
       if (justFinished && !dev) persistence.markCompleted();
@@ -70,7 +78,7 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
       end(held, cancelled) { if (held.phase === state.phase) update(release(state, cancelled)); save(); },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); state = createRail('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); choiceTime = 0; music.restart(railMusic(state)); narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createRail('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); choiceTime = 0; music.restart(railMusic(state)); audio.stop(); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(b => b.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(b => b.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
@@ -81,7 +89,7 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
     }, options);
     const select = app.querySelector<HTMLSelectElement>('#stage'), layout = app.querySelector<HTMLSelectElement>('#layout'), palette = app.querySelector<HTMLSelectElement>('#palette'), direction = app.querySelector<HTMLSelectElement>('#direction'), visit = app.querySelector<HTMLSelectElement>('#visit');
     const reset = () => {
-      pointer.cancel(); state = createRail(select!.value as Stage, { ...state.round, layout: Number(layout?.value ?? state.round.layout) as 0 | 1, palette: Number(palette?.value ?? state.round.palette), direction: (direction?.value ?? state.round.direction) as Direction }, Number(visit?.value ?? state.order.length)); choiceTime = 0; music.restart(railMusic(state)); narration.restart(state); save();
+      pointer.cancel(); state = createRail(select!.value as Stage, { ...state.round, layout: Number(layout?.value ?? state.round.layout) as 0 | 1, palette: Number(palette?.value ?? state.round.palette), direction: (direction?.value ?? state.round.direction) as Direction }, Number(visit?.value ?? state.order.length)); choiceTime = 0; music.restart(railMusic(state)); audio.stop(); narration.restart(state); save();
     };
     [select, layout, palette, direction, visit].forEach(control => control?.addEventListener('change', reset, options)); app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);

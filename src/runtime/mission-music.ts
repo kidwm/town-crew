@@ -1,4 +1,5 @@
 import { Effect } from 'effect';
+import type { AudioOutput } from './audio.ts';
 import { releaseAll } from './cleanup.ts';
 import { musicTitles, type Tune } from './music-catalog.ts';
 import { arrange, type Arrangement } from './music/arrangement.ts';
@@ -186,9 +187,10 @@ export function createMusicPlayer(context: () => AudioContext | undefined, load 
 }
 
 interface Preferences { isMusicMuted(): boolean; setMusicMuted(value: boolean): void }
-export function acquireMusicControls(app: HTMLElement, context: () => AudioContext | undefined, tune: Tune,
+export function acquireMusicControls(app: HTMLElement, output: AudioOutput, tune: Tune,
   preferences: Preferences, masterMuted: boolean, unlock: () => void, signal: AbortSignal) {
   return Effect.gen(function* () {
+    const context = output.musicContext;
     const player = yield* Effect.acquireRelease(Effect.sync(() => createMusicPlayer(context)), p => Effect.sync(p.dispose));
     const button = app.querySelector<HTMLButtonElement>('.music-toggle')!;
     const options = { signal };
@@ -202,18 +204,23 @@ export function acquireMusicControls(app: HTMLElement, context: () => AudioConte
       musicMuted = value;
       preferences.setMusicMuted(value); sync();
     }
-    sync(); player.setHidden(document.hidden); player.setTune(tune);
+    function setHidden(hidden: boolean) {
+      output.setHidden(hidden);
+      player.setHidden(hidden);
+    }
+    sync(); setHidden(document.hidden); player.setTune(tune);
     button.addEventListener('click', () => {
       if (awaitingGesture && !musicMuted && !masterMuted) { unlock(); player.retry(); return; }
       setMusicMuted(!musicMuted);
       if (!musicMuted) { unlock(); player.retry(); }
     }, options);
-    document.addEventListener('visibilitychange', () => player.setHidden(document.hidden), options);
-    window.addEventListener('pagehide', () => player.setHidden(true), options);
-    window.addEventListener('pageshow', () => player.setHidden(document.hidden), options);
+    document.addEventListener('visibilitychange', () => setHidden(document.hidden), options);
+    window.addEventListener('pagehide', () => setHidden(true), options);
+    window.addEventListener('pageshow', () => setHidden(document.hidden), options);
     let displayed: Tune | undefined;
     return {
-      restart: (next: Tune = tune) => player.restart(next), preload: player.preload, retry: player.retry, setTune: player.setTune, voiceStatus: player.voiceStatus,
+      restart: (next: Tune = tune) => player.restart(next), preload: player.preload, retry: player.retry, setTune: player.setTune,
+      voiceStatus(status: NarrationStatus) { output.voiceStatus(status); player.voiceStatus(status); },
       audition: player.audition, endAudition: player.endAudition, auditionStatus: player.auditionStatus,
       frame(sceneSeconds?: number) {
         if (awaitingGesture && context()?.state === 'running') { awaitingGesture = false; sync(); }

@@ -13,7 +13,7 @@ export function runMenuMusic(app: HTMLElement) {
     const audio = yield* Effect.acquireRelease(Effect.sync(() => createAudio({})), a => closeMissionAudio('menu', a));
     const unlock = createAudioUnlocker('menu', audio, events.signal);
     let muted = preferences.isMuted();
-    const music = yield* acquireMusicControls(app, audio.musicContext, openingMusic.menu, preferences, muted, unlock, events.signal);
+    const music = yield* acquireMusicControls(app, audio, openingMusic.menu, preferences, muted, unlock, events.signal);
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
     function sync() {
       sound.setAttribute('aria-pressed', String(muted));

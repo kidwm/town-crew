@@ -17,7 +17,24 @@ import type { SanitationScene } from './scene.ts';
 import { mountSanitationUI, names, instruction, vehicleNames } from './ui.ts';
 import { sanitationIcons } from '../../app/sanitation-art.ts';
 const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' ? openingMusic.sanitation : 'maidens-prayer';
-export const createSanitationAudio = (context?: AudioContext) => createAudio({ parked: [440, 660], load: [392, 523, 659], lift: [330, 440, 550], depart: [392, 523], complete: [523, 659, 784, 1047] }, context);
+export const createSanitationAudio = (context?: AudioContext) => createAudio({
+  parked: 'brake', bag: 'bag', lock: 'hook', scraps: 'pour', sweep: 'brush',
+  cardboard: 'wood', paper: 'bag', bottles: 'bottles', cans: 'cans',
+}, context);
+
+export function sanitationSound(s: SanitationState, next: SanitationState) {
+  if (next.bags.length > s.bags.length) return 'bag';
+  if (next.recycled.length > s.recycled.length) return next.recycled[s.recycled.length];
+  if (s.phase === 'sweep' && Math.floor(next.swept * 4) > Math.floor(s.swept * 4)) return 'sweep';
+  if (s.phase !== next.phase) {
+    if (s.phase.endsWith('-arrival')) return 'parked';
+    if (s.phase === 'bin-lock' || s.phase === 'food-lock') return 'lock';
+  } else if (s.elapsed < 0.55 && next.elapsed >= 0.55) {
+    if (s.phase === 'bin-tip') return 'bag';
+    if (s.phase === 'food-tip') return 'scraps';
+  }
+}
+
 export function createSanitationSession(app: HTMLDivElement, dev: boolean, onHome: () => void, fresh = false, persistence = sanitationPersistence) {
   const params = new URLSearchParams(location.search), query = params.get('stage'), phase: Stage = dev && !fresh && stages.includes(query as Stage) ? query as Stage : 'intro';
   const devKey = `town-crew:sanitation:dev:v1:${location.search}`, restored = fresh ? undefined : persistence.load(dev, devKey);
@@ -32,18 +49,19 @@ export function createSanitationSession(app: HTMLDivElement, dev: boolean, onHom
     const hint = yield* Effect.acquireRelease(Effect.sync(() => createDragHint(app.querySelector<HTMLElement>('.world')!)), value => Effect.sync(value.dispose));
     let previous = performance.now(), time = 0, muted = persistence.isMuted();
     const unlockAudio = createAudioUnlocker('sanitation', audio, events.signal, dev);
-    const music = yield* acquireMusicControls(app, audio.musicContext, tuneFor(state), persistence, muted, unlockAudio, events.signal);
+    const music = yield* acquireMusicControls(app, audio, tuneFor(state), persistence, muted, unlockAudio, events.signal);
     const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal, onStatus: music.voiceStatus });
     yield* Effect.addFinalizer(() => Effect.sync(save)); audio.setMuted(muted);
     const unlock = () => { unlockAudio(); music.retry(); narration.unlock(); };
     function update(next: SanitationState) {
       narration.update(next);
       if (next === state) return;
+      const cue = sanitationSound(state, next);
+      if (cue) audio.play(cue);
       const changed = next.phase !== state.phase;
       state = next;
       if (changed) {
         music.setTune(tuneFor(next));
-        audio.play(next.phase === 'complete' ? 'complete' : next.phase.endsWith('-tip') ? 'lift' : next.phase.endsWith('-exit') ? 'depart' : next.phase === 'bags' || next.phase === 'recycling' || next.phase === 'food-dock' ? 'parked' : 'load');
         if (next.phase === 'complete' && !dev) persistence.markCompleted(); save();
       }
     }
@@ -70,7 +88,7 @@ export function createSanitationSession(app: HTMLDivElement, dev: boolean, onHom
       end(held, cancelled) { if (held.phase === state.phase) update(release(state, cancelled)); save(); },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); state = createSanitation('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); music.restart(tuneFor(state)); narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createSanitation('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); music.restart(tuneFor(state)); audio.stop(); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(b => b.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(b => b.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
@@ -80,7 +98,7 @@ export function createSanitationSession(app: HTMLDivElement, dev: boolean, onHom
       unlock(); muted = false; persistence.setMuted(false); audio.setMuted(false); music.setMasterMuted(false); narration.setMuted(false); syncSound(); narration.replay();
     }, options);
     const select = app.querySelector<HTMLSelectElement>('#stage'), layout = app.querySelector<HTMLSelectElement>('#layout'), palette = app.querySelector<HTMLSelectElement>('#palette'), service = app.querySelector<HTMLSelectElement>('#service'), cargo = app.querySelector<HTMLSelectElement>('#cargo');
-    const reset = () => { pointer.cancel(); state = createSanitation(select!.value as Stage, { ...state.round, layout: Number(layout!.value) as 0 | 1, palette: Number(palette!.value), service: service!.value as Service, cargo: cargoPairs[Number(cargo!.value)] }); music.restart(tuneFor(state)); narration.restart(state); save(); };
+    const reset = () => { pointer.cancel(); state = createSanitation(select!.value as Stage, { ...state.round, layout: Number(layout!.value) as 0 | 1, palette: Number(palette!.value), service: service!.value as Service, cargo: cargoPairs[Number(cargo!.value)] }); music.restart(tuneFor(state)); audio.stop(); narration.restart(state); save(); };
     select?.addEventListener('change', reset, options); layout?.addEventListener('change', reset, options); palette?.addEventListener('change', reset, options); service?.addEventListener('change', reset, options); cargo?.addEventListener('change', reset, options); app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
     app.querySelector('.loading')!.remove();

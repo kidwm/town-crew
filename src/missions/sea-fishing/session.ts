@@ -11,24 +11,36 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { advance, canReplay, createFishing, type FishingState, grab, homecomingTime, progress, release, secondTune, type Stage, stages, boat, parking } from './domain/fishing.ts';
+import { basketOnShelf, secondDip, unloadStages } from './domain/site.ts';
+import { kittenHeadLift } from './domain/harbor.ts';
+import { advance, fraction, canReplay, createFishing, type FishingState, grab, homecomingTime, progress, release, secondTune, showStart, type Stage, stages, boat, parking } from './domain/fishing.ts';
 import { drag, type Held } from './domain/gesture.ts';
 import type { FishingScene } from './scene.ts';
 import { mountFishingUI, names } from './ui.ts';
 import { fishingIcons, fishingNames } from '../../app/fishing-art.ts';
 
 export function createFishingAudio(context?: AudioContext) {
-  return createAudio({
-    splash: [520, 350], bite: [680, 840], landed: [392, 494, 587],
-    basket: [493, 659], complete: [523, 659, 784, 1047],
-  }, context);
+  return createAudio({ splash: 'splash', bite: 'bobber', reel: 'reel', landed: 'pour', basket: 'wood', cat: 'harbor-cat' }, context);
 }
+
 const sounds: Partial<Record<Stage, Parameters<ReturnType<typeof createFishingAudio>['play']>[0]>> = {
-  bite: 'splash', 'bite-last': 'splash', reel: 'bite', 'reel-last': 'bite',
-  again: 'landed', 'skiff-home': 'landed', gather: 'splash', 'net-home': 'landed',
-  crawl: 'splash', pull: 'bite', 'crab-home': 'landed', tow: 'splash', turn: 'landed',
-  'skiff-out': 'basket', 'net-out': 'basket', 'crab-out': 'basket', complete: 'complete',
+  bite: 'splash', 'bite-last': 'splash', gather: 'splash', crawl: 'splash', tow: 'splash',
+  land: 'reel', 'land-last': 'reel', tip: 'reel', empty: 'reel', hoist: 'reel',
+  again: 'landed', 'skiff-home': 'landed', 'net-home': 'landed', 'crab-home': 'landed', turn: 'landed',
 };
+
+export function fishingSound(s: FishingState, next: FishingState, reducedMotion = false) {
+  if (s.phase !== next.phase) return sounds[next.phase];
+  if (s.phase === 'complete') {
+    const start = showStart + kittenHeadLift.start;
+    if (!reducedMotion && s.elapsed < start && next.elapsed >= start && next.elapsed < showStart + kittenHeadLift.end) return 'cat';
+    return;
+  }
+  if ((s.phase === 'bite' || s.phase === 'bite-last') &&
+      fraction(s, s.phase) < secondDip && fraction(next, s.phase) >= secondDip) return 'bite';
+  const unloading = unloadStages[boat(s.phase)];
+  if (s.phase === unloading && fraction(s, unloading) < basketOnShelf && fraction(next, unloading) >= basketOnShelf) return 'basket';
+}
 
 const homecomingMusic = 'barcarolle';
 export const fishingMusic = (s: FishingState) => secondTune(s) ? homecomingMusic : openingMusic['sea-fishing'];
@@ -67,7 +79,7 @@ export function createFishingSession(app: HTMLDivElement, dev: boolean, onHome: 
       const unlockAudio = createAudioUnlocker('sea-fishing', audio, events.signal, dev);
       const music = yield* acquireMusicControls(
         app,
-        audio.musicContext,
+        audio,
         fishingMusic(state),
         persistence,
         muted,
@@ -93,9 +105,9 @@ export function createFishingSession(app: HTMLDivElement, dev: boolean, onHome: 
         if (state.phase !== 'complete') narration.update(next);
         const phaseChanged = next.phase !== state.phase, changedTune = secondTune(next) !== secondTune(state);
         if (changedTune) music.restart(fishingMusic(next));
+        const cue = fishingSound(state, next, reduced.matches);
+        if (cue) audio.play(cue);
         if (phaseChanged) {
-          const cue = sounds[next.phase];
-          if (cue) audio.play(cue);
           choiceTime = 0;
           if (next.phase === 'complete' && !dev) persistence.markCompleted();
         }
@@ -130,7 +142,7 @@ export function createFishingSession(app: HTMLDivElement, dev: boolean, onHome: 
         state = createFishing('intro', dev ? state.round : persistence.newRound(state.round));
         choiceTime = 0;
         music.restart(fishingMusic(state));
-        narration.restart(state);
+        audio.stop(); narration.restart(state);
         save();
       };
       app.querySelectorAll('.restart, .finish-restart').forEach((b) => b.addEventListener('click', restart, options));
@@ -176,14 +188,13 @@ export function createFishingSession(app: HTMLDivElement, dev: boolean, onHome: 
         }, order);
         choiceTime = 0;
         music.restart(fishingMusic(state));
-        narration.restart(state);
+        audio.stop(); narration.restart(state);
         save();
       };
       for (const id of ['stage', 'layout', 'pair', ...orderKeys]) control(id)?.addEventListener('change', reset, options);
       app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
       document.addEventListener('visibilitychange', () => {
         previous = performance.now();
-        audio.setMuted(document.hidden || muted);
         if (document.hidden) save();
       }, options);
       window.addEventListener('pagehide', save, options);

@@ -65,7 +65,7 @@ npm run voice:generate:fire -- stretcher
 製作端先安裝含 libopus 的 FFmpeg，並用 `ffmpeg -hide_banner -encoders` 確認清單中有 `libopus`。macOS 可透過 `brew install ffmpeg` 安裝。已提交的母檔、發布檔與核對紀錄足以讓一般開發、遊戲建置及 CI 離線執行。
 
 1. **取得核對通過的母檔。** 新增台詞、重錄或修改配音時使用 `npm run voice:generate -- <mission> [id]`。錄音工具會先確認本機 PATH 上的 FFmpeg 提供 `libopus`，再呼叫配音或轉錄服務。通過盲轉錄後會同時保存 WAV、產生 Ogg 並更新該關清單。
-2. **產生遊戲用的 Ogg。** 既有母檔可直接用下列指令離線轉檔。編碼器使用單聲道、24 kHz 輸入取樣率、目標 32 kbps VBR、20 ms 音框與 `audio` 模式。轉檔時移除輸入容器的 metadata，啟用 FFmpeg 的 bitexact 選項，將完整 WAV SHA-256 寫入 OpusTags 的 `MASTER_SHA256`。重現相同輸出請使用相同的 FFmpeg 與 libopus 版本。編碼參數的權威來源是[轉檔程式](../scripts/voice-encoding.mjs)。
+2. **產生遊戲用的 Ogg。** 既有母檔可直接用下列指令離線轉檔。編碼器使用單聲道、24 kHz 輸入取樣率、目標 32 kbps VBR、20 ms 音框與 `audio` 模式。轉檔時移除輸入容器的 metadata，啟用 FFmpeg 的 bitexact 選項，將完整 WAV SHA-256 寫入 OpusTags 的 `MASTER_SHA256`。重現相同輸出請使用相同的 FFmpeg 與 libopus 版本。[旁白轉檔程式](../scripts/voice-encoding.mjs)以 32 kbps 呼叫[共用編碼器](../scripts/opus.mjs)，[動作音效](mission-design.md#新增與驗收)則使用 64 kbps。
 
    ```sh
    npm run voice:encode -- sanitation hooked

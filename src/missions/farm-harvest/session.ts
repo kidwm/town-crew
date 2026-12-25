@@ -31,19 +31,18 @@ import { mountFarmUI, names } from './ui.ts';
 import { farmIcons, farmNames } from '../../app/farm-art.ts';
 
 export { createFarmAudio };
-const sounds: Partial<Record<Stage, Parameters<ReturnType<typeof createFarmAudio>['play']>[0]>> = {
-  turn: 'cut',
-  dock: 'cut',
-  unload: 'seed',
-  'tractor-turn': 'rolled',
-  'tractor-out': 'rolled',
-  carry: 'grip',
-  'carry-last': 'grip',
-  retreat: 'placed',
-  secure: 'placed',
-  depart: 'depart',
-  complete: 'complete',
-};
+export function farmSound(s: FarmState, next: FarmState) {
+  if (s.phase === next.phase) {
+    if ((s.phase === 'cut' || s.phase === 'back') && Math.floor(next.travel * 5) > Math.floor(s.travel * 5)) return 'stalks';
+    if (s.phase === 'unload' && Math.floor((next.elapsed - 0.15) / 1.1) > Math.floor((s.elapsed - 0.15) / 1.1)) return 'grain';
+    return;
+  }
+  if (next.phase === 'pipe') return 'parked';
+  if (next.phase === 'tractor-turn' || next.phase === 'tractor-out') return 'rolled';
+  if (next.phase === 'carry' || next.phase === 'carry-last') return 'grip';
+  if (next.phase === 'retreat' || next.phase === 'secure') return 'placed';
+  if (s.phase === 'dispatch' && next.phase === 'depart') return s.round.pet;
+}
 
 export const farmMusic = (s: FarmState) => secondTune(s) ? 'country-dance' : openingMusic['farm-harvest'];
 
@@ -87,7 +86,7 @@ export function createFarmSession(app: HTMLDivElement, dev: boolean, onHome: () 
       const unlockAudio = createAudioUnlocker('farm-harvest', audio, events.signal, dev);
       const music = yield* acquireMusicControls(
         app,
-        audio.musicContext,
+        audio,
         farmMusic(state),
         persistence,
         muted,
@@ -112,20 +111,10 @@ export function createFarmSession(app: HTMLDivElement, dev: boolean, onHome: () 
         if (next === state) return;
         narration.update(next);
         const phaseChanged = next.phase !== state.phase, changedTune = secondTune(next) !== secondTune(state);
-        if (changedTune) {
-          music.restart(farmMusic(next));
-          audio.play('depart');
-        }
-        if (!phaseChanged) {
-          if (
-            (state.phase === 'cut' || state.phase === 'back') &&
-            Math.floor(state.travel * 7) !== Math.floor(next.travel * 7)
-          ) audio.play('stalks');
-          if (state.phase === 'unload' && Math.floor(state.elapsed * 3) !== Math.floor(next.elapsed * 3)) audio.play('grain');
-        }
+        if (changedTune) music.restart(farmMusic(next));
+        const cue = farmSound(state, next);
+        if (cue) audio.play(cue);
         if (phaseChanged) {
-          const cue = sounds[next.phase];
-          if (cue) audio.play(cue);
           choiceTime = 0;
           if (next.phase === 'complete' && !dev) persistence.markCompleted();
         }
@@ -160,7 +149,7 @@ export function createFarmSession(app: HTMLDivElement, dev: boolean, onHome: () 
         state = createFarm('intro', dev ? state.round : persistence.newRound(state.round));
         choiceTime = 0;
         music.restart(farmMusic(state));
-        narration.restart(state);
+        audio.stop(); narration.restart(state);
         save();
       };
       app.querySelectorAll('.restart, .finish-restart').forEach((b) => b.addEventListener('click', restart, options));
@@ -206,14 +195,13 @@ export function createFarmSession(app: HTMLDivElement, dev: boolean, onHome: () 
         }, order);
         choiceTime = 0;
         music.restart(farmMusic(state));
-        narration.restart(state);
+        audio.stop(); narration.restart(state);
         save();
       };
       for (const id of ['stage', 'layout', 'pet', ...orderKeys]) control(id)?.addEventListener('change', reset, options);
       app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
       document.addEventListener('visibilitychange', () => {
         previous = performance.now();
-        audio.setMuted(document.hidden || muted);
         if (document.hidden) save();
       }, options);
       window.addEventListener('pagehide', save, options);

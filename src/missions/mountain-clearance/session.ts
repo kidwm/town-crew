@@ -10,6 +10,7 @@ import { runFrameLoop } from '../../runtime/frame-loop.ts';
 import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
+import { pourFraction, scoopFraction } from './domain/loader.ts';
 import { createAudio } from '../../runtime/audio.ts';
 import { validPassengerPalette } from '../../runtime/passenger-palettes.ts';
 import { createMountain, chooseRound, stages, grab, drive, moveLoader, moveBucket, release, advance, progress, canGrab, canFinish } from './domain/mountain.ts';
@@ -17,7 +18,19 @@ import type { Stage, Pattern, MountainState } from './domain/mountain.ts';
 import type { MountainScene } from './scene.ts';
 import { mountMountainUI, names, instruction, step, vehicleSteps } from './ui.ts';
 import { mountainIcons } from '../../app/mountain-art.ts';
-export const createMountainAudio = (context?: AudioContext) => createAudio({ work: [294, 392], depart: [392, 523], horn: [392, 494], complete: [523, 659, 784, 1047] }, context);
+export const createMountainAudio = (context?: AudioContext) => createAudio({ scoop: 'scrape', rock: 'bag', pour: 'gravel', sweep: 'brush', parked: 'brake' }, context);
+
+export function mountainSound(s: MountainState, next: MountainState) {
+  if (s.phase === 'push' && next.pushes[s.pushIndex] > s.pushes[s.pushIndex] &&
+      Math.floor(next.pushes[s.pushIndex] * 3) > Math.floor(s.pushes[s.pushIndex] * 3)) return 'scoop';
+  if (s.phase === 'sweep' && Math.floor(next.swept * 6) > Math.floor(s.swept * 6)) return 'sweep';
+  if (s.motion === 'lift' && s.elapsed < 0.3 && next.elapsed >= 0.3) return 'scoop';
+  if (next.delivered.length > s.delivered.length) return 'rock';
+  if (!s.loaderDocked && next.loaderDocked) return 'parked';
+  if (scoopFraction(s) === 0 && scoopFraction(next) > 0) return 'scoop';
+  if (pourFraction(s) === 0 && pourFraction(next) > 0) return 'pour';
+}
+
 function mountainMusic(phase: Stage) {
   return phase === 'reopen' || phase === 'complete' ? 'shepherds-song' : openingMusic['mountain-clearance'];
 }
@@ -38,7 +51,7 @@ export function createMountainSession(app: HTMLDivElement, dev: boolean, onHome:
     const hint = yield* Effect.acquireRelease(Effect.sync(() => createDragHint(app.querySelector<HTMLElement>('.world')!)), value => Effect.sync(() => value.dispose()));
     let previous = performance.now(), time = 0, muted = persistence.isMuted();
     const unlockAudio = createAudioUnlocker('mountain-clearance', audio, events.signal, dev);
-    const music = yield* acquireMusicControls(app, audio.musicContext, mountainMusic(state.phase), persistence, muted, unlockAudio, events.signal);
+    const music = yield* acquireMusicControls(app, audio, mountainMusic(state.phase), persistence, muted, unlockAudio, events.signal);
     music.preload('shepherds-song');
     const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal, onStatus: music.voiceStatus });
     yield* Effect.addFinalizer(() => Effect.sync(save));
@@ -49,7 +62,8 @@ export function createMountainSession(app: HTMLDivElement, dev: boolean, onHome:
       if (next === state) return;
       if (next.phase === 'reopen' && state.phase !== 'reopen') music.restart(mountainMusic(next.phase));
       const checkpoint = next.phase !== state.phase || next.motion !== state.motion || next.delivered.length !== state.delivered.length || next.carried !== state.carried || next.loaderCarrying !== state.loaderCarrying || next.soilLoaded.length !== state.soilLoaded.length;
-      if (checkpoint) audio.play(next.phase === 'complete' ? 'complete' : next.phase === 'reopen' ? 'horn' : next.phase.endsWith('exit') ? 'depart' : 'work');
+      const cue = mountainSound(state, next);
+      if (cue) audio.play(cue);
       const finished = canFinish(next) && !canFinish(state);
       if (finished && !dev) persistence.markCompleted();
       state = next; if (checkpoint || finished) save();
@@ -69,7 +83,7 @@ export function createMountainSession(app: HTMLDivElement, dev: boolean, onHome:
       end(held, cancelled) { if (state.phase === held.phase) update(release(state, cancelled)); save(); },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); state = createMountain('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); music.restart(mountainMusic(state.phase)); narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createMountain('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); music.restart(mountainMusic(state.phase)); audio.stop(); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(b => b.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(b => b.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
@@ -80,7 +94,7 @@ export function createMountainSession(app: HTMLDivElement, dev: boolean, onHome:
     }, options);
     const select = app.querySelector<HTMLSelectElement>('#stage'), layout = app.querySelector<HTMLSelectElement>('#layout'), pattern = app.querySelector<HTMLSelectElement>('#pattern');
     const palette = app.querySelector<HTMLSelectElement>('#palette');
-    const reset = () => { pointer.cancel(); state = createMountain(select!.value as Stage, { layout: Number(layout!.value) as 0 | 1, pattern: pattern!.value as Pattern, palette: Number(palette!.value) }); music.restart(mountainMusic(state.phase)); narration.restart(state); save(); };
+    const reset = () => { pointer.cancel(); state = createMountain(select!.value as Stage, { layout: Number(layout!.value) as 0 | 1, pattern: pattern!.value as Pattern, palette: Number(palette!.value) }); music.restart(mountainMusic(state.phase)); audio.stop(); narration.restart(state); save(); };
     select?.addEventListener('change', reset, options); layout?.addEventListener('change', reset, options); pattern?.addEventListener('change', reset, options); palette?.addEventListener('change', reset, options); app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
     app.querySelector('.loading')!.remove();

@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { mkdir, open, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
-import { isVoiceOpus, masterErrors, masterFile, opusFile, sha256 } from './voice-assets.mjs';
+import { encodeMonoOpus } from './opus.mjs';
+import { masterErrors, masterFile, opusFile, sha256 } from './voice-assets.mjs';
 
 export function requireEncoder() {
   const result = spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf8' });
@@ -26,15 +27,8 @@ export function clearPublishedCue(mission, manifest, id) {
 export async function publishVoiceClip(root, entry, id, previous, clip, wav) {
   const errors = masterErrors(clip, wav, entry.lines[id], sha256(JSON.stringify(entry.source(id))));
   if (errors.length) throw new Error(errors.join(', '));
-  const encoded = spawnSync('ffmpeg', [
-    '-v', 'error', '-nostdin', '-i', 'pipe:0', '-map', '0:a:0', '-map_metadata', '-1',
-    '-ac', '1', '-ar', '24000', '-c:a', 'libopus', '-b:a', '32k', '-vbr', 'on', '-application', 'audio',
-    '-frame_duration', '20', '-flags:a', '+bitexact', '-fflags', '+bitexact',
-    '-metadata:s:a:0', `MASTER_SHA256=${clip.audioHash}`, '-f', 'ogg', 'pipe:1',
-  ], { input: wav, maxBuffer: 8 * 1024 * 1024 });
-  if (encoded.status !== 0) throw new Error(encoded.error?.message ?? encoded.stderr.toString());
-  if (!isVoiceOpus(encoded.stdout, clip.audioHash)) throw new Error('Encoder produced invalid Ogg Opus');
-  const opusHash = sha256(encoded.stdout);
+  const encoded = encodeMonoOpus(wav, 32);
+  const opusHash = sha256(encoded);
   const file = opusFile(entry.mission, id, opusHash);
   const path = resolve(root, entry.manifestPath);
   // Serialize the read/modify/write across authoring processes. Publish the manifest last.
@@ -45,7 +39,7 @@ export async function publishVoiceClip(root, entry, id, previous, clip, wav) {
     catch (error) { if (error.code !== 'ENOENT') throw error; manifest = { version: 2, clips: {} }; }
     if (manifest.version !== 2 || JSON.stringify(manifest.clips[id]) !== JSON.stringify(previous)) throw new Error('Voice manifest changed; reload before retrying.');
     await replaceFile(resolve(root, masterFile(entry.mission, id, clip.audioHash)), wav);
-    await replaceFile(resolve(root, 'public', file), encoded.stdout);
+    await replaceFile(resolve(root, 'public', file), encoded);
     manifest.clips[id] = { ...clip, file, opusHash };
     clearPublishedCue(entry.mission, manifest, id);
     await replaceFile(path, JSON.stringify(manifest, null, 2) + '\n');

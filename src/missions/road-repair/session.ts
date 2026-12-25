@@ -27,6 +27,13 @@ import { mountUI, icons } from './ui.ts';
 
 const roadMusic = (phase: MissionPhase) => phase === 'traffic' || phase === 'complete' ? 'alla-turca' : openingMusic['road-repair'];
 
+export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaultTuning) {
+  if (next.excavator.action === 'scooping' && s.excavator.action !== 'scooping') return 'scoop';
+  if (next.excavator.cleared > s.excavator.cleared) return 'dump';
+  if (s.truck.phase === 'dumping' && pose(s.truck, tuning).fill === 0 && pose(next.truck, tuning).fill > 0) return 'dump';
+  if (next.roller.passes > s.roller.passes) return 'compact';
+}
+
 export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteHotContext, onHome: () => void = () => {}, fresh = false, persistence: ReturnType<typeof createRoadPersistence> = roadPersistence) {
   const bootStartedAt = performance.now();
   const params = new URLSearchParams(location.search);
@@ -72,7 +79,7 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
     let bucketSelected = false, lastBucketInput = -Infinity;
     let muted = persistence.isMuted(), firstReady = false;
     const unlockAudio = createAudioUnlocker('road-repair', audio, events.signal, dev);
-    const music = yield* acquireMusicControls(app, audio.musicContext, roadMusic(state.phase), persistence, muted, unlockAudio, events.signal);
+    const music = yield* acquireMusicControls(app, audio, roadMusic(state.phase), persistence, muted, unlockAudio, events.signal);
     music.preload('alla-turca');
     const narration = yield* acquireVoiceControls(app, voicePlan, { ...state, bucketSelected }, voiceAssets, { muted, restored: restoredRound, signal: events.signal, onStatus: music.voiceStatus });
     yield* Effect.addFinalizer(() => Effect.sync(save));
@@ -91,8 +98,9 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
     function setState(next: RoadState) {
       if (next.phase === 'traffic' && state.phase !== 'traffic') music.restart(roadMusic(next.phase));
       narration.update({ ...next, bucketSelected });
-      if (next.excavator.action === 'scooping' && state.excavator.action !== 'scooping') audio.play('scoop');
-      if (next.excavator.cleared > state.excavator.cleared) { audio.play('dump'); bucketSelected = false; }
+      const cue = roadSound(state, next, tuning);
+      if (cue) audio.play(cue);
+      if (next.excavator.cleared > state.excavator.cleared) bucketSelected = false;
       if (state.excavator.action === 'scooping' && next.excavator.action === 'carrying-drag') {
         // The automatic lift changes height. Re-anchor at the held finger so
         // the next movement continues smoothly instead of snapping backwards.
@@ -106,10 +114,6 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
           }
         }
       }
-      if (next.truck.phase === 'dumping' && state.truck.phase !== 'dumping') audio.play('dump');
-      if (next.roller.passes > state.roller.passes) audio.play('compact');
-      if (next.phase === 'traffic' && next.elapsed >= 2.05 && state.elapsed < 2.05) audio.play('horn');
-      if (next.phase === 'complete' && state.phase !== 'complete') audio.play('complete');
       const justOpened = canFinishRoad(next) && !canFinishRoad(state);
       state = next;
       if (justOpened) {
@@ -140,7 +144,6 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
         if (state.phase === 'haul-away') setState(grabHauler(state));
         if (state.phase === 'dump-truck') setState({ ...state, truck: truckInput(state.truck, { type: 'grab' }, tuning) });
         if (state.phase === 'roller') setState({ ...state, roller: grabRoller(state.roller) });
-        audio.play('grab');
         return context;
       },
       move(event, context) {
@@ -187,11 +190,11 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
       if (event.repeat || pointer.context() || !ready()) return;
       unlock(); lastBucketInput = visualTime;
       if (bucketSelected) setState({ ...state, excavator: tapBucketTarget(state.excavator, roadDamage(state.round).chunks) });
-      else { bucketSelected = true; audio.play('grab'); }
+      else bucketSelected = true;
     }, options);
     document.addEventListener('visibilitychange', () => { if (document.hidden) save(); previousTime = performance.now(); }, options);
     window.addEventListener('pagehide', save, options);
-    app.querySelectorAll('.restart, .finish-restart').forEach(button => button.addEventListener('click', () => { unlock(); cancelPointer(); bucketSelected = false; lastBucketInput = -Infinity; state = createRoad('excavator', dev ? chooseRound(state.round) : persistence.newRound(state.round)); syncRound(); music.restart(roadMusic(state.phase)); narration.restart({ ...state, bucketSelected }); save(); }, options));
+    app.querySelectorAll('.restart, .finish-restart').forEach(button => button.addEventListener('click', () => { unlock(); cancelPointer(); bucketSelected = false; lastBucketInput = -Infinity; state = createRoad('excavator', dev ? chooseRound(state.round) : persistence.newRound(state.round)); syncRound(); music.restart(roadMusic(state.phase)); audio.stop(); narration.restart({ ...state, bucketSelected }); save(); }, options));
     app.querySelectorAll('.home, .finish-home').forEach(button => button.addEventListener('click', () => { cancelPointer(); save(); onHome(); }, options));
     const soundButton = app.querySelector<HTMLButtonElement>('.sound')!;
 
@@ -208,7 +211,7 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
       soundButton.setAttribute('aria-pressed', 'false'); soundButton.setAttribute('aria-label', '關閉音效');
       narration.replay();
     }, options);
-    function jump(stage: EntryStage) { cancelPointer(); bucketSelected = false; lastBucketInput = -Infinity; state = createRoad(stage, state.round); music.restart(roadMusic(state.phase)); narration.restart({ ...state, bucketSelected }); save(); }
+    function jump(stage: EntryStage) { cancelPointer(); bucketSelected = false; lastBucketInput = -Infinity; state = createRoad(stage, state.round); music.restart(roadMusic(state.phase)); audio.stop(); narration.restart({ ...state, bucketSelected }); save(); }
     stageSelect?.addEventListener('change', () => { targetStage = stageSelect.value as EntryStage; jump(targetStage); }, options);
     app.querySelector('.reset-stage')?.addEventListener('click', () => jump(targetStage), options);
     const patternSelect = app.querySelector<HTMLSelectElement>('#road-pattern');
@@ -220,7 +223,7 @@ export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteH
     for (const select of [patternSelect, layoutSelect]) select?.addEventListener('change', () => {
       const round = { pattern: patternSelect!.value, layout: Number(layoutSelect!.value) };
       if (!validRound(round)) return;
-      cancelPointer(); bucketSelected = false; lastBucketInput = -Infinity; state = createRoad(targetStage, round); music.restart(roadMusic(state.phase)); narration.restart({ ...state, bucketSelected }); save();
+      cancelPointer(); bucketSelected = false; lastBucketInput = -Infinity; state = createRoad(targetStage, round); music.restart(roadMusic(state.phase)); audio.stop(); narration.restart({ ...state, bucketSelected }); save();
     }, options);
     syncRound();
     function label(selector: string, text: string) { const element = app.querySelector(selector); if (element && element.textContent !== text) element.textContent = text; }

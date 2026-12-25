@@ -11,12 +11,23 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { screenDistance } from '../../runtime/crane-control.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
+import { CRANE_ATTACH_SECONDS } from '../../runtime/crane-control.ts';
 import { createAudio } from '../../runtime/audio.ts';
 import { createPort, chooseRound, missionStages, isCraneStage, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
 import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
-export const createPortAudio = (context?: AudioContext) => createAudio({ arrival: [262, 330, 392], parked: [440, 660], pickup: [392, 494], depart: [330, 440], complete: [523, 659, 784, 1047] }, context);
+export const createPortAudio = (context?: AudioContext) => createAudio({ moored: 'splash', parked: 'brake', pickup: 'hook', fork: 'latch', placed: 'wood' }, context);
+
+export function portSound(s: PortState, next: PortState) {
+  if (s.action === 'hoisting' && s.elapsed < CRANE_ATTACH_SECONDS && next.elapsed >= CRANE_ATTACH_SECONDS) return 'pickup';
+  if (!s.carrying && next.carrying) return 'fork';
+  if (next.unloaded.length > s.unloaded.length || next.loaded.length > s.loaded.length) return 'placed';
+  if (s.phase === next.phase) return;
+  if (s.phase === 'boat') return 'moored';
+  if (s.phase === 'truck') return 'parked';
+}
+
 const departureMusic = 'alla-hornpipe';
 function portMusic(state: PortState) {
   const shipUnderway = state.phase === 'ship-transport' && state.haul > 0;
@@ -41,7 +52,7 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
     let previous = performance.now(), time = 0, muted = persistence.isMuted();
     const unlockAudio = createAudioUnlocker('port-cargo', audio, events.signal, dev);
     let tune: Tune = portMusic(state);
-    const music = yield* acquireMusicControls(app, audio.musicContext, tune, persistence, muted, unlockAudio, events.signal);
+    const music = yield* acquireMusicControls(app, audio, tune, persistence, muted, unlockAudio, events.signal);
     function restartMusic() {
       tune = portMusic(state);
       music.restart(tune);
@@ -55,8 +66,8 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
       narration.update(next);
       if (next === state) return;
       const checkpoint = next.phase !== state.phase || next.action !== state.action || next.unloaded.length !== state.unloaded.length || next.loaded.length !== state.loaded.length;
-      if (next.phase !== state.phase) audio.play(next.phase === 'complete' ? 'complete' : ['transport', 'ship-transport', 'departure'].includes(next.phase) ? 'depart' : 'parked');
-      else if (next.action !== state.action && ['picking', 'hoisting', 'lowering'].includes(next.action)) audio.play('pickup');
+      const cue = portSound(state, next);
+      if (cue) audio.play(cue);
       if (tune !== departureMusic && portMusic(next) === departureMusic) {
         tune = departureMusic;
         music.restart(tune);
@@ -92,7 +103,7 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
       },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); state = createPort('boat', dev ? chooseRound(state.round) : persistence.newRound(state.round)); restartMusic(); narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createPort('boat', dev ? chooseRound(state.round) : persistence.newRound(state.round)); restartMusic(); audio.stop(); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(b => b.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(b => b.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
@@ -103,7 +114,7 @@ export function createPortSession(app: HTMLDivElement, dev: boolean, onHome: () 
     }, options);
     const stage = app.querySelector<HTMLSelectElement>('#stage'), layout = app.querySelector<HTMLSelectElement>('#layout'), palette = app.querySelector<HTMLSelectElement>('#palette'), directionControl = app.querySelector<HTMLSelectElement>('#direction');
     if (directionControl) directionControl.value = state.round.direction;
-    const reset = () => { pointer.cancel(); state = createPort(stage!.value as Stage, { layout: Number(layout!.value) as 0 | 1, palette: Number(palette!.value), direction: directionControl!.value === 'load' ? 'load' : 'unload' }); restartMusic(); narration.restart(state); save(); };
+    const reset = () => { pointer.cancel(); state = createPort(stage!.value as Stage, { layout: Number(layout!.value) as 0 | 1, palette: Number(palette!.value), direction: directionControl!.value === 'load' ? 'load' : 'unload' }); restartMusic(); audio.stop(); narration.restart(state); save(); };
     [stage, layout, palette, directionControl].forEach(node => node?.addEventListener('change', reset, options)); app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
     app.querySelector('.loading')!.remove();

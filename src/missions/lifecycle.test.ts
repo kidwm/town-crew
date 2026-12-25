@@ -1,3 +1,4 @@
+import { silentOutput } from '../../tests/helpers/audio.ts';
 import { createRailScene, type RailScene } from './rail-transfer/scene.ts';
 import { createFarmScene, type FarmScene } from './farm-harvest/scene.ts';
 import { createFishingScene, type FishingScene } from './sea-fishing/scene.ts';
@@ -33,7 +34,7 @@ import { createMountainSession } from './mountain-clearance/session.ts';
 import { createTransferScene, type TransferScene } from './passenger-transfer/scene.ts';
 import { createTransferSession } from './passenger-transfer/session.ts';
 
-const audioFake = () => ({ musicContext: () => undefined, setMuted() {}, setSpraying(_value: boolean) {}, unlock: async () => {}, play(_cue: string) {}, dispose: async () => {} });
+const audioFake = () => ({ ...silentOutput, setMuted() {}, setSpraying(_value: boolean) {}, unlock: async () => {}, play(_cue: string) {}, dispose: async () => {} });
 function assertNarrationReleased(id: MissionId, media: TestAudio[]) {
   assert.equal(media.length, 1, `${id}: the connection owns one narration player`);
   assert.equal(media[0].src, ''); assert.equal(media[0].loads, 1);

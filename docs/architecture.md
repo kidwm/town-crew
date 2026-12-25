@@ -79,6 +79,14 @@ Each mission composes injectable synchronous persistence and scoped audio in `se
 `startup.ts`. Startup tracing ends before the long-running frame loop and autosave worker begin;
 the two workers supervise each other and stop before connection cleanup.
 
+The mission audio Layer owns the shared AudioContext, in-flight sample requests, decoded buffers
+and active effect nodes. Each session compares successive states and selects a short
+[material or action sound](mission-design.md#動作與材質音效). The connection forwards page
+visibility and narration status to this output. Playback is optional and never enters a snapshot.
+Only the current mission's samples are decoded. The production precache includes all short Ogg Opus
+effects (64 kbps VBR) alongside narration (32 kbps VBR). WAV masters stay outside the build.
+Both authoring commands use [the same encoder](../scripts/opus.mjs).
+
 Narration is a connection-scoped resource in all twelve missions, acquired with `Effect.acquireRelease`.
 The shared `runtime/narration.ts` owns one browser audio element. Eleven missions use
 `runtime/mission-narration.ts` and `voice-controls.ts`; fire retains its specialized idle reminder.

@@ -5,6 +5,8 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // Keep even the shortest effects independently cacheable and out of the JS bundle.
+  build: { assetsInlineLimit(file) { if (file.endsWith('.ogg')) return false; } },
   worker: { format: 'es' },
   plugins: [VitePWA({
     // Keep the existing manifest, icons and production-only registration.

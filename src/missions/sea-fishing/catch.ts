@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Shapes } from '../../runtime/geometry.ts';
 import { after, boat, fraction, pairs, smooth, type FishingState, type Stage } from './domain/fishing.ts';
-import { aboard, blend, crabPoint, fishPoint, floatPose, gear, mix, point, schoolX, segment, shelf, station, trawlCatch, unloadStages, type Point } from './domain/site.ts';
+import { aboard, basketOnShelf, blend, bobCycles, crabPoint, fishPoint, floatPose, gear, mix, point, schoolX, segment, shelf, station, trawlCatch, unloadStages, type Point } from './domain/site.ts';
 import { basket, buoy, crab, fish, fisher, group, liftGear, line, put, trawl, type vessel } from './vehicles.ts';
 
 type Fleet = ReturnType<typeof vessel>[];
@@ -58,7 +58,7 @@ export function catches(site: THREE.Group, shapes: Shapes, boats: Fleet) {
     const unload = f(unloadStages[n]);
     const walk = segment(unload, 0.27, 0.7);
     const returning = f((['skiff-home', 'net-home', 'crab-home', 'dock'] as const)[n]);
-    const leave = n === 3 ? segment(unload, 0.76, 1) :
+    const leave = n === 3 ? segment(unload, basketOnShelf, 1) :
       f((['skiff-out', 'net-out', 'crab-out'] as const)[n]);
     const destination = shelf(n);
     const hand = point(-1.4, 1.85, 6.9);
@@ -75,9 +75,9 @@ export function catches(site: THREE.Group, shapes: Shapes, boats: Fleet) {
     baskets.forEach((b, k) => {
       b.visible = k <= n;
       if (!b.visible) return;
-      if (k < n || unload >= 0.76) put(b, shelf(k));
+      if (k < n || unload >= basketOnShelf) put(b, shelf(k));
       else if (unload < 0.27) put(b, blend(home, hand, segment(unload, 0, 0.27), 0.48));
-      else put(b, blend(carried, destination, segment(unload, 0.62, 0.76)));
+      else put(b, blend(carried, destination, segment(unload, 0.62, basketOnShelf)));
       b.rotation.y = k === n ? ship.rotation.y * (1 - segment(unload, 0, 0.27)) : 0;
       display[k].forEach(({ item, claws, types }, i) => {
         if (claws.length) {
@@ -111,7 +111,7 @@ export function catches(site: THREE.Group, shapes: Shapes, boats: Fleet) {
       const tip = blend(point(bob.x * 0.52, 2.6 + reel * 1.25 - 0.5 * bite, 2.45), point(0.8, 1.35, 0.9), folded);
       const anchor = point(-0.52, 1.21, -0.08);
       const mid = blend(anchor, tip, 0.48, 0.33 + 0.28 * bite);
-      const end = blend(point(bob.x, bob.y - Math.sin(bite * Math.PI * 4) * 0.28, bob.z + 2.7), point(0.8, 0.92, 0.9), folded);
+      const end = blend(point(bob.x, bob.y - Math.sin(bite * Math.PI * 2 * bobCycles) * 0.28, bob.z + 2.7), point(0.8, 0.92, 0.9), folded);
       put(float, end);
       handle(anchor, mid); shaft(mid, tip); thread(tip, end);
       pairs[s.round.pair].forEach((kind, i) => {

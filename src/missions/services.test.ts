@@ -1,3 +1,4 @@
+import { silentOutput } from '../../tests/helpers/audio.ts';
 import { createRailPersistence, RailPersistence } from './rail-transfer/services.ts';
 import { createFarmPersistence, FarmPersistence } from './farm-harvest/services.ts';
 import { createFishingPersistence, FishingPersistence } from './sea-fishing/services.ts';
@@ -61,7 +62,7 @@ function isolated() {
 type Store = ReturnType<typeof isolated>;
 type Options = { app: HTMLDivElement; dev: boolean; home: () => void; fresh: boolean };
 type FakeScene = () => Effect.Effect<{ canvas: Element }, never, Scope.Scope>;
-type FakeAudio = () => { musicContext: () => undefined; unlock: () => Promise<void>; play: () => void; setMuted: () => void; setSpraying: (active: boolean) => void; dispose: () => Promise<void> };
+type FakeAudio = () => typeof silentOutput & { unlock: () => Promise<void>; play: () => void; setMuted: () => void; setSpraying: (active: boolean) => void; dispose: () => Promise<void> };
 const adapters = {
   'rail-transfer': {
     create: (store: Store) => createRailPersistence(store.progress, store.storage, store.development),
@@ -161,7 +162,7 @@ for (const fixture of snapshotFixtures) {
     else t.mock.method(store.progress, 'saveProgress', (...args: Parameters<typeof original>) => { order.push('save'); original(...args); });
     const trace = createStartupDiagnostics(fixture.id, dev, report => { reports.push(report); });
     const scene: FakeScene = () => Effect.acquireRelease(Effect.succeed({ canvas }), () => Effect.sync(() => { order.push('scene'); }));
-    const audio: FakeAudio = () => ({ musicContext: () => undefined, unlock: async () => {}, play() {}, setMuted() {}, setSpraying(active) { if (!active) order.push('stop-spraying'); }, dispose: async () => { order.push('audio'); } });
+    const audio: FakeAudio = () => ({ ...silentOutput, unlock: async () => {}, play() {}, setMuted() {}, setSpraying(active) { if (!active) order.push('stop-spraying'); }, dispose: async () => { order.push('audio'); } });
     const running = Effect.runPromiseExit(Effect.scoped(Effect.gen(function* () {
       const run = yield* trace.startup(adapter.prepare(store, { app: new Element() as unknown as HTMLDivElement, dev, home() {}, fresh: false }, scene, audio, trace));
       assert.equal(reports.length, 1); assert.equal(reports[0].mission, fixture.id); assert.equal(reports[0].mode, dev ? 'development' : 'play');
@@ -192,7 +193,7 @@ for (const fixture of snapshotFixtures) {
     });
     const audio: FakeAudio = () => {
       if (fault === 'audio') throw original;
-      return { musicContext: () => undefined, unlock: async () => {}, play() {}, setMuted() { if (fault === 'connect') throw original; }, setSpraying() {}, dispose: async () => { order.push('audio'); } };
+      return { ...silentOutput, unlock: async () => {}, play() {}, setMuted() { if (fault === 'connect') throw original; }, setSpraying() {}, dispose: async () => { order.push('audio'); } };
     };
     const exit = await Effect.runPromiseExit(Effect.scoped(trace.startup(adapter.prepare(store,
       { app: new Element() as unknown as HTMLDivElement, dev: false, home() {}, fresh: false }, scene, audio, trace,
@@ -210,7 +211,7 @@ for (const fixture of snapshotFixtures) {
       let finish!: () => void, closing!: () => void;
       const pending = new Promise<void>(resolve => { finish = resolve; }), started = new Promise<void>(resolve => { closing = resolve; });
       const trace = createStartupDiagnostics(fixture.id, false, () => {});
-      const audio: FakeAudio = () => { order.push(`make${visit}`); return { musicContext: () => undefined, unlock: async () => {}, play() {}, setMuted() {}, setSpraying() {}, dispose: async () => { order.push(`close${visit}`); closing(); await pending; } }; };
+      const audio: FakeAudio = () => { order.push(`make${visit}`); return { ...silentOutput, unlock: async () => {}, play() {}, setMuted() {}, setSpraying() {}, dispose: async () => { order.push(`close${visit}`); closing(); await pending; } }; };
       const scene: FakeScene = () => Effect.acquireRelease(Effect.succeed({ canvas: new Element() }), () => Effect.sync(() => { order.push(`scene${visit}`); }));
       const running = Effect.runPromise(Effect.scoped(adapter.prepare(store,
         { app: new Element() as unknown as HTMLDivElement, dev: false, home() {}, fresh: visit === 0 }, scene, audio, trace,
@@ -240,7 +241,7 @@ function scheduledMission(t: TestContext, fixture: typeof snapshotFixtures[numbe
   if (dev) t.mock.method(store.development, 'saveDevelopment', observe);
   else t.mock.method(store.progress, 'saveProgress', observe);
   const scene: FakeScene = () => Effect.acquireRelease(Effect.succeed({ canvas: new Element() }), () => Effect.sync(() => { order.push('scene'); }));
-  const audio: FakeAudio = () => ({ musicContext: () => undefined, unlock: async () => {}, play() {}, setMuted() {},
+  const audio: FakeAudio = () => ({ ...silentOutput, unlock: async () => {}, play() {}, setMuted() {},
     setSpraying(active) { if (!active) order.push('stop-spraying'); }, dispose: async () => { order.push('audio'); } });
   const trace = createStartupDiagnostics(fixture.id, dev, () => {});
   const program = Effect.scoped(Effect.gen(function* () {
@@ -314,7 +315,7 @@ test('house-build: the crane exit awards once and saves before the optional show
   store.progress.saveProgress('house-build', { ...crane, placed: 6, action: 'leaving', elapsed: leavingDuration(crane) - 0.15 });
   const awards = t.mock.method(store.progress, 'markCompleted');
   const scene = () => Effect.succeed({ canvas: new Element(), render() {}, dragHint() {} });
-  const audio = () => ({ musicContext: () => undefined, unlock: async () => {}, play() {}, setMuted() {}, setSpraying() {}, dispose: async () => {} });
+  const audio = () => ({ ...silentOutput, unlock: async () => {}, play() {}, setMuted() {}, setSpraying() {}, dispose: async () => {} });
   const saved = () => JSON.parse(store.data.get(key)!);
   const frame = (now: number) => {
     const [id, callback] = env.frames.entries().next().value!;

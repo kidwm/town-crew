@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
+import { samples } from '../../src/runtime/audio.ts';
 import { musicTitles, openingMusic } from '../../src/runtime/music-catalog.ts';
 import { test, expect } from '@playwright/test';
 import { gesture } from './gesture.mjs';
@@ -161,6 +162,14 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
     expect(new Set(missions).size).toBe(12);
     const expected = Object.keys(musicTitles).map(tune => `/music/${tune}.mid`);
     expected.push('/music/generaluser-ensemble.sf3');
+    // The effects and narration share a codec. Neither set of masters should ship.
+    const assets = await readdir(new URL('../../dist/assets/', import.meta.url));
+    const effects = samples.map(clip => {
+      const matches = assets.filter(file => file.startsWith(clip + '-') && file.endsWith('.ogg'));
+      expect(matches).toHaveLength(1);
+      return '/assets/' + matches[0];
+    });
+    expected.push(...effects);
     for (const mission of missions) {
       const manifest = JSON.parse(await readFile(new URL(`../../src/missions/${mission}/voice-assets.json`, import.meta.url), 'utf8'));
       for (const clip of Object.values(manifest.clips)) expected.push('/' + clip.file);
@@ -171,7 +180,7 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
         const cache = await caches.open(name);
         for (const request of await cache.keys()) {
           const path = new URL(request.url).pathname;
-          if (path.startsWith('/voice/') || path.startsWith('/music/') || path.endsWith('.wav')) paths.add(path);
+          if (path.startsWith('/voice/') || path.startsWith('/music/') || path.endsWith('.ogg') || path.endsWith('.wav')) paths.add(path);
         }
       }
       return [...paths].sort();
@@ -182,6 +191,15 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
     await page.reload();
     await expect(page.locator('.mission-card')).toHaveCount(12);
     await waitForOfflineReady(page);
+    // Exercise the same Web Audio decoder as the game, including the tiny bobber cue.
+    expect(await page.evaluate(async files => {
+      const decoder = new OfflineAudioContext(1, 1, 24000);
+      return Promise.all(files.map(async url => {
+        const response = await fetch(url);
+        const clip = await decoder.decodeAudioData(await response.arrayBuffer());
+        return response.ok && clip.numberOfChannels === 1 && clip.duration > 0.1 && clip.duration < 1;
+      }));
+    }, effects)).toEqual(effects.map(() => true));
     await page.locator('.menu-intro h1').click();
     await expect(page.getByRole('button', { name: '背景音樂' })).toHaveAttribute('data-tune', openingMusic.menu);
     await expect(page.locator('.music-toggle')).toHaveAttribute('data-renderer', 'worker');

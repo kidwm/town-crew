@@ -54,12 +54,15 @@ export function visit(i: number, t: number, edge: number) {
   };
 }
 
+// Seconds from the harbor show's start. Only the first sniff has an audible reaction.
+export const kittenHeadLift = { start: 14.98, end: 15.65 } as const;
+
 export function kitten(t: number, edge: number) {
   // Approach from the village path, behind the adults, then turn up to the first basket.
   const walk = segment(t, 6.4, 11.6);
   const turn = segment(t, 10.5, 12.65);
   const sitting = segment(t, 12.65, 13.3);
-  const sniff = segment(t, 13.85, 14.4) - segment(t, 14.98, 15.65);
+  const sniff = segment(t, 13.85, 14.4) - segment(t, kittenHeadLift.start, kittenHeadLift.end);
   return {
     x: mix(-edge, -7.67, walk) + 0.14 * sniff,
     z: mix(10.66, 8.05, turn),

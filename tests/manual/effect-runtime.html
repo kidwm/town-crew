@@ -51,17 +51,28 @@
       location.href = `${location.pathname}?dev=1&mission=${mission.value}#${mission.value}`;
     };
     const armed = new Set();
-    const counts = { contexts: 0, noiseStarts: 0, filtersReleased: 0, closed: 0, unlockWarnings: 0, closeReports: 0, failures: 0, unhandled: 0 };
+    const counts = { contexts: 0, noiseStarts: 0, decoded: 0, shots: 0, filtersReleased: 0, closed: 0, unlockWarnings: 0, closeReports: 0, failures: 0, unhandled: 0 };
     const metrics = document.querySelector('#metrics');
     function refresh() {
-      metrics.textContent = `Context ${counts.contexts}／水聲啟動 ${counts.noiseStarts}／濾波器釋放 ${counts.filtersReleased}／已關閉 ${counts.closed}／解鎖警告 ${counts.unlockWarnings}／關閉診斷 ${counts.closeReports}／Mission failed ${counts.failures}／未處理 ${counts.unhandled}／canvas ${app.querySelectorAll('canvas').length}`;
+      metrics.textContent = `Context ${counts.contexts}／短音解碼 ${counts.decoded}／短音啟動 ${counts.shots}／水聲啟動 ${counts.noiseStarts}／濾波器釋放 ${counts.filtersReleased}／已關閉 ${counts.closed}／解鎖警告 ${counts.unlockWarnings}／關閉診斷 ${counts.closeReports}／Mission failed ${counts.failures}／未處理 ${counts.unhandled}／canvas ${app.querySelectorAll('canvas').length}`;
     }
+    const decoded = new WeakSet();
     const NativeAudio = window.AudioContext;
     window.AudioContext = class extends NativeAudio {
       constructor(...args) { super(...args); counts.contexts++; refresh(); }
+      async decodeAudioData(...args) {
+        const buffer = await super.decodeAudioData(...args);
+        decoded.add(buffer); counts.decoded++; refresh();
+        return buffer;
+      }
       createBufferSource() {
         const node = super.createBufferSource(), start = node.start.bind(node);
-        node.start = (...args) => { start(...args); counts.noiseStarts++; refresh(); };
+        node.start = (...args) => {
+          start(...args);
+          if (node.loop) counts.noiseStarts++;
+          else if (decoded.has(node.buffer)) counts.shots++;
+          refresh();
+        };
         return node;
       }
       createBiquadFilter() {

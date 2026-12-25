@@ -17,7 +17,15 @@ import { companion, finalVehicle } from './domain/terminal.ts';
 import type { TransferScene } from './scene.ts';
 import { mountTransferUI, stageName, instruction, vehicleNames } from './ui.ts';
 import { transferIcons } from '../../app/transfer-art.ts';
-export const createTransferAudio = (context?: AudioContext) => createAudio({ parked: [440, 660], door: [523, 659], luggage: [392, 523, 659], depart: [392, 523], complete: [523, 659, 784, 1047] }, context);
+export const createTransferAudio = (context?: AudioContext) => createAudio({ parked: 'brake', door: 'door', latch: 'latch', luggage: 'bag' }, context);
+
+export function transferSound(s: TransitState, next: TransitState) {
+  if (s.phase === next.phase) return;
+  if (next.phase.endsWith('-door')) return 'parked';
+  if (isDoor(s)) return currentVehicle(s) === 'taxi' ? 'latch' : 'door';
+  if (s.phase === 'loading') return 'luggage';
+}
+
 function transferMusic(phase: Stage) {
   return phase === 'coach-departure' || phase === 'celebrate' || phase === 'complete' ? 'twinkle-variations' : openingMusic['passenger-transfer'];
 }
@@ -37,7 +45,7 @@ export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome:
     const hint = yield* Effect.acquireRelease(Effect.sync(() => createDragHint(app.querySelector<HTMLElement>('.world')!)), value => Effect.sync(() => value.dispose()));
     let previous = performance.now(), time = 0, muted = persistence.isMuted(), preferred: Vehicle | undefined;
     const unlockAudio = createAudioUnlocker('passenger-transfer', audio, events.signal, dev);
-    const music = yield* acquireMusicControls(app, audio.musicContext, transferMusic(state.phase), persistence, muted, unlockAudio, events.signal);
+    const music = yield* acquireMusicControls(app, audio, transferMusic(state.phase), persistence, muted, unlockAudio, events.signal);
     music.preload('twinkle-variations');
     const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal, onStatus: music.voiceStatus });
     yield* Effect.addFinalizer(() => Effect.sync(save));
@@ -51,7 +59,8 @@ export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome:
         const tune = transferMusic(next.phase);
         if (tune !== transferMusic(state.phase)) music.restart(tune);
         if (next.phase === 'choose') preferred = undefined;
-        audio.play(next.phase === 'complete' ? 'complete' : next.phase === 'loading' ? 'luggage' : next.phase.endsWith('-exit') ? 'depart' : next.phase.endsWith('-door') ? 'parked' : 'door');
+        const cue = transferSound(state, next);
+        if (cue) audio.play(cue);
       }
       if (justFinished && !dev) persistence.markCompleted();
       state = next;
@@ -81,7 +90,7 @@ export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome:
       end(held, cancelled) { if (held.phase === state.phase) update(release(state, cancelled)); save(); },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); state = createTransit('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); preferred = undefined; music.restart(transferMusic(state.phase)); narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createTransit('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); preferred = undefined; music.restart(transferMusic(state.phase)); audio.stop(); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(b => b.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(b => b.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     app.querySelectorAll<HTMLButtonElement>('[data-vehicle]').forEach(b => b.addEventListener('click', () => { preferred = b.dataset.vehicle as Vehicle; unlock(); }, options));
@@ -93,7 +102,7 @@ export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome:
     }, options);
     const select = app.querySelector<HTMLSelectElement>('#stage'), layout = app.querySelector<HTMLSelectElement>('#layout'), palette = app.querySelector<HTMLSelectElement>('#palette'), paired = app.querySelector<HTMLSelectElement>('#companion');
     if (paired) paired.value = companion(state.round);
-    const reset = () => { pointer.cancel(); state = createTransit(select!.value as Stage, { ...state.round, layout: Number(layout!.value) as 0 | 1, palette: Number(palette!.value), companion: paired!.value as 'school' | 'coach' }); preferred = undefined; music.restart(transferMusic(state.phase)); narration.restart(state); save(); };
+    const reset = () => { pointer.cancel(); state = createTransit(select!.value as Stage, { ...state.round, layout: Number(layout!.value) as 0 | 1, palette: Number(palette!.value), companion: paired!.value as 'school' | 'coach' }); preferred = undefined; music.restart(transferMusic(state.phase)); audio.stop(); narration.restart(state); save(); };
     select?.addEventListener('change', reset, options); layout?.addEventListener('change', reset, options); palette?.addEventListener('change', reset, options); paired?.addEventListener('change', reset, options); app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
     app.querySelector('.loading')!.remove();

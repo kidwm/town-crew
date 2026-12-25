@@ -17,6 +17,15 @@ import { fireInstructionId, fireLines } from './domain/narration.ts';
 
 const fireMusic = (stage: Stage) => stages.indexOf(stage) >= stages.indexOf('stowing') ? 'ode-to-joy' : openingMusic['fire-rescue'];
 
+export function fireSound(s: FireState, next: FireState) {
+  if (next.fires.some((heat, i) => heat === 0 && s.fires[i] > 0)) return 'out';
+  if (s.action === 'dragging' && next.action === 'working' && isDriving(s)) return 'parked';
+  if (s.phase === 'hose' && next.phase === 'ground-fire') return 'connected';
+  if (s.phase === 'rescue' && s.action === 'working' && next.action === 'returning') return 'secured';
+  if (s.phase === 'boarding' && next.phase === 'departure') return 'secured';
+  if (next.rescued.some((done, i) => done && !s.rescued[i])) return s.passenger === 'cat' ? 'kitten' : 'arrived';
+}
+
 export function createFireSession(app: HTMLDivElement, dev: boolean, onHome: () => void, fresh = false, persistence = firePersistence) {
   const query = new URLSearchParams(location.search).get('stage');
   const stage: Stage = dev && !fresh && stages.includes(query as Stage) ? query as Stage : 'dispatch';
@@ -32,7 +41,7 @@ export function createFireSession(app: HTMLDivElement, dev: boolean, onHome: () 
     let previous = performance.now(), time = 0, muted = persistence.isMuted();
     const voiceButton = app.querySelector<HTMLButtonElement>('.voice-replay')!;
     const unlockAudio = createAudioUnlocker('fire-rescue', audio, events.signal, dev);
-    const music = yield* acquireMusicControls(app, audio.musicContext, fireMusic(state.phase), persistence, muted, unlockAudio, events.signal);
+    const music = yield* acquireMusicControls(app, audio, fireMusic(state.phase), persistence, muted, unlockAudio, events.signal);
     music.preload('ode-to-joy');
     const narration = yield* Effect.acquireRelease(Effect.sync(() => createFireNarration(state, {
       muted, hidden: document.hidden, onStatus(status) { voiceButton.dataset.status = status; music.voiceStatus(status); },
@@ -43,19 +52,12 @@ export function createFireSession(app: HTMLDivElement, dev: boolean, onHome: () 
     const unlock = () => { unlockAudio(); music.retry(); };
     function update(next: FireState) {
       if (next === state) return;
-      if (next.fires.some((heat, i) => heat === 0 && state.fires[i] > 0)) audio.play('out');
-      if (next.passenger && next.passenger !== state.passenger) audio.play(next.passenger);
       if (next.phase !== state.phase) {
-        if (next.phase === 'ground-fire') audio.play('connected');
-        if (['ladder-arrival', 'ambulance', 'departure'].includes(next.phase)) audio.play('depart');
-        if (next.phase === 'rescue') audio.play('cat');
         if (next.phase === 'stowing') music.restart(fireMusic(next.phase));
-        if (next.phase === 'complete') {
-          audio.play('complete');
-          if (!dev) persistence.markCompleted();
-        }
+        if (next.phase === 'complete' && !dev) persistence.markCompleted();
       }
-      if (next.rescued.some((done, i) => done && !state.rescued[i])) audio.play('arrived');
+      const cue = fireSound(state, next);
+      if (cue) audio.play(cue);
       state = next;
       narration.update(state);
     }
@@ -93,7 +95,7 @@ export function createFireSession(app: HTMLDivElement, dev: boolean, onHome: () 
       },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); update(createFire()); music.restart(fireMusic(state.phase)); narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createFire(); music.restart(fireMusic(state.phase)); audio.stop(); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(button => button.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(button => button.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
@@ -106,8 +108,8 @@ export function createFireSession(app: HTMLDivElement, dev: boolean, onHome: () 
       narration.replay();
     }, options);
     const select = app.querySelector<HTMLSelectElement>('#stage');
-    select?.addEventListener('change', () => { pointer.cancel(); state = createFire(select.value as Stage); music.restart(fireMusic(state.phase)); narration.restart(state); save(); }, options);
-    app.querySelector('.reset-stage')?.addEventListener('click', () => { pointer.cancel(); state = createFire(select!.value as Stage); music.restart(fireMusic(state.phase)); narration.restart(state); save(); }, options);
+    select?.addEventListener('change', () => { pointer.cancel(); state = createFire(select.value as Stage); music.restart(fireMusic(state.phase)); audio.stop(); narration.restart(state); save(); }, options);
+    app.querySelector('.reset-stage')?.addEventListener('click', () => { pointer.cancel(); state = createFire(select!.value as Stage); music.restart(fireMusic(state.phase)); audio.stop(); narration.restart(state); save(); }, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); narration.setHidden(document.hidden); if (document.hidden) save(); }, options);
     window.addEventListener('pagehide', () => { narration.setHidden(true); save(); }, options);
     window.addEventListener('pageshow', () => narration.setHidden(document.hidden), options);

@@ -1,3 +1,4 @@
+import { silentOutput } from '../../tests/helpers/audio.ts';
 import * as rail from './rail-transfer/domain/rail.ts';
 import * as farm from './farm-harvest/domain/farm.ts';
 import * as fishing from './sea-fishing/domain/fishing.ts';
@@ -53,7 +54,7 @@ import type { PortScene } from './port-cargo/scene.ts';
 import type { MountainScene } from './mountain-clearance/scene.ts';
 import type { TransferScene } from './passenger-transfer/scene.ts';
 
-const audio = () => ({ musicContext: () => undefined, setMuted() {}, setSpraying() {}, unlock: async () => {}, play() {}, dispose: async () => {} });
+const audio = () => ({ ...silentOutput, setMuted() {}, setSpraying() {}, unlock: async () => {}, play() {}, dispose: async () => {} });
 const scene = () => ({ canvas: new Element() });
 const app = () => new Element() as unknown as HTMLDivElement;
 test('mountain rejects missing and out-of-range shuttle colors in current snapshots', () => {

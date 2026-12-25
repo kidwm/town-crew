@@ -11,6 +11,7 @@ import { runFrameLoop } from '../../runtime/frame-loop.ts';
 import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
+import { CRANE_ATTACH_SECONDS } from '../../runtime/crane-control.ts';
 import type { createAudio } from '../../runtime/audio.ts';
 import { icons as roadIcons } from '../road-repair/ui.ts';
 import { createHouse, grab, release, dragGravel, moveChute, drive, moveLoad, advance, progress, stages, PARTS, isCrane, isDelivery } from './domain/house.ts';
@@ -22,7 +23,15 @@ import { nearOutline, type ScreenPoint } from '../../runtime/crane-control.ts';
 import type { HouseState, Stage, Point } from './domain/house.ts';
 import type { HouseScene } from './scene.ts';
 
-export const houseSounds = { grab: [330], pour: [247, 330], delivered: [330, 440], placed: [392, 494, 587], floor: [392, 494, 587, 784], complete: [392, 494, 587, 784, 988] } as const;
+export const houseSounds = { gravel: 'gravel', pour: 'pour', delivered: 'brake', hook: 'hook', placed: 'wood' } as const;
+
+export function houseSound(s: HouseState, next: HouseState) {
+  if (s.action === 'pickup' && s.elapsed < CRANE_ATTACH_SECONDS && next.elapsed >= CRANE_ATTACH_SECONDS) return 'hook';
+  if (next.placed > s.placed) return 'placed';
+  if (s.gravel === 0 && next.gravel > 0) return 'gravel';
+  if (next.pours.some((amount, i) => amount >= 0.5 && s.pours[i] < 0.5)) return 'pour';
+  if (isDelivery(s) && isCrane(next)) return 'delivered';
+}
 const icons = {
   gravel: roadIcons['dump-truck'],
   concrete: '<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M3 17h12v15H3Z" fill="#d99b78"/><path d="M5 19h7v7H5Z" fill="#c7e4dd"/><path d="M2 29h44v4H2Z" fill="#66827d"/><ellipse cx="30" cy="20" rx="13" ry="10" fill="#e8c38a"/><path d="M22 12l7 17m3-18 7 15" stroke="#fff0c8" stroke-width="5"/><circle cx="9" cy="33" r="5" fill="#526c66"/><circle cx="34" cy="33" r="5" fill="#526c66"/></svg>',
@@ -51,7 +60,7 @@ export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: ()
     const dragHint = yield* Effect.acquireRelease(Effect.sync(() => createDragHint(app.querySelector<HTMLElement>('.world')!)), value => Effect.sync(() => value.dispose()));
     let previous = performance.now(), time = 0, muted = persistence.isMuted();
     const unlockAudio = createAudioUnlocker('house-build', audio, events.signal, dev);
-    const music = yield* acquireMusicControls(app, audio.musicContext, houseMusic(state), persistence, muted, unlockAudio, events.signal);
+    const music = yield* acquireMusicControls(app, audio, houseMusic(state), persistence, muted, unlockAudio, events.signal);
     music.preload('canon-in-d');
     const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal, onStatus: music.voiceStatus });
     yield* Effect.addFinalizer(() => Effect.sync(save));
@@ -61,14 +70,13 @@ export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: ()
       const tune = houseMusic(next);
       if (tune !== houseMusic(state)) music.restart(tune);
       narration.update(next);
-      if (next.placed > state.placed) audio.play(next.placed === 3 ? 'floor' : 'placed');
-      if (next.pours.filter(v => v === 1).length > state.pours.filter(v => v === 1).length) audio.play('pour');
-      if (isCrane(next) && isDelivery(state)) audio.play('delivered');
+      const cue = houseSound(state, next);
+      if (cue) audio.play(cue);
       const checkpoint = next.phase !== state.phase || next.placed !== state.placed
         || next.attached !== state.attached
         || (familyHome(next) && !familyHome(state));
       const completed = next.phase === 'complete' && state.phase !== 'complete';
-      if (completed) { audio.play('complete'); if (!dev) persistence.markCompleted(); }
+      if (completed && !dev) persistence.markCompleted();
       state = next;
       if (checkpoint) save();
     }
@@ -80,7 +88,7 @@ export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: ()
         const plane = state.phase === 'concrete' ? 1.1 : 1.5;
         const p = isCrane(state) ? state.load : scene.onPlane(event.clientX, event.clientY, plane); if (!p) return;
         const anchor = isCrane(state) ? state.load : state.phase === 'concrete' ? state.chute : { x: state.truckX, z: 5.1 };
-        update(grab(state)); audio.play('grab');
+        update(grab(state));
         const screen = { x: event.clientX, y: event.clientY };
         return { phase: state.phase, y: event.clientY, plane, screen, origin: screen, hook: isCrane(state) ? scene.hookScreen() : undefined, offset: { x: anchor.x - p.x, z: anchor.z - p.z } };
       },
@@ -113,7 +121,7 @@ export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: ()
       },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); state = createHouse('gravel', dev ? chooseRound(state.round) : persistence.newRound(state.round)); music.restart(houseMusic(state)); narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createHouse('gravel', dev ? chooseRound(state.round) : persistence.newRound(state.round)); music.restart(houseMusic(state)); audio.stop(); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(button => button.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(button => button.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
@@ -131,7 +139,7 @@ export function createHouseSession(app: HTMLDivElement, dev: boolean, onHome: ()
         return [key, ['layout', 'palette', 'family'].includes(key) ? Number(value) : value];
       }));
       const next = createHouse(select!.value as Stage, validRound(round) ? round : state.round);
-      state = { ...next, color: next.round.palette === state.round.palette ? state.color : next.color }; music.restart(houseMusic(state)); narration.restart(state); save();
+      state = { ...next, color: next.round.palette === state.round.palette ? state.color : next.color }; music.restart(houseMusic(state)); audio.stop(); narration.restart(state); save();
     };
     select?.addEventListener('change', resetStage, options);
     app.querySelector('.reset-stage')?.addEventListener('click', resetStage, options);
