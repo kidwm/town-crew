@@ -18,11 +18,16 @@ import type { Stage, Pattern, MountainState } from './domain/mountain.ts';
 import type { MountainScene } from './scene.ts';
 import { mountMountainUI, names, instruction, step, vehicleSteps } from './ui.ts';
 import { mountainIcons } from '../../app/mountain-art.ts';
+
+const brush = (trim: number) => ({ clip: 'brush', rate: 1, trim } as const);
+
 export const createMountainAudio = (context?: AudioContext) => createAudio({
   pines: ambience('pine-wind', 0.35), bird: ambience('valley-bird', 0.25),
-  push: 'dozer', scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', stacked: 'rock-stack',
+  push: 'dozer', pushHeavy: { clip: 'dozer', rate: 0.96, trim: 1 }, pushEnd: { clip: 'dozer', rate: 1.04, trim: 0.84 },
+  scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', stacked: 'rock-stack',
   soil: 'soil', pour: 'sand',
-  sweep: 'brush', parked: 'empty-dump-stop', tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
+  sweep: 'brush', sweep2: brush(0.94), sweep3: brush(0.88), sweep4: brush(0.82), sweep5: brush(0.76), sweep6: brush(0.7),
+  parked: 'empty-dump-stop', tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
   excavatorStop: 'excavator-stop', loaderStop: 'loader-stop', lower: 'loader-lower', turn: 'dozer-turn', cover: 'soil-on-rocks',
   dozerDepart: { clip: 'dozer-start', trim: 0.6, rate: 1 },
   excavatorDepart: { clip: 'excavator-start', trim: 0.65, rate: 1 },
@@ -30,11 +35,19 @@ export const createMountainAudio = (context?: AudioContext) => createAudio({
   sweeperStop: 'sweeper-stop', sweeperDepart: { clip: 'sweeper-start', trim: 0.65, rate: 1 },
 }, context);
 
+const pushCues = ['push', 'pushHeavy', 'pushEnd'] as const;
+const sweepCues = ['sweep', 'sweep2', 'sweep3', 'sweep4', 'sweep5', 'sweep6'] as const;
+
 export function mountainSound(s: MountainState, next: MountainState) {
-  if (s.phase === 'push' && next.pushes[s.pushIndex] > s.pushes[s.pushIndex] &&
-      Math.floor(next.pushes[s.pushIndex] * 3) > Math.floor(s.pushes[s.pushIndex] * 3)) return 'push';
+  if (s.phase === 'push') {
+    const pass = s.pushIndex, reached = Math.floor(next.pushes[pass] * pushCues.length);
+    if (reached > Math.floor(s.pushes[pass] * pushCues.length)) return pushCues[reached - 1];
+  }
   if (s.motion === 'push-return' && s.elapsed < DOZER_TURN_AT && next.elapsed >= DOZER_TURN_AT) return 'turn';
-  if (s.phase === 'sweep' && Math.floor(next.swept * 6) > Math.floor(s.swept * 6)) return 'sweep';
+  if (s.phase === 'sweep') {
+    const reached = Math.floor(next.swept * sweepCues.length);
+    if (reached > Math.floor(s.swept * sweepCues.length)) return sweepCues[reached - 1];
+  }
   if (s.motion === 'lift' && s.elapsed < 0.3 && next.elapsed >= 0.3) return 'scoop';
   if (next.delivered.length > s.delivered.length) {
     // The third slot rests on the lower pair regardless of what lines the bed.

@@ -62,6 +62,8 @@
 
 ## 動作音效
 
+兩班來源列車都離站後，[第二組列車進場](../src/missions/rail-transfer/session.ts)到第 1.5 秒，月台旁的[樹葉](../src/runtime/sfx/street-leaves.ogg)輕響一次。沿用[自然環境短音](mission-design.md#自然環境短音)，原速、一般增益的 25%。依已離站的兩班判斷，六種配對和兩側月台相同。初次進場、等候選車及續玩已過該時機都不響。遇到旁白或動作聲就略過或淡出。
+
 依[共用準則](mission-design.md#載重車種與材質變化)，由 `approach` 停妥進入 `door` 時，依當班車種播一次煞停聲。[高鐵](../src/runtime/sfx/hsr-stop.ogg)平順降頻，氣流柔和收尾。區間車保留[輪軌減速與短洩氣](../src/runtime/sfx/rail-brake.ogg)。[捷運](../src/runtime/sfx/metro-stop.ogg)分段降頻，最後輕輕煞住。[輕軌](../src/runtime/sfx/tram-stop.ogg)用電機降速和較輕的輪軌聲。六種配對都跟著實際選擇走。四種煞停聲都用一般增益的 72%，配合旁白再降低音量。中途放手、取消或從已停妥的月台續玩都不補播。
 
 車門從 `door` 進入 `passengers`、完全開啟才響到位聲。乘客上、下車完畢，由 `passengers` 進入 `closing` 時響一次關門聲。各班依[當前選車](../src/missions/rail-transfer/session.ts)選擇一對聲音，六種配對、同組換序和左右月台都適用。

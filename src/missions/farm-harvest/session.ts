@@ -44,7 +44,7 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
   }
   if ((s.phase === 'bale' || s.phase === 'again') && s.baleFirst) {
     const row = s.phase === 'bale' ? s.baleFirst : other(s.baleFirst);
-    if (crop(s, row).roll === 0 && crop(next, row).roll > 0) return 'pickup';
+    if (crop(s, row).roll === 0 && crop(next, row).roll > 0) return row === 'far' ? 'farPickup' : 'pickup';
   }
   if ((s.phase === 'clamp' || s.phase === 'clamp-last') &&
       fraction(s, s.phase) < baleGripped && fraction(next, s.phase) >= baleGripped) return 'grip';
@@ -87,7 +87,10 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
     // One ratchet run spans the tightening of both straps.
     if (s.phase === 'secure' && fraction(s, 'secure') < 0.55 && fraction(next, 'secure') >= 0.55) return 'strap';
     if (s.phase === 'haul' && s.travel === 0 && next.travel > 0) return 'haul';
-    if ((s.phase === 'cut' || s.phase === 'back') && Math.floor(next.travel * 5) > Math.floor(s.travel * 5)) return 'stalks';
+    if ((s.phase === 'cut' || s.phase === 'back') && s.cutFirst && Math.floor(next.travel * 5) > Math.floor(s.travel * 5)) {
+      const row = s.phase === 'cut' ? s.cutFirst : other(s.cutFirst);
+      return row === 'far' ? 'farStalks' : 'stalks';
+    }
     if (s.phase === 'unload') {
       const pour = Math.floor((next.elapsed - 0.15) / 1.1);
       if (pour > Math.floor((s.elapsed - 0.15) / 1.1)) {

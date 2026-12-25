@@ -11,13 +11,14 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { parkingGrip } from '../../runtime/parking.ts';
 import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts';
-import { createAudio } from '../../runtime/audio.ts';
+import { ambience, createAudio } from '../../runtime/audio.ts';
 import { available, advance, canFinish, chooseRound, createRail, drive, finaleTime, grab, progress, release, stages, validRound, origins, destinations, type RailState, type Direction, type Stage, type Train } from './domain/rail.ts';
 import { createGesture, gestureValue, type RailGesture } from './domain/gesture.ts';
 import type { RailScene } from './scene.ts';
 import { mountRailUI, instruction, names } from './ui.ts';
 import { railIcons, railNames } from '../../app/rail-art.ts';
 export const createRailAudio = (context?: AudioContext) => createAudio({
+  leaves: ambience('street-leaves', 0.25),
   'high-speed-stop': 'hsr-stop', 'regional-stop': 'rail-brake', 'metro-stop': 'metro-stop', 'tram-stop': 'tram-stop',
   'high-speed-open': 'hsr-open', 'regional-open': 'rail-open', 'metro-open': 'metro-open', 'tram-open': 'tram-open',
   'high-speed-close': 'hsr-close', 'regional-close': 'train-door', 'metro-close': 'metro-close', 'tram-close': 'tram-close',
@@ -25,6 +26,7 @@ export const createRailAudio = (context?: AudioContext) => createAudio({
 }, context);
 
 export function railSound(s: RailState, next: RailState) {
+  if (s.phase === 'entrance' && s.order.length === 2 && s.elapsed < 1.5 && next.elapsed >= 1.5) return 'leaves';
   if (!s.selected) return;
   if (s.phase === 'approach' && next.phase === 'door') return `${s.selected}-stop` as const;
   if (s.phase === 'door' && next.phase === 'passengers') return `${s.selected}-open` as const;
@@ -62,10 +64,11 @@ export function createRailSession(app: HTMLDivElement, dev: boolean, onHome: () 
       if (phaseChanged) {
         const tune = railMusic(next);
         if (tune !== railMusic(state)) music.restart(tune);
-        const cue = railSound(state, next);
-        if (cue) audio.play(cue);
         choiceTime = 0;
       }
+      // The second entrance has a cue before the stage changes to train selection.
+      const cue = railSound(state, next);
+      if (cue) audio.play(cue);
       if (justFinished && !dev) persistence.markCompleted();
       state = next;
       if (phaseChanged || justFinished) save();

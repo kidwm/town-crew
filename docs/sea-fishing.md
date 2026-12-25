@@ -78,7 +78,7 @@
 ### 動作音效
 
 - 每艘船進場只響一次。釣魚小艇等 `sail` 首次真正前進才播[小艇推水](../src/runtime/sfx/skiff-wake.ogg)，用一般增益的 72%，可聽見小浪和細碎水泡。其餘三船都在自動進場第 0.65 秒出聲。升網船（`net-in`）保留[船尾推水聲](../src/runtime/sfx/wake.ogg)。捕蟹船（`crab-in`）用[兩下拍浪](../src/runtime/sfx/crab-wake.ogg)，增益 72%。拖網船（`trawl-in`）用[較低沉的螺旋槳捲浪](../src/runtime/sfx/trawl-wake.ogg)，和升網船一樣用一般增益。選魚群、途中再拖和卸貨後退場都不重播進場聲。漁具入水另依實際接觸水面的時機出聲。
-- [自然環境短音](mission-design.md#自然環境短音)在返港和起網時最多三聲。升網船 `net-home` 第 2.28 秒沿用[推水聲](../src/runtime/sfx/wake.ogg)，增益 25%，靠岸繫纜時淡出。捕蟹船 `crab-home` 第 1.8 秒響[淺灘水流和小氣泡](../src/runtime/sfx/shoal-ripple.ogg)，增益 30%。遇到旁白仍在播放或載入時，直接略過。
+- [自然環境短音](mission-design.md#自然環境短音)在返港和起網時最多四聲。小艇 `skiff-home` 第 1.6 秒沿用[碼頭拍岸聲](../src/runtime/sfx/quay-lap.ogg)，原速、一般增益的 25%。第二尾魚落籃後先留給旁白，約第 2.54 秒浪聲收尾，第 2.6 秒靠岸再響繫纜。升網船 `net-home` 第 2.28 秒沿用[推水聲](../src/runtime/sfx/wake.ogg)，增益 25%，靠岸繫纜時淡出。捕蟹船 `crab-home` 第 1.8 秒響[淺灘水流和小氣泡](../src/runtime/sfx/shoal-ripple.ogg)，增益 30%。遇到旁白仍在播放或載入時，直接略過。
 - 拖網船 `hoist` 進度 55% 時，[小魚苗](../src/missions/sea-fishing/catch.ts)正在離開網袋，沿用[魚群游動](../src/runtime/sfx/school-swim.ogg)，增益 25%。和方網入魚共用一次解碼。減少動態效果會隱藏魚苗，同步略過這一聲。整網魚到 84% 才響落籃聲。
 - 升網船選定任一魚群後，方網在 `unfold` 的 1.1 秒動畫中展開。第 0.75 秒播一次[網繩拉緊和框架輕扣](../src/runtime/sfx/net-open.ogg)，讓扣聲對上方網撐開。等待下放、續玩已展開的網或解除靜音都不補播。入水和拉起另用拍水及瀝水聲。
 - 漁具落水一次只播一種水聲。兩次拋竿進入 `bite`、`bite-last` 時沿用[小水花](../src/runtime/sfx/splash.ogg)。方網放到水面進入 `gather` 時用[網面拍水聲](../src/runtime/sfx/net-splash.ogg)。拖網從 `set` 進入 `tow` 時用[網袋鋪開的水花](../src/runtime/sfx/trawl-set.ogg)，先聽見網繩滑動再聽見一大片水聲。蟹籠落下進入 `crawl` 時，用[較沉的入水和氣泡聲](../src/runtime/sfx/trap-splash.ogg)。

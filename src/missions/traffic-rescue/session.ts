@@ -29,7 +29,8 @@ export const trafficSounds = {
   sweeperStop: 'sweeper-stop', sweeperDepart: { clip: 'sweeper-start', trim: 0.65, rate: 1 },
   stretcherStop: 'stretcher-stop', lower: 'ramp-down',
   pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', lift: 'wheel-raise', ambulance: 'ambulance',
-  connected: 'tow-hook', cone: 'cone', sweep: 'debris', parked: 'wheel-lift-stop', bump: 'bumper', strap: 'ratchet',
+  connected: 'tow-hook', cone: 'cone', sweep: 'debris', sweepMiddle: { clip: 'debris', rate: 1.04, trim: 0.9 },
+  parked: 'wheel-lift-stop', bump: 'bumper', strap: 'ratchet',
   patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
 } as const;
 
@@ -63,7 +64,13 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
     const depart = TAXI_CLOSED_AT + 0.4;
     if (s.elapsed < depart && next.elapsed >= depart) return 'taxiDepart';
   }
-  if (next.cleaned > s.cleaned) return 'sweep';
+  if (s.phase === 'sweep' && next.cleaned > s.cleaned) {
+    // First, middle and last patch only. A long drag sounds the latest one crossed.
+    if (next.cleaned === DEBRIS.length) return 'sweep';
+    const middle = Math.ceil(DEBRIS.length / 2);
+    if (s.cleaned < middle && next.cleaned >= middle) return 'sweepMiddle';
+    if (s.cleaned === 0) return 'sweep';
+  }
   if (s.action === 'dragging' && next.action === 'working') {
     if (s.phase === 'stretcher') return 'stretcherStop';
     if (s.phase === 'cones') return 'cone';

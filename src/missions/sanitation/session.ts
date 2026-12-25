@@ -21,7 +21,8 @@ const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' 
 export const createSanitationAudio = (context?: AudioContext) => createAudio({
   rustle: ambience('street-leaves'),
   garbageStop: 'garbage-stop', recycleStop: 'recycle-stop', foodStop: 'food-stop',
-  bag: 'bag', secondBag: 'bag-on-bag', spill: 'bin-spill', press: 'compactor', lock: 'bin-mount', tip: 'bin-tip', scraps: 'scraps', lid: 'bin-lid', sweep: 'leaves',
+  bag: 'bag', secondBag: 'bag-on-bag', spill: 'bin-spill', press: 'compactor', lock: 'bin-mount', tip: 'bin-tip', scraps: 'scraps', lid: 'bin-lid',
+  sweep: 'leaves', sweepLight: { clip: 'leaves', rate: 1.04, trim: 0.87 }, sweepEnd: { clip: 'leaves', rate: 1.04, trim: 0.72 },
   sideboard: 'sideboard', roll: 'bin-roll', foodReturn: 'food-hatch', deploy: 'brush-deploy', stow: 'brush-stow',
   garbageDepart: { clip: 'garbage-start', trim: 0.65, rate: 1 },
   recycleDepart: { clip: 'recycle-start', trim: 0.65, rate: 1 },
@@ -29,10 +30,15 @@ export const createSanitationAudio = (context?: AudioContext) => createAudio({
   cardboard: 'cardboard', paper: 'newspaper', bottles: 'bottles', cans: 'cans',
 }, context);
 
+const sweepCues = ['sweep', 'sweepLight', 'sweep', 'sweepEnd'] as const;
+
 export function sanitationSound(s: SanitationState, next: SanitationState) {
   if (next.bags.length > s.bags.length) return s.bags.length === 0 ? 'bag' : 'secondBag';
   if (next.recycled.length > s.recycled.length) return next.recycled[s.recycled.length];
-  if (s.phase === 'sweep' && Math.floor(next.swept * 4) > Math.floor(s.swept * 4)) return 'sweep';
+  if (s.phase === 'sweep') {
+    const reached = Math.floor(next.swept * sweepCues.length);
+    if (reached > Math.floor(s.swept * sweepCues.length)) return sweepCues[reached - 1];
+  }
   if (s.phase !== next.phase) {
     if (s.phase === 'garbage-arrival') return 'garbageStop';
     if (s.phase === 'recycle-arrival') return 'recycleStop';

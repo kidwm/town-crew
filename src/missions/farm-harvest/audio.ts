@@ -2,7 +2,9 @@ import { ambience, createAudio } from '../../runtime/audio.ts';
 
 export const createFarmAudio = (context?: AudioContext) => createAudio({
   breeze: ambience('rice-breeze', 0.35), bird: ambience('field-bird', 0.25),
-  stalks: 'stalks', pickup: 'baler-pickup', firstGrain: 'grain-empty', grain: 'grain', lastGrain: 'grain-full',
+  stalks: 'stalks', farStalks: { clip: 'stalks', rate: 1, trim: 0.8 },
+  pickup: 'baler-pickup', farPickup: { clip: 'baler-pickup', rate: 1, trim: 0.8 },
+  firstGrain: 'grain-empty', grain: 'grain', lastGrain: 'grain-full',
   rolled: 'straw', grip: 'bale-grip', placed: 'bale-seat', lastBale: 'bale-full',
   parked: 'brake', flatbedStop: 'empty-flatbed-stop',
   haul: { clip: 'grain-start', trim: 0.65, rate: 1 },
