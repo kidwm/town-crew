@@ -13,12 +13,13 @@ import { createDragHint } from '../../runtime/drag-hint.ts';
 import { acquireMusicControls } from '../../runtime/mission-music.ts';
 import { createSanitation, chooseRound, validRound, stages, available, currentVehicle, driving, lifting, grab, drive, moveItem, release, advance, progress, vehicles, cargoPairs, vehicleOrder, stageOrder, phaseDuration } from './domain/sanitation.ts';
 import type { Stage, SanitationState, Item, Service } from './domain/sanitation.ts';
+import { LID_CLOSED_AT } from './domain/site.ts';
 import type { SanitationScene } from './scene.ts';
 import { mountSanitationUI, names, instruction, vehicleNames } from './ui.ts';
 import { sanitationIcons } from '../../app/sanitation-art.ts';
 const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' ? openingMusic.sanitation : 'maidens-prayer';
 export const createSanitationAudio = (context?: AudioContext) => createAudio({
-  parked: 'brake', bag: 'bag', press: 'compactor', lock: 'hook', tip: 'hydraulic', scraps: 'scraps', sweep: 'brush',
+  parked: 'brake', bag: 'bag', press: 'compactor', lock: 'hook', tip: 'hydraulic', scraps: 'scraps', lid: 'bin-lid', sweep: 'brush',
   cardboard: 'cardboard', paper: 'newspaper', bottles: 'bottles', cans: 'cans',
 }, context);
 
@@ -34,9 +35,9 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
     // At one third of the cycle the plate is almost fully in, clear of the second bag's landing.
     const press = phaseDuration('compact') / 3;
     if (s.elapsed < press && next.elapsed >= press) return 'press';
-  } else if (s.elapsed < 0.55 && next.elapsed >= 0.55) {
-    if (s.phase === 'bin-tip') return 'bag';
-    if (s.phase === 'food-tip') return 'scraps';
+  } else if (s.phase === 'bin-tip' || s.phase === 'food-tip') {
+    if (s.elapsed < 0.55 && next.elapsed >= 0.55) return s.phase === 'bin-tip' ? 'bag' : 'scraps';
+    if (s.elapsed < LID_CLOSED_AT && next.elapsed >= LID_CLOSED_AT) return 'lid';
   }
 }
 

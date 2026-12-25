@@ -10,7 +10,7 @@ import { createPerson } from '../../runtime/emergency-models.ts';
 import { createTownBench, createStation, createTownTree } from '../../runtime/town-scenery.ts';
 import { createBus, createTaxi, createSuitcase, PALETTES } from './vehicles.ts';
 import { createTransferCamera, resizeTransferCamera } from './view.ts';
-import { stages, available, currentVehicle, isDoor, driveRoute, isFinalVisit, coachHasLeft, luggageAboard, farewellTime } from './domain/transit.ts';
+import { stages, available, currentVehicle, doorClosingStart, DOOR_CLOSE_SECONDS, isDoor, driveRoute, isFinalVisit, coachHasLeft, luggageAboard, farewellTime } from './domain/transit.ts';
 import { farewellPose, stewardHome } from './domain/farewell.ts';
 import type { TransitState, Stage, Vehicle, Transfer } from './domain/transit.ts';
 import { dock, berth as vehicleBerth, waiting, suitcaseHome, cargoTarget, arrivalRoute, exitRoute, entrancePose, finalEntrancePose, pathPose, pathLength, passengerRoute, walkPose, seat, smooth, lerp, clamp, LENGTH, WIDTH, ROAD, STATION, TAXI_BAY, HOLDING_BAYS, BAY_DIVIDER, MAIN_PLATFORM, platformOutline, loadingOutline, holdingOutline, transferPair, finalVehicle, stowedLuggage } from './domain/terminal.ts';
@@ -146,9 +146,8 @@ export const createTransferScene = (host: HTMLElement, makeRenderer = () => new 
   }
   function opening(s: TransitState, v: Vehicle) {
     if (v !== currentVehicle(s)) return 0;
-    if (s.phase === 'unloading') return 1 - smooth((s.elapsed - 5.3) / 0.8);
-    if (s.phase === 'boarding' || s.phase === 'coach-boarding') return 1 - smooth((s.elapsed - 3.3) / 0.8);
-    return s.doors[v];
+    const start = doorClosingStart[s.phase];
+    return start === undefined ? s.doors[v] : 1 - smooth((s.elapsed - start) / DOOR_CLOSE_SECONDS);
   }
   function bagPose(s: TransitState) {
     if (s.phase === 'loading') { const t = smooth(s.elapsed / 1.1), p = stowedLuggage(vehiclePose(s, 'coach')); return { x: lerp(s.luggage.x, p.x, t), y: lerp(s.luggage.y, p.y, t) + 0.16 * Math.sin(Math.PI * t), z: lerp(s.luggage.z, p.z, t), tilt: smooth(t / 0.82) * Math.PI / 2, yaw: p.yaw }; }

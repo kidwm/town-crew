@@ -1,3 +1,4 @@
+import { AMBULANCE_CLOSE_SECONDS } from '../../runtime/stretcher.ts';
 import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
 import { createParkingBay, directParking, parkingGrip } from '../../runtime/parking.ts';
@@ -235,7 +236,7 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
       ambulance.root.visible = index >= 8 && index <= 11;
       const ambulanceX = s.phase === 'ambulance' ? driveWorldX(s) - (s.action === 'entering' ? 6 * (1 - smooth(t / 1.1)) : 0) : STREET_STOP + (s.phase === 'departure' ? 18 * smooth((t - 0.7) / 2.5) : 0);
       ambulance.root.position.set(ambulanceX, 0, STREET_Z); ambulance.roll(ambulanceX); ambulance.beacon(time, index >= 8 && index <= 11);
-      const doorOpen = s.phase === 'ambulance' && s.action === 'working' ? smooth(t / 0.6) : s.phase === 'stretcher' || s.phase === 'boarding' ? 1 : s.phase === 'departure' ? 1 - smooth(t / 0.6) : 0;
+      const doorOpen = s.phase === 'ambulance' && s.action === 'working' ? smooth(t / 0.6) : s.phase === 'stretcher' || s.phase === 'boarding' ? 1 : s.phase === 'departure' ? 1 - smooth(t / AMBULANCE_CLOSE_SECONDS) : 0;
       ambulance.open(doorOpen);
       stretcher.root.visible = s.phase === 'stretcher' || s.phase === 'boarding'; stretcher.root.position.copy(vector(s.stretcher));
       stretcher.occupied(s.phase === 'boarding' || (s.phase === 'stretcher' && s.action === 'working' && t >= 1));

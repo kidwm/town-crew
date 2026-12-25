@@ -1,6 +1,6 @@
 import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { waterStroke } from '../../runtime/boats.ts';
-import { FAREWELL_PHRASE, BOAT_START, DEPARTURE_SECONDS, FERRY_ENTRANCE, TRUCK_START, farewellTime } from './domain/port.ts';
+import { RETRACT_SECONDS, FAREWELL_PHRASE, BOAT_START, DEPARTURE_SECONDS, FERRY_ENTRANCE, TRUCK_START, farewellTime } from './domain/port.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import * as THREE from 'three';
@@ -318,8 +318,8 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
       }
       truck.root.visible = i <= sequence.indexOf(outgoing ? 'forklift-exit' : 'departure'); truck.root.position.set(truckX(s), 0.05, ROAD_Z); truck.roll(truckX(s));
       const craneLeaving = s.phase === 'crane-exit', craneWaiting = outgoing && i < sequence.indexOf('crane-ready'); crane.root.visible = i <= sequence.indexOf('crane-exit');
-      crane.root.position.x = craneLeaving ? -4.6 - smooth((s.elapsed - 1.2) / 2.8) * (exitDistance(camera.right) - 4.6) : -4.6;
-      crane.retract(craneWaiting ? 1 : s.phase === 'crane-ready' ? 1 - smooth(s.elapsed / 1.2) : craneLeaving ? smooth(s.elapsed / 1.2) : 0); crane.roll(crane.root.position.x + 4.6);
+      crane.root.position.x = craneLeaving ? -4.6 - smooth((s.elapsed - RETRACT_SECONDS) / 2.8) * (exitDistance(camera.right) - 4.6) : -4.6;
+      crane.retract(craneWaiting ? 1 : s.phase === 'crane-ready' ? 1 - smooth(s.elapsed / 1.2) : craneLeaving ? smooth(s.elapsed / RETRACT_SECONDS) : 0); crane.roll(crane.root.position.x + 4.6);
       const alignment = s.action === 'hoisting' || s.action === 'lowering' ? s.elapsed / CRANE_ATTACH_SECONDS : undefined;
       const { from, drop } = follow({
         round: s.round, time, position: s.load,

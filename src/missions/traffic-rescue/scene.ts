@@ -11,7 +11,7 @@ import { createShapes } from '../../runtime/geometry.ts';
 import { createAmbulance, createStretcher, createPerson, createOfficer, link } from '../../runtime/emergency-models.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
 import { createCar, createTowTruck, createWheelLiftTruck, createWheelYoke, createSweeper } from './vehicles.ts';
-import { STRETCHER_LOADED_AT } from '../../runtime/stretcher.ts';
+import { AMBULANCE_CLOSE_SECONDS, STRETCHER_LOADED_AT } from '../../runtime/stretcher.ts';
 import { CARS, CONES, PATIENT, DEBRIS, PALETTE, TOW_LANE, AMBULANCE_LANE, REOPEN_PASS_START, REOPEN_ACTIONS, REOPEN_END, reopeningCarX, towDirection, towType, stages, goals, goalPoint, isDriving, driveEnd, mix, smooth } from './domain/traffic.ts';
 import { createTaxiPickup } from './taxi-pickup.ts';
 import { towingPose, towedCarPose, CAR_AXLE, CAR_WHEEL } from './domain/towing.ts';
@@ -173,7 +173,7 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
       dust.forEach((p, i) => { p.visible = s.phase === 'sweep' && s.action === 'dragging'; const u = (time * 1.8 + i / 12) % 1; p.position.set(sweepX + 0.5 - u, 0.13 + u * 0.35, Math.sin(i * 7) * 1.5); p.scale.setScalar((1 - u) * 0.8); });
       const ambulanceX = s.phase === 'ambulance' ? s.truckX - entry : 5.6 + (s.phase === 'departure' ? 23 * smooth((t - 0.6) / 2.6) : 0);
       ambulance.root.visible = index >= stages.indexOf('ambulance') && index <= stages.indexOf('departure'); ambulance.root.position.set(ambulanceX, 0, AMBULANCE_LANE); ambulance.roll(ambulanceX); ambulance.beacon(time, true);
-      ambulance.open(s.phase === 'stretcher' || s.phase === 'boarding' ? 1 : s.phase === 'ambulance' && working ? smooth(t / 0.7) : s.phase === 'departure' ? 1 - smooth(t / 0.6) : 0);
+      ambulance.open(s.phase === 'stretcher' || s.phase === 'boarding' ? 1 : s.phase === 'ambulance' && working ? smooth(t / 0.7) : s.phase === 'departure' ? 1 - smooth(t / AMBULANCE_CLOSE_SECONDS) : 0);
       stretcher.root.visible = s.phase === 'stretcher' || s.phase === 'boarding'; stretcher.root.position.copy(vector(s.handle));
       if (s.phase === 'boarding' && working) stretcher.root.position.x += smooth(t / STRETCHER_LOADED_AT) * 2;
       stretcher.occupied(s.phase === 'boarding' || s.phase === 'stretcher' && working && t > 1);

@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { gravelFlight, motionPreference } from '../../runtime/motion.ts';
 import { createShapes } from '../../runtime/geometry.ts';
 import { createDump, createMixer, createFlatbed, createCrane, link } from './vehicles.ts';
-import { ALIGN_SECONDS, HOUSE, PARTS, LOAD_HOME, EMPTY_HOOK_HEIGHT, pickupPoint, pickupHeight, POUR_TARGETS, DELIVERY_START, DELIVERY_STOP, isCrane, isDelivery, leavingDuration, smooth, partFor, pourIndex } from './domain/house.ts';
+import { ALIGN_SECONDS, RETRACT_START, HOUSE, PARTS, LOAD_HOME, EMPTY_HOOK_HEIGHT, pickupPoint, pickupHeight, POUR_TARGETS, DELIVERY_START, DELIVERY_STOP, isCrane, isDelivery, leavingDuration, smooth, partFor, pourIndex } from './domain/house.ts';
 import { nearCraneHook, craneHint, HOOK_GRIP_HEIGHT, convexOutline, crossesOutline, strokeAt, screenDistance, type ScreenPoint, CRANE_ATTACH_SECONDS, CRANE_RELEASE_SECONDS } from '../../runtime/crane-control.ts';
 import type { HouseState, Point } from './domain/house.ts';
 import { craneTargetReached } from './domain/crane-target.ts';
@@ -227,7 +227,7 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
       crane.root.visible = s.phase !== 'complete';
       const craneOffset = craneTravel * (offscreen(-4.2, -1, 4.2) + 2.6);
       crane.root.position.set(-2.6 + craneOffset, 0, -4.2);
-      crane.retract(craneLeaving ? smooth((s.elapsed - 0.5) / 0.4) : 0);
+      crane.retract(craneLeaving ? smooth((s.elapsed - RETRACT_START) / 0.4) : 0);
       crane.roll(craneOffset);
       dump.root.visible = s.phase === 'gravel';
       dump.root.position.set(THREE.MathUtils.lerp(-2.6, offscreen(0, -1, 3.4), arriving + departing), 0, 0); dump.roll(dump.root.position.x);

@@ -13,7 +13,7 @@ import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts'
 import { createChoiceMarkers } from './choice-markers.ts';
 import { choosingBike, createBikeHintClock, advanceBikeHint } from './domain/choice-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { createPolice, escortingSuspect, WANTED_MATCH_AT, WINCH_START, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
+import { createPolice, escortingSuspect, CREW_ABOARD_AT, WANTED_MATCH_AT, WINCH_START, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
 import type { Stage, Vehicle, PoliceState, Bike } from './domain/police.ts';
 import type { PoliceScene } from './scene.ts';
 import { mountPoliceUI, names, instruction, doorIcon, towIcon, inspectionIcons } from './ui.ts';
@@ -21,6 +21,7 @@ import { patrolIcon, bikeIcon, vanIcon } from '../../app/police-art.ts';
 export const createPoliceAudio = (context?: AudioContext) => createAudio({ parked: 'brake', door: 'door', secured: 'hook', lead: 'motorbike', pull: 'winch' }, context);
 
 export function policeSound(s: PoliceState, next: PoliceState) {
+  if (s.phase === 'boarding' && s.elapsed < CREW_ABOARD_AT && next.elapsed >= CREW_ABOARD_AT) return 'door';
   if (s.phase === 'tow-load' && s.elapsed < WINCH_START && next.elapsed >= WINCH_START) return 'pull';
   if (s.phase === next.phase) return;
   if (s.phase === 'boarding' && next.phase === 'lead') return 'lead';

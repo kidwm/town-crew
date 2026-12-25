@@ -11,7 +11,7 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { startsStretcherRoll } from '../../runtime/stretcher.ts';
+import { startsAmbulanceClose, startsStretcherRoll } from '../../runtime/stretcher.ts';
 import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, SETTLE_SECONDS, DEBRIS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
 import { PULL_START, RAISE_START } from './domain/towing.ts';
 import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
@@ -19,7 +19,7 @@ import type { TrafficScene } from './scene.ts';
 import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from './ui.ts';
 export const trafficSounds = {
   pull: 'winch', lift: 'hydraulic', ambulance: 'ambulance',
-  connected: 'hook', cone: 'cone', sweep: 'brush', parked: 'brake', stretcher: 'stretcher', bump: 'bag',
+  connected: 'hook', cone: 'cone', sweep: 'brush', parked: 'brake', stretcher: 'stretcher', closed: 'rear-doors', bump: 'bag',
 } as const;
 
 export function trafficSound(s: TrafficState, next: TrafficState) {
@@ -37,6 +37,7 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
     if (isDriving(s) && s.phase !== 'sweep' && s.phase !== 'tow-exit') return 'parked';
   }
   if (startsStretcherRoll(s, next)) return 'stretcher';
+  if (startsAmbulanceClose(s, next)) return 'closed';
 }
 
 export const createTrafficAudio = (context?: AudioContext) => createAudio(trafficSounds, context);

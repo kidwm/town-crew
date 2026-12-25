@@ -11,7 +11,7 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { acquireMusicControls } from '../../runtime/mission-music.ts';
-import { createTransit, chooseRound, validRound, stages, available, currentVehicle, isDoor, isDriving, grab, drive, moveLuggage, release, advance, progress, canFinish } from './domain/transit.ts';
+import { createTransit, chooseRound, validRound, stages, available, currentVehicle, doorClosingStart, DOOR_CLOSE_SECONDS, isDoor, isDriving, grab, drive, moveLuggage, release, advance, progress, canFinish } from './domain/transit.ts';
 import type { Stage, TransitState, Vehicle } from './domain/transit.ts';
 import { companion, finalVehicle, suitcaseHome } from './domain/terminal.ts';
 import type { TransferScene } from './scene.ts';
@@ -19,10 +19,19 @@ import { mountTransferUI, stageName, instruction, vehicleNames } from './ui.ts';
 import { transferIcons } from '../../app/transfer-art.ts';
 export const createTransferAudio = (context?: AudioContext) => createAudio({
   parked: 'brake', door: 'door', latch: 'latch', wheels: 'suitcase', luggage: 'bag', depart: 'diesel',
+  taxiClose: 'taxi-door', hatch: 'luggage-hatch',
 }, context);
 
 export function transferSound(s: TransitState, next: TransitState) {
   if (s.phase === next.phase) {
+    const start = doorClosingStart[s.phase];
+    if (start !== undefined) {
+      // The coach shuts both doors together. Use only the hatch and time its latch to contact.
+      const vehicle = currentVehicle(s);
+      const end = start + DOOR_CLOSE_SECONDS;
+      const at = vehicle === 'taxi' ? end - 0.05 : vehicle === 'coach' ? end - 0.4 : start;
+      if (s.elapsed < at && next.elapsed >= at) return vehicle === 'taxi' ? 'taxiClose' : vehicle === 'coach' ? 'hatch' : 'door';
+    }
     if (s.phase === 'luggage' && s.action === 'dragging' && next.action === 'dragging') {
       const home = suitcaseHome(s.round);
       if (s.luggage.x === home.x && s.luggage.z === home.z &&

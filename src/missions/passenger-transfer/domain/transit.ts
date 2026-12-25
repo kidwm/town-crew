@@ -12,6 +12,9 @@ export interface TransitState {
   doors: Record<Vehicle, number>; luggage: Position; elapsed: number;
 }
 export const durations: Partial<Record<Stage, number>> = { intro: 0.8, unloading: 6.2, 'bus-departure': 2, 'transfer-entrance': ENTRANCE.duration, boarding: 4.2, 'transfer-departure': 2, 'coach-entrance': FINAL_ENTRANCE_SECONDS, loading: 1.1, 'coach-boarding': 4.2, 'coach-departure': FAREWELL.departure, celebrate: FAREWELL.end - FAREWELL.departure };
+export const DOOR_CLOSE_SECONDS = 0.8;
+export const doorClosingStart: Partial<Record<Stage, number>> = { unloading: 5.3, boarding: 3.3, 'coach-boarding': 3.3 };
+
 export function farewellTime(s: TransitState): number | undefined {
   if (s.phase === 'coach-departure') return s.elapsed;
   if (s.phase === 'celebrate') return FAREWELL.departure + s.elapsed;

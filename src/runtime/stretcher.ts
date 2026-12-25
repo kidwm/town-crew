@@ -3,8 +3,16 @@ export const STRETCHER_LOADED_AT = 1.2;
 // The wheels in stretcher.ogg roll for a quarter second before the latch clicks.
 const rollAt = STRETCHER_LOADED_AT - 0.25;
 
+export const AMBULANCE_CLOSE_SECONDS = 0.6;
+// The second rear door latches 0.2 s into the recording.
+const closeAt = AMBULANCE_CLOSE_SECONDS - 0.2;
+
 type BoardingFrame = { phase: string; action: string; elapsed: number };
 
 export function startsStretcherRoll(s: BoardingFrame, next: BoardingFrame) {
   return s.phase === 'boarding' && s.action === 'working' && s.elapsed < rollAt && next.elapsed >= rollAt;
+}
+
+export function startsAmbulanceClose(s: BoardingFrame, next: BoardingFrame) {
+  return s.phase === 'departure' && s.elapsed < closeAt && next.elapsed >= closeAt;
 }

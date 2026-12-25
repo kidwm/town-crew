@@ -152,9 +152,11 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 ## 動作音效
 
-依[共用準則](mission-design.md#動作與材質音效)，巡邏警車、選中的重機、偵防車和拖吊車完成指定停靠時，輕響一次煞車洩氣聲。偵防車側滑門開到位、兩人開始上車時播滑門聲。小客車裝妥準備拖走才播金屬扣合聲。
+依[共用準則](mission-design.md#動作與材質音效)，巡邏警車、選中的重機、偵防車和拖吊車完成指定停靠時，輕響一次煞車洩氣聲。小客車裝妥準備拖走才播金屬扣合聲。
 
-兩人都上車後，所選重機從 `boarding` 進入 `lead` 時播一次[起步聲](../src/runtime/sfx/motorbike.ogg)。左右兩種配置、任一台重機都用相同時機。拖吊車放下斜板時保持安靜，在 `tow-load` 的第 1.4 秒才開始[捲索](../src/runtime/sfx/winch.ogg)，與車輪上斜板共用 [WINCH_START](../src/missions/police-patrol/domain/police.ts)。
+偵防車側門開到位、兩人開始上車時播一次[滑門聲](../src/runtime/sfx/door.ogg)。等兩人都上車，`boarding` 到第 2.15 秒才用同一素材播自動關門聲。和畫面共用 [CREW_ABOARD_AT](../src/missions/police-patrol/domain/police.ts)，關到位不再響。讀檔或解除靜音時，已經開始的關門不補播。
+
+側門關妥後，所選重機從 `boarding` 進入 `lead` 時播一次[起步聲](../src/runtime/sfx/motorbike.ogg)。左右兩種配置、任一台重機都用相同時機。拖吊車放下斜板時保持安靜，在 `tow-load` 的第 1.4 秒才開始[捲索](../src/runtime/sfx/winch.ogg)，與車輪上斜板共用 [WINCH_START](../src/missions/police-patrol/domain/police.ts)。
 
 兩台重機自動進場、提示輪播、改選、半開門和取消不響。查驗、放行及身分比對靠畫面和既有提示交代，不加警笛或負面警示。從拖吊途中續玩時不重播停車聲。若已過拉索起點，只等最後扣合。
 

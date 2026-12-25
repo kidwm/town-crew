@@ -8,6 +8,7 @@ export type Stage = typeof stages[number];
 export type Action = 'entering' | 'ready' | 'dragging' | 'working' | 'leaving' | 'pickup' | 'placing' | 'resetting' | 'unhooking';
 export interface Point { x: number; z: number }
 export const ALIGN_SECONDS = 0.35;
+export const RETRACT_START = 0.5;
 export const HOUSE = { x: 2, z: -0.4 };
 export const POUR_TARGETS = [{ x: 0.4, z: -0.4 }, { x: 2, z: -0.4 }, { x: 3.6, z: -0.4 }];
 export const POUR_RADIUS = 0.85;

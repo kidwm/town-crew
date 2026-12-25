@@ -8,6 +8,7 @@ export const stages = ['boat', 'truck', 'unload', 'crane-exit', 'forklift', 'for
 export type Stage = typeof stages[number];
 const unloadStages: Stage[] = ['boat', 'truck', 'unload', 'crane-exit', 'forklift', 'forklift-exit', 'transport', 'departure', 'arrival', 'complete'];
 const loadStages: Stage[] = ['boat', 'truck', 'forklift', 'forklift-exit', 'crane-ready', 'load-ship', 'crane-exit', 'ship-transport', 'departure', 'arrival', 'complete'];
+export const RETRACT_SECONDS = 1.2;
 export const missionStages = (direction: Direction) => direction === 'load' ? loadStages : unloadStages;
 export const stageIndex = (s: PortState) => missionStages(s.round.direction).indexOf(s.phase);
 export const isCraneStage = (s: PortState) => s.phase === 'unload' || s.phase === 'load-ship';

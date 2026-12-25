@@ -41,13 +41,15 @@ export function vehiclePoint(round: Round, phase: string, travel: number): Pose 
   if (phase.endsWith('-exit')) return { x: mix(p.x, EXIT, t), y: 0, z: mix(p.z, ROAD_Z, curve), heading: 0.47 * Math.sin(Math.PI * curve) };
   return { ...p, heading: 0 };
 }
+export const LID_CLOSED_AT = 1.8;
+
 export function binPose(s: SanitationState, food: boolean): Point & { tilt: number; lid: number } {
   const item = food ? 'food' : 'bin', prefix = food ? 'food' : 'bin', base = destination(s.round, item), p = parked(s.round);
   let raised = 0, tilt = 0, returning = 0;
   if (s.phase === `${prefix}-lift`) raised = s.travel;
   if (s.phase === `${prefix}-tip`) {
-    raised = 1 - smooth((s.elapsed - 1.8) / 0.9);
-    tilt = smooth(s.elapsed / 0.65) * (1 - smooth((s.elapsed - 1.35) / 0.45));
+    raised = 1 - smooth((s.elapsed - LID_CLOSED_AT) / 0.9);
+    tilt = smooth(s.elapsed / 0.65) * (1 - smooth((s.elapsed - (LID_CLOSED_AT - 0.45)) / 0.45));
     returning = smooth((s.elapsed - 2.7) / 0.9);
   }
   const position = food ? { x: base.x, y: mix(base.y, 3.3, raised), z: mix(base.z, p.z + 1.05, raised) }

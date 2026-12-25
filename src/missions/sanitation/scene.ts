@@ -14,7 +14,7 @@ import { createGarbageTruck, createRecyclingTruck, createFoodTruck, createBin, c
 import { createSanitationCamera, resizeSanitationCamera } from './view.ts';
 import { available, currentVehicle, driving, lifting, index, phaseDuration, items, isRecyclable } from './domain/sanitation.ts';
 import type { SanitationState, Item, Recyclable } from './domain/sanitation.ts';
-import { APPROACH, EXIT, SWEEP_END, ROAD_Z, ROAD, BAY_Z, SWEEP_Z, SIDEWALK_Z, sweepDebris, sweeperHandoff, bayOutline, parked, shift, home, destination, vehiclePoint, binPose, cargoLocal, mix, smooth, clamp } from './domain/site.ts';
+import { APPROACH, EXIT, SWEEP_END, ROAD_Z, ROAD, BAY_Z, SWEEP_Z, SIDEWALK_Z, sweepDebris, sweeperHandoff, bayOutline, parked, shift, home, destination, vehiclePoint, LID_CLOSED_AT, binPose, cargoLocal, mix, smooth, clamp } from './domain/site.ts';
 import type { Point } from './domain/site.ts';
 interface Screen { x: number; y: number }
 export const createSanitationScene = (host: HTMLElement, makeRenderer = () => new THREE.WebGLRenderer({ antialias: true })) => Effect.gen(function* () {
@@ -189,7 +189,7 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
       if (isRecyclable(id) && s.recycled.includes(id)) { const local = cargoLocal(s.round, id), point = recycle.root.localToWorld(new THREE.Vector3(local.x, local.y, local.z)); pos = point; object.rotation.y = recycle.root.rotation.y; }
       object.position.set(pos.x, pos.y, pos.z);
     }
-    const lidBounce = reduced.matches ? 0 : 0.16 * rebound((s.elapsed - 1.8) / 0.42);
+    const lidBounce = reduced.matches ? 0 : 0.16 * rebound((s.elapsed - LID_CLOSED_AT) / 0.42);
     bins.bin.pose(s.phase === 'bin-tip' ? trashPose.lid + lidBounce : 0, s.binEmpty || s.phase === 'bin-tip' && s.elapsed > 1.2);
     bins.food.pose(s.phase === 'food-tip' ? foodPose.lid + lidBounce : 0, s.foodEmpty || s.phase === 'food-tip' && s.elapsed > 1.2);
     stream.forEach((bit, i) => {

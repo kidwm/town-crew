@@ -1,6 +1,10 @@
 import { releaseAll } from './cleanup.ts';
 import type { NarrationStatus } from './narration.ts';
 
+const closingAndSecuring = [
+  'rear-doors', 'bin-lid', 'ratchet', 'baler-gate', 'outrigger', 'taxi-door', 'luggage-hatch', 'auger',
+] as const;
+
 export const samples = [
   'scrape', 'gravel', 'pour', 'hook', 'wood', 'brake', 'door', 'latch',
   'bag', 'brush', 'steam', 'stalks', 'grain', 'splash', 'reel', 'bottles', 'cans', 'bobber',
@@ -8,6 +12,7 @@ export const samples = [
   'hydraulic', 'winch', 'diesel', 'motorbike', 'train', 'wake', 'firetruck', 'ambulance',
   'roller', 'pin', 'ladder', 'cone', 'container', 'boulder', 'suitcase', 'compactor', 'straw', 'catch',
   'newspaper', 'cardboard', 'scraps', 'rail-brake', 'coupling', 'forklift', 'soil', 'stretcher', 'net-splash', 'trap-splash',
+  ...closingAndSecuring,
 ] as const;
 export type Sample = typeof samples[number];
 
@@ -17,7 +22,7 @@ export interface AudioOutput {
   setHidden(value: boolean): void;
 }
 
-const softerSamples = new Set<Sample>(['brush', 'brake', 'rail-brake', 'stalks', 'grain']);
+const softerSamples = new Set<Sample>(['brush', 'brake', 'rail-brake', 'stalks', 'grain', ...closingAndSecuring]);
 
 type Shot = { clip: Sample; source: AudioBufferSourceNode; gain: GainNode };
 
