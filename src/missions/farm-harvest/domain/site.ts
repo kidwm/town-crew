@@ -18,6 +18,7 @@ export function vehicle(p: Stage) {
 
 // The contact edges are shared by the model and the field. A trailer picks up
 // behind its tractor. Straw reaches the ground only past the combine's tail.
+export const headerLowering = { align: 0.7, turn: 0.8 } as const;
 export const header = 2.4, pickup = -2.12, tow = 3.1;
 export function crop(s: FarmState, row: Row) {
   const first = row === s.cutFirst, out = row === s.baleFirst;

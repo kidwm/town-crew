@@ -4,7 +4,7 @@ import { releaseAll } from '../../runtime/cleanup.ts';
 const cues = {
   stow: 'hose-stow', open: 'latch', engine: 'firetruck', ambulance: 'ambulance', ladder: 'ladder',
   parked: 'brake', connected: 'coupling', out: 'steam', secured: 'latch',
-  arrived: 'bag', kitten: 'kitten', stretcher: 'stretcher', closed: 'rear-doors',
+  arrived: 'shoe-landing', kitten: 'kitten', stretcher: 'stretcher', closed: 'rear-doors',
 } as const;
 export type FireCue = keyof typeof cues;
 

@@ -1,3 +1,5 @@
+import { rampAngle, rampEdgeX } from '../../../runtime/tow-ramp.ts';
+
 export const stages = ['intro', 'setup', 'bikes-arrival', 'guard', 'inspect', 'van-arrival', 'van', 'door', 'boarding', 'lead', 'transport', 'tow-arrival', 'tow', 'tow-load', 'depart', 'complete'] as const;
 export type Stage = typeof stages[number];
 export type Bike = 'bike0' | 'bike1';
@@ -45,6 +47,7 @@ export const boardingRoute = (r: Round) => route(r, [[-0.58, 6.1], [-0.58, 4.55]
 export const inspectionWalk = (r: Round) => route(r, [[-3.2, -0.9], [-0.4, -0.6], [-0.4, 6.1], [-0.58, 6.1]]);
 export const WANTED_CHECK_START = 2.9;
 export const WANTED_MATCH_AT = 3.5;
+export const CAR_DOOR_CLOSE_START = 4.3, CAR_DOOR_SECONDS = 0.3;
 export const CREW_ABOARD_AT = 2.15;
 export function escortingSuspect(s: PoliceState) {
   if (s.phase === 'inspect') return s.checked === 2 && s.elapsed >= WANTED_MATCH_AT;
@@ -120,15 +123,15 @@ export function recoveryPose(s: PoliceState, exit = 24) {
   const loading = s.phase === 'tow-load', carried = at(s.phase) >= at('depart'), t = s.elapsed;
   const lowered = loading ? smooth(t / 0.9) * (1 - smooth((t - 4.5) / 1)) : 0;
   const amount = carried ? 1 : loading ? smooth((t - WINCH_START) / 3.1) : 0;
-  const rig = vehiclePose(s, 'tow', exit), d = direction(s.round), angle = lowered * 0.19;
+  const rig = vehiclePose(s, 'tow', exit), d = direction(s.round), angle = rampAngle(lowered);
   const localX = (CHECKPOINT.x - CHECKPOINT.towX) * (1 - amount) - 1.15 * amount;
   const surface = (x: number) => Math.max(0, 0.94 + 0.09 / Math.cos(angle) + (x - 0.85) * Math.tan(angle));
   // The front axle climbs first; before the ramp both tyres stay on the road.
   const onRamp = loading && t >= WINCH_START || carried;
-  const height = (x: number) => onRamp && x >= 0.85 - 5.325 * Math.cos(angle) ? surface(x) : 0;
+  const height = (x: number) => onRamp && x >= rampEdgeX(angle) ? surface(x) : 0;
   const front = height(localX + 1.05), rear = height(localX - 1.05);
   const car = { x: amount > 0 || carried ? rig.x + d * localX : d * CHECKPOINT.x, z: CHECKPOINT.z, y: 0.07 + (front + rear) / 2, yaw: d === 1 ? 0 : Math.PI, pitch: Math.atan2(front - rear, 2.1) };
-  return { rig, car, lowered, amount, secured: carried || loading && t >= STRAPS_ON_AT, hooking: loading && t >= 0.9 };
+  return { rig, car, lowered, amount, rearOnRamp: rear > 0, secured: carried || loading && t >= STRAPS_ON_AT, hooking: loading && t >= 0.9 };
 }
 const automatic: Partial<Record<Stage, number>> = { intro: 1, 'bikes-arrival': 2, inspect: 7.2, 'van-arrival': 1.8, boarding: 2.8, lead: 2, 'tow-arrival': 3.4, 'tow-load': 5.8, depart: 9.5 };
 export const duration = (s: PoliceState) => s.phase === 'inspect' && s.checked < 2 ? 4.4 : automatic[s.phase] ?? 0;

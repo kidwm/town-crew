@@ -19,7 +19,7 @@ import { mountTransferUI, stageName, instruction, vehicleNames } from './ui.ts';
 import { transferIcons } from '../../app/transfer-art.ts';
 export const createTransferAudio = (context?: AudioContext) => createAudio({
   parked: 'brake', door: 'door', latch: 'latch', wheels: 'suitcase', luggage: 'case-settle', depart: 'diesel',
-  taxiClose: 'taxi-door', hatch: 'luggage-hatch',
+  taxiStop: 'taxi-stop', taxiClose: 'taxi-door', hatch: 'luggage-hatch',
 }, context);
 
 export function transferSound(s: TransitState, next: TransitState) {
@@ -39,7 +39,7 @@ export function transferSound(s: TransitState, next: TransitState) {
     }
     return;
   }
-  if (next.phase.endsWith('-door')) return 'parked';
+  if (next.phase.endsWith('-door')) return currentVehicle(next) === 'taxi' ? 'taxiStop' : 'parked';
   if (isDoor(s)) return currentVehicle(s) === 'taxi' ? 'latch' : 'door';
   if (s.phase === 'loading') return 'luggage';
   if (next.phase.endsWith('-departure') && currentVehicle(s) !== 'taxi') return 'depart';

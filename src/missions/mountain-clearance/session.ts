@@ -19,13 +19,13 @@ import type { MountainScene } from './scene.ts';
 import { mountMountainUI, names, instruction, step, vehicleSteps } from './ui.ts';
 import { mountainIcons } from '../../app/mountain-art.ts';
 export const createMountainAudio = (context?: AudioContext) => createAudio({
-  scoop: 'scrape', rock: 'boulder', soil: 'soil', pour: 'sand',
+  push: 'dozer', scoop: 'rock-scoop', rock: 'boulder', soil: 'soil', pour: 'sand',
   sweep: 'brush', parked: 'brake', tip: 'hydraulic', haul: 'diesel', reopen: 'barrier',
 }, context);
 
 export function mountainSound(s: MountainState, next: MountainState) {
   if (s.phase === 'push' && next.pushes[s.pushIndex] > s.pushes[s.pushIndex] &&
-      Math.floor(next.pushes[s.pushIndex] * 3) > Math.floor(s.pushes[s.pushIndex] * 3)) return 'scoop';
+      Math.floor(next.pushes[s.pushIndex] * 3) > Math.floor(s.pushes[s.pushIndex] * 3)) return 'push';
   if (s.phase === 'sweep' && Math.floor(next.swept * 6) > Math.floor(s.swept * 6)) return 'sweep';
   if (s.motion === 'lift' && s.elapsed < 0.3 && next.elapsed >= 0.3) return 'scoop';
   if (next.delivered.length > s.delivered.length) return 'rock';

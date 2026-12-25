@@ -13,13 +13,13 @@ import { createDragHint } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
 import { startsAmbulanceClose, startsStretcherRoll } from '../../runtime/stretcher.ts';
 import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, DEBRIS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
-import { PULL_START, RAISE_START } from './domain/towing.ts';
+import { PULL_START, RAISE_START, rearOnRamp } from './domain/towing.ts';
 import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
 import type { TrafficScene } from './scene.ts';
 import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from './ui.ts';
 export const trafficSounds = {
   photo: 'shutter', clamp: 'wheel-clamp', open: 'latch',
-  pull: 'winch', lift: 'hydraulic', ambulance: 'ambulance',
+  pull: 'winch', ramp: 'ramp-tyres', lift: 'hydraulic', ambulance: 'ambulance',
   connected: 'hook', cone: 'cone', sweep: 'brush', parked: 'brake', stretcher: 'stretcher', closed: 'rear-doors', bump: 'bumper', strap: 'ratchet',
 } as const;
 
@@ -33,6 +33,7 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
     const flatbed = towType(s) === 'flatbed';
     if (flatbed && next.phase === 'tow-exit') return 'strap';
     if (s.elapsed < PULL_START && next.elapsed >= PULL_START) return flatbed ? 'pull' : 'clamp';
+    if (flatbed && !rearOnRamp(s) && rearOnRamp(next)) return 'ramp';
     if (!flatbed && s.elapsed < RAISE_START && next.elapsed >= RAISE_START) return 'lift';
   }
   if (next.cleaned > s.cleaned) return 'sweep';

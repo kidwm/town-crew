@@ -78,6 +78,7 @@
 ### 動作音效
 
 - 每艘船各用一次[船尾推水聲](../src/runtime/sfx/wake.ogg)。釣魚小艇等 `sail` 首次真正前進，後三艘船在各自的 `net-in`、`crab-in`、`trawl-in` 自動進場第 0.65 秒響。選魚群、途中再拖、返港和卸貨後退場都不重播。推水聲比漁具入水的短水花長，兩者分開播放。
+- 升網船選定任一魚群後，方網在 `unfold` 的 1.1 秒動畫中展開。第 0.75 秒播一次[網繩拉緊和框架輕扣](../src/runtime/sfx/net-open.ogg)，讓扣聲對上方網撐開。等待下放、續玩已展開的網或解除靜音都不補播。入水和拉起另用拍水及瀝水聲。
 - 漁具落水一次只播一種水聲。兩次拋竿進入 `bite`、`bite-last` 時沿用[小水花](../src/runtime/sfx/splash.ogg)。升網放到水面進入 `gather`、拖網放妥進入 `tow` 時，都用[網面拍水聲](../src/runtime/sfx/net-splash.ogg)。蟹籠落下進入 `crawl` 時，用[較沉的入水和氣泡聲](../src/runtime/sfx/trap-splash.ogg)。
 - 選魚、瞄準、半途放手及取消保持安靜。漁具落水後續玩不補播，拖網前進也不循環。收竿和提蟹籠完成後用[捲輪聲](../src/runtime/sfx/reel.ogg)。方網拉起、開始倒網（`tip`）時播一小段[濕網瀝水聲](../src/runtime/sfx/wet-net.ogg)。拖網收回、船尾捲筒開始自動起網（`hoist`）時沿用[捲揚聲](../src/runtime/sfx/winch.ogg)。一次收取只選一種工具聲，續玩不補播。
 - 漁獲依 [catchInBasket](../src/missions/sea-fishing/domain/site.ts) 對齊落點。魚進籃時播[濕潤的輕拍聲](../src/runtime/sfx/catch.ogg)，小艇在每次魚落籃時響，升網和拖網在倒網或起網進度 84% 時響。兩隻螃蟹在倒籠（`empty`）進度 87% 時共用一段[蟹殼輕敲籃底聲](../src/runtime/sfx/crabs.ogg)。不逐隻播放，漁具收折、轉向返港及入籃後續玩都不補播。

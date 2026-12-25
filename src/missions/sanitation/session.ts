@@ -20,7 +20,7 @@ import { sanitationIcons } from '../../app/sanitation-art.ts';
 const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' ? openingMusic.sanitation : 'maidens-prayer';
 export const createSanitationAudio = (context?: AudioContext) => createAudio({
   parked: 'brake', bag: 'bag', press: 'compactor', lock: 'bin-mount', tip: 'hydraulic', scraps: 'scraps', lid: 'bin-lid', sweep: 'brush',
-  roll: { clip: 'suitcase', rate: 0.9, trim: 0.65 },
+  sideboard: 'sideboard', roll: { clip: 'suitcase', rate: 0.9, trim: 0.65 },
   cardboard: 'cardboard', paper: 'newspaper', bottles: 'bottles', cans: 'cans',
 }, context);
 
@@ -32,6 +32,10 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
     if (s.phase.endsWith('-arrival')) return 'parked';
     if (s.phase === 'bin-lock' || s.phase === 'food-lock') return 'lock';
     if (next.phase === 'bin-tip' || next.phase === 'food-tip') return 'tip';
+  } else if (s.phase === 'recycle-stow') {
+    // The panel latches a quarter second into the clip.
+    const at = phaseDuration('recycle-stow') - 0.25;
+    if (s.elapsed < at && next.elapsed >= at) return 'sideboard';
   } else if (s.phase === 'compact') {
     // At one third of the cycle the plate is almost fully in, clear of the second bag's landing.
     const press = phaseDuration('compact') / 3;

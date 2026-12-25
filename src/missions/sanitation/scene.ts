@@ -162,7 +162,7 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
     const trashPose = binPose(s, false), foodPose = binPose(s, true);
     const raise = binStage ? clamp((trashPose.y - 0.65) / 2.3) : 0, foodRaise = foodStage ? clamp((foodPose.y - 0.65) / 2.65) : 0;
     garbage.pose(raise, s.phase === 'compact' ? s.elapsed / phaseDuration('compact') : 0);
-    recycle.pose(phase >= index('recycling', s.round) && phase < index('recycle-stow', s.round) ? 1 : s.phase === 'recycle-stow' ? 1 - smooth(s.elapsed / 0.9) : 0);
+    recycle.pose(phase >= index('recycling', s.round) && phase < index('recycle-stow', s.round) ? 1 : s.phase === 'recycle-stow' ? 1 - smooth(s.elapsed / phaseDuration('recycle-stow')) : 0);
     food.pose(foodRaise, phase >= index('food-lock', s.round) && phase <= index('food-tip', s.round) ? s.phase === 'food-tip' ? 1 - smooth((s.elapsed - 2.7) / 0.6) : 1 : 0, !['food-dock', 'food-lock', 'food-lift', 'food-tip'].includes(s.phase));
     sweeper.stow(s.phase === 'sweeper-entrance' || s.phase === 'sweeper-departure' ? sweeperHandoff(s.elapsed / phaseDuration(s.phase), exit(), s.phase === 'sweeper-departure').stowed : s.phase === 'sweep' ? 0 : 1);
     sweeper.brush(time, s.phase === 'sweep' && s.action === 'dragging');

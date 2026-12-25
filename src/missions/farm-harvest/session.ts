@@ -27,13 +27,17 @@ import {
   stages,
 } from './domain/farm.ts';
 import { drag, type Held } from './domain/gesture.ts';
-import { baleContact, baleGripped, crop, vehicle } from './domain/site.ts';
+import { baleContact, baleGripped, crop, headerLowering, vehicle } from './domain/site.ts';
 import type { FarmScene } from './scene.ts';
 import { mountFarmUI, names } from './ui.ts';
 import { farmIcons, farmNames } from '../../app/farm-art.ts';
 
 export { createFarmAudio };
 export function farmSound(s: FarmState, next: FarmState) {
+  if (s.phase === 'align' || s.phase === 'turn') {
+    const start = headerLowering[s.phase];
+    if (fraction(s, s.phase) < start && fraction(next, s.phase) >= start) return 'header';
+  }
   if ((s.phase === 'bale' || s.phase === 'again') && s.baleFirst) {
     const row = s.phase === 'bale' ? s.baleFirst : other(s.baleFirst);
     if (crop(s, row).roll === 0 && crop(next, row).roll > 0) return 'pickup';

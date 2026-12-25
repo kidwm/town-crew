@@ -15,7 +15,7 @@ import { createTownTree, createTownHouse, createTownBench, createStreetLamp } fr
 import { createMotorcycle, createDetectiveVan } from './vehicles.ts';
 import { createTrafficCone } from '../../runtime/traffic-cone.ts';
 import { createRoadBarrier } from '../../runtime/road-barrier.ts';
-import { route, pathPose, pathLength, vehiclePose, inspectedPose, inspectionKind, recoveryPose, CHECKPOINT, workPath, inspectionWalk, boardingRoute, WANTED_MATCH_AT, CREW_ABOARD_AT, STRAPS_ON_AT, officerPose, vanDoorSide, available, job, direction, at, smooth, PALETTE } from './domain/police.ts';
+import { route, pathPose, pathLength, vehiclePose, inspectedPose, inspectionKind, recoveryPose, CHECKPOINT, workPath, inspectionWalk, boardingRoute, WANTED_MATCH_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, CREW_ABOARD_AT, STRAPS_ON_AT, officerPose, vanDoorSide, available, job, direction, at, smooth, PALETTE } from './domain/police.ts';
 import type { PoliceState, Vehicle, Point } from './domain/police.ts';
 import { createPoliceCamera, fitPoliceCamera, policeExitDistance, policeChoiceMarker } from './view.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
@@ -195,7 +195,7 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
       const car = recovering ? recovery.car : { ...inspected, y: 0.07, pitch: 0 };
       suspectCar.root.position.set(car.x, car.y, car.z); suspectCar.root.rotation.set(0, car.yaw, 0); suspectCar.root.rotateZ(car.pitch);
       suspectCar.pose(PALETTE[s.round.color], recovering ? recovery.amount * 5.05 : inspected.distance, time, false, false);
-      const exitDoor = s.phase === 'inspect' && s.checked === 2 ? smooth((t - WANTED_MATCH_AT) / 0.3) * (1 - smooth((t - 4.3) / 0.3)) : 0;
+      const exitDoor = s.phase === 'inspect' && s.checked === 2 ? smooth((t - WANTED_MATCH_AT) / CAR_DOOR_SECONDS) * (1 - smooth((t - CAR_DOOR_CLOSE_START) / CAR_DOOR_SECONDS)) : 0;
       suspectCar.openDoors(exitDoor, d);
       tow.pose(recovery.lowered, recovery.secured); tow.beacon(time, true);
       tow.roll(pose(s, 'tow').distance * (s.phase === 'depart' ? 1 : -1));
