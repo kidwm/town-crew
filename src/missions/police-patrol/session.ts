@@ -13,7 +13,7 @@ import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts'
 import { createChoiceMarkers } from './choice-markers.ts';
 import { choosingBike, createBikeHintClock, advanceBikeHint } from './domain/choice-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
+import { flatbedDepartureSound, startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
 import { createPolice, escortingSuspect, CREW_ABOARD_AT, WANTED_MATCH_AT, CAR_DOOR_OPEN_AT, PATROL_DEPART_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, recoveryPose, WINCH_START, RAMP_RAISE_START, STRAPS_ON_AT, CLEAR_START, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
 import type { Stage, Vehicle, PoliceState, Bike } from './domain/police.ts';
 import type { PoliceScene } from './scene.ts';
@@ -22,6 +22,7 @@ import { patrolIcon, bikeIcon, vanIcon } from '../../app/police-art.ts';
 export const createPoliceAudio = (context?: AudioContext) => createAudio({
   patrolStop: 'taxi-stop', patrolDepart: 'taxi-start', bikeStop: 'bike-stop', vanStop: 'van-stop', parked: 'brake',
   door: 'door', vanClose: 'van-close', carOpen: { clip: 'latch', rate: 1, trim: 0.65 }, carDoor: 'taxi-door',
+  flatbedDepart: flatbedDepartureSound,
   secured: 'ratchet', lead: 'motorbike', pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', reopen: 'barrier',
 }, context);
 
@@ -39,6 +40,8 @@ export function policeSound(s: PoliceState, next: PoliceState) {
     if (s.elapsed < STRAPS_ON_AT && next.elapsed >= STRAPS_ON_AT) return 'secured';
   }
   if (s.phase === 'depart') {
+    // The last ratchet click falls just after the truck starts to roll.
+    if (s.elapsed < 0.55 && next.elapsed >= 0.55) return 'flatbedDepart';
     if (s.elapsed < PATROL_DEPART_AT && next.elapsed >= PATROL_DEPART_AT) return 'patrolDepart';
     if (s.elapsed < CLEAR_START && next.elapsed >= CLEAR_START) return 'reopen';
   }

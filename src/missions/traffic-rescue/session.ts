@@ -11,17 +11,17 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { patientOnStretcher, startsAmbulanceClose, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
+import { ambulanceDepartureSound, patientOnStretcher, startsAmbulanceClose, startsAmbulanceDeparture, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
 import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, TAXI_OPEN_AT, TAXI_CLOSED_AT, DEBRIS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
-import { startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
+import { flatbedDepartureSound, startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
 import { PULL_START, RAISE_START, rearOnRamp } from './domain/towing.ts';
 import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
 import type { TrafficScene } from './scene.ts';
 import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from './ui.ts';
 export const trafficSounds = {
   photo: 'shutter', clamp: 'wheel-clamp', open: 'rear-open', patrolStop: 'taxi-stop',
-  ambulanceStop: 'ambulance-stop',
-  flatbedDepart: { clip: 'flatbed-start', trim: 0.65, rate: 1 },
+  ambulanceStop: 'ambulance-stop', ambulanceDepart: ambulanceDepartureSound,
+  flatbedDepart: flatbedDepartureSound,
   wheelLiftDepart: { clip: 'wheel-lift-start', trim: 0.65, rate: 1 },
   taxiOpen: { clip: 'taxi-open', trim: 0.65, rate: 1 },
   taxiClose: { clip: 'taxi-door', trim: 0.65, rate: 1 },
@@ -62,6 +62,7 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
   if (!patientOnStretcher(s) && patientOnStretcher(next)) return 'patient';
   if (startsStretcherRoll(s, next)) return 'stretcher';
   if (startsAmbulanceClose(s, next)) return 'closed';
+  if (startsAmbulanceDeparture(s, next)) return 'ambulanceDepart';
 }
 
 export const createTrafficAudio = (context?: AudioContext) => createAudio(trafficSounds, context);

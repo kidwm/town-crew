@@ -28,3 +28,11 @@ export function startsAmbulanceOpen(s: BoardingFrame, next: BoardingFrame, rescu
 export function startsAmbulanceClose(s: BoardingFrame, next: BoardingFrame) {
   return s.phase === 'departure' && s.elapsed < closeAt && next.elapsed >= closeAt;
 }
+
+export const ambulanceDepartureSound = { clip: 'diesel', trim: 0.6, rate: 1.12 } as const;
+
+export function startsAmbulanceDeparture(s: BoardingFrame, next: BoardingFrame) {
+  // Both vehicles are moving by the time the rear-door recording has faded.
+  const at = AMBULANCE_CLOSE_SECONDS + 0.45;
+  return s.phase === 'departure' && s.elapsed < at && next.elapsed >= at;
+}

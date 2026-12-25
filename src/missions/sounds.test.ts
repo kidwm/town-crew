@@ -327,7 +327,7 @@ test('both rescues cushion the resident once when they settle, before loading th
   assert.deepEqual(boarding.events, []);
 });
 
-test('both ambulances roll the stretcher in, then close the rear doors once on departure', () => {
+test('both ambulances roll the stretcher in and shut the rear doors before accelerating', () => {
   const patient = fire.grab(fire.createFire('boarding'));
   assert.equal(fireSound(patient, fire.release(patient, true, 'ambulance')), undefined);
   const loading = listen(fire.accept(patient, 'ambulance'), fire.advance, fireSound, 18);
@@ -339,7 +339,7 @@ test('both ambulances roll the stretcher in, then close the rear doors once on d
   assert.deepEqual(done.events, []);
   const closed = listen(fire.resumeFire(done.state)!, fire.advance, fireSound, 10);
   assert.deepEqual(closed.events, ['closed']);
-  assert.deepEqual(listen(fire.resumeFire(closed.state)!, fire.advance, fireSound, 45).events, []);
+  assert.deepEqual(listen(fire.resumeFire(closed.state)!, fire.advance, fireSound, 45).events, ['ambulanceDepart']);
 
   const held = traffic.grab(traffic.createTraffic('boarding'));
   assert.equal(trafficSound(held, traffic.release(held, true, 'ambulance')), undefined);
@@ -352,7 +352,21 @@ test('both ambulances roll the stretcher in, then close the rear doors once on d
   assert.deepEqual(departure.events, []);
   const shut = listen(traffic.resumeTraffic(departure.state)!, traffic.advance, trafficSound, 10);
   assert.deepEqual(shut.events, ['closed']);
-  assert.deepEqual(listen(traffic.resumeTraffic(shut.state)!, traffic.advance, trafficSound, 45).events, []);
+  assert.deepEqual(listen(traffic.resumeTraffic(shut.state)!, traffic.advance, trafficSound, 45).events, ['ambulanceDepart']);
+});
+
+test('the engine waits for the rear-door tail and never restarts when resuming a departure', () => {
+  const fireDoor = listen(fire.createFire('departure'), fire.advance, fireSound, 20);
+  assert.deepEqual(fireDoor.events, ['closed']);
+  const fireMove = listen(fire.resumeFire(fireDoor.state)!, fire.advance, fireSound, 2);
+  assert.deepEqual(fireMove.events, ['ambulanceDepart']);
+  assert.deepEqual(listen(fire.resumeFire(fireMove.state)!, fire.advance, fireSound, 44).events, []);
+
+  const trafficDoor = listen(traffic.createTraffic('departure'), traffic.advance, trafficSound, 20);
+  assert.deepEqual(trafficDoor.events, ['closed']);
+  const trafficMove = listen(traffic.resumeTraffic(trafficDoor.state)!, traffic.advance, trafficSound, 2);
+  assert.deepEqual(trafficMove.events, ['ambulanceDepart']);
+  assert.deepEqual(listen(traffic.resumeTraffic(trafficMove.state)!, traffic.advance, trafficSound, 44).events, []);
 });
 
 test('ladder rails slide once on deployment and retraction, including across a reload', () => {
@@ -551,7 +565,7 @@ test('police inspections stay quiet until the car door opens, then towing follow
   const secured = listen(police.resumePolice(raised.state)!, police.advance, policeSound, 2);
   assert.equal(police.recoveryPose(secured.state).secured, true);
   assert.deepEqual(secured.events, ['secured']);
-  assert.deepEqual(listen(police.resumePolice(secured.state)!, police.advance, policeSound, 63).events, ['patrolDepart']);
+  assert.deepEqual(listen(police.resumePolice(secured.state)!, police.advance, policeSound, 63).events, ['flatbedDepart', 'patrolDepart']);
   for (const bike of ['bike0', 'bike1'] as const) {
     const guard = police.createPolice('guard'), held = police.grab(guard, bike);
     assert.equal(policeSound(guard, held), undefined);
@@ -566,9 +580,13 @@ test('police inspections stay quiet until the car door opens, then towing follow
 test('the checkpoint barrier moves once after the vehicles leave in either layout', () => {
   for (const layout of [0, 1] as const) {
     const round = { ...police.createPolice().round, layout };
-    const parked = listen(police.createPolice('depart', round), police.advance, policeSound, 47);
-    assert.deepEqual(parked.events, []);
-    const leaving = listen(police.resumePolice(parked.state)!, police.advance, policeSound, 2);
+    const strapped = listen(police.createPolice('depart', round), police.advance, policeSound, 10);
+    assert.deepEqual(strapped.events, []);
+    const flatbed = listen(police.resumePolice(strapped.state)!, police.advance, policeSound, 2);
+    assert.deepEqual(flatbed.events, ['flatbedDepart']);
+    const patrol = listen(police.resumePolice(flatbed.state)!, police.advance, policeSound, 35);
+    assert.deepEqual(patrol.events, []);
+    const leaving = listen(police.resumePolice(patrol.state)!, police.advance, policeSound, 2);
     assert.deepEqual(leaving.events, ['patrolDepart']);
     const before = listen(police.resumePolice(leaving.state)!, police.advance, policeSound, 74);
     assert.deepEqual(before.events, []);
@@ -820,7 +838,7 @@ test('only a coach opens the luggage hatch, whether it visits with the taxi or c
     assert.equal(transferSound(half, paused), undefined);
     const resumed = transit.grab(transit.resumeTransit(paused)!, vehicle);
     const open = transit.drive(resumed, 1);
-    assert.equal(transferSound(resumed, open), vehicle === 'coach' ? 'hatchOpen' : 'door');
+    assert.equal(transferSound(resumed, open), vehicle === 'coach' ? 'hatchOpen' : 'schoolOpen');
     assert.equal(open.phase === 'luggage', vehicle === 'coach');
     assert.deepEqual(listen(transit.resumeTransit(open)!, transit.advance, transferSound, 4).events, []);
   }
@@ -832,8 +850,8 @@ test('automatic doors close once per vehicle, including swapped coach and school
   for (const [start, cue, frames] of [
     [transit.createTransit('unloading'), 'fold', 105],
     [transit.createTransit('boarding'), 'taxiClose', 80],
-    [school, 'fold', 65],
-    [transit.createTransit('coach-boarding', swapped), 'fold', 65],
+    [school, 'schoolClose', 65],
+    [transit.createTransit('coach-boarding', swapped), 'schoolClose', 65],
     [transit.createTransit('coach-boarding'), 'hatch', 73],
   ] as const) {
     const before = listen(start, transit.advance, transferSound, frames);
@@ -1004,11 +1022,11 @@ test('rail selection, cancelled approach and partial sliding door never trigger 
   assert.equal(railSound(parked.state, half), undefined);
   const resumed = rail.resumeRail(half)!;
   const opened = rail.drive(rail.grab(resumed, resumed.selected!), 1);
-  assert.equal(railSound(resumed, opened), 'open');
-  assert.deepEqual(listen(opened, rail.advance, railSound, 180).events, ['door']);
+  assert.equal(railSound(resumed, opened), 'high-speed-open');
+  assert.deepEqual(listen(opened, rail.advance, railSound, 180).events, ['high-speed-close']);
 });
 
-test('each train has its own stop across every pairing after partial approach and reload', () => {
+test('each train stops and opens once across every pairing after partial approach and door reload', () => {
   for (const direction of rail.directions) for (let visit = 0; visit < 4; visit++) {
     const s = rail.createRail('approach', { ...rail.createRail().round, direction }, visit);
     const partial = listen(rail.drive(rail.grab(s, s.selected!), 0.5), rail.advance, railSound, 9);
@@ -1019,19 +1037,24 @@ test('each train has its own stop across every pairing after partial approach an
     assert.equal(stop.state.phase, 'door');
     assert.deepEqual(stop.events, [`${s.selected}-stop`]);
     const door = rail.grab(rail.resumeRail(stop.state)!, s.selected!);
-    const opened = rail.drive(door, 1);
-    assert.equal(railSound(door, opened), 'open');
+    const half = rail.drive(door, 0.5);
+    assert.equal(railSound(door, half), undefined);
+    const cancelled = rail.release(half, true);
+    assert.equal(railSound(half, cancelled), undefined);
+    const resumed = rail.grab(rail.resumeRail(cancelled)!, s.selected!);
+    const opened = rail.drive(resumed, 1);
+    assert.equal(railSound(resumed, opened), `${s.selected}-open`);
     assert.deepEqual(listen(rail.resumeRail(opened)!, rail.advance, railSound, 5).events, []);
   }
 });
 
-test('all four trains close once, without restarting the pneumatic slide after a reload', () => {
-  for (let visit = 0; visit < 4; visit++) {
-    const riders = rail.createRail('passengers', undefined, visit);
+test('all four trains use their own closing sound once in either role, without replay on reload', () => {
+  for (const direction of rail.directions) for (let visit = 0; visit < 4; visit++) {
+    const riders = rail.createRail('passengers', { ...rail.createRail().round, direction }, visit);
     const before = { ...riders, elapsed: rail.duration(riders) - 0.02 };
     const closing = listen(before, rail.advance, railSound, 6);
     assert.equal(closing.state.phase, 'closing');
-    assert.deepEqual(closing.events, ['door']);
+    assert.deepEqual(closing.events, [`${riders.selected}-close`]);
     const exit = listen(rail.resumeRail(closing.state)!, rail.advance, railSound, 14);
     assert.equal(exit.state.phase, 'exit');
     assert.deepEqual(exit.events, []);

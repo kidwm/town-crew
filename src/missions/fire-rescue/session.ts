@@ -7,7 +7,7 @@ import { runFrameLoop } from '../../runtime/frame-loop.ts';
 import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
-import { patientOnStretcher, startsAmbulanceClose, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
+import { patientOnStretcher, startsAmbulanceClose, startsAmbulanceDeparture, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
 import { createFire, stages, grab, drive, moveHandle, spray, accept, release, advance, progress, isDriving, isSpraying, isBasket, FIRES, SETTLE_SECONDS, HOSE_CONTACT_AT, LADDER_EXTEND_START, LADDER_RETRACT_START } from './domain/fire.ts';
 import type { FireState, Stage, Point, Goal } from './domain/fire.ts';
 import type { FireScene } from './scene.ts';
@@ -38,6 +38,7 @@ export function fireSound(s: FireState, next: FireState) {
   if (!patientOnStretcher(s) && patientOnStretcher(next)) return 'patient';
   if (startsStretcherRoll(s, next)) return 'stretcher';
   if (startsAmbulanceClose(s, next)) return 'closed';
+  if (startsAmbulanceDeparture(s, next)) return 'ambulanceDepart';
   if (next.rescued.some((done, i) => done && !s.rescued[i])) return s.passenger === 'cat' ? 'kitten' : 'arrived';
 }
 

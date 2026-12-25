@@ -1,8 +1,10 @@
 import { createAudio } from '../../runtime/audio.ts';
+import { ambulanceDepartureSound } from '../../runtime/stretcher.ts';
 import { releaseAll } from '../../runtime/cleanup.ts';
 
 const cues = {
   stow: 'hose-stow', open: 'rear-open', engine: 'firetruck', ambulance: 'ambulance', ladder: 'ladder', retract: 'ladder-stow',
+  ambulanceDepart: ambulanceDepartureSound,
   parked: 'brake', ambulanceStop: 'ambulance-stop', connected: 'coupling', out: 'steam', secured: 'basket-secure',
   arrived: 'shoe-landing', kitten: 'kitten', patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
 } as const;

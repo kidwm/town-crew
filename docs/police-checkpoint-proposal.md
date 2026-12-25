@@ -166,6 +166,8 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 `tow-load` 到第 5.5 秒，平板回正、鋼索收起、兩條固定帶出現時播一次[棘輪拉緊聲](../src/runtime/sfx/ratchet.ogg)。畫面與音效共用 [STRAPS_ON_AT](../src/missions/police-patrol/domain/police.ts)。取代原本第 5.8 秒進入離場時的金屬扣聲。已過固定時刻才續玩、跳到離場或解除靜音都不補播。
 
+拖吊車載著小客車先離場。固定帶出現 0.3 秒後就進入 `depart`，此時棘輪聲還沒結束。等 `depart` 第 0.55 秒，才沿用一次交通救援的[平板車載重起步聲](../src/runtime/sfx/flatbed-start.ogg)，用[共用設定](../src/runtime/tow-ramp.ts)的原速與 65% 增益。兩種配置相同，續玩已過起音點的離場動畫不補播。
+
 `depart` 第 2.4 秒巡邏警車開始移動時，沿用一次[小車起步聲](../src/runtime/sfx/taxi-start.ogg)。依[巡邏警車位置](../src/missions/police-patrol/domain/police.ts)的 `PATROL_DEPART_AT` 判斷，保留原速和較輕增益。拖吊車先走時不提早響。
 
 車輛離場後，`depart` 第 6.2 秒開始移開路障，沿用修路和山路的[路障底座擦地聲](../src/runtime/sfx/barrier.ogg)。與畫面共用 [CLEAR_START](../src/missions/police-patrol/domain/police.ts)，左右兩種配置都只響一次。路錐和標誌同步收起，第 7.2 秒恢復通車。設置臨檢站、撤收後續玩或解除靜音不補播。

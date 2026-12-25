@@ -64,7 +64,16 @@
 
 依[共用準則](mission-design.md#載重車種與材質變化)，由 `approach` 停妥進入 `door` 時，依當班車種播一次煞停聲。[高鐵](../src/runtime/sfx/hsr-stop.ogg)平順降頻，氣流柔和收尾。區間車保留[輪軌減速與短洩氣](../src/runtime/sfx/rail-brake.ogg)。[捷運](../src/runtime/sfx/metro-stop.ogg)分段降頻，最後輕輕煞住。[輕軌](../src/runtime/sfx/tram-stop.ogg)用電機降速和較輕的輪軌聲。六種配對都跟著實際選擇走。四種煞停聲都用一般增益的 72%，配合旁白再降低音量。中途放手、取消或從已停妥的月台續玩都不補播。
 
-四種列車在 `door` 進入 `passengers`、車門完全打開時，共用[滑軌到位聲](../src/runtime/sfx/rail-open.ogg)，一般增益的 72%。一段滑軌減速接輕扣，整列車只播一次。上、下車結束，由 `passengers` 進入 `closing` 時才播一次[氣動滑門聲](../src/runtime/sfx/train-door.ogg)。短促氣流、滑軌和膠條合攏共 0.8 秒，與自動關門動畫等長。整列車只響一次，取代共用滑門聲，途中續玩不重播。
+車門從 `door` 進入 `passengers`、完全開啟才響到位聲。乘客上、下車完畢，由 `passengers` 進入 `closing` 時響一次關門聲。各班依[當前選車](../src/missions/rail-transfer/session.ts)選擇一對聲音，六種配對、同組換序和左右月台都適用。
+
+| 列車 | 開妥 | 自動關門 |
+| --- | --- | --- |
+| 高鐵 | [氣密解除和滑軌緩停](../src/runtime/sfx/hsr-open.ogg) | [低沉滑動、門框壓合](../src/runtime/sfx/hsr-close.ogg) |
+| 區間車 | [滑軌減速接輕扣](../src/runtime/sfx/rail-open.ogg) | [短促氣流和膠條合攏](../src/runtime/sfx/train-door.ogg) |
+| 捷運 | [電機升轉、雙門到位](../src/runtime/sfx/metro-open.ogg) | [電機降轉、膠條相碰](../src/runtime/sfx/metro-close.ogg) |
+| 輕軌 | [細滑輪和小扣件定位](../src/runtime/sfx/tram-open.ogg) | [輕巧滾動、門扣合上](../src/runtime/sfx/tram-close.ogg) |
+
+四種關門聲都與 0.8 秒的自動關門動畫等長。開、關各用一般增益的 72%，每次整列車只播一聲。半開放手、取消和關到一半續玩都不重播。沿用[車門辨識與載人離場](mission-design.md#車門辨識與載人離場)的降音量規則，不加廣播或提示鈴。
 
 關門後，孩子先拖動列車。抵達出口、由 `exit` 進入自動 `departure` 時，依[實際選中的列車](../src/missions/rail-transfer/session.ts)播一次加速聲。六種班次組合都可自由決定同組先後，左右月台、接送順序和末班換曲不改變音色。
 

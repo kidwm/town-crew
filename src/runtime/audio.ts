@@ -9,6 +9,10 @@ const finishingSounds = [
   'bed-seat', 'mooring', 'wheel-clamp', 'hose-stow', 'barrier', 'train-door', 'shutter',
 ] as const;
 
+const vehicleDoors = [
+  'hsr-open', 'hsr-close', 'metro-open', 'metro-close', 'tram-open', 'tram-close', 'school-open', 'school-close',
+] as const;
+
 export const samples = [
   'scrape', 'gravel', 'pour', 'hook', 'wood', 'brake', 'door', 'latch',
   'bag', 'brush', 'steam', 'stalks', 'grain', 'splash', 'reel', 'bottles', 'cans', 'bobber',
@@ -28,6 +32,7 @@ export const samples = [
   'dump-lift', 'loader-lower', 'bin-tip', 'header-down', 'sling-lift', 'cargo-winch', 'bale-strap', 'bus-open',
   'ambulance-stop', 'van-stop', 'bus-stop', 'loader-stop', 'loaded-haul', 'flatbed-start', 'wheel-lift-start', 'bus-start',
   'ship-moor', 'fork-high', 'fork-out', 'trawl-catch', 'crab-basket', 'auger-stow', 'brush-stow', 'ramp-raise',
+  ...vehicleDoors,
 ] as const;
 export type Sample = typeof samples[number];
 
@@ -49,6 +54,7 @@ const softerSamples = new Set<Sample>([
   'loader-lower', 'bin-tip', 'header-down', 'sling-lift', 'bale-strap', 'bus-open',
   'ambulance-stop', 'van-stop', 'bus-stop', 'loader-stop',
   'fork-out', 'trawl-catch', 'crab-basket', 'auger-stow', 'brush-stow', 'ramp-raise',
+  ...vehicleDoors,
 ]);
 
 type CueSample = Sample | { clip: Sample; trim: number; rate: number };
