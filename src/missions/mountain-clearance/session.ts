@@ -21,7 +21,7 @@ import { mountainIcons } from '../../app/mountain-art.ts';
 export const createMountainAudio = (context?: AudioContext) => createAudio({
   push: 'dozer', scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', soil: 'soil', pour: 'sand',
   sweep: 'brush', parked: 'brake', tip: 'hydraulic', haul: 'diesel', reopen: 'barrier',
-  lower: { clip: 'hydraulic', rate: 1, trim: 0.65 },
+  lower: 'loader-lower',
 }, context);
 
 export function mountainSound(s: MountainState, next: MountainState) {
@@ -30,6 +30,7 @@ export function mountainSound(s: MountainState, next: MountainState) {
   if (s.phase === 'sweep' && Math.floor(next.swept * 6) > Math.floor(s.swept * 6)) return 'sweep';
   if (s.motion === 'lift' && s.elapsed < 0.3 && next.elapsed >= 0.3) return 'scoop';
   if (next.delivered.length > s.delivered.length) return s.soilLoaded.length > 0 ? 'cushioned' : 'rock';
+  if (s.phase === 'truck-arrival' && next.phase !== s.phase) return 'parked';
   if (!s.loaderDocked && next.loaderDocked) return 'parked';
   if (scoopFraction(s) === 0 && scoopFraction(next) > 0) return 'soil';
   if (s.motion === 'loader-tip' && s.elapsed < TIP_START && next.elapsed >= TIP_START) return 'tip';

@@ -161,13 +161,34 @@ test('concrete sounds once midway through each pour, including across a pause', 
   assert.deepEqual(listen(other, house.advance, houseSound, 24).events, ['pour']);
 });
 
+test('the mixer leaves once after all three pours and the settling pause, even across resume', () => {
+  const ready = listen(house.createHouse('concrete'), house.advance, houseSound, 26).state;
+  let held = house.grab(ready);
+  for (const target of house.POUR_TARGETS) {
+    const filled = listen(house.moveChute(held, target), house.advance, houseSound, 24);
+    assert.deepEqual(filled.events, ['pour']);
+    held = filled.state;
+  }
+  assert.equal(held.action, 'working');
+  const waiting = listen(house.resumeHouse(held)!, house.advance, houseSound, 15);
+  assert.deepEqual(waiting.events, []);
+  const leaving = listen(house.resumeHouse(waiting.state)!, house.advance, houseSound, 4);
+  assert.equal(leaving.state.action, 'leaving');
+  assert.deepEqual(leaving.events, ['mixerDepart']);
+  assert.deepEqual(listen(house.resumeHouse(leaving.state)!, house.advance, houseSound, 40).events, []);
+});
+
 test('house hook waits for actual contact, then the placed panel has its own sound', () => {
   const drag = house.grab(house.createHouse('crane-one'));
   assert.equal(houseSound(drag, house.release(drag, true, true)), undefined);
   const pickup = house.release(drag, false, true);
   assert.equal(houseSound(drag, pickup), undefined);
-  const lifted = listen(pickup, house.advance, houseSound, 40);
-  assert.deepEqual(lifted.events, ['hook']);
+  const above = listen(pickup, house.advance, houseSound, 7);
+  assert.deepEqual(above.events, []);
+  const attached = listen(house.resumeHouse(above.state)!, house.advance, houseSound, 2);
+  assert.deepEqual(attached.events, ['hook']);
+  const lifted = listen(house.resumeHouse(attached.state)!, house.advance, houseSound, 31);
+  assert.deepEqual(lifted.events, []);
   const install = house.release(house.grab(lifted.state), false, true);
   const aligned = listen(install, house.advance, houseSound, 6);
   assert.deepEqual(aligned.events, []);
@@ -658,7 +679,19 @@ test('an empty loader bucket lowers only after backing away, on either run and w
   }
 });
 
-test('mountain trucks sound only when starting their automatic exit in either work order', () => {
+test('the empty mountain truck brakes only when parked in either work order, even across resume', () => {
+  for (const order of ['soil-first', 'rocks-first'] as const) {
+    const truck = mountain.createMountain('truck-arrival', undefined, order);
+    const entering = listen(truck, mountain.advance, mountainSound, 43);
+    assert.deepEqual(entering.events, []);
+    const stopped = listen(mountain.resumeMountain(entering.state)!, mountain.advance, mountainSound, 3);
+    assert.equal(stopped.state.phase, order === 'soil-first' ? 'loader-arrival' : 'excavator-arrival');
+    assert.deepEqual(stopped.events, ['parked']);
+    assert.deepEqual(listen(mountain.resumeMountain(stopped.state)!, mountain.advance, mountainSound, 50).events, []);
+  }
+});
+
+test('loaded mountain trucks sound only when starting their automatic exit in either work order', () => {
   for (const order of ['soil-first', 'rocks-first'] as const) {
     const held = mountain.grab(mountain.createMountain('haul', undefined, order));
     const start = mountain.drive(held, 1);

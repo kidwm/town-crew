@@ -96,7 +96,7 @@
 
 ### 動作音效
 
-- 每排割台開始下降時沿用一次[液壓聲](../src/runtime/sfx/hydraulic.ogg)，原速、增益 65%。和畫面共用[下降起點](../src/missions/farm-harvest/domain/site.ts)，第一排對正（`align`）到 70%，第二排轉向（`turn`）到 80%。兩種選排順序相同。抬起割台、停在原地或續玩已過起點的動作都不響。
+- 每排割台開始下降時播一次[割台下降聲](../src/runtime/sfx/header-down.ogg)，氣流過後帶一串刀排輕顫，約 0.42 秒收尾，增益 72%。和畫面共用[下降起點](../src/missions/farm-harvest/domain/site.ts)，第一排對正（`align`）到 70%，第二排轉向（`turn`）到 80%。兩種選排順序相同。抬起割台、停在原地或續玩已過起點的動作都不響。
 - 兩排水稻各依收割方向計算進度，每前進五分之一可聽見割穗沙沙聲。選排、原地按住、倒退和轉彎都不播割穗聲。快速橫越多段按[共用準則](mission-design.md#動作與材質音效)合併。
 - 稻穀貨車停妥時輕響煞車聲。卸穀管在 `pipe` 的實際行程首次離開零時播一次[轉動聲](../src/runtime/sfx/auger.ogg)。只按住、變更拖曳目標、續拖或自動收回都不響。對準後，3.3 秒落穀動畫分三陣出聲。第 0.15 秒用[第一陣稻穀落空斗](../src/runtime/sfx/grain-empty.ogg)，穀粒敲在金屬斗底，帶短促共鳴。第 1.25 秒和第 2.35 秒用[稻穀落在穀堆](../src/runtime/sfx/grain.ogg)的沙沙聲。三陣都用一般增益的 72%。依卸穀進度選聲，從中途續玩只播尚未抵達的落點。
 - 稻穀貨車在 `haul` 的實際行程首次從零增加時播一次[柴油加速聲](../src/runtime/sfx/diesel.ogg)，與貨車開始移動的換曲時機一致。按住、只改拖曳目標、半途放手再拖或讀回部分行程都不補播。最後的平板車保留寵物送行聲。
@@ -106,7 +106,7 @@
 - 夾具抱緊乾草時播一次[草梗擠壓和夾具輕扣聲](../src/runtime/sfx/bale-grip.ogg)。兩捲分別在 `clamp`、`clamp-last` 的 80% 處觸發，和草捲開始隨夾具抬起共用 [baleGripped](../src/missions/farm-harvest/domain/site.ts)。選取、開始搬運或過了夾緊時刻才續玩都不再響。靜音時用稻茬、車斗高度、草捲位置辨識結果。
 - 載草捲的空平板車從 `flat-in` 進入 `loader-in`、在農路停妥時沿用一次[稻穀貨車的煞車聲](../src/runtime/sfx/brake.ogg)。左右兩種配置都依同一時機，夾草機到位、裝草或從停妥後續玩都不再響煞車聲。
 - 兩捲草在 `place`、`place-last` 的 78% 處碰到平板車，這時播一次[厚草壓上車板的悶響](../src/runtime/sfx/bale-seat.ogg)，保留草梗摩擦的尾音。聲音、車板承重與夾具鬆開共用 [baleOnDeck](../src/missions/farm-harvest/domain/site.ts)，比等到 1.8 秒動畫結束早約 0.4 秒。先搬哪捲都相同，退開或從落座後續玩不再響。
-- 最後一捲放妥後進入 `secure`。在 1.45 秒綁紮動畫的 55% 處，兩條束帶都已拉起，合播一段[棘輪拉緊聲](../src/runtime/sfx/ratchet.ogg)。讓草捲落座聲先收尾，第二條束帶不另起一聲。上述短音都遵守[收合與固定](mission-design.md#收合與固定)的續玩規則。
+- 最後一捲放妥後進入 `secure`。在 1.45 秒綁紮動畫的 55% 處，兩條束帶都已拉起，合播一段[束帶壓緊草捲聲](../src/runtime/sfx/bale-strap.ogg)。兩下棘輪帶著乾草摩擦聲，約 0.64 秒，增益 72%。讓草捲落座聲先收尾，第二條束帶不另起一聲。上述短音都遵守[收合與固定](mission-design.md#收合與固定)的續玩規則。
 - 農夫揮手時，等孩子把最後一輛平板車拖到出口、開始自動駛離（`dispatch` → `depart`），才依 `round.pet` 播一聲[貓叫](../src/runtime/sfx/farm-cat.ogg)或[狗叫](../src/runtime/sfx/farm-dog.ogg)。按住、半途取消、送行中重載和完成畫面搖尾巴都不重播。保留結尾旁白的空間，詳見[動物反應](mission-design.md#動物反應)。
 
 ### 語音與畫面共用台詞
