@@ -1,6 +1,6 @@
 import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { waterStroke } from '../../runtime/boats.ts';
-import { RETRACT_SECONDS, FAREWELL_PHRASE, BOAT_START, DEPARTURE_SECONDS, FERRY_ENTRANCE, TRUCK_START, farewellTime } from './domain/port.ts';
+import { DEPLOY_SECONDS, RETRACT_SECONDS, FAREWELL_PHRASE, BOAT_START, DEPARTURE_SECONDS, FERRY_ENTRANCE, TRUCK_START, farewellTime } from './domain/port.ts';
 import { Effect } from 'effect';
 import { acquireRenderer, acquireScene } from '../../runtime/scene-lifecycle.ts';
 import * as THREE from 'three';
@@ -319,7 +319,7 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
       truck.root.visible = i <= sequence.indexOf(outgoing ? 'forklift-exit' : 'departure'); truck.root.position.set(truckX(s), 0.05, ROAD_Z); truck.roll(truckX(s));
       const craneLeaving = s.phase === 'crane-exit', craneWaiting = outgoing && i < sequence.indexOf('crane-ready'); crane.root.visible = i <= sequence.indexOf('crane-exit');
       crane.root.position.x = craneLeaving ? -4.6 - smooth((s.elapsed - RETRACT_SECONDS) / 2.8) * (exitDistance(camera.right) - 4.6) : -4.6;
-      crane.retract(craneWaiting ? 1 : s.phase === 'crane-ready' ? 1 - smooth(s.elapsed / 1.2) : craneLeaving ? smooth(s.elapsed / RETRACT_SECONDS) : 0); crane.roll(crane.root.position.x + 4.6);
+      crane.retract(craneWaiting ? 1 : s.phase === 'crane-ready' ? 1 - smooth(s.elapsed / DEPLOY_SECONDS) : craneLeaving ? smooth(s.elapsed / RETRACT_SECONDS) : 0); crane.roll(crane.root.position.x + 4.6);
       const alignment = s.action === 'hoisting' || s.action === 'lowering' ? s.elapsed / CRANE_ATTACH_SECONDS : undefined;
       const { from, drop } = follow({
         round: s.round, time, position: s.load,
@@ -328,7 +328,7 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
       const stowed = { x: crane.root.position.x + 0.5, z: -1.15, y: 1.1 }, hookHome = { ...craneHome(s.round.direction), y: EMPTY_HOOK_HEIGHT - 1.4 };
       let raised = craneWaiting ? stowed : hookHome;
       if (s.phase === 'crane-ready') {
-        const t = smooth(s.elapsed / 1.2);
+        const t = smooth(s.elapsed / DEPLOY_SECONDS);
         raised = { ...mix(stowed, hookHome, t), y: stowed.y + (hookHome.y - stowed.y) * t };
       } else if (isCraneStage(s)) {
         raised = s.craneAttached ? cargoPose(s, s.selected!, from) : { ...s.load, y: EMPTY_HOOK_HEIGHT - 1.4 };

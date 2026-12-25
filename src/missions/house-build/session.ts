@@ -28,7 +28,7 @@ export const houseSounds = {
   emptyHaul: { clip: 'empty-haul', rate: 1, trim: 0.65 }, pourEnd: 'pour-end',
   mixerDepart: { clip: 'mixer-start', rate: 1, trim: 0.65 },
   emptyTruck: { clip: 'diesel', rate: 1, trim: 0.7 },
-  parked: 'brake', hook: 'sling-lift', lower: 'winch', wall: 'wall-seat', floor: 'floor-seat', roof: 'roof-seat', retract: 'outrigger',
+  parked: 'brake', freightStop: 'freight-stop', hook: 'sling-lift', lower: 'winch', wall: 'wall-seat', floor: 'floor-seat', roof: 'roof-seat', retract: 'outrigger',
 } as const;
 
 export function houseSound(s: HouseState, next: HouseState) {
@@ -56,7 +56,7 @@ export function houseSound(s: HouseState, next: HouseState) {
   }
   if (s.gravel === 0 && next.gravel > 0) return 'gravel';
   if (next.pours.some((amount, i) => amount >= 0.5 && s.pours[i] < 0.5)) return 'pour';
-  if (isDelivery(s) && isCrane(next)) return 'parked';
+  if (isDelivery(s) && isCrane(next)) return 'freightStop';
 }
 const icons = {
   gravel: roadIcons['dump-truck'],

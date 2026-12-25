@@ -13,35 +13,49 @@ import { screenDistance } from '../../runtime/crane-control.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { CRANE_ATTACH_SECONDS } from '../../runtime/crane-control.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { FORK_EXIT_TURN_SECONDS, HIGH_PICKUP_AT, RETRACT_SECONDS, createPort, chooseRound, missionStages, isCraneStage, loweringStart, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
+import { FORK_EXIT_TURN_SECONDS, HIGH_PICKUP_AT, DEPLOY_SECONDS, RETRACT_SECONDS, createPort, chooseRound, missionStages, isCraneStage, loweringStart, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
 import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
 export const createPortAudio = (context?: AudioContext) => createAudio({
-  moored: 'ship-moor', parked: 'brake', pickup: 'cargo-hook', lower: 'cargo-winch', fork: 'forklift', highFork: 'fork-high', withdraw: 'fork-out',
+  moored: 'ship-moor', emptyMoor: 'empty-moor', parked: 'brake', freightStop: 'freight-stop',
+  pickup: 'cargo-hook', lower: 'cargo-winch', fork: 'forklift', highFork: 'fork-high', withdraw: 'fork-out',
   fruit: 'fruit-crate', toys: 'toy-crate', raise: 'fork-raise',
-  ship: 'container', truck: 'truck-seat', retract: 'outrigger', sail: 'ship-wake',
+  ship: 'container', truck: 'truck-seat', sail: 'ship-wake', emptyWake: 'empty-wake',
+  deploy: { clip: 'hydraulic', rate: 1, trim: 0.72 }, retract: 'outrigger',
+  craneDepart: { clip: 'diesel', rate: 1, trim: 0.6 },
+  freightDepart: { clip: 'freight-start', rate: 1, trim: 0.65 },
   emptyTruck: { clip: 'diesel', rate: 1, trim: 0.7 },
   forkDepart: { clip: 'fork-exit', rate: 1, trim: 0.65 },
 }, context);
 
 export function portSound(s: PortState, next: PortState) {
+  const outbound = s.round.direction === 'load';
   if (s.action === 'hoisting' && s.elapsed < CRANE_ATTACH_SECONDS && next.elapsed >= CRANE_ATTACH_SECONDS) return 'pickup';
   if (s.action === 'lowering' && next.action === 'lowering') {
     const start = loweringStart(s);
     if (s.elapsed <= start && next.elapsed > start) return 'lower';
   }
-  // Leave room for the last container, then line up the hydraulic stop with the feet folding in.
-  const retractAt = RETRACT_SECONDS - 0.5;
-  if (s.phase === 'crane-exit' && s.elapsed < retractAt && next.elapsed >= retractAt) return 'retract';
+  if (s.phase === 'crane-ready') {
+    // Finish the hydraulic stroke as the supports touch down.
+    const deployAt = DEPLOY_SECONDS - 0.4;
+    if (s.elapsed < deployAt && next.elapsed >= deployAt) return 'deploy';
+  }
+  if (s.phase === 'crane-exit') {
+    const retractAt = RETRACT_SECONDS - 0.5;
+    if (s.elapsed < retractAt && next.elapsed >= retractAt) return 'retract';
+    const departAt = RETRACT_SECONDS + 0.35;
+    if (s.elapsed < departAt && next.elapsed >= departAt) return 'craneDepart';
+  }
+  // The empty ship and loaded truck leave together. Let the wake fade first.
+  if (s.phase === 'departure' && !outbound && s.elapsed < 0.8 && next.elapsed >= 0.8) return 'freightDepart';
   if (s.phase === 'forklift-exit') {
     // Only the outbound route sends the flatbed away. Let its engine fade before the forklift.
-    const outbound = s.round.direction === 'load';
     if (outbound && s.elapsed < 0.2 && next.elapsed >= 0.2) return 'emptyTruck';
     const depart = outbound ? 1.15 : FORK_EXIT_TURN_SECONDS;
     if (s.elapsed < depart && next.elapsed >= depart) return 'forkDepart';
   }
-  if (s.round.direction === 'load') {
+  if (outbound) {
     // The pallet leaves the truck before the forklift reverses and turns.
     if (s.action === 'picking' && s.elapsed < HIGH_PICKUP_AT && next.elapsed >= HIGH_PICKUP_AT) return 'highFork';
   } else {
@@ -53,11 +67,11 @@ export function portSound(s: PortState, next: PortState) {
   if (s.action === 'returning' && s.elapsed < 0.35 && next.elapsed >= 0.35) return 'withdraw';
   // Both routes stage pallets on the quay, then seat them on the ship or flatbed.
   if (next.unloaded.length > s.unloaded.length) return next.unloaded[s.unloaded.length] === 0 ? 'fruit' : 'toys';
-  if (next.loaded.length > s.loaded.length) return s.round.direction === 'load' ? 'ship' : 'truck';
+  if (next.loaded.length > s.loaded.length) return outbound ? 'ship' : 'truck';
   if (s.phase === next.phase) return;
-  if (s.phase === 'boat') return 'moored';
-  if (next.phase === 'departure') return 'sail';
-  if (s.phase === 'truck') return 'parked';
+  if (s.phase === 'boat') return outbound ? 'emptyMoor' : 'moored';
+  if (s.phase === 'truck') return outbound ? 'freightStop' : 'parked';
+  if (next.phase === 'departure') return outbound ? 'sail' : 'emptyWake';
 }
 
 const departureMusic = 'alla-hornpipe';

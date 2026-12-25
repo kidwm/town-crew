@@ -21,12 +21,13 @@ import { fishingIcons, fishingNames } from '../../app/fishing-art.ts';
 
 export function createFishingAudio(context?: AudioContext) {
   return createAudio({
-    skiff: 'skiff-wake', sail: 'wake', crabWake: 'crab-wake', trawlWake: 'trawl-wake', moored: 'mooring',
+    skiff: 'skiff-wake', sail: 'wake', crabWake: 'crab-wake', trawlWake: 'trawl-wake',
+    skiffMoor: 'skiff-moor', netMoor: 'mooring', crabMoor: 'crab-moor', trawlMoor: 'trawl-moor',
     school: 'school-swim', crawl: 'crab-crawl', fill: 'trawl-fill',
     splash: 'splash', net: 'net-splash', trawl: 'trawl-set', unfold: 'net-open', trap: 'trap-splash',
     bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: 'trawl-drum',
     landed: 'catch', haul: 'fish-haul', trawlCatch: 'trawl-catch', crabs: 'crabs',
-    basket: 'fish-basket', crabBasket: 'crab-basket', cat: 'harbor-cat',
+    skiffBasket: 'skiff-basket', basket: 'fish-basket', crabBasket: 'crab-basket', cat: 'harbor-cat',
   }, context);
 }
 
@@ -34,6 +35,13 @@ const sounds: Partial<Record<Stage, Parameters<ReturnType<typeof createFishingAu
   bite: 'splash', 'bite-last': 'splash', gather: 'net', crawl: 'trap', tow: 'trawl',
   land: 'reel', 'land-last': 'reel', tip: 'drain', empty: 'pot', hoist: 'drum',
 };
+
+const dockSounds = {
+  'skiff-unload': { moor: 'skiffMoor', basket: 'skiffBasket' },
+  'net-unload': { moor: 'netMoor', basket: 'basket' },
+  'crab-unload': { moor: 'crabMoor', basket: 'crabBasket' },
+  unload: { moor: 'trawlMoor', basket: 'basket' },
+} as const;
 
 export function fishingSound(s: FishingState, next: FishingState, reducedMotion = false) {
   if (s.phase === 'land' || s.phase === 'land-last' || s.phase === 'tip' || s.phase === 'empty' || s.phase === 'hoist') {
@@ -64,9 +72,9 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
   if ((s.phase === 'bite' || s.phase === 'bite-last') &&
       fraction(s, s.phase) < secondDip && fraction(next, s.phase) >= secondDip) return 'bite';
   const unloading = unloadStages[boat(s.phase)];
-  if (s.phase === unloading && s.elapsed === 0 && next.elapsed > 0) return 'moored';
-  if (s.phase === unloading && fraction(s, unloading) < basketOnShelf && fraction(next, unloading) >= basketOnShelf) {
-    return s.phase === 'crab-unload' ? 'crabBasket' : 'basket';
+  if (s.phase === unloading) {
+    if (s.elapsed === 0 && next.elapsed > 0) return dockSounds[unloading].moor;
+    if (fraction(s, unloading) < basketOnShelf && fraction(next, unloading) >= basketOnShelf) return dockSounds[unloading].basket;
   }
 }
 

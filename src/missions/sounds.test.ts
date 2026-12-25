@@ -250,6 +250,22 @@ test('the mixer leaves once after all three pours and the settling pause, even a
   assert.deepEqual(listen(house.resumeHouse(leaving.state)!, house.advance, houseSound, 40).events, []);
 });
 
+test('each house delivery settles under load once after parking', () => {
+  for (const phase of ['delivery-one', 'delivery-two'] as const) {
+    const approach = listen(house.createHouse(phase), house.advance, houseSound, 26);
+    assert.deepEqual(approach.events, []);
+    const partial = house.drive(house.grab(approach.state), -2);
+    const paused = house.release(partial, true);
+    assert.equal(houseSound(partial, paused), undefined);
+    const park = house.drive(house.grab(house.resumeHouse(paused)!), house.DELIVERY_STOP);
+    const before = listen(park, house.advance, houseSound, 11);
+    assert.deepEqual(before.events, []);
+    const stopped = listen(house.resumeHouse(before.state)!, house.advance, houseSound, 2);
+    assert.deepEqual(stopped.events, ['freightStop']);
+    assert.deepEqual(listen(house.resumeHouse(stopped.state)!, house.advance, houseSound, 12).events, []);
+  }
+});
+
 test('house hook waits for actual contact, then the placed panel has its own sound', () => {
   const drag = house.grab(house.createHouse('crane-one'));
   assert.equal(houseSound(drag, house.release(drag, true, true)), undefined);
@@ -299,12 +315,15 @@ test('outriggers retract only at final crane departure in the house and both por
   }
   for (const direction of ['load', 'unload'] as const) {
     const round = { direction, layout: 0, palette: 0 } as const;
-    if (direction === 'load') assert.deepEqual(listen(port.createPort('crane-ready', round), port.advance, portSound, 40).events, []);
     const before = listen(port.createPort('crane-exit', round), port.advance, portSound, 12);
     assert.deepEqual(before.events, []);
     const folded = listen(port.resumePort(before.state)!, port.advance, portSound, 5);
     assert.deepEqual(folded.events, ['retract']);
-    assert.deepEqual(listen(port.resumePort(folded.state)!, port.advance, portSound, 60).events, []);
+    const rolling = listen(port.resumePort(folded.state)!, port.advance, portSound, 13);
+    assert.deepEqual(rolling.events, []);
+    const leaving = listen(port.resumePort(rolling.state)!, port.advance, portSound, 2);
+    assert.deepEqual(leaving.events, ['craneDepart']);
+    assert.deepEqual(listen(port.resumePort(leaving.state)!, port.advance, portSound, 60).events, []);
   }
 });
 
@@ -772,16 +791,38 @@ test('the empty forklift drives away on both routes, after the outbound flatbed 
   }
 });
 
-test('both cargo routes secure the ship once when docking is committed', () => {
-  for (const direction of ['load', 'unload'] as const) {
-    const boat = port.grab(port.createPort('boat', { layout: 0, palette: 0, direction }));
+test('the outbound crane deploys its supports once before the first ship lift', () => {
+  for (const layout of [0, 1] as const) {
+    const start = port.createPort('crane-ready', { layout, direction: 'load', palette: 0 });
+    const before = listen(start, port.advance, portSound, 15);
+    assert.deepEqual(before.events, []);
+    const opening = listen(port.resumePort(before.state)!, port.advance, portSound, 2);
+    assert.deepEqual(opening.events, ['deploy']);
+    const ready = listen(port.resumePort(opening.state)!, port.advance, portSound, 24);
+    assert.equal(ready.state.phase, 'load-ship');
+    assert.deepEqual(ready.events, []);
+  }
+});
+
+test('ship and flatbed arrivals reflect which one is carrying the two pallets', () => {
+  for (const direction of ['load', 'unload'] as const) for (const layout of [0, 1] as const) {
+    const boat = port.grab(port.createPort('boat', { layout, palette: 0, direction }));
     const approach = listen(port.drive(boat, 0.5), port.advance, portSound, 33);
     assert.deepEqual(approach.events, []);
     const cancelled = port.release(approach.state, true);
     assert.equal(portSound(approach.state, cancelled), undefined);
     const docked = listen(port.drive(port.grab(cancelled), 1), port.advance, portSound, 45);
-    assert.deepEqual(docked.events, ['moored']);
-    assert.deepEqual(listen(port.resumePort(docked.state)!, port.advance, portSound, 12).events, []);
+    assert.deepEqual(docked.events, [direction === 'load' ? 'emptyMoor' : 'moored']);
+    const ready = listen(port.resumePort(docked.state)!, port.advance, portSound, 12);
+    assert.deepEqual(ready.events, []);
+    const truck = listen(port.drive(port.grab(ready.state), 0.5), port.advance, portSound, 33);
+    assert.deepEqual(truck.events, []);
+    const paused = port.release(truck.state, true);
+    assert.equal(portSound(truck.state, paused), undefined);
+    const resumed = port.grab(port.resumePort(paused)!);
+    const parked = listen(port.drive(resumed, 1), port.advance, portSound, 45);
+    assert.deepEqual(parked.events, [direction === 'load' ? 'freightStop' : 'parked']);
+    assert.deepEqual(listen(port.resumePort(parked.state)!, port.advance, portSound, 12).events, []);
   }
 });
 
@@ -823,10 +864,10 @@ test('both quay routes sound the crate that actually landed, in either order', (
       const carry = port.grab(raised.state);
       assert.equal(portSound(carry, port.release(carry, true)), undefined);
       const drop = fork ? port.drive(carry, 1) : port.moveLoad(carry, port.craneTarget(raised.state));
-      const placed = listen(drop, port.advance, portSound, fork ? 220 : 60);
+      const placed = listen(drop, port.advance, portSound, fork ? 220 : 85);
       const cue = id === 0 ? 'fruit' : 'toys';
       const expected = fork ? [cue, 'withdraw'] : ['lower', cue];
-      if (id === order[1]) expected.push(...(fork ? ['emptyTruck', 'forkDepart'] : ['retract']));
+      if (id === order[1]) expected.push(...(fork ? ['emptyTruck', 'forkDepart', 'deploy'] : ['retract', 'craneDepart']));
       assert.deepEqual(placed.events, expected);
       s = port.resumePort(placed.state)!;
       assert.equal(s.unloaded.at(-1), id);
@@ -867,7 +908,15 @@ test('port hook, cargo placement and cancellation follow both crane directions',
     const half = listen(moving, port.advance, portSound, 30);
     assert.deepEqual(half.events, []);
     assert.equal(portSound(half.state, port.release(half.state, true)), undefined);
-    assert.deepEqual(listen(half.state, port.advance, portSound, 60).events, ['sail']);
+    const resumed = port.grab(port.resumePort(port.release(half.state, true))!);
+    const handoff = listen(port.drive(resumed, 1), port.advance, portSound, 28);
+    assert.equal(handoff.state.phase, 'departure');
+    assert.deepEqual(handoff.events, [direction === 'load' ? 'sail' : 'emptyWake']);
+    const coast = listen(port.resumePort(handoff.state)!, port.advance, portSound, 15);
+    assert.deepEqual(coast.events, []);
+    const leaving = listen(port.resumePort(coast.state)!, port.advance, portSound, 2);
+    assert.deepEqual(leaving.events, direction === 'load' ? [] : ['freightDepart']);
+    assert.deepEqual(listen(port.resumePort(leaving.state)!, port.advance, portSound, 60).events, []);
   }
 });
 
@@ -1661,11 +1710,18 @@ test('fishing plays no splash on a cancelled cast and lands all four baskets at 
   const cast = fishing.drive(fishing.grab(fishing.createFishing('cast')), 1, -1);
   assert.equal(fishingSound(cast, fishing.release(cast, true)), undefined);
   assert.equal(fishingSound(cast, fishing.release(cast, false)), 'splash');
-  for (const phase of unloadStages) {
-    const ropes = listen(fishing.createFishing(phase), fishing.advance, fishingSound, 1);
-    assert.deepEqual(ropes.events, ['moored']);
-    const landing = listen(fishing.resumeFishing(ropes.state)!, fishing.advance, fishingSound, 36);
-    assert.deepEqual(landing.events, [phase === 'crab-unload' ? 'crabBasket' : 'basket']);
+  const expected = {
+    'skiff-unload': ['skiffMoor', 'skiffBasket'], 'net-unload': ['netMoor', 'basket'],
+    'crab-unload': ['crabMoor', 'crabBasket'], unload: ['trawlMoor', 'basket'],
+  };
+  for (const phase of unloadStages) for (const layout of [0, 1] as const) {
+    const [mooring, basket] = expected[phase];
+    const ropes = listen(fishing.createFishing(phase, { layout, pair: 0 }), fishing.advance, fishingSound, 1);
+    assert.deepEqual(ropes.events, [mooring]);
+    const carrying = listen(fishing.resumeFishing(ropes.state)!, fishing.advance, fishingSound, 35);
+    assert.deepEqual(carrying.events, []);
+    const landing = listen(fishing.resumeFishing(carrying.state)!, fishing.advance, fishingSound, 1);
+    assert.deepEqual(landing.events, [basket]);
     assert.equal(landing.state.phase, phase);
     const resumed = fishing.resumeFishing(landing.state)!;
     assert.deepEqual(listen(resumed, fishing.advance, fishingSound, 18).events, []);

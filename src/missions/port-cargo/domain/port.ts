@@ -8,6 +8,7 @@ export const stages = ['boat', 'truck', 'unload', 'crane-exit', 'forklift', 'for
 export type Stage = typeof stages[number];
 const unloadStages: Stage[] = ['boat', 'truck', 'unload', 'crane-exit', 'forklift', 'forklift-exit', 'transport', 'departure', 'arrival', 'complete'];
 const loadStages: Stage[] = ['boat', 'truck', 'forklift', 'forklift-exit', 'crane-ready', 'load-ship', 'crane-exit', 'ship-transport', 'departure', 'arrival', 'complete'];
+export const DEPLOY_SECONDS = 1.2;
 export const RETRACT_SECONDS = 1.2;
 export const missionStages = (direction: Direction) => direction === 'load' ? loadStages : unloadStages;
 export const stageIndex = (s: PortState) => missionStages(s.round.direction).indexOf(s.phase);
@@ -310,7 +311,7 @@ export function advance(s: PortState, seconds: number): PortState {
     const ready = { ...resetInput(n), action: 'ready' as const, selected: null, forkTravel: 0 };
     return forkCount(ready) === 2 ? nextPhase(ready, 'forklift-exit') : ready;
   }
-  if (s.phase === 'crane-ready' && n.elapsed >= 1.2) return nextPhase(n, 'load-ship');
+  if (s.phase === 'crane-ready' && n.elapsed >= DEPLOY_SECONDS) return nextPhase(n, 'load-ship');
   if (s.phase === 'crane-exit' && n.elapsed >= 4) return nextPhase(n, s.round.direction === 'load' ? 'ship-transport' : 'forklift');
   if (s.phase === 'forklift-exit' && n.elapsed >= 3.5) return nextPhase(n, s.round.direction === 'load' ? 'crane-ready' : 'transport');
   if (s.phase === 'departure' && n.elapsed >= DEPARTURE_SECONDS) return nextPhase(n, 'arrival');
