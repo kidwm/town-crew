@@ -37,7 +37,7 @@ import { mountFarmUI, names } from './ui.ts';
 import { farmIcons, farmNames } from '../../app/farm-art.ts';
 
 export { createFarmAudio };
-export function farmSound(s: FarmState, next: FarmState) {
+export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) {
   if (s.phase === 'align' || s.phase === 'turn') {
     const start = headerLowering[s.phase];
     if (fraction(s, s.phase) < start && fraction(next, s.phase) >= start) return 'header';
@@ -55,6 +55,9 @@ export function farmSound(s: FarmState, next: FarmState) {
   if ((s.phase === 'roll' || s.phase === 'roll-last') &&
       fraction(s, s.phase) < baleContact && fraction(next, s.phase) >= baleContact) return 'rolled';
   if (s.phase === next.phase) {
+    // Only the first approach passes two standing rows. Reduced motion freezes the stalks.
+    if (!reducedMotion && s.phase === 'align' && s.elapsed < 0.15 && next.elapsed >= 0.15) return 'breeze';
+    if (s.phase === 'tractor-in' && s.elapsed < 0.65 && next.elapsed >= 0.65) return 'bird';
     // Align the hydraulic stop and the gate latch with the ends of their respective motions.
     if (s.phase === 'turn' || s.phase === 'dock') {
       const start = times[s.phase] * headerRaised[s.phase] - 0.4;
@@ -170,7 +173,7 @@ export function createFarmSession(app: HTMLDivElement, dev: boolean, onHome: () 
         narration.update(next);
         const phaseChanged = next.phase !== state.phase, changedTune = secondTune(next) !== secondTune(state);
         if (changedTune) music.restart(farmMusic(next));
-        const cue = farmSound(state, next);
+        const cue = farmSound(state, next, reduced.matches);
         if (cue) audio.play(cue);
         if (phaseChanged) {
           choiceTime = 0;

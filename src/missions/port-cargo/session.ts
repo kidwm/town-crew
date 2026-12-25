@@ -12,12 +12,13 @@ import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { screenDistance } from '../../runtime/crane-control.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { CRANE_ATTACH_SECONDS } from '../../runtime/crane-control.ts';
-import { createAudio } from '../../runtime/audio.ts';
+import { ambience, createAudio } from '../../runtime/audio.ts';
 import { FORK_EXIT_TURN_SECONDS, HIGH_PICKUP_AT, DEPLOY_SECONDS, RETRACT_SECONDS, createPort, chooseRound, missionStages, isCraneStage, loweringStart, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
 import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
 export const createPortAudio = (context?: AudioContext) => createAudio({
+  lap: ambience('quay-lap'), gull: ambience('distant-gull', 0.25),
   moored: 'ship-moor', emptyMoor: 'empty-moor', parked: 'empty-flatbed-stop', freightStop: 'freight-stop',
   pickup: 'cargo-hook', lower: 'cargo-winch', fork: 'forklift', highFork: 'fork-high', withdraw: 'fork-out',
   fruit: 'fruit-crate', toys: 'toy-crate', raise: 'fork-raise',
@@ -50,6 +51,9 @@ export function portSound(s: PortState, next: PortState) {
   }
   // The empty ship and loaded truck leave together. Let the wake fade first.
   if (s.phase === 'departure' && !outbound && s.elapsed < 0.8 && next.elapsed >= 0.8) return 'freightDepart';
+  // Let the wake and truck fade first. The gull is heard only once during the farewell.
+  if (s.phase === 'departure' && s.elapsed < 2.2 && next.elapsed >= 2.2) return 'lap';
+  if (s.phase === 'arrival' && s.elapsed < 2.4 && next.elapsed >= 2.4) return 'gull';
   if (s.phase === 'forklift-exit') {
     // Only the outbound route sends the flatbed away. Let its engine fade before the forklift.
     if (outbound && s.elapsed < 0.2 && next.elapsed >= 0.2) return 'emptyTruck';

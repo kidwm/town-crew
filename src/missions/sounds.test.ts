@@ -957,7 +957,12 @@ test('port hook, cargo placement and cancellation follow both crane directions',
     assert.deepEqual(coast.events, []);
     const leaving = listen(port.resumePort(coast.state)!, port.advance, portSound, 2);
     assert.deepEqual(leaving.events, direction === 'load' ? [] : ['freightDepart']);
-    assert.deepEqual(listen(port.resumePort(leaving.state)!, port.advance, portSound, 60).events, []);
+    const shore = listen(port.resumePort(leaving.state)!, port.advance, portSound, 60);
+    assert.deepEqual(shore.events, ['lap']);
+    assert.equal(shore.state.phase, 'arrival');
+    const farewell = listen(port.resumePort(shore.state)!, port.advance, portSound, 50);
+    assert.deepEqual(farewell.events, ['gull']);
+    assert.deepEqual(listen(port.resumePort(farewell.state)!, port.advance, portSound, 250).events, []);
   }
 });
 
@@ -1086,7 +1091,7 @@ test('the empty mountain truck brakes only when parked in either work order, eve
   for (const order of ['soil-first', 'rocks-first'] as const) {
     const truck = mountain.createMountain('truck-arrival', undefined, order);
     const entering = listen(truck, mountain.advance, mountainSound, 43);
-    assert.deepEqual(entering.events, []);
+    assert.deepEqual(entering.events, ['pines']);
     const stopped = listen(mountain.resumeMountain(entering.state)!, mountain.advance, mountainSound, 3);
     assert.equal(stopped.state.phase, order === 'soil-first' ? 'loader-arrival' : 'excavator-arrival');
     assert.deepEqual(stopped.events, ['parked']);
@@ -1097,7 +1102,7 @@ test('the empty mountain truck brakes only when parked in either work order, eve
 
 test('the mountain sweeper brakes once when it reaches the start of the sweep', () => {
   const approach = listen(mountain.createMountain('sweeper-arrival'), mountain.advance, mountainSound, 39);
-  assert.deepEqual(approach.events, []);
+  assert.deepEqual(approach.events, ['bird']);
   const stop = listen(mountain.resumeMountain(approach.state)!, mountain.advance, mountainSound, 2);
   assert.equal(stop.state.phase, 'sweep');
   assert.deepEqual(stop.events, ['sweeperStop']);
@@ -1237,7 +1242,8 @@ test('terminal buses and taxis use their own engine only when committed to depar
       assert.deepEqual(partial.events, []);
       const paused = transit.release(partial.state, true);
       const resumed = transit.drive(transit.grab(transit.resumeTransit(paused)!, vehicle), 1);
-      assert.deepEqual(listen(resumed, transit.advance, transferSound, 120).events, [`${vehicle}Depart`]);
+      assert.deepEqual(listen(resumed, transit.advance, transferSound, 120).events,
+        vehicle === 'bus' ? ['busDepart', 'leaves'] : [`${vehicle}Depart`]);
     }
   }
 });
@@ -1334,7 +1340,7 @@ test('sweeper brushes deploy together late on approach and latch together when s
   for (const service of ['food-first', 'recycle-first'] as const) {
     const round = { ...sanitation.defaultRound, service };
     const entry = listen(sanitation.createSanitation('sweeper-entrance', round), sanitation.advance, sanitationSound, 48);
-    assert.deepEqual(entry.events, []);
+    assert.deepEqual(entry.events, ['rustle']);
     const spread = listen(sanitation.resumeSanitation(entry.state)!, sanitation.advance, sanitationSound, 2);
     assert.deepEqual(spread.events, ['deploy']);
     const parked = listen(sanitation.resumeSanitation(spread.state)!, sanitation.advance, sanitationSound, 10);
@@ -1515,11 +1521,26 @@ test('field turns and departures follow the implement sound once in either row o
   }
 });
 
+test('the field bird calls once as the tractor arrives, even across a resume', () => {
+  const start = listen(farm.createFarm('tractor-in'), farm.advance, farmSound, 12);
+  assert.deepEqual(start.events, []);
+  const call = listen(farm.resumeFarm(start.state)!, farm.advance, farmSound, 2);
+  assert.deepEqual(call.events, ['bird']);
+  assert.deepEqual(listen(farm.resumeFarm(call.state)!, farm.advance, farmSound, 88).events, []);
+});
+
+test('reduced motion omits the frozen rice and hidden fry but keeps the actual task sounds', () => {
+  const align = farm.createFarm('align');
+  assert.deepEqual(listen(align, farm.advance, (s, next) => farmSound(s, next, true), 33).events, ['header']);
+  const hoist = fishing.createFishing('hoist');
+  assert.deepEqual(listen(hoist, fishing.advance, (s, next) => fishingSound(s, next, true), 43).events, ['trawlCatch']);
+});
+
 test('the cutter lowers once for either row, after raising on the turn', () => {
   for (const cutFirst of ['near', 'far'] as const) {
     for (const [phase, frames] of [['align', 20], ['turn', 42]] as const) {
       const before = listen(farm.createFarm(phase, undefined, { cutFirst }), farm.advance, farmSound, frames);
-      assert.deepEqual(before.events, phase === 'turn' ? ['raise', 'combineTurn'] : []);
+      assert.deepEqual(before.events, phase === 'turn' ? ['raise', 'combineTurn'] : ['breeze']);
       const lowering = listen(farm.resumeFarm(before.state)!, farm.advance, farmSound, 2);
       assert.deepEqual(lowering.events, ['header']);
       assert.deepEqual(listen(farm.resumeFarm(lowering.state)!, farm.advance, farmSound, 20).events, []);
@@ -1728,10 +1749,22 @@ test('single fish, full nets and crabs land once per catch before the nets fold 
     ['land', 21, 'landed'], ['land-last', 21, 'secondFish'], ['tip', 30, 'haul'], ['empty', 31, 'crabs'], ['hoist', 35, 'trawlCatch'],
   ] as const) {
     const falling = listen(fishing.createFishing(phase, undefined, { firstFish: 1 }), fishing.advance, fishingSound, frames);
-    assert.deepEqual(falling.events, [], phase);
+    assert.deepEqual(falling.events, phase === 'hoist' ? ['fry'] : [], phase);
     const contact = listen(fishing.resumeFishing(falling.state)!, fishing.advance, fishingSound, 1);
     assert.deepEqual(contact.events, [cue], phase);
     assert.deepEqual(listen(fishing.resumeFishing(contact.state)!, fishing.advance, fishingSound, 25).events, [], phase);
+  }
+});
+
+test('each return uses its own water cue once before mooring, without replay on resume', () => {
+  for (const [phase, frames, cue, moor] of [
+    ['net-home', 45, 'returning', 'netMoor'], ['crab-home', 35, 'shallows', 'crabMoor'],
+  ] as const) {
+    const before = listen(fishing.createFishing(phase), fishing.advance, fishingSound, frames);
+    assert.deepEqual(before.events, []);
+    const water = listen(fishing.resumeFishing(before.state)!, fishing.advance, fishingSound, 2);
+    assert.deepEqual(water.events, [cue]);
+    assert.deepEqual(listen(fishing.resumeFishing(water.state)!, fishing.advance, fishingSound, 21).events, [moor]);
   }
 });
 

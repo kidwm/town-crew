@@ -1,4 +1,4 @@
-import { createAudio } from '../../runtime/audio.ts';
+import { ambience, createAudio } from '../../runtime/audio.ts';
 import { openingMusic } from '../../runtime/music-catalog.ts';
 import { acquireVoiceControls } from '../../runtime/voice-controls.ts';
 import { voicePlan } from './domain/narration.ts';
@@ -19,6 +19,7 @@ import { mountSanitationUI, names, instruction, vehicleNames } from './ui.ts';
 import { sanitationIcons } from '../../app/sanitation-art.ts';
 const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' ? openingMusic.sanitation : 'maidens-prayer';
 export const createSanitationAudio = (context?: AudioContext) => createAudio({
+  rustle: ambience('street-leaves'),
   garbageStop: 'garbage-stop', recycleStop: 'recycle-stop', foodStop: 'food-stop',
   bag: 'bag', secondBag: 'bag-on-bag', spill: 'bin-spill', press: 'compactor', lock: 'bin-mount', tip: 'bin-tip', scraps: 'scraps', lid: 'bin-lid', sweep: 'leaves',
   sideboard: 'sideboard', roll: 'bin-roll', foodReturn: 'food-hatch', deploy: 'brush-deploy', stow: 'brush-stow',
@@ -44,6 +45,7 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
     if (s.phase === 'bin-lock' || s.phase === 'food-lock') return 'lock';
     if (next.phase === 'bin-tip' || next.phase === 'food-tip') return 'tip';
   } else if (s.phase === 'sweeper-entrance') {
+    if (s.elapsed < 0.85 && next.elapsed >= 0.85) return 'rustle';
     const at = BRUSH_DEPLOY_START * phaseDuration(s.phase);
     if (s.elapsed < at && next.elapsed >= at) return 'deploy';
   } else if (s.phase === 'sweeper-departure') {

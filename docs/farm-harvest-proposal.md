@@ -96,6 +96,7 @@
 
 ### 動作音效
 
+- [自然環境短音](mission-design.md#自然環境短音)隨動畫各響一次。第一排 `align` 第 0.15 秒響[稻穗隨風摩擦](../src/runtime/sfx/rice-breeze.ogg)，增益 35%，長 0.803 秒。近排、遠排先收都在割台下降前收尾。啟用減少動態效果時，[稻穗停止擺動](../src/missions/farm-harvest/field.ts)，也略過風聲。稻穀貨車離開後，`tractor-in` 第 0.65 秒響[遠處雀鳥短鳴](../src/runtime/sfx/field-bird.ogg)，增益 25%。選排、停留、割第二排都不重播。
 - 每排割台開始下降時播一次[割台下降聲](../src/runtime/sfx/header-down.ogg)，氣流過後帶一串刀排輕顫，約 0.42 秒收尾，增益 72%。和畫面共用[下降起點](../src/missions/farm-harvest/domain/site.ts)，第一排對正（`align`）到 70%，第二排轉向（`turn`）到 80%。兩種選排順序相同。停在原地或續玩已過起點的動作都不響。
 - 每排割完後播一次[割台抬升聲](../src/runtime/sfx/header-up.ogg)，增益 72%。液壓聲升高，刀排輕顫後停住。和畫面共用抬升終點，第一排在 `turn` 的 20%，第二排在 `dock` 的 15%。各往前推 0.4 秒起播，分別是第 0.13 秒和第 0.11 秒。轉向後放下割台另響。
 - 第一排割完，`turn` 的 24% 開始轉向，再過 0.2 秒（約第 0.84 秒）播[收割機轉彎聲](../src/runtime/sfx/combine-turn.ogg)，讓孩子先聽見割台抬起，再聽見輪胎擦過泥土和稻茬，最後才是割台下降。增益 72%。第二排割完進入 `dock`，先抬割台，在行程 20% 開始轉向卸穀位。再過 0.2 秒（第 0.88 秒）沿用同一檔轉彎聲。兩排都跟著[車身轉向](../src/missions/farm-harvest/domain/site.ts)出聲，各播一次。

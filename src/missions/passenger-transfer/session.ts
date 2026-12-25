@@ -1,4 +1,4 @@
-import { createAudio } from '../../runtime/audio.ts';
+import { ambience, createAudio } from '../../runtime/audio.ts';
 import { openingMusic } from '../../runtime/music-catalog.ts';
 import { acquireVoiceControls } from '../../runtime/voice-controls.ts';
 import { voicePlan } from './domain/narration.ts';
@@ -18,6 +18,7 @@ import type { TransferScene } from './scene.ts';
 import { mountTransferUI, stageName, instruction, vehicleNames } from './ui.ts';
 import { transferIcons } from '../../app/transfer-art.ts';
 export const createTransferAudio = (context?: AudioContext) => createAudio({
+  leaves: ambience('street-leaves'),
   busStop: 'bus-stop', door: 'bus-open', fold: 'bus-fold', busDepart: 'bus-start',
   schoolStop: 'school-stop', schoolOpen: 'school-open', schoolClose: 'school-close', schoolDepart: 'school-start',
   coachStop: 'coach-stop', hatchOpen: 'hatch-open', hatch: 'luggage-hatch', coachDepart: 'coach-start',
@@ -27,6 +28,7 @@ export const createTransferAudio = (context?: AudioContext) => createAudio({
 
 export function transferSound(s: TransitState, next: TransitState) {
   if (s.phase === next.phase) {
+    if (s.phase === 'transfer-entrance' && s.elapsed < 1.4 && next.elapsed >= 1.4) return 'leaves';
     const start = doorClosingStart[s.phase];
     if (start !== undefined) {
       // The coach shuts both doors together. Use only the hatch and time its latch to contact.

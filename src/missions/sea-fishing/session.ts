@@ -10,7 +10,7 @@ import { runFrameLoop } from '../../runtime/frame-loop.ts';
 import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts';
-import { createAudio } from '../../runtime/audio.ts';
+import { ambience, createAudio } from '../../runtime/audio.ts';
 import { basketOnShelf, catchInBasket, firstCrabInside, schoolX, secondDip, trawlCatch, unloadStages } from './domain/site.ts';
 import { kittenHeadLift } from './domain/harbor.ts';
 import { advance, fraction, canReplay, createFishing, type FishingState, grab, homecomingTime, progress, release, secondTune, showStart, type Stage, stages, boat, parking } from './domain/fishing.ts';
@@ -21,6 +21,7 @@ import { fishingIcons, fishingNames } from '../../app/fishing-art.ts';
 
 export function createFishingAudio(context?: AudioContext) {
   return createAudio({
+    shallows: ambience('shoal-ripple'), returning: ambience('wake', 0.25), fry: ambience('school-swim', 0.25),
     skiff: 'skiff-wake', sail: 'wake', crabWake: 'crab-wake', trawlWake: 'trawl-wake',
     skiffMoor: 'skiff-moor', netMoor: 'mooring', crabMoor: 'crab-moor', trawlMoor: 'trawl-moor',
     school: 'school-swim', crawl: 'crab-crawl', fill: 'trawl-fill', fullNet: 'trawl-full',
@@ -64,6 +65,10 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
   }
   if (s.phase !== next.phase) return sounds[next.phase];
   // The frame clicks into place near the end of the 1.1 s unfolding motion.
+  // Leave room for the catch announcement on the way home and the mooring at the dock.
+  if (s.phase === 'net-home' && s.elapsed < 2.28 && next.elapsed >= 2.28) return 'returning';
+  if (s.phase === 'crab-home' && s.elapsed < 1.8 && next.elapsed >= 1.8) return 'shallows';
+  if (!reducedMotion && s.phase === 'hoist' && fraction(s, 'hoist') < 0.55 && fraction(next, 'hoist') >= 0.55) return 'fry';
   if (s.phase === 'unfold' && s.elapsed < 0.75 && next.elapsed >= 0.75) return 'unfold';
   if (s.phase === 'sail' && s.travel === 0 && next.travel > 0) return 'skiff';
   if ((s.phase === 'net-in' || s.phase === 'crab-in' || s.phase === 'trawl-in') &&

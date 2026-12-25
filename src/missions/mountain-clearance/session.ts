@@ -11,7 +11,7 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { pourFraction, scoopFraction, TIP_START, LOWER_START } from './domain/loader.ts';
-import { createAudio } from '../../runtime/audio.ts';
+import { ambience, createAudio } from '../../runtime/audio.ts';
 import { validPassengerPalette } from '../../runtime/passenger-palettes.ts';
 import { createMountain, DOZER_TURN_AT, DOZER_EXIT_TURN_AT, chooseRound, stages, grab, drive, moveLoader, moveBucket, release, advance, progress, canGrab, canFinish } from './domain/mountain.ts';
 import type { Stage, Pattern, MountainState } from './domain/mountain.ts';
@@ -19,6 +19,7 @@ import type { MountainScene } from './scene.ts';
 import { mountMountainUI, names, instruction, step, vehicleSteps } from './ui.ts';
 import { mountainIcons } from '../../app/mountain-art.ts';
 export const createMountainAudio = (context?: AudioContext) => createAudio({
+  pines: ambience('pine-wind', 0.35), bird: ambience('valley-bird', 0.25),
   push: 'dozer', scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', stacked: 'rock-stack',
   soil: 'soil', pour: 'sand',
   sweep: 'brush', parked: 'empty-dump-stop', tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
@@ -39,6 +40,11 @@ export function mountainSound(s: MountainState, next: MountainState) {
     // The third slot rests on the lower pair regardless of what lines the bed.
     if (next.delivered.length === 3) return 'stacked';
     return s.soilLoaded.length > 0 ? 'cushioned' : 'rock';
+  }
+  // Use the gaps between machines, before the approaching vehicle brakes.
+  if (s.phase === next.phase && s.elapsed < 0.65 && next.elapsed >= 0.65) {
+    if (s.phase === 'truck-arrival') return 'pines';
+    if (s.phase === 'sweeper-arrival') return 'bird';
   }
   if (s.phase === 'excavator-arrival' && next.phase === 'excavate') return 'excavatorStop';
   if (s.phase === 'sweeper-arrival' && next.phase === 'sweep') return 'sweeperStop';
