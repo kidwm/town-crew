@@ -18,7 +18,7 @@ import type { TransferScene } from './scene.ts';
 import { mountTransferUI, stageName, instruction, vehicleNames } from './ui.ts';
 import { transferIcons } from '../../app/transfer-art.ts';
 export const createTransferAudio = (context?: AudioContext) => createAudio({
-  parked: 'brake', door: 'bus-open', fold: 'bus-fold', wheels: 'suitcase', luggage: 'case-settle', depart: 'diesel',
+  parked: 'bus-stop', door: 'bus-open', fold: 'bus-fold', wheels: 'suitcase', luggage: 'case-settle', depart: 'bus-start',
   taxiStop: 'taxi-stop', taxiOpen: 'taxi-open', taxiClose: 'taxi-door', taxiDepart: 'taxi-start', hatchOpen: 'hatch-open', hatch: 'luggage-hatch',
 }, context);
 

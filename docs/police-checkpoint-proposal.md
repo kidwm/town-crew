@@ -152,7 +152,7 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 ## 動作音效
 
-依[共用準則](mission-design.md#動作與材質音效)，巡邏警車完成 `setup` 時沿用[小車輕煞](../src/runtime/sfx/taxi-stop.ogg)，和交通救援相同。選定的重機從 `guard` 進入 `inspect` 時播一次[收油停穩聲](../src/runtime/sfx/bike-stop.ogg)。兩側配置與兩台重機都依實際到位判斷，選車、待命、半途放手或續玩已完成的停靠都不響。偵防車和拖吊車停妥時保留煞車洩氣聲。小客車裝妥時，兩條固定帶合用一段棘輪聲。
+依[共用準則](mission-design.md#動作與材質音效)，巡邏警車完成 `setup` 時沿用[小車輕煞](../src/runtime/sfx/taxi-stop.ogg)，和交通救援相同。選定的重機從 `guard` 進入 `inspect` 時播一次[收油停穩聲](../src/runtime/sfx/bike-stop.ogg)。兩側配置與兩台重機都依實際到位判斷，選車、待命、半途放手或續玩已完成的停靠都不響。偵防車從 `van` 進入 `door` 才播一次[引擎降轉與輪胎輕擦](../src/runtime/sfx/van-stop.ogg)，約 0.43 秒，增益 72%。兩側配置都等停妥才響，之後側門全開再播滑門聲。拖吊車停穩仍用[煞車洩氣](../src/runtime/sfx/brake.ogg)。小客車裝妥時，兩條固定帶合用一段棘輪聲。
 
 前兩輛受檢車不開門。第三輛車在 `inspect` 第 3.5 秒完成比對時保持安靜，第 3.8 秒車門完全打開、駕駛現身才沿用一次[門扣聲](../src/runtime/sfx/latch.ogg)，原速、增益 65%。畫面與音效共用 `CAR_DOOR_OPEN_AT`。駕駛下車後，車門從 `inspect` 第 4.3 秒開始關，歷時 0.3 秒。依[車門動畫時間](../src/missions/police-patrol/domain/police.ts)提前 0.05 秒（第 4.55 秒）播一次[計程車關門聲](../src/runtime/sfx/taxi-door.ogg)，門扣在第 4.6 秒落下。兩種左右配置都只在開妥與關妥時各響一次，讀檔已過起音點不補播。
 

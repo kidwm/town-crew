@@ -19,7 +19,9 @@ import type { TrafficScene } from './scene.ts';
 import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from './ui.ts';
 export const trafficSounds = {
   photo: 'shutter', clamp: 'wheel-clamp', open: 'rear-open', patrolStop: 'taxi-stop',
-  towDepart: { clip: 'diesel', trim: 0.65, rate: 1 },
+  ambulanceStop: 'ambulance-stop',
+  flatbedDepart: { clip: 'flatbed-start', trim: 0.65, rate: 1 },
+  wheelLiftDepart: { clip: 'wheel-lift-start', trim: 0.65, rate: 1 },
   taxiOpen: { clip: 'taxi-open', trim: 0.65, rate: 1 },
   taxiClose: { clip: 'taxi-door', trim: 0.65, rate: 1 },
   pull: 'tow-winch', ramp: 'ramp-tyres', lift: 'wheel-raise', ambulance: 'ambulance',
@@ -51,8 +53,9 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
     if (s.phase === 'cones') return 'cone';
     if (s.phase === 'hook' && towType(s) === 'flatbed') return 'connected';
     if (s.phase === 'police') return 'patrolStop';
-    if (s.phase === 'tow-exit') return 'towDepart';
-    if (s.phase === 'sweeper' || s.phase === 'ambulance') return 'parked';
+    if (s.phase === 'tow-exit') return towType(s) === 'flatbed' ? 'flatbedDepart' : 'wheelLiftDepart';
+    if (s.phase === 'ambulance') return 'ambulanceStop';
+    if (s.phase === 'sweeper') return 'parked';
   }
   if (!patientOnStretcher(s) && patientOnStretcher(next)) return 'patient';
   if (startsStretcherRoll(s, next)) return 'stretcher';

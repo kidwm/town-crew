@@ -31,6 +31,7 @@ export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaul
   if (next.excavator.action === 'scooping' && s.excavator.action !== 'scooping') return 'scoop';
   if (next.excavator.cleared > s.excavator.cleared) return 'rubble';
   if (s.hauler.action === 'dragging' && next.hauler.action === 'leaving') return 'haul';
+  if (s.truck.phase === 'entering' && next.truck.phase === 'ready') return 'parked';
   if (s.truck.phase === 'dragging' && next.truck.phase === 'dumping') return 'lift';
   if (s.truck.phase === 'dumping' && pose(s.truck, tuning).fill === 0 && pose(next.truck, tuning).fill > 0) return 'dump';
   if (s.truck.phase === 'dumping' && next.truck.phase === 'lowering') return 'pave';

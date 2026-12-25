@@ -1,1 +1,5 @@
-export const roadSounds = { scoop: 'scrape', rubble: 'asphalt', dump: 'gravel', pave: 'asphalt-spread', compact: 'roller', finish: 'roller-finish', lift: 'dump-lift', haul: 'diesel', seated: 'bed-seat', reopen: 'barrier' } as const;
+export const roadSounds = {
+  scoop: 'scrape', rubble: 'asphalt', haul: 'loaded-haul', parked: 'brake',
+  lift: 'dump-lift', dump: 'gravel', pave: 'asphalt-spread', seated: 'bed-seat',
+  compact: 'roller', finish: 'roller-finish', reopen: 'barrier',
+} as const;

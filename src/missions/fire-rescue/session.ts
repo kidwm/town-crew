@@ -30,7 +30,9 @@ export function fireSound(s: FireState, next: FireState) {
   if (s.phase === 'stowing' && s.elapsed < 0.2 && next.elapsed >= 0.2) return 'stow';
   if (startsAmbulanceOpen(s, next, 'fire')) return 'open';
   if (next.fires.some((heat, i) => heat === 0 && s.fires[i] > 0)) return 'out';
-  if (s.action === 'dragging' && next.action === 'working' && isDriving(s)) return 'parked';
+  if (s.action === 'dragging' && next.action === 'working' && isDriving(s)) {
+    return s.phase === 'ambulance' ? 'ambulanceStop' : 'parked';
+  }
   if (s.phase === 'hose' && s.action === 'working' && s.elapsed < HOSE_CONTACT_AT && next.elapsed >= HOSE_CONTACT_AT) return 'connected';
   if (s.phase === 'rescue' && s.action === 'working' && next.action === 'returning') return 'secured';
   if (!patientOnStretcher(s) && patientOnStretcher(next)) return 'patient';

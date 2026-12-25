@@ -19,7 +19,7 @@ import type { PoliceScene } from './scene.ts';
 import { mountPoliceUI, names, instruction, doorIcon, towIcon, inspectionIcons } from './ui.ts';
 import { patrolIcon, bikeIcon, vanIcon } from '../../app/police-art.ts';
 export const createPoliceAudio = (context?: AudioContext) => createAudio({
-  patrolStop: 'taxi-stop', patrolDepart: 'taxi-start', bikeStop: 'bike-stop', parked: 'brake',
+  patrolStop: 'taxi-stop', patrolDepart: 'taxi-start', bikeStop: 'bike-stop', vanStop: 'van-stop', parked: 'brake',
   door: 'door', vanClose: 'van-close', carOpen: { clip: 'latch', rate: 1, trim: 0.65 }, carDoor: 'taxi-door',
   secured: 'ratchet', lead: 'motorbike', pull: 'tow-winch', ramp: 'ramp-tyres', reopen: 'barrier',
 }, context);
@@ -44,7 +44,8 @@ export function policeSound(s: PoliceState, next: PoliceState) {
   if (s.phase === 'boarding' && next.phase === 'lead') return 'lead';
   if (s.phase === 'setup') return 'patrolStop';
   if (s.phase === 'guard') return 'bikeStop';
-  if (s.phase === 'van' || s.phase === 'tow') return 'parked';
+  if (s.phase === 'van') return 'vanStop';
+  if (s.phase === 'tow') return 'parked';
   if (s.phase === 'door') return 'door';
 }
 
