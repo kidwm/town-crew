@@ -19,7 +19,7 @@ import type { MountainScene } from './scene.ts';
 import { mountMountainUI, names, instruction, step, vehicleSteps } from './ui.ts';
 import { mountainIcons } from '../../app/mountain-art.ts';
 export const createMountainAudio = (context?: AudioContext) => createAudio({
-  scoop: 'scrape', rock: 'bag', pour: 'gravel', sweep: 'brush', parked: 'brake', tip: 'hydraulic', haul: 'diesel',
+  scoop: 'scrape', rock: 'boulder', pour: 'gravel', sweep: 'brush', parked: 'brake', tip: 'hydraulic', haul: 'diesel',
 }, context);
 
 export function mountainSound(s: MountainState, next: MountainState) {

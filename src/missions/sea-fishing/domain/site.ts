@@ -19,6 +19,7 @@ export const schoolX = [-5.45, -2.4];
 export const trawlCatch = (s: FishingState, group: number) =>
   smooth((towStart + towLength * fraction(s, 'tow') + towMouth - schoolX[group]) / 1.05);
 export const basketOnShelf = 0.76;
+export const catchInBasket = { land: 1, 'land-last': 1, tip: 0.84, empty: 0.87, hoist: 0.84 } as const;
 // Play a single plop at the second trough, after the cast splash.
 export const bobCycles = 2;
 export const secondDip = 1.25 / bobCycles;

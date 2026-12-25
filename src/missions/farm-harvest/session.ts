@@ -15,6 +15,7 @@ import {
   advance,
   createFarm,
   type FarmState,
+  fraction,
   grab,
   lifting,
   progress,
@@ -25,13 +26,15 @@ import {
   stages,
 } from './domain/farm.ts';
 import { drag, type Held } from './domain/gesture.ts';
-import { vehicle } from './domain/site.ts';
+import { baleContact, vehicle } from './domain/site.ts';
 import type { FarmScene } from './scene.ts';
 import { mountFarmUI, names } from './ui.ts';
 import { farmIcons, farmNames } from '../../app/farm-art.ts';
 
 export { createFarmAudio };
 export function farmSound(s: FarmState, next: FarmState) {
+  if ((s.phase === 'roll' || s.phase === 'roll-last') &&
+      fraction(s, s.phase) < baleContact && fraction(next, s.phase) >= baleContact) return 'rolled';
   if (s.phase === next.phase) {
     if (s.phase === 'haul' && s.travel === 0 && next.travel > 0) return 'haul';
     if ((s.phase === 'cut' || s.phase === 'back') && Math.floor(next.travel * 5) > Math.floor(s.travel * 5)) return 'stalks';
@@ -39,7 +42,6 @@ export function farmSound(s: FarmState, next: FarmState) {
     return;
   }
   if (next.phase === 'pipe') return 'parked';
-  if (next.phase === 'tractor-turn' || next.phase === 'tractor-out') return 'rolled';
   if (next.phase === 'carry' || next.phase === 'carry-last') return 'grip';
   if (next.phase === 'retreat' || next.phase === 'secure') return 'placed';
   if (s.phase === 'dispatch' && next.phase === 'depart') return s.round.pet;

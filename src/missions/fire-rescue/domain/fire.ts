@@ -11,6 +11,7 @@ export const STREET_Z = 5.9;
 export const HOSE_HOME: Point = { x: -7, y: 0.95, z: 3.5 };
 export const HYDRANT: Point = { x: -9, y: 0.95, z: 3.7 };
 export const BASKET_HOME: Point = { x: -1.9, y: 0.25, z: 2.4 };
+export const LADDER_EXTEND_START = 1.4, LADDER_RETRACT_START = 0.6;
 export const BASKET_STOWED: Point = { x: STREET_STOP - 1.8, y: 2.65, z: STREET_Z };
 export const ROOF_DOCK: Point = { x: 3.2, y: 5.05, z: 2.4 };
 export const RESCUES = [

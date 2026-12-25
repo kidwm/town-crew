@@ -23,7 +23,7 @@ import { nearOutline, type ScreenPoint } from '../../runtime/crane-control.ts';
 import type { HouseState, Stage, Point } from './domain/house.ts';
 import type { HouseScene } from './scene.ts';
 
-export const houseSounds = { gravel: 'gravel', pour: 'pour', delivered: 'brake', hook: 'hook', lower: 'winch', placed: 'wood' } as const;
+export const houseSounds = { gravel: 'gravel', pour: 'pour', delivered: 'brake', hook: 'hook', lower: 'winch', placed: 'pin' } as const;
 
 export function houseSound(s: HouseState, next: HouseState) {
   if (s.action === 'pickup' && s.elapsed < CRANE_ATTACH_SECONDS && next.elapsed >= CRANE_ATTACH_SECONDS) return 'hook';

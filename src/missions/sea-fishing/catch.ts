@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Shapes } from '../../runtime/geometry.ts';
 import { after, boat, fraction, pairs, smooth, type FishingState, type Stage } from './domain/fishing.ts';
-import { aboard, basketOnShelf, blend, bobCycles, crabPoint, fishPoint, floatPose, gear, mix, point, schoolX, segment, shelf, station, trawlCatch, unloadStages, type Point } from './domain/site.ts';
+import { aboard, basketOnShelf, catchInBasket, blend, bobCycles, crabPoint, fishPoint, floatPose, gear, mix, point, schoolX, segment, shelf, station, trawlCatch, unloadStages, type Point } from './domain/site.ts';
 import { basket, buoy, crab, fish, fisher, group, liftGear, line, put, trawl, type vessel } from './vehicles.ts';
 
 type Fleet = ReturnType<typeof vessel>[];
@@ -153,7 +153,7 @@ export function catches(site: THREE.Group, shapes: Shapes, boats: Fleet) {
       const start = point(mix(6.68, chosen ? 3.47 : 18, approach) + u + wiggle(i),
         chosen ? 0.12 : mix(0.12, -1.9, approach), station(j).z + mix(0.32, 3.42, approach) + v);
       const target = local(point(netCentre.x + u, Math.max(0.15, netCentre.y - 0.03), netCentre.z + v));
-      put(root, blend(blend(start, target, f('gather')), landing(i), segment(tip, 0.4, 0.84), 0.47));
+      put(root, blend(blend(start, target, f('gather')), landing(i), segment(tip, 0.4, catchInBasket.tip), 0.47));
       root.rotation.y = chosen || s.school === null ? Math.PI : 0;
       root.scale.setScalar(0.86 - 0.26 * segment(tip, 0.38, 0.82));
       tail.rotation.y = wiggle(i) * 3;
@@ -164,7 +164,7 @@ export function catches(site: THREE.Group, shapes: Shapes, boats: Fleet) {
       const sign = i ? 1 : -1;
       const start = point(crabPoint.x + sign * 1.68, 0.23, crabPoint.z + wiggle(i));
       const inside = local(point(cageCentre.x + sign * 0.52, cageCentre.y + 0.15, cageCentre.z));
-      put(root, blend(blend(start, inside, segment(f('crawl'), i * 0.16, 0.84 + i * 0.16)), landing(i), segment(empty, 0.39, 0.87), 0.42));
+      put(root, blend(blend(start, inside, segment(f('crawl'), i * 0.16, 0.84 + i * 0.16)), landing(i), segment(empty, 0.39, catchInBasket.empty), 0.42));
       claws.forEach((claw, j) => { claw.rotation.x = Math.sin(t * 6 + j) * 0.54; });
       root.scale.setScalar(0.99 - 0.44 * f('crawl'));
     });
@@ -182,7 +182,7 @@ export function catches(site: THREE.Group, shapes: Shapes, boats: Fleet) {
       const j = i >> 1, caught = trawlCatch(s, j);
       const start = point(schoolX[j] + wiggle(i), 0.14, 0.1 + (i % 2 ? -0.57 : 0.57));
       const inside = local(point(lifting.x + (0.67 + j * 1.04) * opening, lifting.y + 0.08, lifting.z + (i % 2 ? -0.28 : 0.28)));
-      put(root, blend(blend(start, inside, caught), landing(i), segment(hoist, 0.4, 0.84), 0.37));
+      put(root, blend(blend(start, inside, caught), landing(i), segment(hoist, 0.4, catchInBasket.hoist), 0.37));
       root.scale.setScalar(0.92 - 0.36 * caught);
       tail.rotation.y = wiggle(i) * 3;
     });

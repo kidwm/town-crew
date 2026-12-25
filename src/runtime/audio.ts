@@ -6,6 +6,7 @@ export const samples = [
   'bag', 'brush', 'steam', 'stalks', 'grain', 'splash', 'reel', 'bottles', 'cans', 'bobber',
   'kitten', 'farm-cat', 'farm-dog', 'harbor-cat',
   'hydraulic', 'winch', 'diesel', 'motorbike', 'train', 'wake', 'firetruck', 'ambulance',
+  'roller', 'pin', 'ladder', 'cone', 'container', 'boulder', 'suitcase', 'compactor', 'straw', 'catch',
 ] as const;
 export type Sample = typeof samples[number];
 

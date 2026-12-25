@@ -10,7 +10,7 @@ import { motionPreference } from '../../runtime/motion.ts';
 import { createShapes } from '../../runtime/geometry.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
 import { createEngine, createLadder, createAmbulance, createStretcher, createPerson, createCat, link } from './vehicles.ts';
-import { stages, goals, isBasket, isDriving, isSpraying, smooth, mix, ENGINE_STOP, STREET_STOP, STREET_Z, HYDRANT, BASKET_HOME, BASKET_STOWED, RESCUES, FIRES, AMBULANCE_REAR } from './domain/fire.ts';
+import { stages, goals, isBasket, isDriving, isSpraying, smooth, mix, ENGINE_STOP, STREET_STOP, STREET_Z, HYDRANT, BASKET_HOME, BASKET_STOWED, LADDER_EXTEND_START, LADDER_RETRACT_START, RESCUES, FIRES, AMBULANCE_REAR } from './domain/fire.ts';
 import type { FireState, Point, Goal } from './domain/fire.ts';
 
 interface ScreenPoint { x: number; y: number }
@@ -220,16 +220,16 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
       engine.root.position.set(s.phase === 'dispatch' ? driveWorldX(s) - (s.action === 'entering' ? 6 * (1 - smooth(t / 1.1)) : 0) : ENGINE_STOP - engineExit * 15, 0, 2.3);
       engine.roll(engine.root.position.x); engine.beacon(time, index <= 5);
       aerial.root.visible = index >= 3 && index <= 7;
-      const aerialX = s.phase === 'ladder-arrival' ? STREET_STOP - 17 * (1 - smooth(t / 1.4)) : s.phase === 'stowing' ? STREET_STOP + 17 * smooth((t - 1) / 1.8) : STREET_STOP;
+      const aerialX = s.phase === 'ladder-arrival' ? STREET_STOP - 17 * (1 - smooth(t / LADDER_EXTEND_START)) : s.phase === 'stowing' ? STREET_STOP + 17 * smooth((t - 1) / 1.8) : STREET_STOP;
       aerial.root.position.set(aerialX, 0, STREET_Z); aerial.roll(aerialX); aerial.beacon(time, index >= 3 && index <= 6);
       let basket = vector(s.basket), deployed = 1;
       if (s.phase === 'ladder-arrival') {
         const stowed = { ...BASKET_STOWED, x: BASKET_STOWED.x + aerialX - STREET_STOP };
-        basket = vector(mix(stowed, BASKET_HOME, smooth((t - 1.4) / 1.2))); deployed = smooth((t - 1.1) / 0.6);
+        basket = vector(mix(stowed, BASKET_HOME, smooth((t - LADDER_EXTEND_START) / 1.2))); deployed = smooth((t - 1.1) / 0.6);
       }
       if (s.phase === 'stowing') {
         basket = vector(mix(BASKET_HOME, BASKET_STOWED, smooth(t / 0.85))); basket.x += aerialX - STREET_STOP;
-        deployed = 1 - smooth((t - 0.6) / 0.35);
+        deployed = 1 - smooth((t - LADDER_RETRACT_START) / 0.35);
       }
       aerial.pose(basket, deployed);
       ambulance.root.visible = index >= 8 && index <= 11;

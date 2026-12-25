@@ -13,14 +13,23 @@ import { createDragHint } from '../../runtime/drag-hint.ts';
 import { acquireMusicControls } from '../../runtime/mission-music.ts';
 import { createTransit, chooseRound, validRound, stages, available, currentVehicle, isDoor, isDriving, grab, drive, moveLuggage, release, advance, progress, canFinish } from './domain/transit.ts';
 import type { Stage, TransitState, Vehicle } from './domain/transit.ts';
-import { companion, finalVehicle } from './domain/terminal.ts';
+import { companion, finalVehicle, suitcaseHome } from './domain/terminal.ts';
 import type { TransferScene } from './scene.ts';
 import { mountTransferUI, stageName, instruction, vehicleNames } from './ui.ts';
 import { transferIcons } from '../../app/transfer-art.ts';
-export const createTransferAudio = (context?: AudioContext) => createAudio({ parked: 'brake', door: 'door', latch: 'latch', luggage: 'bag', depart: 'diesel' }, context);
+export const createTransferAudio = (context?: AudioContext) => createAudio({
+  parked: 'brake', door: 'door', latch: 'latch', wheels: 'suitcase', luggage: 'bag', depart: 'diesel',
+}, context);
 
 export function transferSound(s: TransitState, next: TransitState) {
-  if (s.phase === next.phase) return;
+  if (s.phase === next.phase) {
+    if (s.phase === 'luggage' && s.action === 'dragging' && next.action === 'dragging') {
+      const home = suitcaseHome(s.round);
+      if (s.luggage.x === home.x && s.luggage.z === home.z &&
+          (next.luggage.x !== home.x || next.luggage.z !== home.z)) return 'wheels';
+    }
+    return;
+  }
   if (next.phase.endsWith('-door')) return 'parked';
   if (isDoor(s)) return currentVehicle(s) === 'taxi' ? 'latch' : 'door';
   if (s.phase === 'loading') return 'luggage';
@@ -60,9 +69,9 @@ export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome:
         const tune = transferMusic(next.phase);
         if (tune !== transferMusic(state.phase)) music.restart(tune);
         if (next.phase === 'choose') preferred = undefined;
-        const cue = transferSound(state, next);
-        if (cue) audio.play(cue);
       }
+      const cue = transferSound(state, next);
+      if (cue) audio.play(cue);
       if (justFinished && !dev) persistence.markCompleted();
       state = next;
       if (phaseChanged || justFinished) save();

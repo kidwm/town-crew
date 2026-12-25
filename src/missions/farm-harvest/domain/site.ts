@@ -122,6 +122,7 @@ export function loaderPose(s: FarmState, edge: number) {
   };
 }
 
+export const baleContact = 0.59;
 export function balePose(s: FarmState, row: Row, edge: number) {
   const first = row === s.baleFirst, slot = Number(row !== s.loadFirst);
   const roll = fraction(s, first ? 'roll' : 'roll-last');
@@ -137,7 +138,7 @@ export function balePose(s: FarmState, row: Row, edge: number) {
   return {
     x: sign * (tractorEnd - tow - distance),
     z: depth(row),
-    y: radius + 0.46 * (1 - segment(roll, 0.1, 0.59)) + Math.sin(segment(roll, 0.59, 0.89) * pi) * 0.1,
+    y: radius + 0.46 * (1 - segment(roll, 0.1, baleContact)) + Math.sin(segment(roll, baleContact, 0.89) * pi) * 0.1,
     spin: sign * (distance - 1.9) / radius,
     owner: roll === 1 ? 'field' : 'rolling',
   };

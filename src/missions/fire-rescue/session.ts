@@ -7,7 +7,7 @@ import { runFrameLoop } from '../../runtime/frame-loop.ts';
 import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
-import { createFire, stages, grab, drive, moveHandle, spray, accept, release, advance, progress, isDriving, isSpraying, isBasket, FIRES, SETTLE_SECONDS } from './domain/fire.ts';
+import { createFire, stages, grab, drive, moveHandle, spray, accept, release, advance, progress, isDriving, isSpraying, isBasket, FIRES, SETTLE_SECONDS, LADDER_EXTEND_START, LADDER_RETRACT_START } from './domain/fire.ts';
 import type { FireState, Stage, Point, Goal } from './domain/fire.ts';
 import type { FireScene } from './scene.ts';
 import type { createFireAudio } from './sounds.ts';
@@ -20,6 +20,10 @@ const fireMusic = (stage: Stage) => stages.indexOf(stage) >= stages.indexOf('sto
 export function fireSound(s: FireState, next: FireState) {
   if (isDriving(s) && s.action === 'entering' && s.elapsed < 0.45 && next.elapsed >= 0.45) {
     return s.phase === 'dispatch' ? 'engine' : 'ambulance';
+  }
+  if (s.phase === next.phase && (s.phase === 'ladder-arrival' || s.phase === 'stowing')) {
+    const start = s.phase === 'ladder-arrival' ? LADDER_EXTEND_START : LADDER_RETRACT_START;
+    if (s.elapsed < start && next.elapsed >= start) return 'ladder';
   }
   if (next.fires.some((heat, i) => heat === 0 && s.fires[i] > 0)) return 'out';
   if (s.action === 'dragging' && next.action === 'working' && isDriving(s)) return 'parked';

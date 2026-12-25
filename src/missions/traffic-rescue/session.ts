@@ -18,7 +18,7 @@ import type { TrafficScene } from './scene.ts';
 import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from './ui.ts';
 export const trafficSounds = {
   pull: 'winch', lift: 'hydraulic', ambulance: 'ambulance',
-  connected: 'hook', cone: 'wood', sweep: 'brush', parked: 'brake', secured: 'latch', bump: 'bag',
+  connected: 'hook', cone: 'cone', sweep: 'brush', parked: 'brake', secured: 'latch', bump: 'bag',
 } as const;
 
 export function trafficSound(s: TrafficState, next: TrafficState) {

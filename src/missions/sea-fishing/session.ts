@@ -11,7 +11,7 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { basketOnShelf, secondDip, unloadStages } from './domain/site.ts';
+import { basketOnShelf, catchInBasket, secondDip, unloadStages } from './domain/site.ts';
 import { kittenHeadLift } from './domain/harbor.ts';
 import { advance, fraction, canReplay, createFishing, type FishingState, grab, homecomingTime, progress, release, secondTune, showStart, type Stage, stages, boat, parking } from './domain/fishing.ts';
 import { drag, type Held } from './domain/gesture.ts';
@@ -20,16 +20,21 @@ import { mountFishingUI, names } from './ui.ts';
 import { fishingIcons, fishingNames } from '../../app/fishing-art.ts';
 
 export function createFishingAudio(context?: AudioContext) {
-  return createAudio({ sail: 'wake', splash: 'splash', bite: 'bobber', reel: 'reel', landed: 'pour', basket: 'wood', cat: 'harbor-cat' }, context);
+  return createAudio({
+    sail: 'wake', splash: 'splash', bite: 'bobber', reel: 'reel', landed: 'catch', basket: 'wood', cat: 'harbor-cat',
+  }, context);
 }
 
 const sounds: Partial<Record<Stage, Parameters<ReturnType<typeof createFishingAudio>['play']>[0]>> = {
   bite: 'splash', 'bite-last': 'splash', gather: 'splash', crawl: 'splash', tow: 'splash',
   land: 'reel', 'land-last': 'reel', tip: 'reel', empty: 'reel', hoist: 'reel',
-  again: 'landed', 'skiff-home': 'landed', 'net-home': 'landed', 'crab-home': 'landed', turn: 'landed',
 };
 
 export function fishingSound(s: FishingState, next: FishingState, reducedMotion = false) {
+  if (s.phase === 'land' || s.phase === 'land-last' || s.phase === 'tip' || s.phase === 'empty' || s.phase === 'hoist') {
+    const contact = catchInBasket[s.phase];
+    if (fraction(s, s.phase) < contact && fraction(next, s.phase) >= contact) return 'landed';
+  }
   if (s.phase !== next.phase) return sounds[next.phase];
   if (s.phase === 'sail' && s.travel === 0 && next.travel > 0) return 'sail';
   if ((s.phase === 'net-in' || s.phase === 'crab-in' || s.phase === 'trawl-in') &&
