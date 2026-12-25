@@ -14,7 +14,7 @@ import type { DragHint } from '../../runtime/drag-hint.ts';
 import { parkingGrip } from '../../runtime/parking.ts';
 import { createPortParking } from './parking.ts';
 import { createCargoBoat, createPassengerFerry, createForklift, createPalletCargo } from './vehicles.ts';
-import { DECK, QUAY, ROAD_Z, SHIP_Z, LOAD_HEIGHT, EMPTY_HOOK_HEIGHT, craneHome, FORK_OFFSET, LOADING_APPROACH, HAUL_END, SHIP_HAUL_END, TRUCK_SLOTS, missionStages, stageIndex, isCraneStage, craneSource, craneTarget, craneLandingHeight, forkSource, forkDestination, forkHeight, forkLoadingDuration, available, forkPose, forkRoute, pickupYaw, quayYaw, mirror, mix, smooth, clamp, distance, pathLength, loweringStart, loweringDuration, exitDistance } from './domain/port.ts';
+import { DECK, QUAY, ROAD_Z, SHIP_Z, LOAD_HEIGHT, EMPTY_HOOK_HEIGHT, craneHome, FORK_OFFSET, HIGH_PICKUP_AT, LOADING_APPROACH, HAUL_END, SHIP_HAUL_END, TRUCK_SLOTS, missionStages, stageIndex, isCraneStage, craneSource, craneTarget, craneLandingHeight, forkSource, forkDestination, forkHeight, forkLoadingDuration, available, forkPose, forkRoute, pickupYaw, quayYaw, mirror, mix, smooth, clamp, distance, pathLength, loweringStart, loweringDuration, exitDistance } from './domain/port.ts';
 import { nearCraneHook, craneHint, HOOK_GRIP_HEIGHT, convexOutline, crossesOutline, crossesCircle, screenDistance, segmentDistance, strokeAt, CRANE_ATTACH_SECONDS, CRANE_RELEASE_SECONDS } from '../../runtime/crane-control.ts';
 import type { PortState, Cargo, Point } from './domain/port.ts';
 type Screen = { x: number; y: number };
@@ -111,7 +111,7 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
       const t = s.action === 'lowering' ? smooth(s.elapsed / 0.8) : 0;
       return { ...mix(from, target, t), y: s.action === 'lowering' ? LOAD_HEIGHT * (1 - t) + landed * t : sourceHeight + (LOAD_HEIGHT - sourceHeight) * smooth(s.lift) };
     }
-    if (s.phase === 'forklift' && s.selected === id && (s.carrying || s.action === 'picking') && (!outgoing || s.action !== 'picking' || s.elapsed >= 1.1)) {
+    if (s.phase === 'forklift' && s.selected === id && (s.carrying || s.action === 'picking') && (!outgoing || s.action !== 'picking' || s.elapsed >= HIGH_PICKUP_AT)) {
       const p = forkPose(s); return { x: p.x - Math.sin(p.yaw) * FORK_OFFSET, z: p.z - Math.cos(p.yaw) * FORK_OFFSET, y: forkHeight(s) };
     }
     if (s.unloaded.includes(id)) return { ...QUAY[s.unloaded.indexOf(id)], y: 0.04 };
@@ -119,7 +119,7 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
   }
   function cargoYaw(s: PortState, id: Cargo, forkYaw: number) {
     if (s.loaded.includes(id)) return 0;
-    if (s.phase === 'forklift' && s.selected === id && (s.carrying || s.action === 'picking') && (s.round.direction !== 'load' || s.action !== 'picking' || s.elapsed >= 1.1)) return forkYaw;
+    if (s.phase === 'forklift' && s.selected === id && (s.carrying || s.action === 'picking') && (s.round.direction !== 'load' || s.action !== 'picking' || s.elapsed >= HIGH_PICKUP_AT)) return forkYaw;
     if (s.round.direction === 'load') return 0;
     if (s.unloaded.includes(id)) return pickupYaw(s, id);
     if (s.phase === 'unload' && s.selected === id && s.action === 'lowering') {

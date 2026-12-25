@@ -13,7 +13,8 @@ import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts'
 import { createChoiceMarkers } from './choice-markers.ts';
 import { choosingBike, createBikeHintClock, advanceBikeHint } from './domain/choice-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { createPolice, escortingSuspect, CREW_ABOARD_AT, WANTED_MATCH_AT, CAR_DOOR_OPEN_AT, PATROL_DEPART_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, recoveryPose, WINCH_START, STRAPS_ON_AT, CLEAR_START, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
+import { startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
+import { createPolice, escortingSuspect, CREW_ABOARD_AT, WANTED_MATCH_AT, CAR_DOOR_OPEN_AT, PATROL_DEPART_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, recoveryPose, WINCH_START, RAMP_RAISE_START, STRAPS_ON_AT, CLEAR_START, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
 import type { Stage, Vehicle, PoliceState, Bike } from './domain/police.ts';
 import type { PoliceScene } from './scene.ts';
 import { mountPoliceUI, names, instruction, doorIcon, towIcon, inspectionIcons } from './ui.ts';
@@ -21,7 +22,7 @@ import { patrolIcon, bikeIcon, vanIcon } from '../../app/police-art.ts';
 export const createPoliceAudio = (context?: AudioContext) => createAudio({
   patrolStop: 'taxi-stop', patrolDepart: 'taxi-start', bikeStop: 'bike-stop', vanStop: 'van-stop', parked: 'brake',
   door: 'door', vanClose: 'van-close', carOpen: { clip: 'latch', rate: 1, trim: 0.65 }, carDoor: 'taxi-door',
-  secured: 'ratchet', lead: 'motorbike', pull: 'tow-winch', ramp: 'ramp-tyres', reopen: 'barrier',
+  secured: 'ratchet', lead: 'motorbike', pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', reopen: 'barrier',
 }, context);
 
 export function policeSound(s: PoliceState, next: PoliceState) {
@@ -34,6 +35,7 @@ export function policeSound(s: PoliceState, next: PoliceState) {
   if (s.phase === 'tow-load') {
     if (s.elapsed < WINCH_START && next.elapsed >= WINCH_START) return 'pull';
     if (!recoveryPose(s).rearOnRamp && recoveryPose(next).rearOnRamp) return 'ramp';
+    if (startsRampRaiseSound(s.elapsed, next.elapsed, RAMP_RAISE_START)) return 'raise';
     if (s.elapsed < STRAPS_ON_AT && next.elapsed >= STRAPS_ON_AT) return 'secured';
   }
   if (s.phase === 'depart') {

@@ -13,12 +13,13 @@ import { screenDistance } from '../../runtime/crane-control.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { CRANE_ATTACH_SECONDS } from '../../runtime/crane-control.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { RETRACT_SECONDS, createPort, chooseRound, missionStages, isCraneStage, loweringStart, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
+import { HIGH_PICKUP_AT, RETRACT_SECONDS, createPort, chooseRound, missionStages, isCraneStage, loweringStart, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
 import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
 export const createPortAudio = (context?: AudioContext) => createAudio({
-  moored: 'mooring', parked: 'brake', pickup: 'hook', lower: 'cargo-winch', fork: 'forklift', quay: 'wood', ship: 'container', truck: 'truck-seat', retract: 'outrigger', sail: 'ship-wake',
+  moored: 'ship-moor', parked: 'brake', pickup: 'hook', lower: 'cargo-winch', fork: 'forklift', highFork: 'fork-high', withdraw: 'fork-out',
+  quay: 'wood', ship: 'container', truck: 'truck-seat', retract: 'outrigger', sail: 'ship-wake',
   emptyTruck: { clip: 'diesel', rate: 1, trim: 0.7 },
 }, context);
 
@@ -33,7 +34,12 @@ export function portSound(s: PortState, next: PortState) {
   if (s.phase === 'crane-exit' && s.elapsed < retractAt && next.elapsed >= retractAt) return 'retract';
   // Only the outbound route sends the empty flatbed away with the forklift.
   if (s.round.direction === 'load' && s.phase === 'forklift-exit' && s.elapsed < 0.2 && next.elapsed >= 0.2) return 'emptyTruck';
-  if (!s.carrying && next.carrying) return 'fork';
+  if (s.round.direction === 'load') {
+    // The pallet leaves the truck before the forklift reverses and turns.
+    if (s.action === 'picking' && s.elapsed < HIGH_PICKUP_AT && next.elapsed >= HIGH_PICKUP_AT) return 'highFork';
+  } else if (!s.carrying && next.carrying) return 'fork';
+  // Let the pallet settle before the tines slide clear.
+  if (s.action === 'returning' && s.elapsed < 0.35 && next.elapsed >= 0.35) return 'withdraw';
   // Both routes stage pallets on the quay, then seat them on the ship or flatbed.
   if (next.unloaded.length > s.unloaded.length) return 'quay';
   if (next.loaded.length > s.loaded.length) return s.round.direction === 'load' ? 'ship' : 'truck';

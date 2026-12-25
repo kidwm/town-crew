@@ -23,7 +23,8 @@ export function createFishingAudio(context?: AudioContext) {
   return createAudio({
     skiff: 'skiff-wake', sail: 'wake', moored: 'mooring', splash: 'splash', net: 'net-splash', trawl: 'trawl-set', unfold: 'net-open', trap: 'trap-splash',
     bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: 'trawl-drum',
-    landed: 'catch', haul: 'fish-haul', crabs: 'crabs', basket: 'fish-basket', cat: 'harbor-cat',
+    landed: 'catch', haul: 'fish-haul', trawlCatch: 'trawl-catch', crabs: 'crabs',
+    basket: 'fish-basket', crabBasket: 'crab-basket', cat: 'harbor-cat',
   }, context);
 }
 
@@ -37,7 +38,8 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
     const contact = catchInBasket[s.phase];
     if (fraction(s, s.phase) < contact && fraction(next, s.phase) >= contact) {
       if (s.phase === 'empty') return 'crabs';
-      return s.phase === 'tip' || s.phase === 'hoist' ? 'haul' : 'landed';
+      if (s.phase === 'hoist') return 'trawlCatch';
+      return s.phase === 'tip' ? 'haul' : 'landed';
     }
   }
   if (s.phase !== next.phase) return sounds[next.phase];
@@ -55,7 +57,9 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
       fraction(s, s.phase) < secondDip && fraction(next, s.phase) >= secondDip) return 'bite';
   const unloading = unloadStages[boat(s.phase)];
   if (s.phase === unloading && s.elapsed === 0 && next.elapsed > 0) return 'moored';
-  if (s.phase === unloading && fraction(s, unloading) < basketOnShelf && fraction(next, unloading) >= basketOnShelf) return 'basket';
+  if (s.phase === unloading && fraction(s, unloading) < basketOnShelf && fraction(next, unloading) >= basketOnShelf) {
+    return s.phase === 'crab-unload' ? 'crabBasket' : 'basket';
+  }
 }
 
 const homecomingMusic = 'barcarolle';

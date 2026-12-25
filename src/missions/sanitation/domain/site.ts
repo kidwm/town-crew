@@ -63,13 +63,14 @@ export const vehicleWidth: Record<Vehicle, number> = { garbage: 2.6, recycle: 2.
 
 // Extend both arms over the last 13% of the approach.
 export const BRUSH_DEPLOY_START = 0.87;
+export const BRUSH_STOW_END = 0.15;
 
 /** Fold brushes before merging; automatic approach/departure shares this geometry. */
 export function sweeperHandoff(progress: number, exitX: number, departing: boolean): Pose & { stowed: number } {
   const t = clamp(progress);
   if (departing) {
-    const u = clamp((t - 0.15) / 0.85), merge = clamp(u * 3);
-    return { x: mix(SWEEP_END, exitX, u * u), y: 0, z: mix(SWEEP_Z, ROAD_Z, smooth(merge)), heading: 0.47 * Math.sin(Math.PI * merge), stowed: clamp(t / 0.15) };
+    const u = clamp((t - BRUSH_STOW_END) / (1 - BRUSH_STOW_END)), merge = clamp(u * 3);
+    return { x: mix(SWEEP_END, exitX, u * u), y: 0, z: mix(SWEEP_Z, ROAD_Z, smooth(merge)), heading: 0.47 * Math.sin(Math.PI * merge), stowed: clamp(t / BRUSH_STOW_END) };
   }
   const u = clamp((t - 0.35) / 0.65), merge = smooth(u);
   return { x: t < 0.35 ? mix(-exitX, -9.5, smooth(t / 0.35)) : mix(-9.5, APPROACH, u), y: 0, z: mix(ROAD_Z, SWEEP_Z, merge), heading: -0.47 * Math.sin(Math.PI * merge), stowed: 1 - smooth((t - BRUSH_DEPLOY_START) / (1 - BRUSH_DEPLOY_START)) };

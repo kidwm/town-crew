@@ -25,9 +25,10 @@ import {
   secondTune,
   type Stage,
   stages,
+  times,
 } from './domain/farm.ts';
 import { drag, type Held } from './domain/gesture.ts';
-import { baleContact, baleGripped, baleOnDeck, crop, headerLowering, vehicle } from './domain/site.ts';
+import { baleContact, baleGripped, baleOnDeck, crop, emptyClampLowering, headerLowering, pipeStowed, vehicle } from './domain/site.ts';
 import type { FarmScene } from './scene.ts';
 import { mountFarmUI, names } from './ui.ts';
 import { farmIcons, farmNames } from '../../app/farm-art.ts';
@@ -50,6 +51,12 @@ export function farmSound(s: FarmState, next: FarmState) {
       fraction(s, s.phase) < baleContact && fraction(next, s.phase) >= baleContact) return 'rolled';
   if (s.phase === next.phase) {
     if (s.phase === 'pipe' && s.travel === 0 && next.travel > 0) return 'pipe';
+    if (s.phase === 'combine-out') {
+      // The tube lands in its cradle 0.4 seconds into the clip.
+      const start = pipeStowed * times[s.phase] - 0.4;
+      if (s.elapsed < start && next.elapsed >= start) return 'stow';
+    }
+    if ((s.phase === 'retreat' || s.phase === 'loader-out') && !emptyClampLowering(s) && emptyClampLowering(next)) return 'lower';
     // One ratchet run spans the tightening of both straps.
     if (s.phase === 'secure' && fraction(s, 'secure') < 0.55 && fraction(next, 'secure') >= 0.55) return 'strap';
     if (s.phase === 'haul' && s.travel === 0 && next.travel > 0) return 'haul';

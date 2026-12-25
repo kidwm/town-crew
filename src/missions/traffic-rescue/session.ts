@@ -13,6 +13,7 @@ import { createDragHint } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
 import { patientOnStretcher, startsAmbulanceClose, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
 import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, TAXI_OPEN_AT, TAXI_CLOSED_AT, DEBRIS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
+import { startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
 import { PULL_START, RAISE_START, rearOnRamp } from './domain/towing.ts';
 import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
 import type { TrafficScene } from './scene.ts';
@@ -24,7 +25,7 @@ export const trafficSounds = {
   wheelLiftDepart: { clip: 'wheel-lift-start', trim: 0.65, rate: 1 },
   taxiOpen: { clip: 'taxi-open', trim: 0.65, rate: 1 },
   taxiClose: { clip: 'taxi-door', trim: 0.65, rate: 1 },
-  pull: 'tow-winch', ramp: 'ramp-tyres', lift: 'wheel-raise', ambulance: 'ambulance',
+  pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', lift: 'wheel-raise', ambulance: 'ambulance',
   connected: 'tow-hook', cone: 'cone', sweep: 'debris', parked: 'brake', bump: 'bumper', strap: 'ratchet',
   patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
 } as const;
@@ -40,6 +41,7 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
     if (flatbed && next.phase === 'tow-exit') return 'strap';
     if (s.elapsed < PULL_START && next.elapsed >= PULL_START) return flatbed ? 'pull' : 'clamp';
     if (flatbed && !rearOnRamp(s) && rearOnRamp(next)) return 'ramp';
+    if (flatbed && startsRampRaiseSound(s.elapsed, next.elapsed, RAISE_START)) return 'raise';
     if (!flatbed && s.elapsed < RAISE_START && next.elapsed >= RAISE_START) return 'lift';
   }
   if (s.phase === 'reopen') {

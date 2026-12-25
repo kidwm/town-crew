@@ -18,6 +18,7 @@ export function vehicle(p: Stage) {
 
 // The contact edges are shared by the model and the field. A trailer picks up
 // behind its tractor. Straw reaches the ground only past the combine's tail.
+export const pipeStowed = 0.31;
 export const headerLowering = { align: 0.7, turn: 0.8 } as const;
 export const header = 2.4, pickup = -2.12, tow = 3.1;
 export function crop(s: FarmState, row: Row) {
@@ -85,19 +86,29 @@ export function truckX(s: FarmState, flat: boolean, edge: number) {
 
 export const rollX = (s: FarmState, row: Row) => row === s.baleFirst ? 2.65 : -2.65;
 const low = radius + 0.32;
+// The final retreat is shorter within its phase because the loader then drives off.
+function loaderRetreat(s: FarmState) {
+  const last = after(s, 'retreat'), away = fraction(s, last ? 'loader-out' : 'retreat');
+  const turnAt = last ? 0.38 : 0.6;
+  const withdraw = segment(away, 0, turnAt);
+  return { last, withdraw, leave: segment(away, turnAt, 1), lower: segment(withdraw, 0.38, 1),
+    turnOut: last ? segment(away, turnAt, 0.55) : 0 };
+}
+export const emptyClampLowering = (s: FarmState) => loaderRetreat(s).lower > 0;
+
 export function loaderPose(s: FarmState, edge: number) {
-  const last = after(s, 'retreat'), row = last ? other(s.loadFirst!) : s.loadFirst ?? 'near';
+  const { last, withdraw, leave, lower, turnOut } = loaderRetreat(s);
+  const row = last ? other(s.loadFirst!) : s.loadFirst ?? 'near';
   const f = (p: Stage) => fraction(s, p);
   const go = f(last ? 'clamp-last' : 'clamp'), carry = f(last ? 'carry-last' : 'carry');
-  const put = f(last ? 'place-last' : 'place'), away = f(last ? 'loader-out' : 'retreat');
+  const put = f(last ? 'place-last' : 'place');
   const bx = rollX(s, row), bz = depth(row), slot = slots[Number(last)];
   const closing = segment(go, 0.62, 0.81), lift = segment(go, baleGripped, 1);
   const high = segment(put, 0, 0.38), down = segment(put, 0.56, baleOnDeck), open = segment(put, baleOnDeck, 1);
-  const withdraw = segment(away, 0, last ? 0.38 : 0.6), leave = segment(away, last ? 0.38 : 0.6, 1);
   const turn = segment(f('loader-in'), 0.72, 1);
   // Pose is specified at the clamp centre. Invert the shared lift linkage
   // so a held bale cannot drift out of the gripper or sink through the deck.
-  const height = mix(radius, low, lift) + (deck + radius + 0.32 - low) * high - down * 0.32 - deck * segment(withdraw, 0.38, 1);
+  const height = mix(radius, low, lift) + (deck + radius + 0.32 - low) * high - down * 0.32 - deck * lower;
   const angle = Math.asin((height - 1.55 - 0.283) / 2.4);
   const reach = 2.4 * Math.cos(angle); // -0.85 boom pivot plus 0.85 tool offset
   const x = mix(-edge, 0, segment(f('loader-in'), 0, 0.8)) + bx * segment(go, 0, 0.45) +
@@ -107,7 +118,7 @@ export function loaderPose(s: FarmState, edge: number) {
     (3.9 - bz) * carry + (road - 3.9) * segment(put, 0.26, 0.61) - (road - home) * withdraw;
   const steer = 0.4 * Math.sign(slot - bx) * Math.sin(pi * segment(carry, 0.08, 0.88));
   const reverse = -Math.sign(bx) * 0.62 * Math.sin(pi * segment(go, 0, 0.43));
-  const yaw = -pi / 2 * (turn + (last ? segment(away, 0.38, 0.55) : 0)) + reverse + steer;
+  const yaw = -pi / 2 * (turn + turnOut) + reverse + steer;
   const distance = (edge + 3) * f('loader-in') + (last ? 21 : 0) + 4 * go + (3.9 - bz) * carry + 2.1 * put - 7 * withdraw +
     edge * leave;
   return {

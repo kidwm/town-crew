@@ -13,6 +13,7 @@ import {
   depth,
   fieldPose,
   headerLowering,
+  pipeStowed,
   loaderPose,
   radius,
   road,
@@ -113,7 +114,7 @@ export const createFarmScene = (host: HTMLElement, makeRenderer = () => new THRE
         combine.roll(c.distance);
         combine.table.position.y = 0.07 + 0.48 * (1 - segment(f('align'), headerLowering.align, 1) + segment(f('turn'), 0, 0.2) -
               segment(f('turn'), headerLowering.turn, 1) + segment(f('dock'), 0, 0.15));
-        combine.pipe.rotation.y = half * (f('pipe') - segment(f('combine-out'), 0, 0.31));
+        combine.pipe.rotation.y = half * (f('pipe') - segment(f('combine-out'), 0, pipeStowed));
         combine.tank((crop(s, 'near').grain + crop(s, 'far').grain) * 0.5 * (1 - load));
       }
       const tx = truckX(s, false, edge), fx = truckX(s, true, edge);

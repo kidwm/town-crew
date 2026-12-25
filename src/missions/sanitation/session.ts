@@ -13,14 +13,14 @@ import { createDragHint } from '../../runtime/drag-hint.ts';
 import { acquireMusicControls } from '../../runtime/mission-music.ts';
 import { createSanitation, chooseRound, validRound, stages, available, currentVehicle, driving, lifting, grab, drive, moveItem, release, advance, progress, vehicles, cargoPairs, vehicleOrder, stageOrder, phaseDuration } from './domain/sanitation.ts';
 import type { Stage, SanitationState, Item, Service } from './domain/sanitation.ts';
-import { BIN_RETURN_AT, BRUSH_DEPLOY_START, LID_CLOSED_AT } from './domain/site.ts';
+import { BIN_RETURN_AT, BRUSH_DEPLOY_START, BRUSH_STOW_END, LID_CLOSED_AT } from './domain/site.ts';
 import type { SanitationScene } from './scene.ts';
 import { mountSanitationUI, names, instruction, vehicleNames } from './ui.ts';
 import { sanitationIcons } from '../../app/sanitation-art.ts';
 const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' ? openingMusic.sanitation : 'maidens-prayer';
 export const createSanitationAudio = (context?: AudioContext) => createAudio({
   parked: 'brake', bag: 'bag', spill: 'bin-spill', press: 'compactor', lock: 'bin-mount', tip: 'bin-tip', scraps: 'scraps', lid: 'bin-lid', sweep: 'leaves',
-  sideboard: 'sideboard', roll: 'bin-roll', deploy: 'brush-deploy',
+  sideboard: 'sideboard', roll: 'bin-roll', deploy: 'brush-deploy', stow: 'brush-stow',
   depart: { clip: 'diesel', trim: 0.65, rate: 1 },
   cardboard: 'cardboard', paper: 'newspaper', bottles: 'bottles', cans: 'cans',
 }, context);
@@ -37,6 +37,10 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
   } else if (s.phase === 'sweeper-entrance') {
     const at = BRUSH_DEPLOY_START * phaseDuration(s.phase);
     if (s.elapsed < at && next.elapsed >= at) return 'deploy';
+  } else if (s.phase === 'sweeper-departure') {
+    // Keep the final sweep audible, then latch both brushes together.
+    const at = BRUSH_STOW_END * phaseDuration(s.phase) - 0.18;
+    if (s.elapsed < at && next.elapsed >= at) return 'stow';
   } else if (s.phase === 'recycle-stow') {
     // The panel latches a quarter second into the clip.
     const at = phaseDuration('recycle-stow') - 0.25;

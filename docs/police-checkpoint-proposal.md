@@ -158,7 +158,9 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 偵防車側門開到位、兩人開始上車時播一次[滑門聲](../src/runtime/sfx/door.ogg)。等兩人都上車，`boarding` 到第 2.15 秒才播[側門滑回聲](../src/runtime/sfx/van-close.ogg)，滾輪和最後的扣合合成一檔。和畫面共用 [CREW_ABOARD_AT](../src/missions/police-patrol/domain/police.ts)，關到位不再響。讀檔或解除靜音時，已經開始的關門不補播。
 
-側門關妥後，所選重機從 `boarding` 進入 `lead` 時播一次[起步聲](../src/runtime/sfx/motorbike.ogg)。左右兩種配置、任一台重機都用相同時機。拖吊車放下斜板時保持安靜，在 `tow-load` 的第 1.4 秒才播與交通救援平板車共用的[電動捲索聲](../src/runtime/sfx/tow-winch.ogg)，與牽引動畫共用 [WINCH_START](../src/missions/police-patrol/domain/police.ts)。等 `recoveryPose` 的後輪首次離開路面、滾上斜板（約第 3.1 秒），才播一次[輪胎壓過斜板](../src/runtime/sfx/ramp-tyres.ogg)。前輪先上板、平板回正與裝載後續玩都不重播。
+側門關妥後，所選重機從 `boarding` 進入 `lead` 時播一次[起步聲](../src/runtime/sfx/motorbike.ogg)。左右兩種配置、任一台重機都用相同時機。拖吊車放下斜板時保持安靜，在 `tow-load` 的第 1.4 秒才播與交通救援平板車共用的[電動捲索聲](../src/runtime/sfx/tow-winch.ogg)，與牽引動畫共用 [WINCH_START](../src/missions/police-patrol/domain/police.ts)。等 `recoveryPose` 的後輪首次離開路面、滾上斜板（約第 3.1 秒），才播一次[輪胎壓過斜板](../src/runtime/sfx/ramp-tyres.ogg)。前輪先上板、平板回正與裝載後續玩都不重播輪胎聲。
+
+平板在第 4.5 秒開始回升，等 [0.2 秒](../src/runtime/tow-ramp.ts)，第 4.7 秒才播一次[載重回升聲](../src/runtime/sfx/ramp-raise.ogg)。與交通救援共用，增益 72%。液壓聲和車板回震合成一檔，約 0.59 秒收尾，為第 5.5 秒的固定帶留出間隔。
 
 兩台重機自動進場、提示輪播、改選、半開門和取消不響。查驗、放行及身分比對靠畫面和既有提示交代，不加警笛或負面警示。從拖吊途中續玩時不重播停車聲。
 

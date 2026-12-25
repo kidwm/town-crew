@@ -119,12 +119,13 @@ export function inspectedPose(s: PoliceState, exit = 24) {
   return pathPose(route(s.round, departing ? [[x, z], [exit, z]] : [[-exit, z], [x, z]]), s.phase === 'inspect' ? smooth(departing ? (t - 2.9) / 1.5 : t / 1.5) : 1);
 }
 export const WINCH_START = 1.4;
+export const RAMP_RAISE_START = 4.5;
 export const STRAPS_ON_AT = 5.5;
 export const CLEAR_START = 6.2, ROAD_OPEN_AT = CLEAR_START + 1;
 /** Car tyre contact follows the original flatbed surface as the winch pulls it up and the bed rises. */
 export function recoveryPose(s: PoliceState, exit = 24) {
   const loading = s.phase === 'tow-load', carried = at(s.phase) >= at('depart'), t = s.elapsed;
-  const lowered = loading ? smooth(t / 0.9) * (1 - smooth((t - 4.5) / 1)) : 0;
+  const lowered = loading ? smooth(t / 0.9) * (1 - smooth((t - RAMP_RAISE_START) / (STRAPS_ON_AT - RAMP_RAISE_START))) : 0;
   const amount = carried ? 1 : loading ? smooth((t - WINCH_START) / 3.1) : 0;
   const rig = vehiclePose(s, 'tow', exit), d = direction(s.round), angle = rampAngle(lowered);
   const localX = (CHECKPOINT.x - CHECKPOINT.towX) * (1 - amount) - 1.15 * amount;

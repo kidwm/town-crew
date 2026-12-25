@@ -72,6 +72,7 @@ export const craneLandingHeight = (s: PortState) => s.round.direction === 'load'
 export const forkCount = (s: PortState) => s.round.direction === 'load' ? s.unloaded.length : s.loaded.length;
 export const forkSource = (s: PortState, id: Cargo) => s.round.direction === 'load' ? TRUCK_SLOTS[id] : quayFor(s, id);
 export const forkDestination = (s: PortState) => s.round.direction === 'load' ? QUAY[Math.min(s.unloaded.length, 1)] : TRUCK_SLOTS[Math.min(s.loaded.length, 1)];
+export const HIGH_PICKUP_AT = 1.1;
 export const pickupDuration = (s: PortState) => s.round.direction === 'load' ? 2.45 : 0.65;
 export const forkLoadingDuration = (s: PortState) => s.round.direction === 'load' ? 1 : 1.4;
 export function pathLength(path: Point[]) { return path.slice(1).reduce((sum, p, i) => sum + distance(path[i], p), 0); }
@@ -189,7 +190,7 @@ export function forkPose(s: PortState, exit = 22) {
 }
 export function forkHeight(s: PortState) {
   if (s.round.direction === 'load') {
-    if (s.action === 'picking') return 0.04 + 1.2 * smooth(s.elapsed / 0.6) + 0.12 * smooth((s.elapsed - 1.1) / 0.25) - 1.06 * smooth((s.elapsed - 1.85) / 0.6);
+    if (s.action === 'picking') return 0.04 + 1.2 * smooth(s.elapsed / 0.6) + 0.12 * smooth((s.elapsed - HIGH_PICKUP_AT) / 0.25) - 1.06 * smooth((s.elapsed - 1.85) / 0.6);
     if (s.action === 'loading') return 0.3 - 0.26 * smooth((s.elapsed - 0.5) / 0.5);
     return s.carrying ? 0.3 : 0.04;
   }
