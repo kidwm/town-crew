@@ -25,6 +25,8 @@ export const trafficSounds = {
   wheelLiftDepart: { clip: 'wheel-lift-start', trim: 0.65, rate: 1 },
   taxiOpen: { clip: 'taxi-open', trim: 0.65, rate: 1 },
   taxiClose: { clip: 'taxi-door', trim: 0.65, rate: 1 },
+  taxiDepart: { clip: 'taxi-start', trim: 0.65, rate: 1 },
+  sweeperDepart: { clip: 'diesel', trim: 0.65, rate: 1 },
   pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', lift: 'wheel-raise', ambulance: 'ambulance',
   connected: 'tow-hook', cone: 'cone', sweep: 'debris', parked: 'brake', bump: 'bumper', strap: 'ratchet',
   patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
@@ -44,11 +46,15 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
     if (flatbed && startsRampRaiseSound(s.elapsed, next.elapsed, RAISE_START)) return 'raise';
     if (!flatbed && s.elapsed < RAISE_START && next.elapsed >= RAISE_START) return 'lift';
   }
+  // Leave the last brush impact clear before the automatic drive off.
+  if (s.phase === 'sweep' && s.action === 'working' && s.elapsed < 0.55 && next.elapsed >= 0.55) return 'sweeperDepart';
   if (s.phase === 'reopen') {
     if (s.elapsed < TAXI_OPEN_AT && next.elapsed >= TAXI_OPEN_AT) return 'taxiOpen';
     // Start just before contact so the latch lands as the taxi pulls away.
     const close = TAXI_CLOSED_AT - 0.05;
     if (s.elapsed < close && next.elapsed >= close) return 'taxiClose';
+    const depart = TAXI_CLOSED_AT + 0.4;
+    if (s.elapsed < depart && next.elapsed >= depart) return 'taxiDepart';
   }
   if (next.cleaned > s.cleaned) return 'sweep';
   if (s.action === 'dragging' && next.action === 'working') {

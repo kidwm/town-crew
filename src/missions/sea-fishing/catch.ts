@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import type { Shapes } from '../../runtime/geometry.ts';
 import { after, boat, fraction, pairs, smooth, type FishingState, type Stage } from './domain/fishing.ts';
-import { aboard, basketOnShelf, catchInBasket, blend, bobCycles, crabPoint, fishPoint, floatPose, gear, mix, point, schoolX, segment, shelf, station, trawlCatch, unloadStages, type Point } from './domain/site.ts';
+import {
+  aboard, basketOnShelf, catchInBasket, blend, bobCycles, crabPoint, firstCrabInside, fishPoint, floatPose, gear,
+  mix, point, schoolX, segment, shelf, station, trawlCatch, unloadStages, type Point,
+} from './domain/site.ts';
 import { basket, buoy, crab, fish, fisher, group, liftGear, line, put, trawl, type vessel } from './vehicles.ts';
 
 type Fleet = ReturnType<typeof vessel>[];
@@ -164,7 +167,9 @@ export function catches(site: THREE.Group, shapes: Shapes, boats: Fleet) {
       const sign = i ? 1 : -1;
       const start = point(crabPoint.x + sign * 1.68, 0.23, crabPoint.z + wiggle(i));
       const inside = local(point(cageCentre.x + sign * 0.52, cageCentre.y + 0.15, cageCentre.z));
-      put(root, blend(blend(start, inside, segment(f('crawl'), i * 0.16, 0.84 + i * 0.16)), landing(i), segment(empty, 0.39, catchInBasket.empty), 0.42));
+      const delay = i * 0.16;
+      const crawl = segment(f('crawl'), delay, firstCrabInside + delay);
+      put(root, blend(blend(start, inside, crawl), landing(i), segment(empty, 0.39, catchInBasket.empty), 0.42));
       claws.forEach((claw, j) => { claw.rotation.x = Math.sin(t * 6 + j) * 0.54; });
       root.scale.setScalar(0.99 - 0.44 * f('crawl'));
     });

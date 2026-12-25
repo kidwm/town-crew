@@ -12,6 +12,7 @@ export const dock = point(-1.4, 0, 4.42);
 export const castOrigin = point(0, 0.32, -0.48);
 export const fishPoint = (side: number) => point(side ? 3.45 : -3.45, 0.2, 2.28);
 export const station = (side: number) => point(0.6, 0, side ? -0.1 : -4.9);
+export const firstCrabInside = 0.84;
 export const crabPoint = point(2.5, 0.12, 2.3);
 export const towStart = -1.3, towLength = 6.1;
 export const towMouth = -5.95;

@@ -77,9 +77,11 @@
 
 ### 動作音效
 
-- 每艘船進場只響一次。釣魚小艇等 `sail` 首次真正前進才播[小艇推水](../src/runtime/sfx/skiff-wake.ogg)，用一般增益的 72%，可聽見小浪和細碎水泡。升網船、捕蟹船和拖網船在各自的 `net-in`、`crab-in`、`trawl-in` 自動進場第 0.65 秒沿用[船尾推水聲](../src/runtime/sfx/wake.ogg)。選魚群、途中再拖、返港和卸貨後退場都不重播。漁具入水另依實際接觸水面的時機出聲。
+- 每艘船進場只響一次。釣魚小艇等 `sail` 首次真正前進才播[小艇推水](../src/runtime/sfx/skiff-wake.ogg)，用一般增益的 72%，可聽見小浪和細碎水泡。其餘三船都在自動進場第 0.65 秒出聲。升網船（`net-in`）保留[船尾推水聲](../src/runtime/sfx/wake.ogg)。捕蟹船（`crab-in`）用[兩下拍浪](../src/runtime/sfx/crab-wake.ogg)，增益 72%。拖網船（`trawl-in`）用[較低沉的螺旋槳捲浪](../src/runtime/sfx/trawl-wake.ogg)，和升網船一樣用一般增益。選魚群、途中再拖、返港和卸貨後退場都不重播。漁具入水另依實際接觸水面的時機出聲。
 - 升網船選定任一魚群後，方網在 `unfold` 的 1.1 秒動畫中展開。第 0.75 秒播一次[網繩拉緊和框架輕扣](../src/runtime/sfx/net-open.ogg)，讓扣聲對上方網撐開。等待下放、續玩已展開的網或解除靜音都不補播。入水和拉起另用拍水及瀝水聲。
 - 漁具落水一次只播一種水聲。兩次拋竿進入 `bite`、`bite-last` 時沿用[小水花](../src/runtime/sfx/splash.ogg)。方網放到水面進入 `gather` 時用[網面拍水聲](../src/runtime/sfx/net-splash.ogg)。拖網從 `set` 進入 `tow` 時用[網袋鋪開的水花](../src/runtime/sfx/trawl-set.ogg)，先聽見網繩滑動再聽見一大片水聲。蟹籠落下進入 `crawl` 時，用[較沉的入水和氣泡聲](../src/runtime/sfx/trap-splash.ogg)。
+- 方網入水後，等所選魚群游到 `gather` 的 75%（約 0.86 秒），才播一次[魚鰭和小水泡聲](../src/runtime/sfx/school-swim.ogg)。兩個泊位都相同。蟹籠入水後，等第一隻螃蟹進籠，兩隻合播一段[蟹腳輕碰籠框](../src/runtime/sfx/crab-crawl.ogg)。和[進籠動畫](../src/missions/sea-fishing/catch.ts)共用 `firstCrabInside`，在 `crawl` 的 84%（約 1.39 秒）起播。前一聲入水和後一聲提網或提籠分開。
+- 拖網前進（`tow`）時，每群魚的[入網進度](../src/missions/sea-fishing/domain/site.ts)首次達到一半，網袋鼓起就播一次[濕網繃緊和水流低響](../src/runtime/sfx/trawl-fill.ogg)。以網口通過魚群為準，兩群各一次。只改目標、反向拖動、取消和讀回已經過的魚群都不響。同一幀越過兩群只播一次。三種水下聲都用一般增益的 72%，不逐隻播，也不取代後面的收網、出水或入籃聲。
 - 選魚、瞄準、半途放手及取消保持安靜。漁具落水後續玩不補播，拖網前進也不循環。兩次收竿完成後用[捲輪聲](../src/runtime/sfx/reel.ogg)。提蟹籠完成、由 `pull` 進入 `empty` 時播一段[蟹籠出水聲](../src/runtime/sfx/crab-pot.ogg)，依序聽見濕繩繃緊、籠框輕晃和水滴，之後才是蟹殼落籃。方網拉起、開始倒網（`tip`）時播一小段[濕網瀝水聲](../src/runtime/sfx/wet-net.ogg)。拖網收回、從 `haul` 進入 `hoist` 時播一段[船尾捲筒收濕網](../src/runtime/sfx/trawl-drum.ogg)。捲筒轉動與濕網摩擦合為一聲，等魚落籃再響下一聲。一次收取只選一種工具聲，續玩不補播。
 - 漁獲依 [catchInBasket](../src/missions/sea-fishing/domain/site.ts) 對齊落點。小艇每次單尾魚落籃時播[濕潤的輕拍聲](../src/runtime/sfx/catch.ogg)。升網倒網（`tip`）和拖網起網（`hoist`）都等進度到 84%。升網用[整網魚落籃](../src/runtime/sfx/fish-haul.ogg)的幾下濕拍。拖網用[濕網滑動和整批魚落籃](../src/runtime/sfx/trawl-catch.ogg)，濕拍更密，保留少量滴水聲。兩船每批各播一檔，增益 72%。兩隻螃蟹在倒籠（`empty`）進度 87% 時共用一段[蟹殼輕敲籃底聲](../src/runtime/sfx/crabs.ogg)。不逐隻播放，漁具收折、轉向返港及入籃後續玩都不補播。
 - 釣魚小艇兩次咬餌各有一聲浮標輕點水面。沿用畫面兩次起伏的週期，等第二次降到最低點才播 [bobber.ogg](../src/runtime/sfx/bobber.ogg)。在 0.85 秒動畫的 62.5% 處起音，約為入水後 0.53 秒。短音約 0.315 秒，接著才提示收竿。重載已過觸發點不補播，等候上拉時也不循環。升網、捕蟹和拖網沿用各自工具聲。
