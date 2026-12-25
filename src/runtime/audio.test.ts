@@ -7,8 +7,14 @@ const settled = () => new Promise<void>(resolve => setImmediate(resolve));
 
 test('effect masters are short, non-silent mono PCM clips with headroom', () => {
   const dir = new URL('../../sfx-masters/', import.meta.url);
-  assert.deepEqual(readdirSync(dir).sort(), samples.map(name => name + '.wav').sort());
-  for (const clip of samples) {
+  // Keep checking the original masters even when a cue now shares another recording.
+  const archived = [
+    'scrape', 'hook', 'wood', 'pin', 'van-stop', 'coach-stop', 'coach-start', 'empty-dump-stop',
+    'trawl-moor', 'empty-moor', 'cargo-hook', 'bale-full', 'grain-full', 'asphalt-full',
+  ];
+  const masters = [...samples, ...archived];
+  assert.deepEqual(readdirSync(dir).sort(), masters.map(name => name + '.wav').sort());
+  for (const clip of masters) {
     const wav = readFileSync(new URL(clip + '.wav', dir));
     assert.equal(wav.toString('ascii', 0, 4), 'RIFF', clip);
     assert.equal(wav.toString('ascii', 8, 16), 'WAVEfmt ', clip);
@@ -52,7 +58,7 @@ function rig() {
     async close() { events.push('close'); },
   };
   const audio = createAudio({
-    a: 'door', b: 'wood', c: 'rail-brake', alias: 'door', slow: { clip: 'door', rate: 0.9, trim: 0.65 },
+    a: 'door', b: 'gravel', c: 'rail-brake', alias: 'door', slow: { clip: 'door', rate: 0.9, trim: 0.65 },
     background: ambience('rail-brake', 0.25),
   }, ctx as unknown as AudioContext);
   return { ctx, events, levels, sources, audio };
@@ -162,7 +168,7 @@ test('missing files, failed decode and partial node setup are isolated and retry
   let broken = true;
   const fetch = t.mock.method(globalThis, 'fetch', async (url: URL) => {
     if (broken && url.pathname.endsWith('door.ogg')) return new Response(null, { status: 404 });
-    if (broken && url.pathname.endsWith('wood.ogg')) throw Error('offline');
+    if (broken && url.pathname.endsWith('gravel.ogg')) throw Error('offline');
     return new Response('ok');
   });
   const { audio, events, ctx } = rig();

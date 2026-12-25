@@ -27,7 +27,7 @@ export const createMountainAudio = (context?: AudioContext) => createAudio({
   scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', stacked: 'rock-stack',
   soil: 'soil', pour: 'sand',
   sweep: 'brush', sweep2: brush(0.94), sweep3: brush(0.88), sweep4: brush(0.82), sweep5: brush(0.76), sweep6: brush(0.7),
-  parked: 'empty-dump-stop', tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
+  parked: { clip: 'empty-flatbed-stop', rate: 0.95, trim: 1 }, tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
   excavatorStop: 'excavator-stop', loaderStop: 'loader-stop', lower: 'loader-lower', turn: 'dozer-turn', cover: 'soil-on-rocks',
   dozerDepart: { clip: 'dozer-start', trim: 0.6, rate: 1 },
   excavatorDepart: { clip: 'excavator-start', trim: 0.65, rate: 1 },

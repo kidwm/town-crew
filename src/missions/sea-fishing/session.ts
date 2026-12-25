@@ -23,7 +23,8 @@ export function createFishingAudio(context?: AudioContext) {
   return createAudio({
     lap: ambience('quay-lap', 0.25), shallows: ambience('shoal-ripple'), returning: ambience('wake', 0.25), fry: ambience('school-swim', 0.25),
     skiff: 'skiff-wake', sail: 'wake', crabWake: 'crab-wake', trawlWake: 'trawl-wake',
-    skiffMoor: 'skiff-moor', netMoor: 'mooring', crabMoor: 'crab-moor', trawlMoor: 'trawl-moor',
+    skiffMoor: 'skiff-moor', netMoor: 'mooring', crabMoor: 'crab-moor',
+    trawlMoor: { clip: 'mooring', rate: 0.95, trim: 1 },
     school: 'school-swim', crawl: 'crab-crawl', fill: 'trawl-fill', fullNet: 'trawl-full',
     splash: 'splash', net: 'net-splash', trawl: 'trawl-set', unfold: 'net-open', trap: 'trap-splash',
     bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: 'trawl-drum',

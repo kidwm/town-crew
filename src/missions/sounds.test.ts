@@ -1,35 +1,71 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createAudio, samples } from '../runtime/audio.ts';
+import { roadSounds } from './road-repair/sounds.ts';
+import { createFireAudio } from './fire-rescue/sounds.ts';
 import * as road from './road-repair/domain/road.ts';
 import { grabBucket, moveBucket, releaseBucket, tapBucketTarget, UNLOAD } from './road-repair/domain/excavator.ts';
 import * as truck from './road-repair/domain/dump-truck.ts';
 import { roadSound } from './road-repair/session.ts';
 import * as house from './house-build/domain/house.ts';
-import { houseSound } from './house-build/session.ts';
+import { houseSound, houseSounds } from './house-build/session.ts';
 import { ROOF_TYPES } from './house-build/domain/round.ts';
 import * as fire from './fire-rescue/domain/fire.ts';
 import { fireSound } from './fire-rescue/session.ts';
 import * as traffic from './traffic-rescue/domain/traffic.ts';
-import { trafficSound } from './traffic-rescue/session.ts';
+import { createTrafficAudio, trafficSound } from './traffic-rescue/session.ts';
 import * as police from './police-patrol/domain/police.ts';
-import { policeSound } from './police-patrol/session.ts';
+import { createPoliceAudio, policeSound } from './police-patrol/session.ts';
 import * as port from './port-cargo/domain/port.ts';
-import { portSound } from './port-cargo/session.ts';
+import { createPortAudio, portSound } from './port-cargo/session.ts';
 import * as mountain from './mountain-clearance/domain/mountain.ts';
-import { mountainSound } from './mountain-clearance/session.ts';
+import { createMountainAudio, mountainSound } from './mountain-clearance/session.ts';
 import * as transit from './passenger-transfer/domain/transit.ts';
-import { transferSound } from './passenger-transfer/session.ts';
+import { createTransferAudio, transferSound } from './passenger-transfer/session.ts';
 import * as sanitation from './sanitation/domain/sanitation.ts';
-import { sanitationSound } from './sanitation/session.ts';
+import { createSanitationAudio, sanitationSound } from './sanitation/session.ts';
 import * as rail from './rail-transfer/domain/rail.ts';
-import { railSound } from './rail-transfer/session.ts';
+import { createRailAudio, railSound } from './rail-transfer/session.ts';
 import * as farm from './farm-harvest/domain/farm.ts';
-import { farmSound } from './farm-harvest/session.ts';
+import { createFarmAudio, farmSound } from './farm-harvest/session.ts';
 import { balePose } from './farm-harvest/domain/site.ts';
 import * as fishing from './sea-fishing/domain/fishing.ts';
 import { kittenHeadLift } from './sea-fishing/domain/harbor.ts';
 import { unloadStages } from './sea-fishing/domain/site.ts';
-import { fishingSound } from './sea-fishing/session.ts';
+import { createFishingAudio, fishingSound } from './sea-fishing/session.ts';
+
+test('every published clip is used and each mission requests shared recordings only once', async t => {
+  const requested: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: URL) => {
+    requested.push(url.pathname.split('/').at(-1)!);
+    return new Response(null, { status: 404 });
+  });
+  // Fire also sets up its continuous water source on unlock.
+  const node = { connect() { return node; }, disconnect() {} };
+  const context = {
+    state: 'running', sampleRate: 1, currentTime: 0, destination: {},
+    createBuffer: () => ({ getChannelData: () => new Float32Array(2) }),
+    createBufferSource: () => ({ ...node, start() {}, stop() {} }),
+    createBiquadFilter: () => ({ ...node, frequency: { value: 0 } }),
+    createGain: () => ({ ...node, gain: { value: 0, setTargetAtTime() {} } }),
+    async close() {},
+  } as unknown as AudioContext;
+  const used = new Set<string>();
+  for (const audio of [
+    createAudio(roadSounds, context), createAudio(houseSounds, context), createFireAudio(context),
+    createTrafficAudio(context), createPoliceAudio(context), createPortAudio(context),
+    createMountainAudio(context), createTransferAudio(context), createSanitationAudio(context),
+    createRailAudio(context), createFarmAudio(context), createFishingAudio(context),
+  ]) {
+    requested.length = 0;
+    await audio.unlock();
+    assert.ok(requested.length > 0);
+    assert.equal(new Set(requested).size, requested.length);
+    for (const file of requested) used.add(file);
+    await audio.dispose();
+  }
+  assert.deepEqual([...used].sort(), samples.map(id => id + '.ogg').sort());
+});
 
 function listen<S>(state: S, advance: (s: S, dt: number) => S, sound: (s: S, n: S) => string | undefined, frames: number) {
   const events: string[] = [];

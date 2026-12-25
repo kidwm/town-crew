@@ -19,8 +19,10 @@ import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
 export const createPortAudio = (context?: AudioContext) => createAudio({
   lap: ambience('quay-lap'), gull: ambience('distant-gull', 0.25),
-  moored: 'ship-moor', emptyMoor: 'empty-moor', parked: 'empty-flatbed-stop', freightStop: 'freight-stop',
-  pickup: 'cargo-hook', lower: 'cargo-winch', fork: 'forklift', highFork: 'fork-high', withdraw: 'fork-out',
+  moored: 'ship-moor', emptyMoor: { clip: 'mooring', rate: 1.04, trim: 0.9 },
+  parked: 'empty-flatbed-stop', freightStop: 'freight-stop',
+  pickup: { clip: 'sling-lift', rate: 0.96, trim: 1 }, lower: 'cargo-winch',
+  fork: 'forklift', highFork: 'fork-high', withdraw: 'fork-out',
   fruit: 'fruit-crate', toys: 'toy-crate', raise: 'fork-raise',
   ship: 'container', fullShip: 'deck-full', truck: 'truck-seat', fullTruck: 'flatbed-full',
   sail: 'ship-wake', emptyWake: 'empty-wake',

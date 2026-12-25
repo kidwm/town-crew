@@ -21,7 +21,9 @@ export const createTransferAudio = (context?: AudioContext) => createAudio({
   leaves: ambience('street-leaves'),
   busStop: 'bus-stop', door: 'bus-open', fold: 'bus-fold', busDepart: 'bus-start',
   schoolStop: 'school-stop', schoolOpen: 'school-open', schoolClose: 'school-close', schoolDepart: 'school-start',
-  coachStop: 'coach-stop', hatchOpen: 'hatch-open', hatch: 'luggage-hatch', coachDepart: 'coach-start',
+  coachStop: { clip: 'bus-stop', rate: 0.95, trim: 0.92 },
+  hatchOpen: 'hatch-open', hatch: 'luggage-hatch',
+  coachDepart: { clip: 'bus-start', rate: 0.96, trim: 0.96 },
   taxiStop: 'taxi-stop', taxiOpen: 'taxi-open', taxiClose: 'taxi-door', taxiDepart: 'taxi-start',
   wheels: 'suitcase', luggage: 'case-settle',
 }, context);

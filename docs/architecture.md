@@ -83,8 +83,10 @@ The mission audio Layer owns the shared AudioContext, in-flight sample requests,
 and active effect nodes. Each session compares successive states and selects a short
 [material or action sound](mission-design.md#動作與材質音效). The connection forwards page
 visibility and narration status to this output. Playback is optional and never enters a snapshot.
-Only the current mission's samples are decoded. The production precache includes all short Ogg Opus
-effects (64 kbps VBR) alongside narration (32 kbps VBR). WAV masters stay outside the build.
+Only the current mission's samples are decoded. The production precache includes the
+[published short effects](../src/runtime/audio.ts) (Ogg Opus, 64 kbps VBR) alongside narration
+(32 kbps VBR). WAV masters, including [archived recordings](mission-design.md#共用音效與母檔保存),
+stay outside the build.
 Both authoring commands use [the same encoder](../scripts/opus.mjs).
 
 Narration is a connection-scoped resource in all twelve missions, acquired with `Effect.acquireRelease`.

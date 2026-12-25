@@ -152,7 +152,7 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 ## 動作音效
 
-依[共用準則](mission-design.md#動作與材質音效)，巡邏警車完成 `setup` 時播[降轉、輪胎輕煞和底盤回彈](../src/runtime/sfx/patrol-stop.ogg)，與交通救援共用，增益 72%。選定的重機從 `guard` 進入 `inspect` 時播一次[收油停穩聲](../src/runtime/sfx/bike-stop.ogg)。兩側配置與兩台重機都依實際到位判斷，選車、待命、半途放手或續玩已完成的停靠都不響。偵防車從 `van` 進入 `door` 才播一次[引擎降轉與輪胎輕擦](../src/runtime/sfx/van-stop.ogg)，約 0.43 秒，增益 72%。兩側配置都等停妥才響，之後側門全開再播滑門聲。平板拖吊車完成 `tow` 進入 `tow-load` 時播一次[氣煞和鋼板回震](../src/runtime/sfx/tow-stop.ogg)，增益 72%。全長 0.464 秒，在斜板聲前結束。小客車裝妥時，兩條固定帶合用一段棘輪聲。
+依[共用準則](mission-design.md#動作與材質音效)，巡邏警車完成 `setup` 時播[降轉、輪胎輕煞和底盤回彈](../src/runtime/sfx/patrol-stop.ogg)，與交通救援共用，增益 72%。選定的重機從 `guard` 進入 `inspect` 時播一次[收油停穩聲](../src/runtime/sfx/bike-stop.ogg)。兩側配置與兩台重機都依實際到位判斷，選車、待命、半途放手或續玩已完成的停靠都不響。偵防車從 `van` 進入 `door` 才播一次[巡邏警車降轉與輕煞](../src/runtime/sfx/patrol-stop.ogg)，用 96% 速度，約 0.52 秒。依[共用音效設定](mission-design.md#共用音效與母檔保存)，在 72% 增益上再乘 93%。兩側配置都等停妥才響，之後側門全開再播滑門聲。平板拖吊車完成 `tow` 進入 `tow-load` 時播一次[氣煞和鋼板回震](../src/runtime/sfx/tow-stop.ogg)，增益 72%。全長 0.464 秒，在斜板聲前結束。小客車裝妥時，兩條固定帶合用一段棘輪聲。
 
 前兩輛受檢車不開門，停妥和查驗時保持安靜，放行開始駛離時各響一次。聲音與[車輛動畫](../src/missions/police-patrol/domain/police.ts)共用 `INSPECTION_RELEASE_AT`，在各自的 `inspect` 第 2.9 秒，依 `inspectionKind` 取當前車種。計程車沿用[小車起步聲](../src/runtime/sfx/taxi-start.ogg)，增益 72%。載貨平板車沿用碼頭的[載貨起步聲](../src/runtime/sfx/freight-start.ogg)，柴油升轉時帶棧板與貨箱回震，增益 65%。兩者都用原速。左右配置、計程車或貨車先到都相同。已過放行時刻才續玩或解除靜音不補播。詳見[工程車收工交棒與載重停車聲](mission-design.md#工程車收工交棒與載重停車聲)。
 
