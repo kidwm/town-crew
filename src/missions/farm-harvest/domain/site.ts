@@ -21,6 +21,8 @@ export function vehicle(p: Stage) {
 export const pipeStowed = 0.31;
 export const headerRaised = { turn: 0.2, dock: 0.15 } as const;
 export const balerClosed = 0.2;
+export const fieldTurnStart = 0.24;
+export const tractorExitStart = 0.21;
 export const headerLowering = { align: 0.7, turn: 0.8 } as const;
 export const header = 2.4, pickup = -2.12, tow = 3.1;
 export function crop(s: FarmState, row: Row) {
@@ -46,7 +48,7 @@ export function fieldPose(s: FarmState, tractor: boolean, edge: number) {
   const f = (p: Stage) => fraction(s, p);
   const t = f(tractor ? 'tractor-turn' : 'turn'), a = f(tractor ? 'approach' : 'align');
   const pass = f(tractor ? 'bale' : 'cut'), back = f(tractor ? 'again' : 'back');
-  const side = row === 'near' ? 1 : -1, turn = segment(t, 0.24, 0.8);
+  const side = row === 'near' ? 1 : -1, turn = segment(t, fieldTurnStart, 0.8);
   const angle = turn * pi, swing = side * Math.sin(angle);
   const entry = tractor ? smooth(f('tractor-in')) : 1;
   const stageX = tractor ? -6.95 : -8.05;
@@ -57,7 +59,7 @@ export function fieldPose(s: FarmState, tractor: boolean, edge: number) {
   if (t > 0) {
     // Lead the implement clear before turning, then straighten the hitch.
     const base = tractor ? 7.79 : 7.75;
-    x += (base - end) * segment(t, 0, 0.24) + Math.abs(swing) * (tractor ? 1.39 : 0.79) +
+    x += (base - end) * segment(t, 0, fieldTurnStart) + Math.abs(swing) * (tractor ? 1.39 : 0.79) +
       (-start - base) * segment(t, tractor ? 0.53 : 0.8, 1);
     z = mid + side * 2.2 * Math.cos(angle);
   }
@@ -65,7 +67,7 @@ export function fieldPose(s: FarmState, tractor: boolean, edge: number) {
   const exit = f(tractor ? 'tractor-out' : 'dock');
   let distance = (stageX + edge) * entry + (start - stageX) * smooth(a) + (end - start) * (pass + back) + 9 * t;
   if (tractor) {
-    const move = (edge - end) * segment(exit, 0.21, 1);
+    const move = (edge - end) * segment(exit, tractorExitStart, 1);
     x -= move;
     distance += move;
   } else if (exit > 0) {

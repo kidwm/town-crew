@@ -29,7 +29,8 @@ import {
 } from './domain/farm.ts';
 import { drag, type Held } from './domain/gesture.ts';
 import {
-  baleContact, baleGripped, baleOnDeck, balerClosed, crop, emptyClampLowering, headerLowering, headerRaised, pipeStowed, vehicle,
+  baleContact, baleGripped, baleOnDeck, balerClosed, crop, emptyClampLowering, fieldTurnStart, headerLowering, headerRaised,
+  pipeStowed, tractorExitStart, vehicle,
 } from './domain/site.ts';
 import type { FarmScene } from './scene.ts';
 import { mountFarmUI, names } from './ui.ts';
@@ -61,6 +62,15 @@ export function farmSound(s: FarmState, next: FarmState) {
       const start = times[s.phase] * balerClosed - 0.3;
       if (s.elapsed < start && next.elapsed >= start) return 'closeGate';
     }
+    // Give the cutter or gate time to settle before the turn or drive off.
+    if (s.phase === 'turn' || s.phase === 'tractor-turn') {
+      const start = times[s.phase] * fieldTurnStart + 0.2;
+      if (s.elapsed < start && next.elapsed >= start) return s.phase === 'turn' ? 'combineTurn' : 'tractorTurn';
+    }
+    if (s.phase === 'tractor-out') {
+      const start = times[s.phase] * tractorExitStart + 0.3;
+      if (s.elapsed < start && next.elapsed >= start) return 'tractorDepart';
+    }
     if (s.phase === 'pipe' && s.travel === 0 && next.travel > 0) return 'pipe';
     if (s.phase === 'combine-out') {
       // The tube lands in its cradle 0.4 seconds into the clip.
@@ -79,6 +89,8 @@ export function farmSound(s: FarmState, next: FarmState) {
     return;
   }
   if (lifting(s.phase)) return 'gate';
+  if (s.phase === 'loader-in' && next.phase === 'pick') return 'loaderStop';
+  if (next.phase === 'place' || next.phase === 'place-last') return 'lift';
   if (next.phase === 'pipe' || (s.phase === 'flat-in' && next.phase === 'loader-in')) return 'parked';
   if (s.phase === 'dispatch' && next.phase === 'depart') return s.round.pet;
 }

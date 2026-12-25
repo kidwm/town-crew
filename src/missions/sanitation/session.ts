@@ -21,7 +21,9 @@ const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' 
 export const createSanitationAudio = (context?: AudioContext) => createAudio({
   parked: 'brake', bag: 'bag', secondBag: 'bag-on-bag', spill: 'bin-spill', press: 'compactor', lock: 'bin-mount', tip: 'bin-tip', scraps: 'scraps', lid: 'bin-lid', sweep: 'leaves',
   sideboard: 'sideboard', roll: 'bin-roll', foodReturn: 'food-hatch', deploy: 'brush-deploy', stow: 'brush-stow',
-  depart: { clip: 'diesel', trim: 0.65, rate: 1 },
+  garbageDepart: { clip: 'garbage-start', trim: 0.65, rate: 1 },
+  recycleDepart: { clip: 'recycle-start', trim: 0.65, rate: 1 },
+  foodDepart: { clip: 'food-start', trim: 0.65, rate: 1 }, foodOpen: 'food-open',
   cardboard: 'cardboard', paper: 'newspaper', bottles: 'bottles', cans: 'cans',
 }, context);
 
@@ -31,7 +33,11 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
   if (s.phase === 'sweep' && Math.floor(next.swept * 4) > Math.floor(s.swept * 4)) return 'sweep';
   if (s.phase !== next.phase) {
     if (s.phase.endsWith('-arrival')) return 'parked';
-    if (s.phase.endsWith('-exit')) return 'depart';
+    if (s.phase === 'garbage-exit') return 'garbageDepart';
+    if (s.phase === 'recycle-exit') return 'recycleDepart';
+    if (s.phase === 'food-exit') return 'foodDepart';
+    // The roof hatch opens as the bin moves into position, before its rim locks.
+    if (next.phase === 'food-lock') return 'foodOpen';
     if (s.phase === 'bin-lock' || s.phase === 'food-lock') return 'lock';
     if (next.phase === 'bin-tip' || next.phase === 'food-tip') return 'tip';
   } else if (s.phase === 'sweeper-entrance') {
