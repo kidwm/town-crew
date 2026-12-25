@@ -13,27 +13,33 @@ import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts'
 import { createChoiceMarkers } from './choice-markers.ts';
 import { choosingBike, createBikeHintClock, advanceBikeHint } from './domain/choice-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { createPolice, escortingSuspect, CREW_ABOARD_AT, WANTED_MATCH_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, recoveryPose, WINCH_START, STRAPS_ON_AT, CLEAR_START, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
+import { createPolice, escortingSuspect, CREW_ABOARD_AT, WANTED_MATCH_AT, CAR_DOOR_OPEN_AT, PATROL_DEPART_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, recoveryPose, WINCH_START, STRAPS_ON_AT, CLEAR_START, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
 import type { Stage, Vehicle, PoliceState, Bike } from './domain/police.ts';
 import type { PoliceScene } from './scene.ts';
 import { mountPoliceUI, names, instruction, doorIcon, towIcon, inspectionIcons } from './ui.ts';
 import { patrolIcon, bikeIcon, vanIcon } from '../../app/police-art.ts';
 export const createPoliceAudio = (context?: AudioContext) => createAudio({
-  patrolStop: 'taxi-stop', bikeStop: 'bike-stop', parked: 'brake', door: 'door', carDoor: 'taxi-door', secured: 'ratchet', lead: 'motorbike', pull: 'winch', ramp: 'ramp-tyres', reopen: 'barrier',
+  patrolStop: 'taxi-stop', patrolDepart: 'taxi-start', bikeStop: 'bike-stop', parked: 'brake',
+  door: 'door', vanClose: 'van-close', carOpen: { clip: 'latch', rate: 1, trim: 0.65 }, carDoor: 'taxi-door',
+  secured: 'ratchet', lead: 'motorbike', pull: 'tow-winch', ramp: 'ramp-tyres', reopen: 'barrier',
 }, context);
 
 export function policeSound(s: PoliceState, next: PoliceState) {
   if (s.phase === 'inspect' && s.checked === 2) {
+    if (s.elapsed < CAR_DOOR_OPEN_AT && next.elapsed >= CAR_DOOR_OPEN_AT) return 'carOpen';
     const close = CAR_DOOR_CLOSE_START + CAR_DOOR_SECONDS - 0.05;
     if (s.elapsed < close && next.elapsed >= close) return 'carDoor';
   }
-  if (s.phase === 'boarding' && s.elapsed < CREW_ABOARD_AT && next.elapsed >= CREW_ABOARD_AT) return 'door';
+  if (s.phase === 'boarding' && s.elapsed < CREW_ABOARD_AT && next.elapsed >= CREW_ABOARD_AT) return 'vanClose';
   if (s.phase === 'tow-load') {
     if (s.elapsed < WINCH_START && next.elapsed >= WINCH_START) return 'pull';
     if (!recoveryPose(s).rearOnRamp && recoveryPose(next).rearOnRamp) return 'ramp';
     if (s.elapsed < STRAPS_ON_AT && next.elapsed >= STRAPS_ON_AT) return 'secured';
   }
-  if (s.phase === 'depart' && s.elapsed < CLEAR_START && next.elapsed >= CLEAR_START) return 'reopen';
+  if (s.phase === 'depart') {
+    if (s.elapsed < PATROL_DEPART_AT && next.elapsed >= PATROL_DEPART_AT) return 'patrolDepart';
+    if (s.elapsed < CLEAR_START && next.elapsed >= CLEAR_START) return 'reopen';
+  }
   if (s.phase === next.phase) return;
   if (s.phase === 'boarding' && next.phase === 'lead') return 'lead';
   if (s.phase === 'setup') return 'patrolStop';

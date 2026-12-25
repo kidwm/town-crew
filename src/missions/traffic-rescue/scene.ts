@@ -11,7 +11,7 @@ import { createShapes } from '../../runtime/geometry.ts';
 import { createAmbulance, createStretcher, createPerson, createOfficer, link } from '../../runtime/emergency-models.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
 import { createCar, createTowTruck, createWheelLiftTruck, createWheelYoke, createSweeper } from './vehicles.ts';
-import { AMBULANCE_CLOSE_SECONDS, AMBULANCE_OPEN_SECONDS, STRETCHER_LOADED_AT } from '../../runtime/stretcher.ts';
+import { AMBULANCE_CLOSE_SECONDS, AMBULANCE_OPEN_SECONDS, patientOnStretcher, STRETCHER_LOADED_AT } from '../../runtime/stretcher.ts';
 import { FLASH_START, CARS, CONES, PATIENT, DEBRIS, PALETTE, TOW_LANE, AMBULANCE_LANE, REOPEN_PASS_START, REOPEN_ACTIONS, REOPEN_END, reopeningCarX, towDirection, towType, stages, goals, goalPoint, isDriving, driveEnd, mix, smooth } from './domain/traffic.ts';
 import { createTaxiPickup } from './taxi-pickup.ts';
 import { PULL_START, towingPose, towedCarPose, CAR_AXLE, CAR_WHEEL } from './domain/towing.ts';
@@ -176,13 +176,13 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
       ambulance.open(s.phase === 'stretcher' || s.phase === 'boarding' ? 1 : s.phase === 'ambulance' && working ? smooth(t / AMBULANCE_OPEN_SECONDS.traffic) : s.phase === 'departure' ? 1 - smooth(t / AMBULANCE_CLOSE_SECONDS) : 0);
       stretcher.root.visible = s.phase === 'stretcher' || s.phase === 'boarding'; stretcher.root.position.copy(vector(s.handle));
       if (s.phase === 'boarding' && working) stretcher.root.position.x += smooth(t / STRETCHER_LOADED_AT) * 2;
-      stretcher.occupied(s.phase === 'boarding' || s.phase === 'stretcher' && working && t > 1);
+      stretcher.occupied(patientOnStretcher(s));
       officer.look(idle, 2, rig.x * 0.13, s.phase === 'complete');
       medic.look(idle, 3, -0.36);
       residents.forEach((p, i) => {
         const waiting = { x: i ? 3 : PATIENT.x, y: 0.1, z: -6.4 }, start = { ...CARS[i], y: 0 };
         const walk = s.phase === 'collision' ? smooth((t - 1.8) / 1.8) : 1;
-        p.root.position.copy(vector(mix(start, waiting, walk))); p.root.visible = (index > 0 || t >= 1.8) && (i === 1 || index < stages.indexOf('boarding') && !(s.phase === 'stretcher' && working && t >= 1));
+        p.root.position.copy(vector(mix(start, waiting, walk))); p.root.visible = (index > 0 || t >= 1.8) && (i === 1 || index < stages.indexOf('boarding') && !patientOnStretcher(s));
         p.root.rotation.z = i === 0 && s.phase === 'stretcher' && working ? smooth(t) * Math.PI / 2 : 0;
         if (i === 0 && s.phase === 'stretcher' && working) p.root.position.copy(vector(mix(waiting, { ...s.handle, y: 0.9 }, smooth(t))));
         p.look(idle, i, (rig.x - waiting.x) * 0.12, s.phase === 'reopen' || s.phase === 'complete');

@@ -11,7 +11,7 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { startsAmbulanceClose, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
+import { patientOnStretcher, startsAmbulanceClose, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
 import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, DEBRIS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
 import { PULL_START, RAISE_START, rearOnRamp } from './domain/towing.ts';
 import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
@@ -20,8 +20,9 @@ import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from '
 export const trafficSounds = {
   photo: 'shutter', clamp: 'wheel-clamp', open: 'rear-open', patrolStop: 'taxi-stop',
   towDepart: { clip: 'diesel', trim: 0.65, rate: 1 },
-  pull: 'winch', ramp: 'ramp-tyres', lift: 'hydraulic', ambulance: 'ambulance',
-  connected: 'hook', cone: 'cone', sweep: 'debris', parked: 'brake', stretcher: 'stretcher', closed: 'rear-doors', bump: 'bumper', strap: 'ratchet',
+  pull: 'tow-winch', ramp: 'ramp-tyres', lift: 'wheel-raise', ambulance: 'ambulance',
+  connected: 'tow-hook', cone: 'cone', sweep: 'debris', parked: 'brake', bump: 'bumper', strap: 'ratchet',
+  patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
 } as const;
 
 export function trafficSound(s: TrafficState, next: TrafficState) {
@@ -45,6 +46,7 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
     if (s.phase === 'tow-exit') return 'towDepart';
     if (s.phase === 'sweeper' || s.phase === 'ambulance') return 'parked';
   }
+  if (!patientOnStretcher(s) && patientOnStretcher(next)) return 'patient';
   if (startsStretcherRoll(s, next)) return 'stretcher';
   if (startsAmbulanceClose(s, next)) return 'closed';
 }

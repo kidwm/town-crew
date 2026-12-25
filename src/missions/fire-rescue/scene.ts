@@ -1,4 +1,4 @@
-import { AMBULANCE_CLOSE_SECONDS, AMBULANCE_OPEN_SECONDS } from '../../runtime/stretcher.ts';
+import { AMBULANCE_CLOSE_SECONDS, AMBULANCE_OPEN_SECONDS, patientOnStretcher } from '../../runtime/stretcher.ts';
 import { addDaylight, addGround } from '../../runtime/daylight.ts';
 import { createTownHouse, createTownTree } from '../../runtime/town-scenery.ts';
 import { createParkingBay, directParking, parkingGrip } from '../../runtime/parking.ts';
@@ -239,7 +239,7 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
       const doorOpen = s.phase === 'ambulance' && s.action === 'working' ? smooth(t / AMBULANCE_OPEN_SECONDS.fire) : s.phase === 'stretcher' || s.phase === 'boarding' ? 1 : s.phase === 'departure' ? 1 - smooth(t / AMBULANCE_CLOSE_SECONDS) : 0;
       ambulance.open(doorOpen);
       stretcher.root.visible = s.phase === 'stretcher' || s.phase === 'boarding'; stretcher.root.position.copy(vector(s.stretcher));
-      stretcher.occupied(s.phase === 'boarding' || (s.phase === 'stretcher' && s.action === 'working' && t >= 1));
+      stretcher.occupied(patientOnStretcher(s));
       connector.visible = index >= 1 && index <= 7;
       connector.position.copy(vector(index >= 2 ? HYDRANT : s.hose));
       const enginePort = new THREE.Vector3(engine.root.position.x - 1.4, 1.25, 3.32);
@@ -285,7 +285,7 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
       let sitting = 0, turn = 0;
       RESCUES.forEach((r, i) => {
         const object = i === 0 ? resident.root : cat.root;
-        object.visible = !(i === 0 && (index >= 10 || (s.phase === 'stretcher' && s.action === 'working' && t >= 1)));
+        object.visible = !(i === 0 && (index >= 10 || patientOnStretcher(s)));
         // Use the ledge and floor surfaces for the paws, keeping the rescue
         // target at its original centre and tolerance.
         const kitten = r.id === 'cat';

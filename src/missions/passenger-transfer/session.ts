@@ -18,8 +18,8 @@ import type { TransferScene } from './scene.ts';
 import { mountTransferUI, stageName, instruction, vehicleNames } from './ui.ts';
 import { transferIcons } from '../../app/transfer-art.ts';
 export const createTransferAudio = (context?: AudioContext) => createAudio({
-  parked: 'brake', door: 'door', latch: 'latch', wheels: 'suitcase', luggage: 'case-settle', depart: 'diesel',
-  taxiStop: 'taxi-stop', taxiClose: 'taxi-door', taxiDepart: 'taxi-start', hatchOpen: 'hatch-open', hatch: 'luggage-hatch',
+  parked: 'brake', door: 'door', fold: 'bus-fold', wheels: 'suitcase', luggage: 'case-settle', depart: 'diesel',
+  taxiStop: 'taxi-stop', taxiOpen: 'taxi-open', taxiClose: 'taxi-door', taxiDepart: 'taxi-start', hatchOpen: 'hatch-open', hatch: 'luggage-hatch',
 }, context);
 
 export function transferSound(s: TransitState, next: TransitState) {
@@ -30,7 +30,7 @@ export function transferSound(s: TransitState, next: TransitState) {
       const vehicle = currentVehicle(s);
       const end = start + DOOR_CLOSE_SECONDS;
       const at = vehicle === 'taxi' ? end - 0.05 : vehicle === 'coach' ? end - 0.4 : start;
-      if (s.elapsed < at && next.elapsed >= at) return vehicle === 'taxi' ? 'taxiClose' : vehicle === 'coach' ? 'hatch' : 'door';
+      if (s.elapsed < at && next.elapsed >= at) return vehicle === 'taxi' ? 'taxiClose' : vehicle === 'coach' ? 'hatch' : 'fold';
     }
     if (s.phase === 'luggage' && s.action === 'dragging' && next.action === 'dragging') {
       const home = suitcaseHome(s.round);
@@ -42,7 +42,7 @@ export function transferSound(s: TransitState, next: TransitState) {
   if (next.phase.endsWith('-door')) return currentVehicle(next) === 'taxi' ? 'taxiStop' : 'parked';
   if (isDoor(s)) {
     const vehicle = currentVehicle(s);
-    return vehicle === 'taxi' ? 'latch' : vehicle === 'coach' ? 'hatchOpen' : 'door';
+    return vehicle === 'taxi' ? 'taxiOpen' : vehicle === 'coach' ? 'hatchOpen' : 'door';
   }
   if (s.phase === 'loading') return 'luggage';
   if (next.phase.endsWith('-departure')) return currentVehicle(s) === 'taxi' ? 'taxiDepart' : 'depart';

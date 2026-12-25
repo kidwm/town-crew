@@ -15,7 +15,7 @@ import { createTownTree, createTownHouse, createTownBench, createStreetLamp } fr
 import { createMotorcycle, createDetectiveVan } from './vehicles.ts';
 import { createTrafficCone } from '../../runtime/traffic-cone.ts';
 import { createRoadBarrier } from '../../runtime/road-barrier.ts';
-import { route, pathPose, pathLength, vehiclePose, inspectedPose, inspectionKind, recoveryPose, CHECKPOINT, workPath, inspectionWalk, boardingRoute, WANTED_MATCH_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, CREW_ABOARD_AT, STRAPS_ON_AT, CLEAR_START, ROAD_OPEN_AT, officerPose, vanDoorSide, available, job, direction, at, smooth, PALETTE } from './domain/police.ts';
+import { route, pathPose, pathLength, vehiclePose, inspectedPose, inspectionKind, recoveryPose, CHECKPOINT, workPath, inspectionWalk, boardingRoute, WANTED_MATCH_AT, CAR_DOOR_OPEN_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, CREW_ABOARD_AT, STRAPS_ON_AT, CLEAR_START, ROAD_OPEN_AT, officerPose, vanDoorSide, available, job, direction, at, smooth, PALETTE } from './domain/police.ts';
 import type { PoliceState, Vehicle, Point } from './domain/police.ts';
 import { createPoliceCamera, fitPoliceCamera, policeExitDistance, policeChoiceMarker } from './view.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
@@ -207,10 +207,10 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
       }
       let person = boardingRoute(s.round)[0];
       const companion = officerPose(s);
-      suspect.root.visible = s.phase === 'inspect' && s.checked === 2 && t >= 3.8 || ['van-arrival', 'van', 'door', 'boarding'].includes(s.phase);
+      suspect.root.visible = s.phase === 'inspect' && s.checked === 2 && t >= CAR_DOOR_OPEN_AT || ['van-arrival', 'van', 'door', 'boarding'].includes(s.phase);
       officer.root.visible = i >= at('guard') && i <= at('boarding');
       if (s.phase === 'inspect' && s.checked === 2) {
-        person = pathPose(inspectionWalk(s.round), smooth((t - 3.8) / 3.4));
+        person = pathPose(inspectionWalk(s.round), smooth((t - CAR_DOOR_OPEN_AT) / 3.4));
       }
       if (s.phase === 'boarding') {
         const path = boardingRoute(s.round);
@@ -225,7 +225,7 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
       driver.look(idle, 1, d * 0.46);
       suspect.look(idle, 2, (companion.x - person.x) * 0.38);
       const walking = s.phase === 'boarding' ? smooth(t / 1.8)
-        : s.phase === 'inspect' && s.checked === 2 ? smooth((t - 3.8) / 3.4) : 0;
+        : s.phase === 'inspect' && s.checked === 2 ? smooth((t - CAR_DOOR_OPEN_AT) / 3.4) : 0;
       const stride = Math.sin(walking * Math.PI * 10) * 0.38;
       suspect.step(stride);
       const escort = s.phase === 'boarding' ? smooth((t - 0.35) / 1.8)

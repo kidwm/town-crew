@@ -48,7 +48,9 @@ export const inspectionWalk = (r: Round) => route(r, [[-3.2, -0.9], [-0.4, -0.6]
 export const WANTED_CHECK_START = 2.9;
 export const WANTED_MATCH_AT = 3.5;
 export const CAR_DOOR_CLOSE_START = 4.3, CAR_DOOR_SECONDS = 0.3;
+export const CAR_DOOR_OPEN_AT = WANTED_MATCH_AT + CAR_DOOR_SECONDS;
 export const CREW_ABOARD_AT = 2.15;
+export const PATROL_DEPART_AT = 2.4;
 export function escortingSuspect(s: PoliceState) {
   if (s.phase === 'inspect') return s.checked === 2 && s.elapsed >= WANTED_MATCH_AT;
   if (s.phase === 'boarding') return s.elapsed < CREW_ABOARD_AT;
@@ -69,7 +71,7 @@ export function officerPose(s: PoliceState) {
     step = smooth((s.elapsed - 1.55) / 0.6) * 0.65;
   }
   const walking = fraction > 0 && fraction < 1, sway = walking ? Math.sin(distance * 10) * Math.sin(fraction * Math.PI) : 0;
-  return { ...point, y: step + Math.abs(sway) * 0.045, arm: inspectionCheckVisible(s) && (s.checked < 2 || s.elapsed < 3.8) ? -1 : -0.2 + sway * 0.3 };
+  return { ...point, y: step + Math.abs(sway) * 0.045, arm: inspectionCheckVisible(s) && (s.checked < 2 || s.elapsed < CAR_DOOR_OPEN_AT) ? -1 : -0.2 + sway * 0.3 };
 }
 export function pathLength(path: readonly Point[]) { return path.slice(1).reduce((sum, b, i) => sum + Math.hypot(b.x - path[i].x, b.z - path[i].z), 0); }
 export function pathPose(path: readonly Point[], fraction: number) {
@@ -88,7 +90,7 @@ export function workPath(s: PoliceState, vehicle: Vehicle) {
 /** Shared by renderer and clearance tests. Automatic departures extend beyond the current frustum. */
 export function vehiclePose(s: PoliceState, vehicle: Vehicle, exit = 24) {
   const paths = routes(s.round), r = s.round, w = s.work, t = s.elapsed;
-  if (vehicle === 'police') return s.phase === 'depart' ? pathPose(route(r, [[0, -5.2], [exit, -5.2]]), smooth((t - 2.4) / 1.8)) : pathPose(paths.setup, w.setup);
+  if (vehicle === 'police') return s.phase === 'depart' ? pathPose(route(r, [[0, -5.2], [exit, -5.2]]), smooth((t - PATROL_DEPART_AT) / 1.8)) : pathPose(paths.setup, w.setup);
   if (vehicle === 'van') {
     if (s.phase === 'van-arrival') return pathPose([{ x: -direction(r) * exit, z: paths.arrive[0].z }, paths.arrive[0]], smooth(t / 1.8));
     if (at(s.phase) >= at('tow-arrival')) return pathPose(route(r, [[5.6, 4.3], [exit, 4.3]]), s.phase === 'tow-arrival' ? smooth(t / 1.8) : 1);

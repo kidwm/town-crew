@@ -10,6 +10,11 @@ const closeAt = AMBULANCE_CLOSE_SECONDS - 0.2;
 
 type BoardingFrame = { phase: string; action: string; elapsed: number };
 
+// Both scenes replace the standing resident with the blanket and head at one second.
+export function patientOnStretcher(s: BoardingFrame) {
+  return s.phase === 'boarding' || (s.phase === 'stretcher' && s.action === 'working' && s.elapsed >= 1);
+}
+
 export function startsStretcherRoll(s: BoardingFrame, next: BoardingFrame) {
   return s.phase === 'boarding' && s.action === 'working' && s.elapsed < rollAt && next.elapsed >= rollAt;
 }

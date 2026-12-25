@@ -2,9 +2,9 @@ import { createAudio } from '../../runtime/audio.ts';
 import { releaseAll } from '../../runtime/cleanup.ts';
 
 const cues = {
-  stow: 'hose-stow', open: 'rear-open', engine: 'firetruck', ambulance: 'ambulance', ladder: 'ladder',
+  stow: 'hose-stow', open: 'rear-open', engine: 'firetruck', ambulance: 'ambulance', ladder: 'ladder', retract: 'ladder-stow',
   parked: 'brake', connected: 'coupling', out: 'steam', secured: 'basket-secure',
-  arrived: 'shoe-landing', kitten: 'kitten', stretcher: 'stretcher', closed: 'rear-doors',
+  arrived: 'shoe-landing', kitten: 'kitten', patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
 } as const;
 export type FireCue = keyof typeof cues;
 
