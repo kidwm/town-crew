@@ -18,9 +18,11 @@ import type { TransferScene } from './scene.ts';
 import { mountTransferUI, stageName, instruction, vehicleNames } from './ui.ts';
 import { transferIcons } from '../../app/transfer-art.ts';
 export const createTransferAudio = (context?: AudioContext) => createAudio({
-  parked: 'bus-stop', door: 'bus-open', fold: 'bus-fold', wheels: 'suitcase', luggage: 'case-settle', depart: 'bus-start',
-  schoolOpen: 'school-open', schoolClose: 'school-close',
-  taxiStop: 'taxi-stop', taxiOpen: 'taxi-open', taxiClose: 'taxi-door', taxiDepart: 'taxi-start', hatchOpen: 'hatch-open', hatch: 'luggage-hatch',
+  busStop: 'bus-stop', door: 'bus-open', fold: 'bus-fold', busDepart: 'bus-start',
+  schoolStop: 'school-stop', schoolOpen: 'school-open', schoolClose: 'school-close', schoolDepart: 'school-start',
+  coachStop: 'coach-stop', hatchOpen: 'hatch-open', hatch: 'luggage-hatch', coachDepart: 'coach-start',
+  taxiStop: 'taxi-stop', taxiOpen: 'taxi-open', taxiClose: 'taxi-door', taxiDepart: 'taxi-start',
+  wheels: 'suitcase', luggage: 'case-settle',
 }, context);
 
 export function transferSound(s: TransitState, next: TransitState) {
@@ -44,7 +46,7 @@ export function transferSound(s: TransitState, next: TransitState) {
     }
     return;
   }
-  if (next.phase.endsWith('-door')) return currentVehicle(next) === 'taxi' ? 'taxiStop' : 'parked';
+  if (next.phase.endsWith('-door')) return `${currentVehicle(next)}Stop` as const;
   if (isDoor(s)) {
     const vehicle = currentVehicle(s);
     if (vehicle === 'taxi') return 'taxiOpen';
@@ -52,7 +54,7 @@ export function transferSound(s: TransitState, next: TransitState) {
     return vehicle === 'school' ? 'schoolOpen' : 'door';
   }
   if (s.phase === 'loading') return 'luggage';
-  if (next.phase.endsWith('-departure')) return currentVehicle(s) === 'taxi' ? 'taxiDepart' : 'depart';
+  if (next.phase.endsWith('-departure')) return `${currentVehicle(s)}Depart` as const;
 }
 
 function transferMusic(phase: Stage) {

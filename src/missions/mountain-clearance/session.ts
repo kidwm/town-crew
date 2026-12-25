@@ -22,7 +22,7 @@ export const createMountainAudio = (context?: AudioContext) => createAudio({
   push: 'dozer', scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', soil: 'soil', pour: 'sand',
   sweep: 'brush', parked: 'brake', tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
   excavatorStop: 'excavator-stop', loaderStop: 'loader-stop', lower: 'loader-lower', turn: 'dozer-turn', cover: 'soil-on-rocks',
-  sweeperDepart: { clip: 'diesel', trim: 0.65, rate: 1 },
+  sweeperStop: 'sweeper-stop', sweeperDepart: { clip: 'sweeper-start', trim: 0.65, rate: 1 },
 }, context);
 
 export function mountainSound(s: MountainState, next: MountainState) {
@@ -33,7 +33,7 @@ export function mountainSound(s: MountainState, next: MountainState) {
   if (s.motion === 'lift' && s.elapsed < 0.3 && next.elapsed >= 0.3) return 'scoop';
   if (next.delivered.length > s.delivered.length) return s.soilLoaded.length > 0 ? 'cushioned' : 'rock';
   if (s.phase === 'excavator-arrival' && next.phase === 'excavate') return 'excavatorStop';
-  if (s.phase === 'sweeper-arrival' && next.phase === 'sweep') return 'parked';
+  if (s.phase === 'sweeper-arrival' && next.phase === 'sweep') return 'sweeperStop';
   if (s.phase === 'truck-arrival' && next.phase !== s.phase) return 'parked';
   if (!s.loaderDocked && next.loaderDocked) return 'loaderStop';
   if (scoopFraction(s) === 0 && scoopFraction(next) > 0) return 'soil';

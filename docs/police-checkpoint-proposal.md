@@ -154,7 +154,9 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 依[共用準則](mission-design.md#動作與材質音效)，巡邏警車完成 `setup` 時沿用[小車輕煞](../src/runtime/sfx/taxi-stop.ogg)，和交通救援相同。選定的重機從 `guard` 進入 `inspect` 時播一次[收油停穩聲](../src/runtime/sfx/bike-stop.ogg)。兩側配置與兩台重機都依實際到位判斷，選車、待命、半途放手或續玩已完成的停靠都不響。偵防車從 `van` 進入 `door` 才播一次[引擎降轉與輪胎輕擦](../src/runtime/sfx/van-stop.ogg)，約 0.43 秒，增益 72%。兩側配置都等停妥才響，之後側門全開再播滑門聲。拖吊車停穩仍用[煞車洩氣](../src/runtime/sfx/brake.ogg)。小客車裝妥時，兩條固定帶合用一段棘輪聲。
 
-前兩輛受檢車不開門。第三輛車在 `inspect` 第 3.5 秒完成比對時保持安靜，第 3.8 秒車門完全打開、駕駛現身才沿用一次[門扣聲](../src/runtime/sfx/latch.ogg)，原速、增益 65%。畫面與音效共用 `CAR_DOOR_OPEN_AT`。駕駛下車後，車門從 `inspect` 第 4.3 秒開始關，歷時 0.3 秒。依[車門動畫時間](../src/missions/police-patrol/domain/police.ts)提前 0.05 秒（第 4.55 秒）播一次[計程車關門聲](../src/runtime/sfx/taxi-door.ogg)，門扣在第 4.6 秒落下。兩種左右配置都只在開妥與關妥時各響一次，讀檔已過起音點不補播。
+前兩輛受檢車不開門，停妥和查驗時保持安靜，放行開始駛離時各響一次。聲音與[車輛動畫](../src/missions/police-patrol/domain/police.ts)共用 `INSPECTION_RELEASE_AT`，在各自的 `inspect` 第 2.9 秒，依 `inspectionKind` 取當前車種。計程車沿用[小車起步聲](../src/runtime/sfx/taxi-start.ogg)，增益 72%。載貨平板車沿用[柴油加速](../src/runtime/sfx/diesel.ogg)，增益 65%。兩者都用原速。左右配置、計程車或貨車先到都相同。已過放行時刻才續玩或解除靜音不補播。詳見[客車辨識與工作車離場](mission-design.md#客車辨識與工作車離場)。
+
+第三輛車停在原地，`inspect` 第 2.9 秒開始查驗時不響起步聲。第 3.5 秒完成比對時保持安靜，第 3.8 秒車門完全打開、駕駛現身才沿用一次[門扣聲](../src/runtime/sfx/latch.ogg)，原速、增益 65%。畫面與音效共用 `CAR_DOOR_OPEN_AT`。駕駛下車後，車門從 `inspect` 第 4.3 秒開始關，歷時 0.3 秒。依[車門動畫時間](../src/missions/police-patrol/domain/police.ts)提前 0.05 秒（第 4.55 秒）播一次[計程車關門聲](../src/runtime/sfx/taxi-door.ogg)，門扣在第 4.6 秒落下。兩種左右配置都只在開妥與關妥時各響一次，讀檔已過起音點不補播。
 
 偵防車側門開到位、兩人開始上車時播一次[滑門聲](../src/runtime/sfx/door.ogg)。等兩人都上車，`boarding` 到第 2.15 秒才播[側門滑回聲](../src/runtime/sfx/van-close.ogg)，滾輪和最後的扣合合成一檔。和畫面共用 [CREW_ABOARD_AT](../src/missions/police-patrol/domain/police.ts)，關到位不再響。讀檔或解除靜音時，已經開始的關門不補播。
 
@@ -164,7 +166,7 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 平板在第 4.5 秒開始回升，等 [0.2 秒](../src/runtime/tow-ramp.ts)，第 4.7 秒才播一次[載重回升聲](../src/runtime/sfx/ramp-raise.ogg)。與交通救援共用，增益 72%。液壓聲和車板回震合成一檔，約 0.59 秒收尾，為第 5.5 秒的固定帶留出間隔。
 
-兩台重機自動進場、提示輪播、改選、半開門和取消不響。查驗、放行及身分比對靠畫面和既有提示交代，不加警笛或負面警示。從拖吊途中續玩時不重播停車聲。
+兩台重機自動進場、提示輪播、改選、半開門和取消不響。查驗、放行及身分比對都有畫面和既有提示，放行聲只跟隨車輛移動，不加警笛或負面警示。從拖吊途中續玩時不重播停車聲。
 
 `tow-load` 到第 5.5 秒，平板回正、鋼索收起、兩條固定帶出現時播一次[棘輪拉緊聲](../src/runtime/sfx/ratchet.ogg)。畫面與音效共用 [STRAPS_ON_AT](../src/missions/police-patrol/domain/police.ts)。取代原本第 5.8 秒進入離場時的金屬扣聲。已過固定時刻才續玩、跳到離場或解除靜音都不補播。
 

@@ -14,7 +14,7 @@ import { createChoiceMarkers } from './choice-markers.ts';
 import { choosingBike, createBikeHintClock, advanceBikeHint } from './domain/choice-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
 import { flatbedDepartureSound, startsRampLowerSound, startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
-import { createPolice, escortingSuspect, CREW_ABOARD_AT, WANTED_MATCH_AT, CAR_DOOR_OPEN_AT, PATROL_DEPART_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, recoveryPose, RAMP_DOWN_AT, WINCH_START, RAMP_RAISE_START, STRAPS_ON_AT, CLEAR_START, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
+import { createPolice, escortingSuspect, CREW_ABOARD_AT, INSPECTION_RELEASE_AT, WANTED_MATCH_AT, CAR_DOOR_OPEN_AT, PATROL_DEPART_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, recoveryPose, RAMP_DOWN_AT, WINCH_START, RAMP_RAISE_START, STRAPS_ON_AT, CLEAR_START, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
 import type { Stage, Vehicle, PoliceState, Bike } from './domain/police.ts';
 import type { PoliceScene } from './scene.ts';
 import { mountPoliceUI, names, instruction, doorIcon, towIcon, inspectionIcons } from './ui.ts';
@@ -23,11 +23,15 @@ export const createPoliceAudio = (context?: AudioContext) => createAudio({
   patrolStop: 'taxi-stop', patrolDepart: 'taxi-start', bikeStop: 'bike-stop', vanStop: 'van-stop', parked: 'brake',
   door: 'door', vanClose: 'van-close', carOpen: { clip: 'latch', rate: 1, trim: 0.65 }, carDoor: 'taxi-door',
   vanDepart: { clip: 'van-start', trim: 0.65, rate: 1 }, lower: 'ramp-down',
+  taxiDepart: 'taxi-start', freightDepart: { clip: 'diesel', trim: 0.65, rate: 1 },
   flatbedDepart: flatbedDepartureSound,
   secured: 'ratchet', lead: 'motorbike', pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', reopen: 'barrier',
 }, context);
 
 export function policeSound(s: PoliceState, next: PoliceState) {
+  if (s.phase === 'inspect' && s.checked < 2 && s.elapsed < INSPECTION_RELEASE_AT && next.elapsed >= INSPECTION_RELEASE_AT) {
+    return inspectionKind(s) === 'taxi' ? 'taxiDepart' : 'freightDepart';
+  }
   if (s.phase === 'inspect' && s.checked === 2) {
     if (s.elapsed < CAR_DOOR_OPEN_AT && next.elapsed >= CAR_DOOR_OPEN_AT) return 'carOpen';
     const close = CAR_DOOR_CLOSE_START + CAR_DOOR_SECONDS - 0.05;

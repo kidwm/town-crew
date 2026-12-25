@@ -636,7 +636,7 @@ test('traffic distinguishes the small patrol car from the sweeper and both loade
     const ready = listen(traffic.createTraffic(phase), traffic.advance, trafficSound, 26);
     assert.deepEqual(ready.events, []);
     const held = traffic.grab(ready.state);
-    assert.equal(trafficSound(held, traffic.drive(held, traffic.driveEnd(held))), phase === 'police' ? 'patrolStop' : 'parked');
+    assert.equal(trafficSound(held, traffic.drive(held, traffic.driveEnd(held))), phase === 'police' ? 'patrolStop' : 'sweeperStop');
   }
   for (const first of [0, 1] as const) for (const flatbed of [true, false]) {
     const pair: traffic.TowPair = flatbed ? ['flatbed', 'wheel-lift'] : ['wheel-lift', 'flatbed'];
@@ -683,8 +683,24 @@ test('the van pulls away only after completing the escort in either direction', 
   }
 });
 
-test('police inspections stay quiet until the car door opens, then towing follows the ramp', () => {
-  assert.deepEqual(listen(police.createPolice('inspect'), police.advance, policeSound, 200).events, []);
+test('only cleared vehicles accelerate at the checkpoint, once each in either order', () => {
+  for (const layout of [0, 1] as const) for (const traffic of ['taxi-first', 'freight-first'] as const) {
+    const round = { ...police.createPolice().round, layout, traffic };
+    const cues = traffic === 'taxi-first' ? ['taxiDepart', 'freightDepart'] : ['freightDepart', 'taxiDepart'];
+    const start = police.createPolice('inspect', round);
+    assert.deepEqual(listen(start, police.advance, policeSound, 200).events, cues);
+    for (const [checked, cue] of cues.entries()) {
+      const car = police.createPolice('inspect', round, 'bike0', checked);
+      const before = listen(car, police.advance, policeSound, 57);
+      assert.deepEqual(before.events, []);
+      const moving = listen(police.resumePolice(before.state)!, police.advance, policeSound, 2);
+      assert.deepEqual(moving.events, [cue]);
+      assert.deepEqual(listen(police.resumePolice(moving.state)!, police.advance, policeSound, 32).events, []);
+    }
+  }
+});
+
+test('the police van opens once and towing follows the ramp', () => {
   const door = police.drive(police.grab(police.createPolice('door'), 'van'), 1);
   assert.deepEqual(listen(door, police.advance, policeSound, 35).events, ['door']);
   const waiting = listen(police.createPolice('tow-load'), police.advance, policeSound, 9);
@@ -977,7 +993,7 @@ test('the mountain sweeper brakes once when it reaches the start of the sweep', 
   assert.deepEqual(approach.events, []);
   const stop = listen(mountain.resumeMountain(approach.state)!, mountain.advance, mountainSound, 2);
   assert.equal(stop.state.phase, 'sweep');
-  assert.deepEqual(stop.events, ['parked']);
+  assert.deepEqual(stop.events, ['sweeperStop']);
   assert.deepEqual(listen(mountain.resumeMountain(stop.state)!, mountain.advance, mountainSound, 30).events, []);
 });
 
@@ -1010,7 +1026,7 @@ test('terminal choice and cancellation stay silent, taxi, bus door and loaded lu
   assert.deepEqual(listen(transit.createTransit('loading'), transit.advance, transferSound, 25).events, ['luggage']);
 });
 
-test('only taxis use a light stop after a committed approach, even when dispatched second', () => {
+test('each transfer vehicle stops once after a committed approach in either dispatch order', () => {
   for (const companion of ['school', 'coach'] as const) {
     const round = { ...transit.createTransit().round, companion };
     for (const selected of ['taxi', companion] as const) for (const second of [false, true]) {
@@ -1024,7 +1040,7 @@ test('only taxis use a light stop after a committed approach, even when dispatch
       assert.equal(transferSound(part.state, paused), undefined);
       const drive = transit.drive(transit.grab(transit.resumeTransit(paused)!, selected), 1);
       const stop = listen(drive, transit.advance, transferSound, 110);
-      assert.deepEqual(stop.events, [selected === 'taxi' ? 'taxiStop' : 'parked']);
+      assert.deepEqual(stop.events, [`${selected}Stop`]);
       assert.deepEqual(listen(transit.resumeTransit(stop.state)!, transit.advance, transferSound, 3).events, []);
     }
   }
@@ -1086,18 +1102,35 @@ test('suitcase wheels sound on leaving the platform spot, not on grabbing or con
   }
 });
 
+test('the bus and final arrival use the actual vehicle even when a school bus visits last', () => {
+  for (const companion of ['school', 'coach'] as const) {
+    const round = { ...transit.createTransit().round, companion };
+    for (const [phase, vehicle] of [
+      ['bus-arrival', 'bus'], ['coach-arrival', companion === 'school' ? 'coach' : 'school'],
+    ] as const) {
+      const move = transit.drive(transit.grab(transit.createTransit(phase, round), vehicle), 1);
+      const stop = listen(move, transit.advance, transferSound, 110);
+      assert.deepEqual(stop.events, [`${vehicle}Stop`]);
+      assert.deepEqual(listen(transit.resumeTransit(stop.state)!, transit.advance, transferSound, 3).events, []);
+    }
+  }
+});
+
 test('terminal buses and taxis use their own engine only when committed to departure', () => {
   for (const companion of ['school', 'coach'] as const) {
-    for (const phase of ['bus-exit', 'transfer-exit', 'coach-exit'] as const) {
+    for (const [phase, vehicle] of [
+      ['bus-exit', 'bus'], ['transfer-exit', 'taxi'], ['transfer-exit', companion],
+      ['coach-exit', companion === 'school' ? 'coach' : 'school'],
+    ] as const) {
       const s = transit.createTransit(phase, { layout: 0, palette: 0, cast: 0, companion });
-      const vehicle = transit.currentVehicle(s);
+      if (phase === 'transfer-exit') s.selected = vehicle;
       const move = transit.drive(transit.grab(s, vehicle), 1);
       assert.equal(transferSound(move, transit.release(move, true)), undefined);
       const partial = listen(move, transit.advance, transferSound, 3);
       assert.deepEqual(partial.events, []);
       const paused = transit.release(partial.state, true);
       const resumed = transit.drive(transit.grab(transit.resumeTransit(paused)!, vehicle), 1);
-      assert.deepEqual(listen(resumed, transit.advance, transferSound, 120).events, [vehicle === 'taxi' ? 'taxiDepart' : 'depart']);
+      assert.deepEqual(listen(resumed, transit.advance, transferSound, 120).events, [`${vehicle}Depart`]);
     }
   }
 });

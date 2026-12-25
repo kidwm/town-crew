@@ -45,6 +45,7 @@ export const CHECKPOINT = { x: -2.8, z: -2.0, towX: 3.4, towStart: 5.5 } as cons
 export const boardingRoute = (r: Round) => route(r, [[-0.58, 6.1], [-0.58, 4.55]]);
 // This walk happens before the van arrives; the waiting area is on its near side.
 export const inspectionWalk = (r: Round) => route(r, [[-3.2, -0.9], [-0.4, -0.6], [-0.4, 6.1], [-0.58, 6.1]]);
+export const INSPECTION_RELEASE_AT = 2.9;
 export const WANTED_CHECK_START = 2.9;
 export const WANTED_MATCH_AT = 3.5;
 export const CAR_DOOR_CLOSE_START = 4.3, CAR_DOOR_SECONDS = 0.3;
@@ -56,7 +57,7 @@ export function escortingSuspect(s: PoliceState) {
   if (s.phase === 'boarding') return s.elapsed < CREW_ABOARD_AT;
   return s.phase === 'van-arrival' || s.phase === 'van' || s.phase === 'door';
 }
-export const inspectionCheckVisible = (s: PoliceState) => s.phase === 'inspect' && s.elapsed >= (s.checked === 2 ? WANTED_CHECK_START : 1.5) && s.elapsed <= (s.checked === 2 ? 4.3 : 2.9);
+export const inspectionCheckVisible = (s: PoliceState) => s.phase === 'inspect' && s.elapsed >= (s.checked === 2 ? WANTED_CHECK_START : 1.5) && s.elapsed <= (s.checked === 2 ? 4.3 : INSPECTION_RELEASE_AT);
 /** The same saved clock drives approach, escort and boarding; stage changes never relocate the officer. */
 export function officerPose(s: PoliceState) {
   const standby = route(s.round, [[1, -1]])[0], waiting = route(s.round, [[-1.18, 6.25]])[0];
@@ -115,8 +116,8 @@ export function vehiclePose(s: PoliceState, vehicle: Vehicle, exit = 24) {
 export const inspectionKind = (s: PoliceState) => s.checked === 2 ? 'wanted' : (s.checked === 0) === (s.round.traffic === 'taxi-first') ? 'taxi' : 'freight';
 export function inspectedPose(s: PoliceState, exit = 24) {
   const { x, z } = CHECKPOINT, t = s.elapsed;
-  const departing = s.phase === 'inspect' && s.checked < 2 && t >= 2.9;
-  return pathPose(route(s.round, departing ? [[x, z], [exit, z]] : [[-exit, z], [x, z]]), s.phase === 'inspect' ? smooth(departing ? (t - 2.9) / 1.5 : t / 1.5) : 1);
+  const departing = s.phase === 'inspect' && s.checked < 2 && t >= INSPECTION_RELEASE_AT;
+  return pathPose(route(s.round, departing ? [[x, z], [exit, z]] : [[-exit, z], [x, z]]), s.phase === 'inspect' ? smooth(departing ? (t - INSPECTION_RELEASE_AT) / 1.5 : t / 1.5) : 1);
 }
 export const RAMP_DOWN_AT = 0.9;
 export const WINCH_START = 1.4;

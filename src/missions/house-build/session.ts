@@ -26,7 +26,7 @@ import type { HouseScene } from './scene.ts';
 export const houseSounds = {
   gravel: 'foundation-gravel', seated: 'bed-seat', mix: 'mixer-drum', pour: 'pour',
   emptyHaul: { clip: 'empty-haul', rate: 1, trim: 0.65 }, pourEnd: 'pour-end',
-  mixerDepart: { clip: 'diesel', rate: 1, trim: 0.65 },
+  mixerDepart: { clip: 'mixer-start', rate: 1, trim: 0.65 },
   emptyTruck: { clip: 'diesel', rate: 1, trim: 0.7 },
   parked: 'brake', hook: 'sling-lift', lower: 'winch', wall: 'wall-seat', floor: 'floor-seat', roof: 'roof-seat', retract: 'outrigger',
 } as const;

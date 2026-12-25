@@ -26,7 +26,7 @@ export const trafficSounds = {
   taxiOpen: { clip: 'taxi-open', trim: 0.65, rate: 1 },
   taxiClose: { clip: 'taxi-door', trim: 0.65, rate: 1 },
   taxiDepart: { clip: 'taxi-start', trim: 0.65, rate: 1 },
-  sweeperDepart: { clip: 'diesel', trim: 0.65, rate: 1 },
+  sweeperStop: 'sweeper-stop', sweeperDepart: { clip: 'sweeper-start', trim: 0.65, rate: 1 },
   stretcherStop: 'stretcher-stop', lower: 'ramp-down',
   pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', lift: 'wheel-raise', ambulance: 'ambulance',
   connected: 'tow-hook', cone: 'cone', sweep: 'debris', parked: 'brake', bump: 'bumper', strap: 'ratchet',
@@ -70,7 +70,7 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
     if (s.phase === 'police') return 'patrolStop';
     if (s.phase === 'tow-exit') return towType(s) === 'flatbed' ? 'flatbedDepart' : 'wheelLiftDepart';
     if (s.phase === 'ambulance') return 'ambulanceStop';
-    if (s.phase === 'sweeper') return 'parked';
+    if (s.phase === 'sweeper') return 'sweeperStop';
   }
   if (!patientOnStretcher(s) && patientOnStretcher(next)) return 'patient';
   if (startsStretcherRoll(s, next)) return 'stretcher';
