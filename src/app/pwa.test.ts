@@ -116,6 +116,22 @@ for (const complete of [true, false]) test(`PWA offline launch checks the active
   else await assert.rejects(pending, TypeError);
 });
 
+test('an offline launch can still discover a waiting version on the existing registration', async () => {
+  const { worker, workers, checks } = workerFixture();
+  worker.state = 'activated';
+  workers.controller = worker;
+  workers.register = async () => { throw new TypeError('offline'); };
+  const registration = { waiting: new EventTarget() };
+  const offline = Object.assign(workers, { getRegistration: async () => registration });
+  let observed: ServiceWorkerRegistration | undefined;
+  const pending = prepareOfflineGame(offline as unknown as ServiceWorkerContainer, '/',
+    new AbortController().signal, value => { observed = value; });
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(observed, registration);
+  checks[0].postMessage(true);
+  await pending;
+});
+
 test('PWA pagehide cancels installation observation and subsequent retries', async () => {
   const { worker, workers, checks, prepare } = workerFixture();
   const events = new EventTarget(), states: string[] = [];

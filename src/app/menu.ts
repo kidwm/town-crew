@@ -4,6 +4,7 @@ import { audioButtonsMarkup } from './audio-buttons.ts';
 import { isCompleted } from './progress.ts';
 import type { MissionId } from './progress.ts';
 import type { OfflineGame } from './pwa.ts';
+import type { UpdateStatus } from './pwa-updates.ts';
 import { trafficArt } from './traffic-art.ts';
 import { policeArt } from './police-art.ts';
 import { fireArt } from './fire-art.ts';
@@ -47,6 +48,45 @@ function card({ id, title, detail, vehicles, art }: typeof missions[number]) {
   </button>`;
 }
 
+function showOfflineStatus(menu: HTMLElement, game: OfflineGame, signal: AbortSignal) {
+  const offline = menu.querySelector<HTMLElement>('.offline-status')!;
+  const cards = menu.querySelector<HTMLElement>('.mission-cards')!;
+  const audio = menu.querySelector<HTMLElement>('.menu-audio')!;
+  let update: UpdateStatus | undefined;
+  let status = 'preparing';
+  function render() {
+    offline.dataset.state = update ?? status;
+    offline.toggleAttribute('data-update', !!update);
+    cards.inert = audio.inert = update === 'updating';
+    if (update === 'updating') {
+      offline.textContent = '更新中…';
+    } else if (update) {
+      const action = document.createElement('button');
+      action.type = 'button';
+      action.className = 'update-game';
+      action.textContent = update === 'available' ? '立即更新' : '重試更新';
+      action.addEventListener('click', () => {
+        const menuHash = location.hash;
+        game.updates.apply(() => {
+          if (!signal.aborted && location.hash === menuHash) location.reload();
+        });
+      }, { signal });
+      const label = update === 'blocked' ? '請關閉其他遊戲分頁' : update === 'error' ? '更新失敗' : '有新版本！';
+      offline.replaceChildren(label, action);
+    } else if (status === 'failed') {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = '重試離線下載';
+      retry.addEventListener('click', game.retry, { once: true, signal });
+      offline.replaceChildren(retry);
+    } else {
+      offline.textContent = status === 'ready' ? '全關可離線玩' : '準備離線遊玩…';
+    }
+  }
+  game.updates.observe(next => { update = next; render(); }, signal);
+  game.observe(next => { status = next; if (!update) render(); }, signal);
+}
+
 export function mountMenu(app: HTMLElement, enter: (id: MissionId, scrollTop: number) => void,
   previous?: MissionId, scrollTop = 0, offlineGame?: OfflineGame) {
   app.innerHTML = `<main class="town-menu" aria-label="關卡選擇">
@@ -62,19 +102,7 @@ export function mountMenu(app: HTMLElement, enter: (id: MissionId, scrollTop: nu
   </main>`;
   const events = new AbortController();
   const menu = app.firstElementChild as HTMLElement;
-  offlineGame?.observe(status => {
-    const offline = menu.querySelector<HTMLElement>('.offline-status')!;
-    offline.dataset.state = status;
-    if (status === 'failed') {
-      const retry = document.createElement('button');
-      retry.type = 'button';
-      retry.textContent = '重試離線下載';
-      retry.addEventListener('click', offlineGame.retry, { once: true, signal: events.signal });
-      offline.replaceChildren(retry);
-    } else {
-      offline.textContent = status === 'ready' ? '全關可離線玩' : '準備離線遊玩…';
-    }
-  }, events.signal);
+  if (offlineGame) showOfflineStatus(menu, offlineGame, events.signal);
   for (const button of app.querySelectorAll<HTMLButtonElement>('[data-mission]')) {
     const id = button.dataset.mission as MissionId;
     button.addEventListener('click', () => enter(id, menu.scrollTop), { signal: events.signal });

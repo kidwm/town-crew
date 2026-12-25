@@ -26,7 +26,7 @@ Effect 整合的實作、決策與歷次驗證證據保留於 [採用歷史](his
 | E06 | 目前版本 Schema 與 domain 不變量 | [存檔與恢復](#存檔與恢復) |
 | E07 | persistence／audio 的 Context 與 Layer | [服務與診斷](#服務與診斷) |
 | E08 | 並行載入、啟動追蹤與清理後診斷 | [服務與診斷](#服務與診斷) |
-| E09 | autosave 監督、導航 Fiber、PWA 有界重試 | [排程與全站工作](#排程與全站工作) |
+| E09 | autosave 監督、導航 Fiber、PWA 有界重試與更新檢查 | [排程與全站工作](#排程與全站工作) |
 
 ## 任務生命週期
 
@@ -142,12 +142,14 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 - [導航 Fiber](../src/app/navigation.ts) 保留所有先前的清理等待與最新 revision 判斷；不能用 timeout 放棄仍在使用的資源。
 - [PWA](../src/app/pwa.ts) 僅在安全來源的正式建置註冊，等待 load（已 complete 則立即開始）。全站 Fiber 等候控制本頁的 worker 啟用，透過 MessageChannel 確認當版快取完整才通知選關頁。每次註冊後最多等候 120 秒，安裝失敗、補檔失敗與逾時視為可重試錯誤。離線時註冊失敗仍可向既有控制者確認。
 - 每輪 TypeError／NetworkError 最多重試兩次，間隔 1 秒、2 秒，其他錯誤直接降級。最終失敗只警告一次，連線恢復或使用者點擊重試可再啟動一輪，不並行。選關只訂閱狀態，離場時解除訂閱，不中斷下載。pagehide／HMR 中斷 Fiber 並移除 load、online、安裝監聽、逾時計時與訊息埠。瀏覽器仍管理原生註冊與 [worker](../src/sw.ts) 的安裝及補檔，失敗不阻擋線上遊戲。
+- [更新檢查](../src/app/pwa-updates.ts)由全站 PWA 管理。已有控制者時，啟動、回到前景、恢復連線或 BFCache 返回會檢查更新。同時只送一次原生 update 請求，安裝中或已有待用版本時沿用既有工作。檢查失敗保留當版離線狀態，等下次事件再查。
+- 新版安裝完成才在選關提供「立即更新」。點擊後由待用 worker 檢查其他遊戲視窗及快取完整性，再呼叫 skipWaiting。只有發起操作的選關頁仍在原位置，且指定版本取得控制權，才重新載入。其他分頁未關、失敗或等候超過 15 秒時恢復操作並提供重試。pagehide 撤銷重載請求，非 BFCache 離場或 HMR 同時移除更新監聽與計時器。瀏覽器自行完成已送出的原生工作。
 
 ## 各任務差異
 
 下表依十二關的 persistence、session、services 與 main 的載入分支核對。關卡名稱連到 persistence，組裝入口連到 startup；同目錄的 scene／session／services 負責各自邊界。
 選關與十二關共用上述 E04 樂句合成與釋放方式。各關的開場曲、短句與換曲點列於[配樂表](mission-music.md)。
-表中十二關共用 E09 離線準備。各關程式、短音 Ogg Opus、已發布語音與配樂由同一份建置清單管理，無個別關卡下載工作或存檔變更。
+表中十二關共用 E09 離線準備與更新檢查。關卡內不提示也不重載，返回選關後可套用新版。各關程式、短音 Ogg Opus、已發布語音與配樂由同一份建置清單管理，無個別關卡下載工作或存檔變更。
 末欄依[短音清單](../src/runtime/audio.ts)列出每關需要解碼的不同短音數，消防連續水聲另計。觸發與留白見[十二關觸發對照](mission-design.md#十二關觸發對照)。表內「共用」語音指十一關的 voice-controls／mission-narration；消防保留原控制器與閒置提醒。所有錄音的實際完成狀態以[語音清單](voice-narration.md#目前進度)為準。
 十二關皆已有 Node 整合與四個手動故障頁入口；各入口用途與實際執行範圍由驗證指南及歷史分別維護。
 
@@ -195,7 +197,7 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 - pointer／click 及 ResizeObserver 回呼不屬於 frame-loop 錯誤邊界；任務 Fiber 不是全域錯誤處理器。
 - 中斷不能實際取消瀏覽器原生 import、AudioContext.resume 或 serviceWorker.register；只能取消等待／結果觀察，需驗證晚到結果不再掛載或產生未處理拒絕。
 - storage 寫入被拒時，記憶體支援同頁導航與 main.ts HMR，不能保證整頁重載續玩。timer 也可能被節流，間隔不是精準持久化保證。
-- BFCache 返回不重新啟動已取消的 PWA 註冊工作，需等新文件載入；已註冊 worker 不會被此清理解除。
+- BFCache 返回會用已取得的註冊檢查更新。已取消的初始註冊工作要等新文件載入才會重啟，已註冊的 worker 仍保留。
 - TestClock 不控制 rAF、performance.now 或 Web Audio；Node 故障測試不能代替真實畫面、觸控或可聽音訊驗證。
 
 目前不需要為高頻 pointer／動畫加入 Stream／Queue／PubSub，也不以 Ref／Atom 包裝全部狀態；有實際多訂閱者或背壓需求時再評估。

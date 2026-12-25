@@ -1,4 +1,5 @@
 import { Data, Effect, Fiber, Schedule } from 'effect';
+import { watchGameUpdates } from './pwa-updates.ts';
 
 export class PwaRegistrationError extends Data.TaggedError('PwaRegistrationError')<{
   readonly cause: unknown;
@@ -14,7 +15,7 @@ export const registerWithRetry = (register: (signal: AbortSignal) => Promise<unk
 }), Effect.asVoid);
 
 type OfflineStatus = 'preparing' | 'ready' | 'failed';
-export type OfflineGame = ReturnType<typeof startPwaRegistration>;
+export type OfflineGame = NonNullable<ReturnType<typeof registerPwa>>;
 
 export function startPwaRegistration(register: (signal: AbortSignal) => Promise<unknown>,
   events: EventTarget = window, loaded = () => document.readyState === 'complete',
@@ -65,13 +66,16 @@ export function startPwaRegistration(register: (signal: AbortSignal) => Promise<
 
 // Registration resolves before the install event finishes. Only the worker
 // controlling this page knows which revisions are needed by the running game.
-export async function prepareOfflineGame(workers: ServiceWorkerContainer, base: string, signal: AbortSignal) {
+export async function prepareOfflineGame(workers: ServiceWorkerContainer, base: string, signal: AbortSignal,
+  watch?: (registration: ServiceWorkerRegistration) => void) {
   const registration = await workers.register(base + 'sw.js', { scope: base, updateViaCache: 'none' })
-    .catch(error => {
+    .catch(async error => {
       if (!workers.controller) throw error;
       // An offline launch can still check the installed build.
+      if (watch) return workers.getRegistration(base).catch(() => undefined);
     });
   signal.throwIfAborted();
+  if (registration) watch?.(registration);
   const worker = workers.controller ?? registration?.active ?? registration?.installing ?? registration?.waiting;
   if (!worker) throw new TypeError('No game worker available');
   return verifyWorker(workers, worker, signal);
@@ -111,5 +115,10 @@ function verifyWorker(workers: ServiceWorkerContainer, worker: ServiceWorker, si
 export function registerPwa() {
   // Development stays on Vite's network paths so HMR is never cached.
   if (!import.meta.env?.PROD || !window.isSecureContext || !('serviceWorker' in navigator)) return;
-  return startPwaRegistration(signal => prepareOfflineGame(navigator.serviceWorker, import.meta.env.BASE_URL, signal));
+  let workers: ServiceWorkerContainer;
+  try { workers = navigator.serviceWorker; }
+  catch { return; } // Storage permissions can block even reading the container.
+  const updates = watchGameUpdates(workers);
+  const offline = startPwaRegistration(signal => prepareOfflineGame(workers, import.meta.env.BASE_URL, signal, updates.watch));
+  return { ...offline, updates, dispose() { updates.dispose(); return offline.dispose(); } };
 }

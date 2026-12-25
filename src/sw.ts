@@ -37,7 +37,7 @@ self.addEventListener('install', event => event.waitUntil(prepareGame(event)));
 self.addEventListener('activate', game.activate);
 cleanupOutdatedCaches();
 self.importScripts('/sw-cleanup.js');
-// A new build waits for open games to close before taking over.
+// Keep the usual waiting phase unless a player explicitly accepts the update.
 clientsClaim();
 registerRoute(new PrecacheRoute(game));
 registerRoute(new NavigationRoute(game.createHandlerBoundToURL('index.html'), {
@@ -46,6 +46,20 @@ registerRoute(new NavigationRoute(game.createHandlerBoundToURL('index.html'), {
 
 let checking: Promise<void> | undefined;
 self.addEventListener('message', event => {
+  if (event.data === 'SKIP_WAITING' && event.source && 'id' in event.source) {
+    const sender = event.source;
+    event.waitUntil((async () => {
+      // Activation removes old revision keys. Another tab can still need its lazy chunks.
+      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      if (clients.some(client => client.id !== sender.id && /^\/(?:index\.html)?$/.test(new URL(client.url).pathname))) {
+        sender.postMessage('game-update-blocked');
+        return;
+      }
+      await prepareGame(event);
+      await self.skipWaiting();
+    })().catch(() => sender.postMessage('game-update-failed')));
+    return;
+  }
   const port = event.ports[0];
   if (event.data !== 'prepare-game' || !port) return;
   checking ??= prepareGame(event).finally(() => { checking = undefined; });

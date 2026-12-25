@@ -10,6 +10,45 @@ async function waitForOfflineReady(page) {
   expect(await page.evaluate(() => navigator.serviceWorker.controller?.state)).toBe('activated');
 }
 
+test('a downloaded update waits for a menu click, then reloads once even offline', async ({ page, context }) => {
+  const preview = await cloudflarePreview();
+  const update = page.getByRole('button', { name: '立即更新', exact: true });
+  try {
+    await page.goto(preview.url);
+    await waitForOfflineReady(page);
+    await expect(update).toHaveCount(0);
+    await page.getByRole('button', { name: '修馬路', exact: true }).click();
+    await expect(page.locator('canvas')).toBeVisible();
+    preview.publishUpdate();
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await expect.poll(() => page.evaluate(async () =>
+      (await navigator.serviceWorker.getRegistration())?.waiting?.state)).toBe('installed');
+    await expect(page.locator('canvas')).toBeVisible();
+    await expect(update).toHaveCount(0);
+    await page.getByRole('button', { name: '回到選關', exact: true }).click();
+    await expect(update).toBeVisible();
+    const other = await context.newPage();
+    await other.goto(preview.url);
+    await expect(other.getByRole('button', { name: '立即更新' })).toBeVisible();
+    await update.click();
+    await expect(page.locator('.offline-status')).toContainText('請關閉其他遊戲分頁');
+    await other.close();
+    await preview.close();
+    let loads = 0;
+    page.on('load', () => { loads++; });
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('button', { name: '重試更新' }).click(),
+    ]);
+    await waitForOfflineReady(page);
+    await expect(update).toHaveCount(0);
+    expect(loads).toBe(1);
+    expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).waiting)).toBeNull();
+  } finally {
+    await preview.close();
+  }
+});
+
 test('music links open a paused player and round-trip through menu history', async ({ page }) => {
   const player = page.getByRole('dialog', { name: '關卡配樂' });
   const close = player.getByRole('button', { name: '關閉播放器' });

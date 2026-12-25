@@ -53,9 +53,13 @@ sound bank and music worker. You can play while the download runs.
 If it fails, reconnect or tap 「重試離線下載」. If the device clears site data, open
 the game online again and wait for the check mark.
 
-New builds wait until
-all existing game tabs/windows close before activating, keeping a running mission
-on one consistent version. Saved progress and sound preferences keep their existing
+The game checks for updates on launch, when it returns to the foreground and
+when it reconnects. Downloads run in the background. Once a new build is ready,
+the mission menu offers **「立即更新」**. Close other game tabs or windows first.
+Tapping the button switches to the downloaded build and reloads the menu, even
+offline. You can also keep playing and let the update activate after all game
+windows close. A version from before this prompt was added needs that first
+close and reopen. Saved progress and sound preferences keep their existing
 storage behavior. Service workers are disabled in Vite development mode.
 
 `vite-plugin-pwa` injects the build manifest into [the Workbox service worker](src/sw.ts).

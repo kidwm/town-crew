@@ -23,11 +23,25 @@
   color: #8a4509; text-decoration: underline; text-underline-offset: 3px;
   border: 0; padding: 6px 0; margin: -6px 0; background: transparent;
 }
+.offline-status .update-game {
+  position: relative; color: white; background: #087067; border-radius: 18px; font-weight: 750;
+  text-decoration: none; line-height: 1.25; margin: -6px 0 -6px 6px; padding: 6px 12px;
+  box-shadow: 0 2px #144d51; touch-action: manipulation;
+}
+.update-game::after { content: ''; position: absolute; inset: -7px 0; }
+.update-game:active { background: #144d51; box-shadow: none; }
 @media (min-width: 600px) {
   .offline-status:not(:empty) { border-left: 1px solid #bcbca7; margin-left: 7px; padding-left: 12px; }
 }
 @media (max-width: 599px) {
   .menu-greeting:has(+ .offline-status[data-state]) { display: none; }
+  .menu-brand:has(.offline-status[data-update]) { position: relative; padding-bottom: 44px; }
+  .menu-intro:has(.offline-status[data-update]) .menu-greeting { display: inline; }
+  .offline-status[data-update] {
+    position: absolute; inset: auto 0 0; height: 38px; display: flex; align-items: center;
+    justify-content: center; background: #e2eddc; border-radius: 15px; font-size: 14px;
+  }
+  .offline-status .update-game { margin: 0 0 0 10px; padding: 5px 12px; }
 }
 .controls.menu-audio { position: static; margin-inline-start: auto; gap: 8px; }
 .menu-audio button { flex: none; background: #fffcf3; border: 1px solid #e9ddc3; box-shadow: 0 2px #dfd4bd; color: #245c60; }

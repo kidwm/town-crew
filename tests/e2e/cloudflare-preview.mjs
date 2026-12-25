@@ -36,6 +36,10 @@ export async function cloudflarePreview({ unavailable = () => false } = {}) {
   });
   return {
     url: `http://127.0.0.1:${server.address().port}`,
+    // A byte change triggers the normal update path without rebuilding the fixtures.
+    publishUpdate() {
+      files.set('/sw.js', Buffer.concat([files.get('/sw.js'), Buffer.from('\n// next build\n')]));
+    },
     get redirects() { return redirects; },
     close: async () => {
       if (!server.listening) return;
