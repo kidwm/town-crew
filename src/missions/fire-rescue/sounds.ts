@@ -1,7 +1,10 @@
 import { createAudio } from '../../runtime/audio.ts';
 import { releaseAll } from '../../runtime/cleanup.ts';
 
-const cues = { parked: 'brake', connected: 'hook', out: 'steam', secured: 'latch', arrived: 'bag', kitten: 'kitten' } as const;
+const cues = {
+  engine: 'firetruck', ambulance: 'ambulance',
+  parked: 'brake', connected: 'hook', out: 'steam', secured: 'latch', arrived: 'bag', kitten: 'kitten',
+} as const;
 export type FireCue = keyof typeof cues;
 
 // One context owns the short cues and the low, continuous water sound.

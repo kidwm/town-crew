@@ -18,6 +18,9 @@ import { fireInstructionId, fireLines } from './domain/narration.ts';
 const fireMusic = (stage: Stage) => stages.indexOf(stage) >= stages.indexOf('stowing') ? 'ode-to-joy' : openingMusic['fire-rescue'];
 
 export function fireSound(s: FireState, next: FireState) {
+  if (isDriving(s) && s.action === 'entering' && s.elapsed < 0.45 && next.elapsed >= 0.45) {
+    return s.phase === 'dispatch' ? 'engine' : 'ambulance';
+  }
   if (next.fires.some((heat, i) => heat === 0 && s.fires[i] > 0)) return 'out';
   if (s.action === 'dragging' && next.action === 'working' && isDriving(s)) return 'parked';
   if (s.phase === 'hose' && next.phase === 'ground-fire') return 'connected';

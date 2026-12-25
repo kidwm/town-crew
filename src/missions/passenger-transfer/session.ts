@@ -17,13 +17,14 @@ import { companion, finalVehicle } from './domain/terminal.ts';
 import type { TransferScene } from './scene.ts';
 import { mountTransferUI, stageName, instruction, vehicleNames } from './ui.ts';
 import { transferIcons } from '../../app/transfer-art.ts';
-export const createTransferAudio = (context?: AudioContext) => createAudio({ parked: 'brake', door: 'door', latch: 'latch', luggage: 'bag' }, context);
+export const createTransferAudio = (context?: AudioContext) => createAudio({ parked: 'brake', door: 'door', latch: 'latch', luggage: 'bag', depart: 'diesel' }, context);
 
 export function transferSound(s: TransitState, next: TransitState) {
   if (s.phase === next.phase) return;
   if (next.phase.endsWith('-door')) return 'parked';
   if (isDoor(s)) return currentVehicle(s) === 'taxi' ? 'latch' : 'door';
   if (s.phase === 'loading') return 'luggage';
+  if (next.phase.endsWith('-departure') && currentVehicle(s) !== 'taxi') return 'depart';
 }
 
 function transferMusic(phase: Stage) {

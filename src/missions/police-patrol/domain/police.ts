@@ -113,16 +113,17 @@ export function inspectedPose(s: PoliceState, exit = 24) {
   const departing = s.phase === 'inspect' && s.checked < 2 && t >= 2.9;
   return pathPose(route(s.round, departing ? [[x, z], [exit, z]] : [[-exit, z], [x, z]]), s.phase === 'inspect' ? smooth(departing ? (t - 2.9) / 1.5 : t / 1.5) : 1);
 }
+export const WINCH_START = 1.4;
 /** Car tyre contact follows the original flatbed surface as the winch pulls it up and the bed rises. */
 export function recoveryPose(s: PoliceState, exit = 24) {
   const loading = s.phase === 'tow-load', carried = at(s.phase) >= at('depart'), t = s.elapsed;
   const lowered = loading ? smooth(t / 0.9) * (1 - smooth((t - 4.5) / 1)) : 0;
-  const amount = carried ? 1 : loading ? smooth((t - 1.4) / 3.1) : 0;
+  const amount = carried ? 1 : loading ? smooth((t - WINCH_START) / 3.1) : 0;
   const rig = vehiclePose(s, 'tow', exit), d = direction(s.round), angle = lowered * 0.19;
   const localX = (CHECKPOINT.x - CHECKPOINT.towX) * (1 - amount) - 1.15 * amount;
   const surface = (x: number) => Math.max(0, 0.94 + 0.09 / Math.cos(angle) + (x - 0.85) * Math.tan(angle));
   // The front axle climbs first; before the ramp both tyres stay on the road.
-  const onRamp = loading && t >= 1.4 || carried;
+  const onRamp = loading && t >= WINCH_START || carried;
   const height = (x: number) => onRamp && x >= 0.85 - 5.325 * Math.cos(angle) ? surface(x) : 0;
   const front = height(localX + 1.05), rear = height(localX - 1.05);
   const car = { x: amount > 0 || carried ? rig.x + d * localX : d * CHECKPOINT.x, z: CHECKPOINT.z, y: 0.07 + (front + rear) / 2, yaw: d === 1 ? 0 : Math.PI, pitch: Math.atan2(front - rear, 2.1) };

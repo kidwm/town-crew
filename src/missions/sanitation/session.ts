@@ -18,7 +18,7 @@ import { mountSanitationUI, names, instruction, vehicleNames } from './ui.ts';
 import { sanitationIcons } from '../../app/sanitation-art.ts';
 const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' ? openingMusic.sanitation : 'maidens-prayer';
 export const createSanitationAudio = (context?: AudioContext) => createAudio({
-  parked: 'brake', bag: 'bag', lock: 'hook', scraps: 'pour', sweep: 'brush',
+  parked: 'brake', bag: 'bag', lock: 'hook', tip: 'hydraulic', scraps: 'pour', sweep: 'brush',
   cardboard: 'wood', paper: 'bag', bottles: 'bottles', cans: 'cans',
 }, context);
 
@@ -29,6 +29,7 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
   if (s.phase !== next.phase) {
     if (s.phase.endsWith('-arrival')) return 'parked';
     if (s.phase === 'bin-lock' || s.phase === 'food-lock') return 'lock';
+    if (next.phase === 'bin-tip' || next.phase === 'food-tip') return 'tip';
   } else if (s.elapsed < 0.55 && next.elapsed >= 0.55) {
     if (s.phase === 'bin-tip') return 'bag';
     if (s.phase === 'food-tip') return 'scraps';

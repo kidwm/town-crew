@@ -15,7 +15,7 @@ export const LOADER_HOME: Point = { x: 7, y: 0, z: 5.4 };
 export const LOADER_DOCK: Point = { x: 6.9, y: 0, z: -3.95 };
 export const LOADER_TIP: Point = { x: 5.25, y: 0, z: -3.95 };
 export const SCOOP_SECONDS = 2.2, PARK_SECONDS = 0.6, TIP_SECONDS = 2.5, RETURN_SECONDS = 4.2;
-export const POUR_START = 1.1, POUR_END = 2.3;
+export const TIP_START = 0.7, POUR_START = 1.1, POUR_END = 2.3;
 const ground = (x: number, z: number): Point => ({ x, y: 0, z });
 const distance = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.z - a.z);
 const pickupHeading = (_id: SoilId) => Math.PI;
@@ -84,8 +84,8 @@ export function loaderPose(s: PoseState, exit = 22.4) {
   } else if (s.motion === 'loader-park') {
     point = LOADER_DOCK; heading += (Math.PI - heading) * smooth(t / PARK_SECONDS);
   } else if (s.motion === 'loader-tip') {
-    point = mix(LOADER_DOCK, LOADER_TIP, smooth(t / 0.7)); heading = Math.PI;
-    lift = 1; tilt = 0.28 - 0.83 * smooth((t - 0.7) / 0.45);
+    point = mix(LOADER_DOCK, LOADER_TIP, smooth(t / TIP_START)); heading = Math.PI;
+    lift = 1; tilt = 0.28 - 0.83 * smooth((t - TIP_START) / 0.45);
   } else if (s.motion === 'loader-return') {
     const last = s.soilLoaded.length === 2, route = loaderReturnRoute(s), moving = routePose(route, smooth((t - 1.4) / (RETURN_SECONDS - 1.75)));
     point = t < 0.8 ? mix(LOADER_TIP, LOADER_DOCK, smooth(t / 0.8)) : last ? LOADER_DOCK : moving.point;

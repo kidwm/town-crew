@@ -40,12 +40,25 @@ function listen<S>(state: S, advance: (s: S, dt: number) => S, sound: (s: S, n: 
   return { state, events };
 }
 
-test('road gravel waits for visible flow even with a slower truck animation', () => {
+test('road hauler accelerates on departure, not on a cancelled drag', () => {
+  const start = road.grabHauler(road.createRoad('haul-away'));
+  const partial = road.moveHauler(start, (road.HAUL_START + road.HAUL_EXIT) / 2);
+  assert.equal(roadSound(start, partial), undefined);
+  assert.equal(roadSound(partial, road.releaseHauler(partial)), undefined);
+  const leaving = road.moveHauler(partial, road.HAUL_EXIT);
+  assert.equal(roadSound(partial, leaving), 'haul');
+  assert.equal(roadSound(leaving, road.advanceRoad(road.resumeRoad(leaving), 0.1)), undefined);
+});
+
+test('road hydraulics precede visible gravel flow even with a slower truck animation', () => {
   const tuning = { ...truck.defaultTuning, dumpDuration: 3 };
   const ready = road.advanceRoad(road.createRoad('dump-truck'), 5, tuning);
   const held = truck.input(ready.truck, { type: 'grab' }, tuning);
   const tipped = { ...ready, truck: truck.input(held, { type: 'drag', upwardPx: 100 }, tuning) };
-  assert.equal(roadSound(ready, tipped, tuning), undefined);
+  const drag = { ...ready, truck: held };
+  assert.equal(roadSound(ready, drag, tuning), undefined);
+  assert.equal(roadSound(drag, { ...drag, truck: truck.input(held, { type: 'cancel' }, tuning) }, tuning), undefined);
+  assert.equal(roadSound(drag, tipped, tuning), 'lift');
   const lifting = road.advanceRoad(tipped, 0.7, tuning);
   const spilling = road.advanceRoad(lifting, 0.05, tuning);
   assert.equal(roadSound(tipped, lifting, tuning), undefined);
@@ -84,7 +97,9 @@ test('house hook waits for actual contact, then the placed panel has its own sou
   const lifted = listen(pickup, house.advance, houseSound, 40);
   assert.deepEqual(lifted.events, ['hook']);
   const install = house.release(house.grab(lifted.state), false, true);
-  assert.deepEqual(listen(install, house.advance, houseSound, 80).events, ['placed']);
+  const aligned = listen(install, house.advance, houseSound, 6);
+  assert.deepEqual(aligned.events, []);
+  assert.deepEqual(listen(aligned.state, house.advance, houseSound, 74).events, ['lower', 'placed']);
 });
 
 test('fire has one hiss per extinguished point and the kitten only mews on safe landing in either order', () => {
@@ -103,7 +118,40 @@ test('fire has one hiss per extinguished point and the kitten only mews on safe 
       assert.deepEqual(landing.events, [who === 'cat' ? 'kitten' : 'arrived']);
       state = fire.resumeFire(landing.state)!;
     }
-    assert.deepEqual(listen(state, fire.advance, fireSound, 60).events, []);
+    const stowing = listen(state, fire.advance, fireSound, 42);
+    assert.equal(stowing.state.phase, 'stowing');
+    assert.deepEqual(stowing.events, []);
+    assert.deepEqual(listen(stowing.state, fire.advance, fireSound, 36).events, ['ambulance']);
+  }
+});
+
+test('rescue signals sound once during automatic entry, never on steering or after a reload', () => {
+  for (const phase of ['dispatch', 'ambulance'] as const) {
+    const early = listen(fire.createFire(phase), fire.advance, fireSound, 8);
+    assert.deepEqual(early.events, []);
+    const signal = listen(fire.resumeFire(early.state)!, fire.advance, fireSound, 2);
+    assert.deepEqual(signal.events, [phase === 'dispatch' ? 'engine' : 'ambulance']);
+    const ready = listen(fire.resumeFire(signal.state)!, fire.advance, fireSound, 30);
+    assert.deepEqual(ready.events, []);
+    const held = fire.grab(ready.state);
+    assert.equal(fireSound(held, fire.drive(held, fire.DRIVE_START + 1)), undefined);
+  }
+  const ambulance = listen(traffic.createTraffic('ambulance'), traffic.advance, trafficSound, 12);
+  assert.deepEqual(ambulance.events, ['ambulance']);
+  assert.deepEqual(listen(traffic.resumeTraffic(ambulance.state)!, traffic.advance, trafficSound, 24).events, []);
+  assert.deepEqual(listen(traffic.createTraffic('police'), traffic.advance, trafficSound, 36).events, []);
+});
+
+test('the flatbed pulls after the hook, the wheel lift waits until the axle rises', () => {
+  for (const first of [0, 1] as const) {
+    const held = traffic.grab(traffic.createTraffic('hook', [0, 1], ['flatbed', 'wheel-lift'], first));
+    const loading = traffic.accept(held, 'car-1');
+    assert.equal(trafficSound(held, loading), 'connected');
+    const early = listen(loading, traffic.advance, trafficSound, first === 0 ? 25 : 71);
+    assert.deepEqual(early.events, []);
+    const moved = listen(traffic.resumeTraffic(early.state)!, traffic.advance, trafficSound, 2);
+    assert.deepEqual(moved.events, [first === 0 ? 'pull' : 'lift']);
+    assert.deepEqual(listen(traffic.resumeTraffic(moved.state)!, traffic.advance, trafficSound, 80).events, []);
   }
 });
 
@@ -121,7 +169,16 @@ test('police inspection changes stay quiet, door and towing respond to completed
   assert.deepEqual(listen(police.createPolice('inspect'), police.advance, policeSound, 200).events, []);
   const door = police.drive(police.grab(police.createPolice('door'), 'van'), 1);
   assert.deepEqual(listen(door, police.advance, policeSound, 35).events, ['door']);
-  assert.deepEqual(listen(police.createPolice('tow-load'), police.advance, policeSound, 200).events, ['secured']);
+  const pulling = listen(police.createPolice('tow-load'), police.advance, policeSound, 32);
+  assert.deepEqual(pulling.events, ['pull']);
+  assert.deepEqual(listen(police.resumePolice(pulling.state)!, police.advance, policeSound, 140).events, ['secured']);
+  for (const bike of ['bike0', 'bike1'] as const) {
+    const guard = police.createPolice('guard'), held = police.grab(guard, bike);
+    assert.equal(policeSound(guard, held), undefined);
+    assert.equal(policeSound(held, police.release(held, true)), undefined);
+    const boarding = police.createPolice('boarding', guard.round, bike);
+    assert.deepEqual(listen(boarding, police.advance, policeSound, 110).events, ['lead']);
+  }
 });
 
 test('port hook, cargo placement and cancellation follow both crane directions', () => {
@@ -133,7 +190,13 @@ test('port hook, cargo placement and cancellation follow both crane directions',
     const held = listen(lift, port.advance, portSound, 30);
     assert.deepEqual(held.events, ['pickup']);
     const lower = port.moveLoad(port.grab(held.state), port.craneTarget(held.state));
-    assert.deepEqual(listen(lower, port.advance, portSound, 60).events, ['placed']);
+    assert.deepEqual(listen(lower, port.advance, portSound, 60).events, ['lower', 'placed']);
+    const transport = port.createPort(direction === 'load' ? 'ship-transport' : 'transport', s.round);
+    const moving = port.drive(port.grab(transport), 1);
+    const half = listen(moving, port.advance, portSound, 30);
+    assert.deepEqual(half.events, []);
+    assert.equal(portSound(half.state, port.release(half.state, true)), undefined);
+    assert.deepEqual(listen(half.state, port.advance, portSound, 60).events, ['sail']);
   }
 });
 
@@ -141,10 +204,21 @@ test('mountain soil flows once during tipping, with no duplicate at the end of t
   const s: mountain.MountainState = { ...mountain.createMountain('load-soil'), action: 'auto',
     loaderSelected: 0, loaderCarrying: true, loaderDocked: true, loaderTravel: 1, motion: 'loader-tip' };
   const start = listen(s, mountain.advance, mountainSound, 24);
-  assert.deepEqual(start.events, ['pour']);
+  assert.deepEqual(start.events, ['tip', 'pour']);
   const resumed = mountain.resumeMountain(start.state);
   assert.ok(resumed);
   assert.deepEqual(listen(resumed, mountain.advance, mountainSound, 36).events, []);
+});
+
+test('mountain trucks sound only when starting their automatic exit in either work order', () => {
+  for (const order of ['soil-first', 'rocks-first'] as const) {
+    const held = mountain.grab(mountain.createMountain('haul', undefined, order));
+    const start = mountain.drive(held, 1);
+    assert.equal(mountainSound(start, mountain.release(start, true)), undefined);
+    const exit = listen(mountain.release(start), mountain.advance, mountainSound, 85);
+    assert.equal(exit.state.phase, 'truck-exit');
+    assert.deepEqual(exit.events, ['haul']);
+  }
 });
 
 test('terminal choice and cancellation stay silent, taxi, bus door and loaded luggage are distinct', () => {
@@ -158,9 +232,31 @@ test('terminal choice and cancellation stay silent, taxi, bus door and loaded lu
   assert.deepEqual(listen(transit.createTransit('loading'), transit.advance, transferSound, 25).events, ['luggage']);
 });
 
+test('terminal buses accelerate when committed to departure, taxis stay quiet', () => {
+  for (const companion of ['school', 'coach'] as const) {
+    for (const phase of ['bus-exit', 'transfer-exit', 'coach-exit'] as const) {
+      const s = transit.createTransit(phase, { layout: 0, palette: 0, cast: 0, companion });
+      const vehicle = transit.currentVehicle(s);
+      const move = transit.drive(transit.grab(s, vehicle), 1);
+      assert.equal(transferSound(move, transit.release(move, true)), undefined);
+      assert.deepEqual(listen(move, transit.advance, transferSound, 120).events, vehicle === 'taxi' ? [] : ['depart']);
+    }
+  }
+});
+
 test('sanitation distinguishes bags, bin locks and tipping in both service orders', () => {
   for (const service of ['recycle-first', 'food-first'] as const) {
     const round = { ...sanitation.defaultRound, service };
+    for (const item of ['bin', 'food'] as const) {
+      const ready = sanitation.createSanitation(item === 'bin' ? 'bin-lift' : 'food-lift', round);
+      const partial = sanitation.drive(sanitation.grab(ready, item), 0.5);
+      assert.equal(sanitationSound(ready, partial), undefined);
+      assert.equal(sanitationSound(partial, sanitation.release(partial, true)), undefined);
+      const tip = sanitation.drive(partial, 1);
+      assert.equal(sanitationSound(partial, tip), 'tip');
+      assert.deepEqual(listen(sanitation.resumeSanitation(tip)!, sanitation.advance, sanitationSound, 76).events,
+        [item === 'bin' ? 'bag' : 'scraps']);
+    }
     for (const [phase, expected] of [['bag-loading', 'bag'], ['bin-lock', 'lock'], ['food-lock', 'lock'],
       ['bin-tip', 'bag'], ['food-tip', 'scraps']] as const) {
       assert.deepEqual(listen(sanitation.createSanitation(phase, round), sanitation.advance, sanitationSound, 76).events, [expected]);
@@ -200,6 +296,32 @@ test('rail selection, cancelled approach and partial sliding door never trigger 
   assert.deepEqual(listen(opened, rail.advance, railSound, 180).events, ['door']);
 });
 
+test('each train accelerates once on departure, including the last, after a partial exit and reload', () => {
+  for (let visit = 0; visit < 4; visit++) {
+    const s = rail.createRail('exit', undefined, visit);
+    const partial = listen(rail.drive(rail.grab(s, s.selected!), 0.5), rail.advance, railSound, 9);
+    assert.deepEqual(partial.events, []);
+    const cancelled = rail.release(partial.state, true);
+    assert.equal(railSound(partial.state, cancelled), undefined);
+    const drag = rail.grab(rail.resumeRail(cancelled)!, s.selected!);
+    const exit = listen(rail.release(rail.drive(drag, 1)), rail.advance, railSound, 25);
+    assert.deepEqual(exit.events, ['depart']);
+    assert.equal(exit.state.phase, 'departure');
+    assert.deepEqual(listen(rail.resumeRail(exit.state)!, rail.advance, railSound, 80).events, []);
+  }
+});
+
+test('the grain truck starts only on its first movement, not on a new grab mid-haul', () => {
+  const held = farm.grab(farm.createFarm('haul'));
+  const aimed = farm.drive(held, 0.5);
+  assert.equal(farmSound(held, aimed), undefined);
+  assert.equal(farmSound(aimed, farm.release(aimed, true)), undefined);
+  const moved = listen(aimed, farm.advance, farmSound, 12);
+  assert.deepEqual(moved.events, ['haul']);
+  const again = farm.grab(farm.resumeFarm(moved.state)!);
+  assert.deepEqual(listen(farm.drive(again, 1), farm.advance, farmSound, 25).events, []);
+});
+
 test('farm plays only on forward cutting progress, plus three spaced pours per unload', () => {
   const s = farm.drive(farm.grab(farm.createFarm('cut')), 0.5);
   const paused = listen(s, farm.advance, farmSound, 40);
@@ -235,6 +357,21 @@ test('harbor cat calls on the first head lift only, skipping static, missed and 
   assert.equal(fishingSound(before, lift, true), undefined);
   assert.equal(fishingSound(before, fishing.advance(before, 1)), undefined);
   assert.deepEqual(listen(fishing.resumeFishing(lift)!, fishing.advance, fishingSound, 360).events, []);
+});
+
+test('each fishing boat gets one wake on the way in, with no repeated cue for steering', () => {
+  const held = fishing.grab(fishing.createFishing('sail'));
+  const aimed = fishing.drive(held, 0.5);
+  assert.equal(fishingSound(held, aimed), undefined);
+  const moved = listen(aimed, fishing.advance, fishingSound, 12);
+  assert.deepEqual(moved.events, ['sail']);
+  const again = fishing.grab(fishing.resumeFishing(moved.state)!);
+  assert.deepEqual(listen(fishing.drive(again, 1), fishing.advance, fishingSound, 36).events, []);
+  for (const phase of ['net-in', 'crab-in', 'trawl-in'] as const) {
+    const entry = listen(fishing.createFishing(phase), fishing.advance, fishingSound, 15);
+    assert.deepEqual(entry.events, ['sail']);
+    assert.deepEqual(listen(fishing.resumeFishing(entry.state)!, fishing.advance, fishingSound, 40).events, []);
+  }
 });
 
 test('the bobber sounds once on the second dip for either fish, including across a reload', () => {

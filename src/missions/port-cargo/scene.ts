@@ -14,7 +14,7 @@ import type { DragHint } from '../../runtime/drag-hint.ts';
 import { parkingGrip } from '../../runtime/parking.ts';
 import { createPortParking } from './parking.ts';
 import { createCargoBoat, createPassengerFerry, createForklift, createPalletCargo } from './vehicles.ts';
-import { DECK, QUAY, ROAD_Z, SHIP_Z, LOAD_HEIGHT, EMPTY_HOOK_HEIGHT, craneHome, FORK_OFFSET, LOADING_APPROACH, HAUL_END, SHIP_HAUL_END, TRUCK_SLOTS, missionStages, stageIndex, isCraneStage, craneSource, craneTarget, craneLandingHeight, forkSource, forkDestination, forkHeight, forkLoadingDuration, available, forkPose, forkRoute, pickupYaw, quayYaw, mirror, mix, smooth, clamp, distance, pathLength, loweringDuration, exitDistance } from './domain/port.ts';
+import { DECK, QUAY, ROAD_Z, SHIP_Z, LOAD_HEIGHT, EMPTY_HOOK_HEIGHT, craneHome, FORK_OFFSET, LOADING_APPROACH, HAUL_END, SHIP_HAUL_END, TRUCK_SLOTS, missionStages, stageIndex, isCraneStage, craneSource, craneTarget, craneLandingHeight, forkSource, forkDestination, forkHeight, forkLoadingDuration, available, forkPose, forkRoute, pickupYaw, quayYaw, mirror, mix, smooth, clamp, distance, pathLength, loweringStart, loweringDuration, exitDistance } from './domain/port.ts';
 import { nearCraneHook, craneHint, HOOK_GRIP_HEIGHT, convexOutline, crossesOutline, crossesCircle, screenDistance, segmentDistance, strokeAt, CRANE_ATTACH_SECONDS, CRANE_RELEASE_SECONDS } from '../../runtime/crane-control.ts';
 import type { PortState, Cargo, Point } from './domain/port.ts';
 type Screen = { x: number; y: number };
@@ -103,7 +103,7 @@ export const createPortScene = (host: HTMLElement, makeRenderer = () => new THRE
       const target = craneTarget(s), landed = craneLandingHeight(s), sourceHeight = outgoing ? 0.04 : 0.62;
       if (s.action === 'hoisting') return { ...craneSource(s, id), y: sourceHeight + (LOAD_HEIGHT - sourceHeight) * smooth(s.lift) };
       if (s.action === 'lowering' && loweringDuration(s) === 2) {
-        const startLowering = s.lift === 1 ? CRANE_ATTACH_SECONDS : 1.2;
+        const startLowering = loweringStart(s);
         const raise = smooth(s.elapsed / 0.6), traverse = traverseAmount(s);
         const lower = smooth((s.elapsed - startLowering) / (loweringDuration(s) - startLowering));
         return { ...mix(from, target, traverse), y: (sourceHeight + (LOAD_HEIGHT - sourceHeight) * smooth(s.lift)) * (1 - raise) + LOAD_HEIGHT * raise - (LOAD_HEIGHT - landed) * lower };

@@ -10,7 +10,7 @@ import { runFrameLoop } from '../../runtime/frame-loop.ts';
 import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
-import { pourFraction, scoopFraction } from './domain/loader.ts';
+import { pourFraction, scoopFraction, TIP_START } from './domain/loader.ts';
 import { createAudio } from '../../runtime/audio.ts';
 import { validPassengerPalette } from '../../runtime/passenger-palettes.ts';
 import { createMountain, chooseRound, stages, grab, drive, moveLoader, moveBucket, release, advance, progress, canGrab, canFinish } from './domain/mountain.ts';
@@ -18,7 +18,9 @@ import type { Stage, Pattern, MountainState } from './domain/mountain.ts';
 import type { MountainScene } from './scene.ts';
 import { mountMountainUI, names, instruction, step, vehicleSteps } from './ui.ts';
 import { mountainIcons } from '../../app/mountain-art.ts';
-export const createMountainAudio = (context?: AudioContext) => createAudio({ scoop: 'scrape', rock: 'bag', pour: 'gravel', sweep: 'brush', parked: 'brake' }, context);
+export const createMountainAudio = (context?: AudioContext) => createAudio({
+  scoop: 'scrape', rock: 'bag', pour: 'gravel', sweep: 'brush', parked: 'brake', tip: 'hydraulic', haul: 'diesel',
+}, context);
 
 export function mountainSound(s: MountainState, next: MountainState) {
   if (s.phase === 'push' && next.pushes[s.pushIndex] > s.pushes[s.pushIndex] &&
@@ -28,6 +30,8 @@ export function mountainSound(s: MountainState, next: MountainState) {
   if (next.delivered.length > s.delivered.length) return 'rock';
   if (!s.loaderDocked && next.loaderDocked) return 'parked';
   if (scoopFraction(s) === 0 && scoopFraction(next) > 0) return 'scoop';
+  if (s.motion === 'loader-tip' && s.elapsed < TIP_START && next.elapsed >= TIP_START) return 'tip';
+  if (s.phase === 'haul' && next.phase === 'truck-exit') return 'haul';
   if (pourFraction(s) === 0 && pourFraction(next) > 0) return 'pour';
 }
 

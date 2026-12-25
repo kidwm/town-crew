@@ -14,7 +14,7 @@ import { createDragHint } from '../../runtime/drag-hint.ts';
 import { CRANE_ATTACH_SECONDS } from '../../runtime/crane-control.ts';
 import type { createAudio } from '../../runtime/audio.ts';
 import { icons as roadIcons } from '../road-repair/ui.ts';
-import { createHouse, grab, release, dragGravel, moveChute, drive, moveLoad, advance, progress, stages, PARTS, isCrane, isDelivery } from './domain/house.ts';
+import { ALIGN_SECONDS, createHouse, grab, release, dragGravel, moveChute, drive, moveLoad, advance, progress, stages, PARTS, isCrane, isDelivery } from './domain/house.ts';
 import { CRANE_TARGET_RADIUS } from './domain/crane-target.ts';
 import { chooseRound, validRound, DEFAULT_ROUND, ROOF_TYPES, ROOF_NAMES, HOUSE_PALETTES } from './domain/round.ts';
 import { arrivalTime, arrivalStep, garageBuild, familyHome } from './domain/arrival.ts';
@@ -23,10 +23,11 @@ import { nearOutline, type ScreenPoint } from '../../runtime/crane-control.ts';
 import type { HouseState, Stage, Point } from './domain/house.ts';
 import type { HouseScene } from './scene.ts';
 
-export const houseSounds = { gravel: 'gravel', pour: 'pour', delivered: 'brake', hook: 'hook', placed: 'wood' } as const;
+export const houseSounds = { gravel: 'gravel', pour: 'pour', delivered: 'brake', hook: 'hook', lower: 'winch', placed: 'wood' } as const;
 
 export function houseSound(s: HouseState, next: HouseState) {
   if (s.action === 'pickup' && s.elapsed < CRANE_ATTACH_SECONDS && next.elapsed >= CRANE_ATTACH_SECONDS) return 'hook';
+  if (s.action === 'placing' && s.elapsed < ALIGN_SECONDS && next.elapsed >= ALIGN_SECONDS) return 'lower';
   if (next.placed > s.placed) return 'placed';
   if (s.gravel === 0 && next.gravel > 0) return 'gravel';
   if (next.pours.some((amount, i) => amount >= 0.5 && s.pours[i] < 0.5)) return 'pour';

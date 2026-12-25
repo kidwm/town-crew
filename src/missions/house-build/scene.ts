@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { gravelFlight, motionPreference } from '../../runtime/motion.ts';
 import { createShapes } from '../../runtime/geometry.ts';
 import { createDump, createMixer, createFlatbed, createCrane, link } from './vehicles.ts';
-import { HOUSE, PARTS, LOAD_HOME, EMPTY_HOOK_HEIGHT, pickupPoint, pickupHeight, POUR_TARGETS, DELIVERY_START, DELIVERY_STOP, isCrane, isDelivery, leavingDuration, smooth, partFor, pourIndex } from './domain/house.ts';
+import { ALIGN_SECONDS, HOUSE, PARTS, LOAD_HOME, EMPTY_HOOK_HEIGHT, pickupPoint, pickupHeight, POUR_TARGETS, DELIVERY_START, DELIVERY_STOP, isCrane, isDelivery, leavingDuration, smooth, partFor, pourIndex } from './domain/house.ts';
 import { nearCraneHook, craneHint, HOOK_GRIP_HEIGHT, convexOutline, crossesOutline, strokeAt, screenDistance, type ScreenPoint, CRANE_ATTACH_SECONDS, CRANE_RELEASE_SECONDS } from '../../runtime/crane-control.ts';
 import type { HouseState, Point } from './domain/house.ts';
 import { craneTargetReached } from './domain/crane-target.ts';
@@ -270,7 +270,7 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
       flatbed.cargo.forEach((cargo, i) => { cargo.visible = delivery || (s.action !== 'leaving' && i < (carrying ? 2 : 3) - delivered); });
       parking.update(time, directParking(delivery, s.action));
       const currentPart = Math.min(s.placed, 5), definition = partFor(s.round, currentPart);
-      const alignment = s.action === 'pickup' ? s.elapsed / CRANE_ATTACH_SECONDS : s.action === 'placing' ? s.elapsed / 0.35 : undefined;
+      const alignment = s.action === 'pickup' ? s.elapsed / CRANE_ATTACH_SECONDS : s.action === 'placing' ? s.elapsed / ALIGN_SECONDS : undefined;
       const { from, drop } = follow({
         round: s.round, time, position: alignment === undefined ? s.load : s.from,
         dragging: craneStage && s.action === 'dragging', cableDrop, alignment,
@@ -283,7 +283,7 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
         load.set(origin.x + (LOAD_HOME.x - origin.x) * carry, origin.y + (definition.lift - origin.y) * rise, origin.z + (LOAD_HOME.z - origin.z) * carry);
       }
       if (s.action === 'placing') {
-        const align = smooth(s.elapsed / 0.35), lower = smooth((s.elapsed - 0.35) / 0.8);
+        const align = smooth(s.elapsed / ALIGN_SECONDS), lower = smooth((s.elapsed - ALIGN_SECONDS) / 0.8);
         load.set(from.x + (HOUSE.x - from.x) * align, definition.lift + (definition.base - definition.lift) * lower, from.z + (HOUSE.z - from.z) * align);
       }
       if (s.attached && s.action !== 'pickup') load.y -= drop;

@@ -30,6 +30,8 @@ const roadMusic = (phase: MissionPhase) => phase === 'traffic' || phase === 'com
 export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaultTuning) {
   if (next.excavator.action === 'scooping' && s.excavator.action !== 'scooping') return 'scoop';
   if (next.excavator.cleared > s.excavator.cleared) return 'dump';
+  if (s.hauler.action === 'dragging' && next.hauler.action === 'leaving') return 'haul';
+  if (s.truck.phase === 'dragging' && next.truck.phase === 'dumping') return 'lift';
   if (s.truck.phase === 'dumping' && pose(s.truck, tuning).fill === 0 && pose(next.truck, tuning).fill > 0) return 'dump';
   if (next.roller.passes > s.roller.passes) return 'compact';
 }

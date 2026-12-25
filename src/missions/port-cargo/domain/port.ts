@@ -238,6 +238,10 @@ export function moveLoad(s: PortState, aim: Point, candidate?: Cargo | null): Po
   return { ...s, selected: s.craneAttached ? s.selected : null, load: goal, aim: goal, moved: true };
 }
 export function loweringDuration(s: PortState) { return s.lift === 1 && distance(s.load, craneTarget(s)) < 0.2 ? 0.8 : 2; }
+export function loweringStart(s: PortState) {
+  if (loweringDuration(s) === 0.8) return 0;
+  return s.lift === 1 ? CRANE_ATTACH_SECONDS : 1.2;
+}
 function reached(s: PortState) {
   if (!s.moved) return false;
   if (s.phase === 'boat') return s.boat === 1;

@@ -20,7 +20,7 @@ import { mountFishingUI, names } from './ui.ts';
 import { fishingIcons, fishingNames } from '../../app/fishing-art.ts';
 
 export function createFishingAudio(context?: AudioContext) {
-  return createAudio({ splash: 'splash', bite: 'bobber', reel: 'reel', landed: 'pour', basket: 'wood', cat: 'harbor-cat' }, context);
+  return createAudio({ sail: 'wake', splash: 'splash', bite: 'bobber', reel: 'reel', landed: 'pour', basket: 'wood', cat: 'harbor-cat' }, context);
 }
 
 const sounds: Partial<Record<Stage, Parameters<ReturnType<typeof createFishingAudio>['play']>[0]>> = {
@@ -31,6 +31,9 @@ const sounds: Partial<Record<Stage, Parameters<ReturnType<typeof createFishingAu
 
 export function fishingSound(s: FishingState, next: FishingState, reducedMotion = false) {
   if (s.phase !== next.phase) return sounds[next.phase];
+  if (s.phase === 'sail' && s.travel === 0 && next.travel > 0) return 'sail';
+  if ((s.phase === 'net-in' || s.phase === 'crab-in' || s.phase === 'trawl-in') &&
+      s.elapsed < 0.65 && next.elapsed >= 0.65) return 'sail';
   if (s.phase === 'complete') {
     const start = showStart + kittenHeadLift.start;
     if (!reducedMotion && s.elapsed < start && next.elapsed >= start && next.elapsed < showStart + kittenHeadLift.end) return 'cat';

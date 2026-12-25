@@ -13,18 +13,25 @@ import { screenDistance } from '../../runtime/crane-control.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { CRANE_ATTACH_SECONDS } from '../../runtime/crane-control.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { createPort, chooseRound, missionStages, isCraneStage, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
+import { createPort, chooseRound, missionStages, isCraneStage, loweringStart, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
 import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
-export const createPortAudio = (context?: AudioContext) => createAudio({ moored: 'splash', parked: 'brake', pickup: 'hook', fork: 'latch', placed: 'wood' }, context);
+export const createPortAudio = (context?: AudioContext) => createAudio({
+  moored: 'splash', parked: 'brake', pickup: 'hook', lower: 'winch', fork: 'latch', placed: 'wood', sail: 'wake',
+}, context);
 
 export function portSound(s: PortState, next: PortState) {
   if (s.action === 'hoisting' && s.elapsed < CRANE_ATTACH_SECONDS && next.elapsed >= CRANE_ATTACH_SECONDS) return 'pickup';
+  if (s.action === 'lowering' && next.action === 'lowering') {
+    const start = loweringStart(s);
+    if (s.elapsed <= start && next.elapsed > start) return 'lower';
+  }
   if (!s.carrying && next.carrying) return 'fork';
   if (next.unloaded.length > s.unloaded.length || next.loaded.length > s.loaded.length) return 'placed';
   if (s.phase === next.phase) return;
   if (s.phase === 'boat') return 'moored';
+  if (next.phase === 'departure') return 'sail';
   if (s.phase === 'truck') return 'parked';
 }
 
