@@ -26,13 +26,15 @@ import {
   stages,
 } from './domain/farm.ts';
 import { drag, type Held } from './domain/gesture.ts';
-import { baleContact, vehicle } from './domain/site.ts';
+import { baleContact, baleGripped, vehicle } from './domain/site.ts';
 import type { FarmScene } from './scene.ts';
 import { mountFarmUI, names } from './ui.ts';
 import { farmIcons, farmNames } from '../../app/farm-art.ts';
 
 export { createFarmAudio };
 export function farmSound(s: FarmState, next: FarmState) {
+  if ((s.phase === 'clamp' || s.phase === 'clamp-last') &&
+      fraction(s, s.phase) < baleGripped && fraction(next, s.phase) >= baleGripped) return 'grip';
   if ((s.phase === 'roll' || s.phase === 'roll-last') &&
       fraction(s, s.phase) < baleContact && fraction(next, s.phase) >= baleContact) return 'rolled';
   if (s.phase === next.phase) {
@@ -46,7 +48,6 @@ export function farmSound(s: FarmState, next: FarmState) {
   }
   if (lifting(s.phase)) return 'gate';
   if (next.phase === 'pipe') return 'parked';
-  if (next.phase === 'carry' || next.phase === 'carry-last') return 'grip';
   if (next.phase === 'retreat' || next.phase === 'secure') return 'placed';
   if (s.phase === 'dispatch' && next.phase === 'depart') return s.round.pet;
 }

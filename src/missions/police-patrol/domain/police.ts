@@ -114,6 +114,7 @@ export function inspectedPose(s: PoliceState, exit = 24) {
   return pathPose(route(s.round, departing ? [[x, z], [exit, z]] : [[-exit, z], [x, z]]), s.phase === 'inspect' ? smooth(departing ? (t - 2.9) / 1.5 : t / 1.5) : 1);
 }
 export const WINCH_START = 1.4;
+export const STRAPS_ON_AT = 5.5;
 /** Car tyre contact follows the original flatbed surface as the winch pulls it up and the bed rises. */
 export function recoveryPose(s: PoliceState, exit = 24) {
   const loading = s.phase === 'tow-load', carried = at(s.phase) >= at('depart'), t = s.elapsed;
@@ -127,7 +128,7 @@ export function recoveryPose(s: PoliceState, exit = 24) {
   const height = (x: number) => onRamp && x >= 0.85 - 5.325 * Math.cos(angle) ? surface(x) : 0;
   const front = height(localX + 1.05), rear = height(localX - 1.05);
   const car = { x: amount > 0 || carried ? rig.x + d * localX : d * CHECKPOINT.x, z: CHECKPOINT.z, y: 0.07 + (front + rear) / 2, yaw: d === 1 ? 0 : Math.PI, pitch: Math.atan2(front - rear, 2.1) };
-  return { rig, car, lowered, amount, secured: carried || loading && t >= 5.5, hooking: loading && t >= 0.9 };
+  return { rig, car, lowered, amount, secured: carried || loading && t >= STRAPS_ON_AT, hooking: loading && t >= 0.9 };
 }
 const automatic: Partial<Record<Stage, number>> = { intro: 1, 'bikes-arrival': 2, inspect: 7.2, 'van-arrival': 1.8, boarding: 2.8, lead: 2, 'tow-arrival': 3.4, 'tow-load': 5.8, depart: 9.5 };
 export const duration = (s: PoliceState) => s.phase === 'inspect' && s.checked < 2 ? 4.4 : automatic[s.phase] ?? 0;

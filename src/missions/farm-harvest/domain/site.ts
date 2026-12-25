@@ -90,7 +90,7 @@ export function loaderPose(s: FarmState, edge: number) {
   const go = f(last ? 'clamp-last' : 'clamp'), carry = f(last ? 'carry-last' : 'carry');
   const put = f(last ? 'place-last' : 'place'), away = f(last ? 'loader-out' : 'retreat');
   const bx = rollX(s, row), bz = depth(row), slot = slots[Number(last)];
-  const closing = segment(go, 0.62, 0.81), lift = segment(go, 0.8, 1);
+  const closing = segment(go, 0.62, 0.81), lift = segment(go, baleGripped, 1);
   const high = segment(put, 0, 0.38), down = segment(put, 0.56, 0.78), open = segment(put, 0.78, 1);
   const withdraw = segment(away, 0, last ? 0.38 : 0.6), leave = segment(away, last ? 0.38 : 0.6, 1);
   const turn = segment(f('loader-in'), 0.72, 1);
@@ -123,6 +123,7 @@ export function loaderPose(s: FarmState, edge: number) {
 }
 
 export const baleContact = 0.59;
+export const baleGripped = 0.8;
 export function balePose(s: FarmState, row: Row, edge: number) {
   const first = row === s.baleFirst, slot = Number(row !== s.loadFirst);
   const roll = fraction(s, first ? 'roll' : 'roll-last');
@@ -130,7 +131,7 @@ export function balePose(s: FarmState, row: Row, edge: number) {
   if (fraction(s, release) >= 0.78) {
     return { x: truckX(s, true, edge) + slots[slot], z: road, y: deck + radius, spin: 0, owner: 'flat' };
   }
-  if (fraction(s, slot ? 'clamp-last' : 'clamp') >= 0.8) {
+  if (fraction(s, slot ? 'clamp-last' : 'clamp') >= baleGripped) {
     const loader = loaderPose(s, edge);
     return { x: loader.x, z: loader.z, y: loader.height, spin: 0, yaw: loader.yaw + pi / 2, owner: 'loader' };
   }

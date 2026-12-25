@@ -19,7 +19,7 @@ import { mountSanitationUI, names, instruction, vehicleNames } from './ui.ts';
 import { sanitationIcons } from '../../app/sanitation-art.ts';
 const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' ? openingMusic.sanitation : 'maidens-prayer';
 export const createSanitationAudio = (context?: AudioContext) => createAudio({
-  parked: 'brake', bag: 'bag', press: 'compactor', lock: 'hook', tip: 'hydraulic', scraps: 'scraps', lid: 'bin-lid', sweep: 'brush',
+  parked: 'brake', bag: 'bag', press: 'compactor', lock: 'bin-mount', tip: 'hydraulic', scraps: 'scraps', lid: 'bin-lid', sweep: 'brush',
   cardboard: 'cardboard', paper: 'newspaper', bottles: 'bottles', cans: 'cans',
 }, context);
 

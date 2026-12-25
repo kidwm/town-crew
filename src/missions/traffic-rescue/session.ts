@@ -19,7 +19,7 @@ import type { TrafficScene } from './scene.ts';
 import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from './ui.ts';
 export const trafficSounds = {
   pull: 'winch', lift: 'hydraulic', ambulance: 'ambulance',
-  connected: 'hook', cone: 'cone', sweep: 'brush', parked: 'brake', stretcher: 'stretcher', closed: 'rear-doors', bump: 'bag',
+  connected: 'hook', cone: 'cone', sweep: 'brush', parked: 'brake', stretcher: 'stretcher', closed: 'rear-doors', bump: 'bumper', strap: 'ratchet',
 } as const;
 
 export function trafficSound(s: TrafficState, next: TrafficState) {
@@ -27,6 +27,7 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
   if (s.phase === 'ambulance' && s.action === 'entering' && s.elapsed < 0.45 && next.elapsed >= 0.45) return 'ambulance';
   if (s.phase === 'hook' && s.action === 'working') {
     const flatbed = towType(s) === 'flatbed';
+    if (flatbed && next.phase === 'tow-exit') return 'strap';
     const start = flatbed ? PULL_START : RAISE_START;
     if (s.elapsed < start && next.elapsed >= start) return flatbed ? 'pull' : 'lift';
   }

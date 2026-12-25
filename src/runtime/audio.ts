@@ -13,6 +13,7 @@ export const samples = [
   'roller', 'pin', 'ladder', 'cone', 'container', 'boulder', 'suitcase', 'compactor', 'straw', 'catch',
   'newspaper', 'cardboard', 'scraps', 'rail-brake', 'coupling', 'forklift', 'soil', 'stretcher', 'net-splash', 'trap-splash',
   ...closingAndSecuring,
+  'asphalt', 'sand', 'bumper', 'case-settle', 'bin-mount', 'bale-grip', 'wet-net', 'crabs',
 ] as const;
 export type Sample = typeof samples[number];
 
@@ -22,7 +23,10 @@ export interface AudioOutput {
   setHidden(value: boolean): void;
 }
 
-const softerSamples = new Set<Sample>(['brush', 'brake', 'rail-brake', 'stalks', 'grain', ...closingAndSecuring]);
+const softerSamples = new Set<Sample>([
+  'brush', 'brake', 'rail-brake', 'stalks', 'grain', ...closingAndSecuring,
+  'bumper', 'bin-mount', 'crabs',
+]);
 
 type Shot = { clip: Sample; source: AudioBufferSourceNode; gain: GainNode };
 

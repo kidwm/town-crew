@@ -15,7 +15,7 @@ import { createTownTree, createTownHouse, createTownBench, createStreetLamp } fr
 import { createMotorcycle, createDetectiveVan } from './vehicles.ts';
 import { createTrafficCone } from '../../runtime/traffic-cone.ts';
 import { createRoadBarrier } from '../../runtime/road-barrier.ts';
-import { route, pathPose, pathLength, vehiclePose, inspectedPose, inspectionKind, recoveryPose, CHECKPOINT, workPath, inspectionWalk, boardingRoute, WANTED_MATCH_AT, CREW_ABOARD_AT, officerPose, vanDoorSide, available, job, direction, at, smooth, PALETTE } from './domain/police.ts';
+import { route, pathPose, pathLength, vehiclePose, inspectedPose, inspectionKind, recoveryPose, CHECKPOINT, workPath, inspectionWalk, boardingRoute, WANTED_MATCH_AT, CREW_ABOARD_AT, STRAPS_ON_AT, officerPose, vanDoorSide, available, job, direction, at, smooth, PALETTE } from './domain/police.ts';
 import type { PoliceState, Vehicle, Point } from './domain/police.ts';
 import { createPoliceCamera, fitPoliceCamera, policeExitDistance, policeChoiceMarker } from './view.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
@@ -199,7 +199,7 @@ export const createPoliceScene = (host: HTMLElement, makeRenderer = () => new TH
       suspectCar.openDoors(exitDoor, d);
       tow.pose(recovery.lowered, recovery.secured); tow.beacon(time, true);
       tow.roll(pose(s, 'tow').distance * (s.phase === 'depart' ? 1 : -1));
-      hook.visible = cable.visible = s.phase === 'tow-load' && t >= 0.9 && t < 5.5;
+      hook.visible = cable.visible = s.phase === 'tow-load' && t >= 0.9 && t < STRAPS_ON_AT;
       if (hook.visible) {
         const start = new THREE.Vector3(recovery.rig.x + d * 0.5, 1.27, CHECKPOINT.z);
         const end = new THREE.Vector3(car.x + d * 1.6, car.y + 0.5, car.z);
