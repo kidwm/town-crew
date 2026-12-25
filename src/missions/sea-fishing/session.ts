@@ -22,7 +22,7 @@ import { fishingIcons, fishingNames } from '../../app/fishing-art.ts';
 export function createFishingAudio(context?: AudioContext) {
   return createAudio({
     sail: 'wake', moored: 'mooring', splash: 'splash', net: 'net-splash', unfold: 'net-open', trap: 'trap-splash',
-    bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: 'winch',
+    bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: 'trawl-drum',
     landed: 'catch', crabs: 'crabs', basket: 'fish-basket', cat: 'harbor-cat',
   }, context);
 }

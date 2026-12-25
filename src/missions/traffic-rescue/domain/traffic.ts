@@ -1,4 +1,4 @@
-import { STRETCHER_LOADED_AT } from '../../../runtime/stretcher.ts';
+import { AMBULANCE_OPEN_SECONDS, STRETCHER_LOADED_AT } from '../../../runtime/stretcher.ts';
 import { passingCarX, passingDuration } from '../../../runtime/passing-car.ts';
 
 export const stages = ['collision', 'police', 'cones', 'tow-arrival', 'hook', 'tow-exit', 'sweeper', 'sweep', 'ambulance', 'stretcher', 'boarding', 'departure', 'reopen', 'complete'] as const;
@@ -104,7 +104,7 @@ export const REOPEN_ACTIONS = REOPEN_PASS_START + PASS_DURATION;
 export const REOPEN_END = 32.5 * 0.555556;
 export const canFinishTraffic = (s: TrafficState) => s.phase === 'complete' || (s.phase === 'reopen' && s.elapsed >= REOPEN_ACTIONS);
 export const reopeningCarX = (elapsed: number) => passingCarX(elapsed - REOPEN_PASS_START, PASS_FROM, PASS_TO);
-export const durations: Partial<Record<Stage, number>> = { collision: 3.8, police: 0.5, cones: 0.75, 'tow-arrival': 2, hook: 4.5, 'tow-exit': 1.5, sweeper: 0.5, sweep: 2, ambulance: 0.7, stretcher: 1.4, boarding: STRETCHER_LOADED_AT, departure: 3.2, reopen: REOPEN_END };
+export const durations: Partial<Record<Stage, number>> = { collision: 3.8, police: 0.5, cones: 0.75, 'tow-arrival': 2, hook: 4.5, 'tow-exit': 1.5, sweeper: 0.5, sweep: 2, ambulance: AMBULANCE_OPEN_SECONDS.traffic, stretcher: 1.4, boarding: STRETCHER_LOADED_AT, departure: 3.2, reopen: REOPEN_END };
 export function advance(s: TrafficState, dt: number): TrafficState {
   if (!Number.isFinite(dt) || dt <= 0 || !['entering', 'working'].includes(s.action)) return s;
   const elapsed = s.elapsed + (s.phase === 'reopen' ? dt : Math.min(dt, 0.1)), waiting = { ...s, elapsed };

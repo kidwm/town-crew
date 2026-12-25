@@ -152,7 +152,7 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 ## 動作音效
 
-依[共用準則](mission-design.md#動作與材質音效)，巡邏警車、選中的重機、偵防車和拖吊車完成指定停靠時，輕響一次煞車洩氣聲。小客車裝妥時，兩條固定帶合用一段棘輪聲。
+依[共用準則](mission-design.md#動作與材質音效)，巡邏警車完成 `setup` 時沿用[小車輕煞](../src/runtime/sfx/taxi-stop.ogg)，和交通救援相同。選定的重機從 `guard` 進入 `inspect` 時播一次[收油停穩聲](../src/runtime/sfx/bike-stop.ogg)。兩側配置與兩台重機都依實際到位判斷，選車、待命、半途放手或續玩已完成的停靠都不響。偵防車和拖吊車停妥時保留煞車洩氣聲。小客車裝妥時，兩條固定帶合用一段棘輪聲。
 
 前兩輛小客車不開門。第三輛駕駛下車後，車門從 `inspect` 第 4.3 秒開始關，歷時 0.3 秒。依[車門動畫時間](../src/missions/police-patrol/domain/police.ts)提前 0.05 秒（第 4.55 秒）播一次[計程車關門聲](../src/runtime/sfx/taxi-door.ogg)，門扣在第 4.6 秒落下。兩種左右配置都只在實際關門時響，讀檔已過起音點不補播。
 

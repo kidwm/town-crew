@@ -35,7 +35,7 @@ export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaul
   if (s.truck.phase === 'dumping' && pose(s.truck, tuning).fill === 0 && pose(next.truck, tuning).fill > 0) return 'dump';
   if (s.truck.phase === 'lowering' && next.truck.phase === 'complete') return 'seated';
   if (s.phase === 'roller' && next.phase === 'traffic') return 'reopen';
-  if (next.roller.passes > s.roller.passes) return 'compact';
+  if (next.roller.passes > s.roller.passes) return next.roller.passes === 2 ? 'finish' : 'compact';
 }
 
 export function createRoadSession(app: HTMLDivElement, dev: boolean, hot?: ViteHotContext, onHome: () => void = () => {}, fresh = false, persistence: ReturnType<typeof createRoadPersistence> = roadPersistence) {

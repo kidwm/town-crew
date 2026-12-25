@@ -19,7 +19,7 @@ import { mountSanitationUI, names, instruction, vehicleNames } from './ui.ts';
 import { sanitationIcons } from '../../app/sanitation-art.ts';
 const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' ? openingMusic.sanitation : 'maidens-prayer';
 export const createSanitationAudio = (context?: AudioContext) => createAudio({
-  parked: 'brake', bag: 'bag', press: 'compactor', lock: 'bin-mount', tip: 'hydraulic', scraps: 'scraps', lid: 'bin-lid', sweep: 'leaves',
+  parked: 'brake', bag: 'bag', spill: 'bin-spill', press: 'compactor', lock: 'bin-mount', tip: 'hydraulic', scraps: 'scraps', lid: 'bin-lid', sweep: 'leaves',
   sideboard: 'sideboard', roll: { clip: 'suitcase', rate: 0.9, trim: 0.65 },
   cardboard: 'cardboard', paper: 'newspaper', bottles: 'bottles', cans: 'cans',
 }, context);
@@ -41,7 +41,7 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
     const press = phaseDuration('compact') / 3;
     if (s.elapsed < press && next.elapsed >= press) return 'press';
   } else if (s.phase === 'bin-tip' || s.phase === 'food-tip') {
-    if (s.elapsed < 0.55 && next.elapsed >= 0.55) return s.phase === 'bin-tip' ? 'bag' : 'scraps';
+    if (s.elapsed < 0.55 && next.elapsed >= 0.55) return s.phase === 'bin-tip' ? 'spill' : 'scraps';
     if (s.elapsed < LID_CLOSED_AT && next.elapsed >= LID_CLOSED_AT) return 'lid';
     if (s.elapsed < BIN_RETURN_AT && next.elapsed >= BIN_RETURN_AT) return 'roll';
   }
