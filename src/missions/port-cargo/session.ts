@@ -21,7 +21,8 @@ export const createPortAudio = (context?: AudioContext) => createAudio({
   moored: 'ship-moor', emptyMoor: 'empty-moor', parked: 'brake', freightStop: 'freight-stop',
   pickup: 'cargo-hook', lower: 'cargo-winch', fork: 'forklift', highFork: 'fork-high', withdraw: 'fork-out',
   fruit: 'fruit-crate', toys: 'toy-crate', raise: 'fork-raise',
-  ship: 'container', truck: 'truck-seat', sail: 'ship-wake', emptyWake: 'empty-wake',
+  ship: 'container', fullShip: 'deck-full', truck: 'truck-seat', fullTruck: 'flatbed-full',
+  sail: 'ship-wake', emptyWake: 'empty-wake',
   deploy: { clip: 'hydraulic', rate: 1, trim: 0.72 }, retract: 'outrigger',
   craneDepart: { clip: 'diesel', rate: 1, trim: 0.6 },
   freightDepart: { clip: 'freight-start', rate: 1, trim: 0.65 },
@@ -67,7 +68,10 @@ export function portSound(s: PortState, next: PortState) {
   if (s.action === 'returning' && s.elapsed < 0.35 && next.elapsed >= 0.35) return 'withdraw';
   // Both routes stage pallets on the quay, then seat them on the ship or flatbed.
   if (next.unloaded.length > s.unloaded.length) return next.unloaded[s.unloaded.length] === 0 ? 'fruit' : 'toys';
-  if (next.loaded.length > s.loaded.length) return outbound ? 'ship' : 'truck';
+  if (next.loaded.length > s.loaded.length) {
+    if (next.loaded.length === 2) return outbound ? 'fullShip' : 'fullTruck';
+    return outbound ? 'ship' : 'truck';
+  }
   if (s.phase === next.phase) return;
   if (s.phase === 'boat') return outbound ? 'emptyMoor' : 'moored';
   if (s.phase === 'truck') return outbound ? 'freightStop' : 'parked';

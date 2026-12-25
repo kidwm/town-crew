@@ -49,7 +49,9 @@ export function farmSound(s: FarmState, next: FarmState) {
   if ((s.phase === 'clamp' || s.phase === 'clamp-last') &&
       fraction(s, s.phase) < baleGripped && fraction(next, s.phase) >= baleGripped) return 'grip';
   if ((s.phase === 'place' || s.phase === 'place-last') &&
-      fraction(s, s.phase) < baleOnDeck && fraction(next, s.phase) >= baleOnDeck) return 'placed';
+      fraction(s, s.phase) < baleOnDeck && fraction(next, s.phase) >= baleOnDeck) {
+    return s.phase === 'place-last' ? 'lastBale' : 'placed';
+  }
   if ((s.phase === 'roll' || s.phase === 'roll-last') &&
       fraction(s, s.phase) < baleContact && fraction(next, s.phase) >= baleContact) return 'rolled';
   if (s.phase === next.phase) {
@@ -85,7 +87,10 @@ export function farmSound(s: FarmState, next: FarmState) {
     if ((s.phase === 'cut' || s.phase === 'back') && Math.floor(next.travel * 5) > Math.floor(s.travel * 5)) return 'stalks';
     if (s.phase === 'unload') {
       const pour = Math.floor((next.elapsed - 0.15) / 1.1);
-      if (pour > Math.floor((s.elapsed - 0.15) / 1.1)) return pour === 0 ? 'firstGrain' : 'grain';
+      if (pour > Math.floor((s.elapsed - 0.15) / 1.1)) {
+        if (pour === 0) return 'firstGrain';
+        return pour === 2 ? 'lastGrain' : 'grain';
+      }
     }
     return;
   }

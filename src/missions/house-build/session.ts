@@ -28,12 +28,16 @@ export const houseSounds = {
   emptyHaul: { clip: 'empty-haul', rate: 1, trim: 0.65 }, pourEnd: 'pour-end',
   mixerDepart: { clip: 'mixer-start', rate: 1, trim: 0.65 },
   emptyTruck: { clip: 'diesel', rate: 1, trim: 0.7 },
-  dumpStop: 'dump-stop', freightStop: 'freight-stop', hook: 'sling-lift', lower: 'winch', wall: 'wall-seat', floor: 'floor-seat', roof: 'roof-seat', retract: 'outrigger',
+  dumpStop: 'dump-stop', freightStop: 'freight-stop', hook: 'sling-lift', lower: 'winch', lowerHeavy: 'cargo-winch',
+  wall: 'wall-seat', floor: 'floor-seat', roof: 'roof-seat', retract: 'outrigger',
 } as const;
 
 export function houseSound(s: HouseState, next: HouseState) {
   if (s.action === 'pickup' && s.elapsed < CRANE_ATTACH_SECONDS && next.elapsed >= CRANE_ATTACH_SECONDS) return 'hook';
-  if (s.action === 'placing' && s.elapsed < ALIGN_SECONDS && next.elapsed >= ALIGN_SECONDS) return 'lower';
+  if (s.action === 'placing' && s.elapsed < ALIGN_SECONDS && next.elapsed >= ALIGN_SECONDS) {
+    const { kind } = PARTS[s.placed];
+    return kind === 'floor' || kind === 'roof' ? 'lowerHeavy' : 'lower';
+  }
   if (next.placed > s.placed) {
     const { kind } = PARTS[s.placed];
     return kind === 'front' || kind === 'back' ? 'wall' : kind;

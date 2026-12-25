@@ -19,7 +19,8 @@ import type { MountainScene } from './scene.ts';
 import { mountMountainUI, names, instruction, step, vehicleSteps } from './ui.ts';
 import { mountainIcons } from '../../app/mountain-art.ts';
 export const createMountainAudio = (context?: AudioContext) => createAudio({
-  push: 'dozer', scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', soil: 'soil', pour: 'sand',
+  push: 'dozer', scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', stacked: 'rock-stack',
+  soil: 'soil', pour: 'sand',
   sweep: 'brush', parked: 'brake', tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
   excavatorStop: 'excavator-stop', loaderStop: 'loader-stop', lower: 'loader-lower', turn: 'dozer-turn', cover: 'soil-on-rocks',
   dozerDepart: { clip: 'dozer-start', trim: 0.6, rate: 1 },
@@ -34,7 +35,11 @@ export function mountainSound(s: MountainState, next: MountainState) {
   if (s.motion === 'push-return' && s.elapsed < DOZER_TURN_AT && next.elapsed >= DOZER_TURN_AT) return 'turn';
   if (s.phase === 'sweep' && Math.floor(next.swept * 6) > Math.floor(s.swept * 6)) return 'sweep';
   if (s.motion === 'lift' && s.elapsed < 0.3 && next.elapsed >= 0.3) return 'scoop';
-  if (next.delivered.length > s.delivered.length) return s.soilLoaded.length > 0 ? 'cushioned' : 'rock';
+  if (next.delivered.length > s.delivered.length) {
+    // The third slot rests on the lower pair regardless of what lines the bed.
+    if (next.delivered.length === 3) return 'stacked';
+    return s.soilLoaded.length > 0 ? 'cushioned' : 'rock';
+  }
   if (s.phase === 'excavator-arrival' && next.phase === 'excavate') return 'excavatorStop';
   if (s.phase === 'sweeper-arrival' && next.phase === 'sweep') return 'sweeperStop';
   if (s.phase === 'truck-arrival' && next.phase !== s.phase) return 'parked';
@@ -52,7 +57,9 @@ export function mountainSound(s: MountainState, next: MountainState) {
   // Let the last brush stroke finish before the engine picks up.
   if (s.phase === 'sweeper-exit' && s.elapsed < 0.65 && next.elapsed >= 0.65) return 'sweeperDepart';
   if (s.phase === 'sweeper-exit' && next.phase === 'reopen') return 'reopen';
-  if (pourFraction(s) === 0 && pourFraction(next) > 0) return s.delivered.length ? 'cover' : 'pour';
+  if (pourFraction(s) === 0 && pourFraction(next) > 0) {
+    return s.delivered.length > 0 && s.soilLoaded.length === 0 ? 'cover' : 'pour';
+  }
 }
 
 function mountainMusic(phase: Stage) {

@@ -23,10 +23,10 @@ export function createFishingAudio(context?: AudioContext) {
   return createAudio({
     skiff: 'skiff-wake', sail: 'wake', crabWake: 'crab-wake', trawlWake: 'trawl-wake',
     skiffMoor: 'skiff-moor', netMoor: 'mooring', crabMoor: 'crab-moor', trawlMoor: 'trawl-moor',
-    school: 'school-swim', crawl: 'crab-crawl', fill: 'trawl-fill',
+    school: 'school-swim', crawl: 'crab-crawl', fill: 'trawl-fill', fullNet: 'trawl-full',
     splash: 'splash', net: 'net-splash', trawl: 'trawl-set', unfold: 'net-open', trap: 'trap-splash',
     bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: 'trawl-drum',
-    landed: 'catch', haul: 'fish-haul', trawlCatch: 'trawl-catch', crabs: 'crabs',
+    landed: 'catch', secondFish: 'second-fish', haul: 'fish-haul', trawlCatch: 'trawl-catch', crabs: 'crabs',
     skiffBasket: 'skiff-basket', basket: 'fish-basket', crabBasket: 'crab-basket', cat: 'harbor-cat',
   }, context);
 }
@@ -49,13 +49,19 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
     if (fraction(s, s.phase) < contact && fraction(next, s.phase) >= contact) {
       if (s.phase === 'empty') return 'crabs';
       if (s.phase === 'hoist') return 'trawlCatch';
-      return s.phase === 'tip' ? 'haul' : 'landed';
+      if (s.phase === 'tip') return 'haul';
+      return s.phase === 'land-last' ? 'secondFish' : 'landed';
     }
   }
   // Separate the underwater movement from the splash and the later lift.
   if (s.phase === 'gather' && fraction(s, 'gather') < 0.75 && fraction(next, 'gather') >= 0.75) return 'school';
   if (s.phase === 'crawl' && fraction(s, 'crawl') < firstCrabInside && fraction(next, 'crawl') >= firstCrabInside) return 'crawl';
-  if (s.phase === 'tow' && schoolX.some((_, i) => trawlCatch(s, i) < 0.5 && trawlCatch(next, i) >= 0.5)) return 'fill';
+  if (s.phase === 'tow') {
+    // If one update crosses both schools, play only the latest catch.
+    for (let i = schoolX.length - 1; i >= 0; i--) {
+      if (trawlCatch(s, i) < 0.5 && trawlCatch(next, i) >= 0.5) return i === 0 ? 'fill' : 'fullNet';
+    }
+  }
   if (s.phase !== next.phase) return sounds[next.phase];
   // The frame clicks into place near the end of the 1.1 s unfolding motion.
   if (s.phase === 'unfold' && s.elapsed < 0.75 && next.elapsed >= 0.75) return 'unfold';
