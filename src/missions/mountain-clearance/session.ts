@@ -10,7 +10,7 @@ import { runFrameLoop } from '../../runtime/frame-loop.ts';
 import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
-import { pourFraction, scoopFraction, TIP_START } from './domain/loader.ts';
+import { pourFraction, scoopFraction, TIP_START, LOWER_START } from './domain/loader.ts';
 import { createAudio } from '../../runtime/audio.ts';
 import { validPassengerPalette } from '../../runtime/passenger-palettes.ts';
 import { createMountain, chooseRound, stages, grab, drive, moveLoader, moveBucket, release, advance, progress, canGrab, canFinish } from './domain/mountain.ts';
@@ -21,6 +21,7 @@ import { mountainIcons } from '../../app/mountain-art.ts';
 export const createMountainAudio = (context?: AudioContext) => createAudio({
   push: 'dozer', scoop: 'rock-scoop', rock: 'boulder', soil: 'soil', pour: 'sand',
   sweep: 'brush', parked: 'brake', tip: 'hydraulic', haul: 'diesel', reopen: 'barrier',
+  lower: { clip: 'hydraulic', rate: 1, trim: 0.65 },
 }, context);
 
 export function mountainSound(s: MountainState, next: MountainState) {
@@ -32,6 +33,7 @@ export function mountainSound(s: MountainState, next: MountainState) {
   if (!s.loaderDocked && next.loaderDocked) return 'parked';
   if (scoopFraction(s) === 0 && scoopFraction(next) > 0) return 'soil';
   if (s.motion === 'loader-tip' && s.elapsed < TIP_START && next.elapsed >= TIP_START) return 'tip';
+  if (s.motion === 'loader-return' && s.elapsed < LOWER_START && next.elapsed >= LOWER_START) return 'lower';
   if (s.phase === 'haul' && next.phase === 'truck-exit') return 'haul';
   if (s.phase === 'sweeper-exit' && next.phase === 'reopen') return 'reopen';
   if (pourFraction(s) === 0 && pourFraction(next) > 0) return 'pour';

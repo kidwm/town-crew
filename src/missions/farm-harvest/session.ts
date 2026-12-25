@@ -58,7 +58,7 @@ export function farmSound(s: FarmState, next: FarmState) {
     return;
   }
   if (lifting(s.phase)) return 'gate';
-  if (next.phase === 'pipe') return 'parked';
+  if (next.phase === 'pipe' || (s.phase === 'flat-in' && next.phase === 'loader-in')) return 'parked';
   if (s.phase === 'dispatch' && next.phase === 'depart') return s.round.pet;
 }
 

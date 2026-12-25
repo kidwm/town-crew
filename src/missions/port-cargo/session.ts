@@ -18,7 +18,7 @@ import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
 export const createPortAudio = (context?: AudioContext) => createAudio({
-  moored: 'mooring', parked: 'brake', pickup: 'hook', lower: 'winch', fork: 'forklift', placed: 'wood', seated: 'container', retract: 'outrigger', sail: 'wake',
+  moored: 'mooring', parked: 'brake', pickup: 'hook', lower: 'winch', fork: 'forklift', quay: 'wood', ship: 'container', truck: 'truck-seat', retract: 'outrigger', sail: 'wake',
   emptyTruck: { clip: 'diesel', rate: 1, trim: 0.7 },
 }, context);
 
@@ -35,8 +35,8 @@ export function portSound(s: PortState, next: PortState) {
   if (s.round.direction === 'load' && s.phase === 'forklift-exit' && s.elapsed < 0.2 && next.elapsed >= 0.2) return 'emptyTruck';
   if (!s.carrying && next.carrying) return 'fork';
   // Both routes stage pallets on the quay, then seat them on the ship or flatbed.
-  if (next.unloaded.length > s.unloaded.length) return 'placed';
-  if (next.loaded.length > s.loaded.length) return 'seated';
+  if (next.unloaded.length > s.unloaded.length) return 'quay';
+  if (next.loaded.length > s.loaded.length) return s.round.direction === 'load' ? 'ship' : 'truck';
   if (s.phase === next.phase) return;
   if (s.phase === 'boat') return 'moored';
   if (next.phase === 'departure') return 'sail';

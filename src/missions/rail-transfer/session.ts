@@ -18,13 +18,13 @@ import type { RailScene } from './scene.ts';
 import { mountRailUI, instruction, names } from './ui.ts';
 import { railIcons, railNames } from '../../app/rail-art.ts';
 export const createRailAudio = (context?: AudioContext) => createAudio({
-  parked: 'rail-brake', door: 'train-door', latch: 'latch',
+  parked: 'rail-brake', tramStop: 'tram-stop', door: 'train-door', open: 'rail-open',
   'high-speed': 'hsr', regional: 'train', metro: 'metro', tram: 'tram',
 }, context);
 
 export function railSound(s: RailState, next: RailState) {
-  if (s.phase === 'approach' && next.phase === 'door') return 'parked';
-  if (s.phase === 'door' && next.phase === 'passengers') return 'latch';
+  if (s.phase === 'approach' && next.phase === 'door') return s.selected === 'tram' ? 'tramStop' : 'parked';
+  if (s.phase === 'door' && next.phase === 'passengers') return 'open';
   if (s.phase === 'passengers' && next.phase === 'closing') return 'door';
   if (s.phase === 'exit' && next.phase === 'departure' && s.selected) return s.selected;
 }

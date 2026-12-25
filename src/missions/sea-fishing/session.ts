@@ -21,14 +21,14 @@ import { fishingIcons, fishingNames } from '../../app/fishing-art.ts';
 
 export function createFishingAudio(context?: AudioContext) {
   return createAudio({
-    sail: 'wake', moored: 'mooring', splash: 'splash', net: 'net-splash', unfold: 'net-open', trap: 'trap-splash',
+    sail: 'wake', moored: 'mooring', splash: 'splash', net: 'net-splash', trawl: 'trawl-set', unfold: 'net-open', trap: 'trap-splash',
     bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: 'trawl-drum',
-    landed: 'catch', crabs: 'crabs', basket: 'fish-basket', cat: 'harbor-cat',
+    landed: 'catch', haul: 'fish-haul', crabs: 'crabs', basket: 'fish-basket', cat: 'harbor-cat',
   }, context);
 }
 
 const sounds: Partial<Record<Stage, Parameters<ReturnType<typeof createFishingAudio>['play']>[0]>> = {
-  bite: 'splash', 'bite-last': 'splash', gather: 'net', crawl: 'trap', tow: 'net',
+  bite: 'splash', 'bite-last': 'splash', gather: 'net', crawl: 'trap', tow: 'trawl',
   land: 'reel', 'land-last': 'reel', tip: 'drain', empty: 'pot', hoist: 'drum',
 };
 
@@ -36,7 +36,8 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
   if (s.phase === 'land' || s.phase === 'land-last' || s.phase === 'tip' || s.phase === 'empty' || s.phase === 'hoist') {
     const contact = catchInBasket[s.phase];
     if (fraction(s, s.phase) < contact && fraction(next, s.phase) >= contact) {
-      return s.phase === 'empty' ? 'crabs' : 'landed';
+      if (s.phase === 'empty') return 'crabs';
+      return s.phase === 'tip' || s.phase === 'hoist' ? 'haul' : 'landed';
     }
   }
   if (s.phase !== next.phase) return sounds[next.phase];

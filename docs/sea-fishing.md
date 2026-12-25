@@ -79,9 +79,9 @@
 
 - 每艘船各用一次[船尾推水聲](../src/runtime/sfx/wake.ogg)。釣魚小艇等 `sail` 首次真正前進，後三艘船在各自的 `net-in`、`crab-in`、`trawl-in` 自動進場第 0.65 秒響。選魚群、途中再拖、返港和卸貨後退場都不重播。推水聲比漁具入水的短水花長，兩者分開播放。
 - 升網船選定任一魚群後，方網在 `unfold` 的 1.1 秒動畫中展開。第 0.75 秒播一次[網繩拉緊和框架輕扣](../src/runtime/sfx/net-open.ogg)，讓扣聲對上方網撐開。等待下放、續玩已展開的網或解除靜音都不補播。入水和拉起另用拍水及瀝水聲。
-- 漁具落水一次只播一種水聲。兩次拋竿進入 `bite`、`bite-last` 時沿用[小水花](../src/runtime/sfx/splash.ogg)。升網放到水面進入 `gather`、拖網放妥進入 `tow` 時，都用[網面拍水聲](../src/runtime/sfx/net-splash.ogg)。蟹籠落下進入 `crawl` 時，用[較沉的入水和氣泡聲](../src/runtime/sfx/trap-splash.ogg)。
+- 漁具落水一次只播一種水聲。兩次拋竿進入 `bite`、`bite-last` 時沿用[小水花](../src/runtime/sfx/splash.ogg)。方網放到水面進入 `gather` 時用[網面拍水聲](../src/runtime/sfx/net-splash.ogg)。拖網從 `set` 進入 `tow` 時用[網袋鋪開的水花](../src/runtime/sfx/trawl-set.ogg)，先聽見網繩滑動再聽見一大片水聲。蟹籠落下進入 `crawl` 時，用[較沉的入水和氣泡聲](../src/runtime/sfx/trap-splash.ogg)。
 - 選魚、瞄準、半途放手及取消保持安靜。漁具落水後續玩不補播，拖網前進也不循環。兩次收竿完成後用[捲輪聲](../src/runtime/sfx/reel.ogg)。提蟹籠完成、由 `pull` 進入 `empty` 時播一段[蟹籠出水聲](../src/runtime/sfx/crab-pot.ogg)，依序聽見濕繩繃緊、籠框輕晃和水滴，之後才是蟹殼落籃。方網拉起、開始倒網（`tip`）時播一小段[濕網瀝水聲](../src/runtime/sfx/wet-net.ogg)。拖網收回、從 `haul` 進入 `hoist` 時播一段[船尾捲筒收濕網](../src/runtime/sfx/trawl-drum.ogg)。捲筒轉動與濕網摩擦合為一聲，等魚落籃再響下一聲。一次收取只選一種工具聲，續玩不補播。
-- 漁獲依 [catchInBasket](../src/missions/sea-fishing/domain/site.ts) 對齊落點。魚進籃時播[濕潤的輕拍聲](../src/runtime/sfx/catch.ogg)，小艇在每次魚落籃時響，升網和拖網在倒網或起網進度 84% 時響。兩隻螃蟹在倒籠（`empty`）進度 87% 時共用一段[蟹殼輕敲籃底聲](../src/runtime/sfx/crabs.ogg)。不逐隻播放，漁具收折、轉向返港及入籃後續玩都不補播。
+- 漁獲依 [catchInBasket](../src/missions/sea-fishing/domain/site.ts) 對齊落點。小艇每次單尾魚落籃時播[濕潤的輕拍聲](../src/runtime/sfx/catch.ogg)。升網和拖網在倒網或起網進度 84% 時改播[整網魚落籃](../src/runtime/sfx/fish-haul.ogg)，一檔有幾下接連的濕拍，音量用一般增益的 72%。兩隻螃蟹在倒籠（`empty`）進度 87% 時共用一段[蟹殼輕敲籃底聲](../src/runtime/sfx/crabs.ogg)。不逐隻播放，漁具收折、轉向返港及入籃後續玩都不補播。
 - 釣魚小艇兩次咬餌各有一聲浮標輕點水面。沿用畫面兩次起伏的週期，等第二次降到最低點才播 [bobber.ogg](../src/runtime/sfx/bobber.ogg)。在 0.85 秒動畫的 62.5% 處起音，約為入水後 0.53 秒。短音約 0.315 秒，接著才提示收竿。重載已過觸發點不補播，等候上拉時也不循環。升網、捕蟹和拖網沿用各自工具聲。
 - 四艘船各在卸貨進度首次離開零、兩條繫纜出現時播一次[纜繩繃緊聲](../src/runtime/sfx/mooring.ogg)，與碼頭搬貨共用。抵達魚群、返航途中、繫妥後續玩和離岸解纜都不響。
 - 每船卸貨時，整籃抵達岸架才播一次[塑膠籃框落架](../src/runtime/sfx/fish-basket.ogg)。中空輕叩用一般增益的 72%，四艘船共用同一聲。聲音和畫面共用 [`basketOnShelf`](../src/missions/sea-fishing/domain/site.ts) 的 76% 落點。落架後續玩、交接和發徽章不重播。依[共用準則](mission-design.md#動作與材質音效)為旁白降音量，靜音也能看見四籃去向。

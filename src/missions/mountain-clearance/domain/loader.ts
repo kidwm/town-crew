@@ -16,6 +16,7 @@ export const LOADER_DOCK: Point = { x: 6.9, y: 0, z: -3.95 };
 export const LOADER_TIP: Point = { x: 5.25, y: 0, z: -3.95 };
 export const SCOOP_SECONDS = 2.2, PARK_SECONDS = 0.6, TIP_SECONDS = 2.5, RETURN_SECONDS = 4.2;
 export const TIP_START = 0.7, POUR_START = 1.1, POUR_END = 2.3;
+export const LOWER_START = 0.8;
 const ground = (x: number, z: number): Point => ({ x, y: 0, z });
 const distance = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.z - a.z);
 const pickupHeading = (_id: SoilId) => Math.PI;
@@ -88,9 +89,10 @@ export function loaderPose(s: PoseState, exit = 22.4) {
     lift = 1; tilt = 0.28 - 0.83 * smooth((t - TIP_START) / 0.45);
   } else if (s.motion === 'loader-return') {
     const last = s.soilLoaded.length === 2, route = loaderReturnRoute(s), moving = routePose(route, smooth((t - 1.4) / (RETURN_SECONDS - 1.75)));
-    point = t < 0.8 ? mix(LOADER_TIP, LOADER_DOCK, smooth(t / 0.8)) : last ? LOADER_DOCK : moving.point;
-    heading = last ? Math.PI * (1 - smooth((t - 0.8) / 0.6)) : t < 1.4 ? Math.PI + Math.PI / 2 * smooth((t - 0.8) / 0.6) : moving.heading + (-Math.PI - moving.heading) * smooth((t - RETURN_SECONDS + 0.35) / 0.35);
-    lift = 1 - smooth((t - 0.8) / 0.6); tilt = -0.55 + 0.49 * smooth(t / 0.8);
+    const back = smooth(t / LOWER_START), lower = smooth((t - LOWER_START) / 0.6);
+    point = t < LOWER_START ? mix(LOADER_TIP, LOADER_DOCK, back) : last ? LOADER_DOCK : moving.point;
+    heading = last ? Math.PI * (1 - lower) : t < 1.4 ? Math.PI + Math.PI / 2 * lower : moving.heading + (-Math.PI - moving.heading) * smooth((t - RETURN_SECONDS + 0.35) / 0.35);
+    lift = 1 - lower; tilt = -0.55 + 0.49 * back;
   }
   const fill = s.motion === 'loader-scoop' ? scoopFraction(s) : s.loaderCarrying ? 1 - pourFraction(s) : 0;
   return { point, heading, lift, tilt, fill };

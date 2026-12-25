@@ -23,12 +23,15 @@ import { nearOutline, type ScreenPoint } from '../../runtime/crane-control.ts';
 import type { HouseState, Stage, Point } from './domain/house.ts';
 import type { HouseScene } from './scene.ts';
 
-export const houseSounds = { gravel: 'gravel', seated: 'bed-seat', mix: 'mixer-drum', pour: 'pour', delivered: 'brake', hook: 'hook', lower: 'winch', placed: 'pin', retract: 'outrigger' } as const;
+export const houseSounds = { gravel: 'gravel', seated: 'bed-seat', mix: 'mixer-drum', pour: 'pour', delivered: 'brake', hook: 'hook', lower: 'winch', wall: 'pin', floor: 'floor-seat', roof: 'roof-seat', retract: 'outrigger' } as const;
 
 export function houseSound(s: HouseState, next: HouseState) {
   if (s.action === 'pickup' && s.elapsed < CRANE_ATTACH_SECONDS && next.elapsed >= CRANE_ATTACH_SECONDS) return 'hook';
   if (s.action === 'placing' && s.elapsed < ALIGN_SECONDS && next.elapsed >= ALIGN_SECONDS) return 'lower';
-  if (next.placed > s.placed) return 'placed';
+  if (next.placed > s.placed) {
+    const { kind } = PARTS[s.placed];
+    return kind === 'front' || kind === 'back' ? 'wall' : kind;
+  }
   if (s.phase === 'crane-two' && s.action === 'leaving' && s.elapsed < RETRACT_START && next.elapsed >= RETRACT_START) return 'retract';
   if (s.phase === 'concrete' && s.action === 'entering' && s.elapsed < 0.55 && next.elapsed >= 0.55) return 'mix';
   if (s.phase === 'gravel' && s.action === 'leaving' && s.elapsed < BED_LEVEL_AT && next.elapsed >= BED_LEVEL_AT) return 'seated';
