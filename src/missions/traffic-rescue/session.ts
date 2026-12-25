@@ -12,14 +12,14 @@ import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
 import { ambulanceDepartureSound, patientOnStretcher, startsAmbulanceClose, startsAmbulanceDeparture, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
-import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, TAXI_OPEN_AT, TAXI_CLOSED_AT, DEBRIS, TOW_ARRIVAL_SECONDS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
+import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, PATROL_DEPART_AT, TAXI_OPEN_AT, TAXI_CLOSED_AT, DEBRIS, TOW_ARRIVAL_SECONDS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
 import { flatbedDepartureSound, startsRampLowerSound, startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
 import { PULL_START, RAISE_START, rearOnRamp } from './domain/towing.ts';
 import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
 import type { TrafficScene } from './scene.ts';
 import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from './ui.ts';
 export const trafficSounds = {
-  photo: 'shutter', clamp: 'wheel-clamp', open: 'rear-open', patrolStop: 'taxi-stop',
+  photo: 'shutter', clamp: 'wheel-clamp', open: 'rear-open', patrolStop: 'taxi-stop', patrolDepart: 'taxi-start',
   ambulanceStop: 'ambulance-stop', ambulanceDepart: ambulanceDepartureSound,
   flatbedDepart: flatbedDepartureSound,
   wheelLiftDepart: { clip: 'wheel-lift-start', trim: 0.65, rate: 1 },
@@ -55,6 +55,7 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
   // Leave the last brush impact clear before the automatic drive off.
   if (s.phase === 'sweep' && s.action === 'working' && s.elapsed < 0.55 && next.elapsed >= 0.55) return 'sweeperDepart';
   if (s.phase === 'reopen') {
+    if (s.elapsed < PATROL_DEPART_AT && next.elapsed >= PATROL_DEPART_AT) return 'patrolDepart';
     if (s.elapsed < TAXI_OPEN_AT && next.elapsed >= TAXI_OPEN_AT) return 'taxiOpen';
     // Start just before contact so the latch lands as the taxi pulls away.
     const close = TAXI_CLOSED_AT - 0.05;

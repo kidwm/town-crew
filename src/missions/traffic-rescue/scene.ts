@@ -12,7 +12,7 @@ import { createAmbulance, createStretcher, createPerson, createOfficer, link } f
 import type { DragHint } from '../../runtime/drag-hint.ts';
 import { createCar, createTowTruck, createWheelLiftTruck, createWheelYoke, createSweeper } from './vehicles.ts';
 import { AMBULANCE_CLOSE_SECONDS, AMBULANCE_OPEN_SECONDS, patientOnStretcher, STRETCHER_LOADED_AT } from '../../runtime/stretcher.ts';
-import { FLASH_START, CARS, CONES, PATIENT, DEBRIS, PALETTE, TOW_LANE, AMBULANCE_LANE, REOPEN_PASS_START, REOPEN_ACTIONS, REOPEN_END, reopeningCarX, towDirection, towType, stages, goals, goalPoint, isDriving, driveEnd, mix, smooth } from './domain/traffic.ts';
+import { FLASH_START, CARS, CONES, PATIENT, DEBRIS, PALETTE, TOW_LANE, AMBULANCE_LANE, PATROL_DEPART_AT, REOPEN_PASS_START, REOPEN_ACTIONS, REOPEN_END, reopeningCarX, towDirection, towType, stages, goals, goalPoint, isDriving, driveEnd, mix, smooth } from './domain/traffic.ts';
 import { createTaxiPickup } from './taxi-pickup.ts';
 import { PULL_START, towingPose, towedCarPose, CAR_AXLE, CAR_WHEEL } from './domain/towing.ts';
 import type { TrafficState, Point } from './domain/traffic.ts';
@@ -128,8 +128,8 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
       const idle = reduced.matches ? 0 : time;
       const index = stages.indexOf(s.phase), t = s.elapsed, working = s.action === 'working';
       const entry = s.action === 'entering' ? 7 * (1 - smooth(t / 1.2)) : 0;
-      const closing = s.phase === 'reopen' ? smooth(t / 1) : s.phase === 'complete' ? 1 : 0;
-      const policeX = s.phase === 'police' ? s.truckX - entry : -7 + (s.phase === 'reopen' ? -18 * smooth((t - 1) / 1.6) : 0);
+      const closing = s.phase === 'reopen' ? smooth(t / PATROL_DEPART_AT) : s.phase === 'complete' ? 1 : 0;
+      const policeX = s.phase === 'police' ? s.truckX - entry : -7 + (s.phase === 'reopen' ? -18 * smooth((t - PATROL_DEPART_AT) / (REOPEN_PASS_START - PATROL_DEPART_AT)) : 0);
       police.root.visible = index >= 1 && s.phase !== 'complete'; police.root.position.set(policeX, 0, AMBULANCE_LANE - (index >= 3 ? 3 : s.phase === 'cones' && working && s.cones.every(Boolean) ? 3 * smooth(t / 0.75) : 0)); police.pose('#f0e8d5', policeX, time, true, false);
       officer.root.visible = index >= 2; officer.root.position.set(-4, 0.1, -6.4); officer.arm.rotation.z = s.phase === 'reopen' && t >= 12
         ? 0.14 + smooth((t - 12) / 0.6) * (2.21 + Math.sin(idle * 4) * 0.3) : s.phase === 'complete' ? 2.35 + Math.sin(idle * 4) * 0.3 : 0.14;

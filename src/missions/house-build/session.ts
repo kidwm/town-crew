@@ -28,7 +28,7 @@ export const houseSounds = {
   emptyHaul: { clip: 'empty-haul', rate: 1, trim: 0.65 }, pourEnd: 'pour-end',
   mixerDepart: { clip: 'mixer-start', rate: 1, trim: 0.65 },
   emptyTruck: { clip: 'diesel', rate: 1, trim: 0.7 },
-  parked: 'brake', freightStop: 'freight-stop', hook: 'sling-lift', lower: 'winch', wall: 'wall-seat', floor: 'floor-seat', roof: 'roof-seat', retract: 'outrigger',
+  dumpStop: 'dump-stop', freightStop: 'freight-stop', hook: 'sling-lift', lower: 'winch', wall: 'wall-seat', floor: 'floor-seat', roof: 'roof-seat', retract: 'outrigger',
 } as const;
 
 export function houseSound(s: HouseState, next: HouseState) {
@@ -48,7 +48,7 @@ export function houseSound(s: HouseState, next: HouseState) {
   if (s.phase === 'concrete' && s.action === 'entering' && s.elapsed < 0.55 && next.elapsed >= 0.55) return 'mix';
   if (s.phase === 'concrete' && s.action === 'dragging' && next.action === 'working') return 'pourEnd';
   if (s.phase === 'concrete' && s.action === 'working' && next.action === 'leaving') return 'mixerDepart';
-  if (s.phase === 'gravel' && s.action === 'entering' && next.action === 'ready') return 'parked';
+  if (s.phase === 'gravel' && s.action === 'entering' && next.action === 'ready') return 'dumpStop';
   if (s.phase === 'gravel' && s.action === 'leaving') {
     if (s.elapsed < BED_LEVEL_AT && next.elapsed >= BED_LEVEL_AT) return 'seated';
     const depart = BED_LEVEL_AT + 0.45;

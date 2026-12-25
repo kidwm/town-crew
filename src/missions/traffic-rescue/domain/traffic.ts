@@ -98,6 +98,7 @@ export function release(s: TrafficState, cancelled: boolean, goal?: Goal): Traff
   const handle = s.phase === 'cones' ? CONE_HOME : s.phase === 'hook' ? towHome(s) : s.phase === 'stretcher' ? STRETCHER_HOME : s.phase === 'boarding' ? PATIENT : s.handle;
   return { ...s, action: 'ready', handle: { ...handle } };
 }
+export const PATROL_DEPART_AT = 1;
 export const REOPEN_PASS_START = 2.6;
 const PASS_FROM = -22, PASS_TO = 22, PASS_DURATION = passingDuration(PASS_FROM, PASS_TO);
 export const REOPEN_ACTIONS = REOPEN_PASS_START + PASS_DURATION;

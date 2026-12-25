@@ -113,7 +113,8 @@
 - 兩趟載草到平板車邊，分別從 `carry`、`carry-last` 進入 `place`、`place-last`，帶重抬臂時播[液壓升起與草梗輕擦](../src/runtime/sfx/bale-lift.ogg)，增益 72%。約 0.66 秒收尾，對應抬高的前 38%。半途放手不響，從放置中途續玩不補播。詳見[清潔隊車種與農機作業細節](mission-design.md#清潔隊車種與農機作業細節)。
 - 兩捲草在 `place`、`place-last` 的 78% 處碰到平板車，這時播一次[厚草壓上車板的悶響](../src/runtime/sfx/bale-seat.ogg)，保留草梗摩擦的尾音。聲音、車板承重與夾具鬆開共用 [baleOnDeck](../src/missions/farm-harvest/domain/site.ts)，比等到 1.8 秒動畫結束早約 0.4 秒。先搬哪捲都相同，退開或從落座後續玩不再響落座聲。
 - 最後一捲放妥後進入 `secure`。在 1.45 秒綁紮動畫的 55% 處，兩條束帶都已拉起，合播一段[束帶壓緊草捲聲](../src/runtime/sfx/bale-strap.ogg)。兩下棘輪帶著乾草摩擦聲，約 0.64 秒，增益 72%。讓草捲落座聲先收尾，第二條束帶不另起一聲。
-- 第一捲放妥後進入 `retreat`，第二捲綁好後進入 `loader-out`。兩趟都等夾草機退離車板、[空夾具開始下降](../src/missions/farm-harvest/domain/site.ts)才沿用一次[鏟裝機回油與連桿聲](../src/runtime/sfx/loader-lower.ogg)，增益 72%。以夾具實際下降進度判斷，鬆爪、剛開始倒退和轉向離場不再加聲。上述短音都遵守[收合與固定](mission-design.md#收合與固定)的續玩規則。
+- 第一捲放妥後進入 `retreat`，第二捲綁好後進入 `loader-out`。兩趟都等夾草機退離車板、[空夾具開始下降](../src/missions/farm-harvest/domain/site.ts)才沿用一次[鏟裝機回油與連桿聲](../src/runtime/sfx/loader-lower.ogg)，增益 72%。以夾具實際下降進度判斷，鬆爪、剛開始倒退時不響。上述短音都遵守[收合與固定](mission-design.md#收合與固定)的續玩規則。
+- 只有最後的 `loader-out` 在 2.6 秒動畫的 55%（第 1.43 秒）響一次[粗胎加速與機架輕震](../src/runtime/sfx/loader-start.ogg)。起音和[車身轉正](../src/missions/farm-harvest/domain/site.ts)共用 `loaderTurnedOut`，等空夾具降妥才響。沿用[山路鏟裝機的起步聲](mission-design.md#工程車收工交棒與載重停車聲)，原速、增益 60%。左右配置和兩種裝車順序都一樣。第一趟退開、續玩已經轉正的車或解除靜音都不補播。
 - 農夫揮手時，等孩子把最後一輛平板車拖到出口、開始自動駛離（`dispatch` → `depart`），才依 `round.pet` 播一聲[貓叫](../src/runtime/sfx/farm-cat.ogg)或[狗叫](../src/runtime/sfx/farm-dog.ogg)。按住、半途取消、送行中重載和完成畫面搖尾巴都不重播。保留結尾旁白的空間，詳見[動物反應](mission-design.md#動物反應)。
 
 ### 語音與畫面共用台詞

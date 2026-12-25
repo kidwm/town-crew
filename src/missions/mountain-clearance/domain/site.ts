@@ -7,6 +7,7 @@ export const HOME: Point = { x: -2.5, y: 1.4, z: -3.1 };
 export const BED: Point = { x: 2.35, y: 2.25, z: ARM_Z };
 export const CARRY_HEIGHT = 4.2;
 export const DOZER_TURN_AT = 0.7;
+export const DOZER_EXIT_TURN_AT = 0.9;
 export const PUSH_Z = [0.8, 3.8] as const;
 export const PUSH_START = -5.2, PUSH_END = 0.6, PUSH_HEADING = 0;
 export function pushPoint(index: 0 | 1, amount: number): Point {

@@ -23,7 +23,7 @@ export const createPoliceAudio = (context?: AudioContext) => createAudio({
   patrolStop: 'taxi-stop', patrolDepart: 'taxi-start', bikeStop: 'bike-stop', vanStop: 'van-stop', parked: 'brake',
   door: 'door', vanClose: 'van-close', carOpen: { clip: 'latch', rate: 1, trim: 0.65 }, carDoor: 'taxi-door',
   vanDepart: { clip: 'van-start', trim: 0.65, rate: 1 }, lower: 'ramp-down',
-  taxiDepart: 'taxi-start', freightDepart: { clip: 'diesel', trim: 0.65, rate: 1 },
+  taxiDepart: 'taxi-start', freightDepart: { clip: 'freight-start', trim: 0.65, rate: 1 },
   flatbedDepart: flatbedDepartureSound,
   secured: 'ratchet', lead: 'motorbike', pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', reopen: 'barrier',
 }, context);

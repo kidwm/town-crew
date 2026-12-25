@@ -23,6 +23,7 @@ export const headerRaised = { turn: 0.2, dock: 0.15 } as const;
 export const balerClosed = 0.2;
 export const fieldTurnStart = 0.24;
 export const tractorExitStart = 0.21;
+export const loaderTurnedOut = 0.55;
 export const headerLowering = { align: 0.7, turn: 0.8 } as const;
 export const header = 2.4, pickup = -2.12, tow = 3.1;
 export function crop(s: FarmState, row: Row) {
@@ -96,7 +97,7 @@ function loaderRetreat(s: FarmState) {
   const turnAt = last ? 0.38 : 0.6;
   const withdraw = segment(away, 0, turnAt);
   return { last, withdraw, leave: segment(away, turnAt, 1), lower: segment(withdraw, 0.38, 1),
-    turnOut: last ? segment(away, turnAt, 0.55) : 0 };
+    turnOut: last ? segment(away, turnAt, loaderTurnedOut) : 0 };
 }
 export const emptyClampLowering = (s: FarmState) => loaderRetreat(s).lower > 0;
 

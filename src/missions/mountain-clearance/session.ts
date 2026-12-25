@@ -13,7 +13,7 @@ import { createDragHint } from '../../runtime/drag-hint.ts';
 import { pourFraction, scoopFraction, TIP_START, LOWER_START } from './domain/loader.ts';
 import { createAudio } from '../../runtime/audio.ts';
 import { validPassengerPalette } from '../../runtime/passenger-palettes.ts';
-import { createMountain, DOZER_TURN_AT, chooseRound, stages, grab, drive, moveLoader, moveBucket, release, advance, progress, canGrab, canFinish } from './domain/mountain.ts';
+import { createMountain, DOZER_TURN_AT, DOZER_EXIT_TURN_AT, chooseRound, stages, grab, drive, moveLoader, moveBucket, release, advance, progress, canGrab, canFinish } from './domain/mountain.ts';
 import type { Stage, Pattern, MountainState } from './domain/mountain.ts';
 import type { MountainScene } from './scene.ts';
 import { mountMountainUI, names, instruction, step, vehicleSteps } from './ui.ts';
@@ -22,6 +22,9 @@ export const createMountainAudio = (context?: AudioContext) => createAudio({
   push: 'dozer', scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', soil: 'soil', pour: 'sand',
   sweep: 'brush', parked: 'brake', tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
   excavatorStop: 'excavator-stop', loaderStop: 'loader-stop', lower: 'loader-lower', turn: 'dozer-turn', cover: 'soil-on-rocks',
+  dozerDepart: { clip: 'dozer-start', trim: 0.6, rate: 1 },
+  excavatorDepart: { clip: 'excavator-start', trim: 0.65, rate: 1 },
+  loaderDepart: { clip: 'loader-start', trim: 0.6, rate: 1 },
   sweeperStop: 'sweeper-stop', sweeperDepart: { clip: 'sweeper-start', trim: 0.65, rate: 1 },
 }, context);
 
@@ -39,6 +42,12 @@ export function mountainSound(s: MountainState, next: MountainState) {
   if (scoopFraction(s) === 0 && scoopFraction(next) > 0) return 'soil';
   if (s.motion === 'loader-tip' && s.elapsed < TIP_START && next.elapsed >= TIP_START) return 'tip';
   if (s.motion === 'loader-return' && s.elapsed < LOWER_START && next.elapsed >= LOWER_START) return 'lower';
+  // The dozer backs up first. The other machines accelerate as soon as they clear the truck.
+  if (s.phase === 'dozer-exit' && s.elapsed < DOZER_EXIT_TURN_AT && next.elapsed >= DOZER_EXIT_TURN_AT) return 'dozerDepart';
+  if (s.elapsed < 0.35 && next.elapsed >= 0.35) {
+    if (s.phase === 'excavator-exit') return 'excavatorDepart';
+    if (s.phase === 'loader-exit') return 'loaderDepart';
+  }
   if (s.phase === 'haul' && next.phase === 'truck-exit') return 'haul';
   // Let the last brush stroke finish before the engine picks up.
   if (s.phase === 'sweeper-exit' && s.elapsed < 0.65 && next.elapsed >= 0.65) return 'sweeperDepart';

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Shapes } from '../../runtime/geometry.ts';
-import { pushPoint, DOZER_TURN_AT, PUSH_HEADING, mix, smooth, REOPEN_SECONDS } from './domain/mountain.ts';
+import { pushPoint, DOZER_TURN_AT, DOZER_EXIT_TURN_AT, PUSH_HEADING, mix, smooth, REOPEN_SECONDS } from './domain/mountain.ts';
 import type { MountainState } from './domain/mountain.ts';
 import { createBoulder } from '../../runtime/rocks.ts';
 import { createBus } from '../../runtime/passenger-bus.ts';
@@ -57,8 +57,9 @@ export function bulldozerPose(s: MountainState, exit: number) {
       : mix(nextBack, next, smooth((t - 1.25) / 0.35));
     heading = t >= DOZER_TURN_AT && t < 1.25 ? -Math.PI / 2 : PUSH_HEADING; lift = 1;
   } else if (s.phase === 'dozer-exit') {
-    point = t < 0.9 ? mix(point, back, smooth(t / 0.9)) : { ...back, x: back.x - exit * smooth((t - 0.9) / 1.8) };
-    heading = t < 0.9 ? PUSH_HEADING : Math.PI; lift = 1;
+    point = t < DOZER_EXIT_TURN_AT ? mix(point, back, smooth(t / DOZER_EXIT_TURN_AT))
+      : { ...back, x: back.x - exit * smooth((t - DOZER_EXIT_TURN_AT) / 1.8) };
+    heading = t < DOZER_EXIT_TURN_AT ? PUSH_HEADING : Math.PI; lift = 1;
   }
   return { point, heading, lift };
 }

@@ -30,7 +30,7 @@ import {
 import { drag, type Held } from './domain/gesture.ts';
 import {
   baleContact, baleGripped, baleOnDeck, balerClosed, crop, emptyClampLowering, fieldTurnStart, headerLowering, headerRaised,
-  pipeStowed, tractorExitStart, vehicle,
+  loaderTurnedOut, pipeStowed, tractorExitStart, vehicle,
 } from './domain/site.ts';
 import type { FarmScene } from './scene.ts';
 import { mountFarmUI, names } from './ui.ts';
@@ -78,6 +78,7 @@ export function farmSound(s: FarmState, next: FarmState) {
       if (s.elapsed < start && next.elapsed >= start) return 'stow';
     }
     if ((s.phase === 'retreat' || s.phase === 'loader-out') && !emptyClampLowering(s) && emptyClampLowering(next)) return 'lower';
+    if (s.phase === 'loader-out' && fraction(s, 'loader-out') < loaderTurnedOut && fraction(next, 'loader-out') >= loaderTurnedOut) return 'loaderDepart';
     // One ratchet run spans the tightening of both straps.
     if (s.phase === 'secure' && fraction(s, 'secure') < 0.55 && fraction(next, 'secure') >= 0.55) return 'strap';
     if (s.phase === 'haul' && s.travel === 0 && next.travel > 0) return 'haul';

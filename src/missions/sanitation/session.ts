@@ -19,7 +19,8 @@ import { mountSanitationUI, names, instruction, vehicleNames } from './ui.ts';
 import { sanitationIcons } from '../../app/sanitation-art.ts';
 const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' ? openingMusic.sanitation : 'maidens-prayer';
 export const createSanitationAudio = (context?: AudioContext) => createAudio({
-  parked: 'brake', bag: 'bag', secondBag: 'bag-on-bag', spill: 'bin-spill', press: 'compactor', lock: 'bin-mount', tip: 'bin-tip', scraps: 'scraps', lid: 'bin-lid', sweep: 'leaves',
+  garbageStop: 'garbage-stop', recycleStop: 'recycle-stop', foodStop: 'food-stop',
+  bag: 'bag', secondBag: 'bag-on-bag', spill: 'bin-spill', press: 'compactor', lock: 'bin-mount', tip: 'bin-tip', scraps: 'scraps', lid: 'bin-lid', sweep: 'leaves',
   sideboard: 'sideboard', roll: 'bin-roll', foodReturn: 'food-hatch', deploy: 'brush-deploy', stow: 'brush-stow',
   garbageDepart: { clip: 'garbage-start', trim: 0.65, rate: 1 },
   recycleDepart: { clip: 'recycle-start', trim: 0.65, rate: 1 },
@@ -32,7 +33,9 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
   if (next.recycled.length > s.recycled.length) return next.recycled[s.recycled.length];
   if (s.phase === 'sweep' && Math.floor(next.swept * 4) > Math.floor(s.swept * 4)) return 'sweep';
   if (s.phase !== next.phase) {
-    if (s.phase.endsWith('-arrival')) return 'parked';
+    if (s.phase === 'garbage-arrival') return 'garbageStop';
+    if (s.phase === 'recycle-arrival') return 'recycleStop';
+    if (s.phase === 'food-arrival') return 'foodStop';
     if (s.phase === 'garbage-exit') return 'garbageDepart';
     if (s.phase === 'recycle-exit') return 'recycleDepart';
     if (s.phase === 'food-exit') return 'foodDepart';
