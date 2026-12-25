@@ -7,6 +7,7 @@ export const samples = [
   'kitten', 'farm-cat', 'farm-dog', 'harbor-cat',
   'hydraulic', 'winch', 'diesel', 'motorbike', 'train', 'wake', 'firetruck', 'ambulance',
   'roller', 'pin', 'ladder', 'cone', 'container', 'boulder', 'suitcase', 'compactor', 'straw', 'catch',
+  'newspaper', 'cardboard', 'scraps', 'rail-brake', 'coupling', 'forklift', 'soil', 'stretcher', 'net-splash', 'trap-splash',
 ] as const;
 export type Sample = typeof samples[number];
 
@@ -15,6 +16,8 @@ export interface AudioOutput {
   voiceStatus(status: NarrationStatus): void;
   setHidden(value: boolean): void;
 }
+
+const softerSamples = new Set<Sample>(['brush', 'brake', 'rail-brake', 'stalks', 'grain']);
 
 type Shot = { clip: Sample; source: AudioBufferSourceNode; gain: GainNode };
 
@@ -28,7 +31,7 @@ export function createAudio<Cue extends string>(cues: Readonly<Record<Cue, Sampl
   const last = new Map<Sample, number>(), active = new Set<Shot>();
   let muted = false, hidden = false, speaking = false;
   const level = (clip: Sample) => {
-    const trim = clip === 'brush' || clip === 'brake' || clip === 'stalks' || clip === 'grain' ? 0.72 : 1;
+    const trim = softerSamples.has(clip) ? 0.72 : 1;
     return trim * (speaking ? 0.24 : 0.46);
   };
 

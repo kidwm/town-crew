@@ -127,6 +127,7 @@ runtime 故障頁使用實際 storage keys，應使用可丟棄的本機測試�
 5. 消防另測水聲節點部分初始化失敗：首次回滾已建 filter，第二次手勢沿用同一 context 建立 source；離場釋放重建節點及 context。
 6. 檢查「短音解碼」增量與[任務差異表](effect-usage.md#各任務差異)一致。同一關重複手勢不重複解碼。用「短音啟動」比對每次動作，另計消防循環水聲。例子可用列車滑門拖一半後重載，確認沒有舊音，全開、關閉各增加一次。農場每次卸穀應增加三次。清潔隊以 `stage=recycling&cargo=3` 裝妥空瓶和鋁罐各增加一次。捕魚以 `stage=cast` 拋竿後，入水和浮標第二次下沉各增加一次。
    - [車輛與機械](mission-design.md#車輛與機械)可用列車 `stage=exit`，拖一半放開不響，完成離站增加一次。清潔隊 `stage=bin-lift` 升到頂後應先翻桶再落料，共兩次。交通救援 `stage=hook` 接妥後，依拖吊車型等待捲索或抬架。消防及交通救援的救護車在 `stage=ambulance` 進場第 0.45 秒應增加一次，需先解鎖並完成解碼，逾時不補播。
+   - [材質細分與工具操作](mission-design.md#材質細分與工具操作)可用清潔隊 `stage=recycling&cargo=2` 比較紙箱和報紙，`stage=food-lift` 核對翻桶、落料先後。消防 `stage=hose` 接妥才響，消防和交通救援 `stage=boarding` 自動滑入後只增加一次，鎖扣要對上擔架就位。捕魚 `stage=lower`、`stage=set` 用網面拍水，`stage=pot` 用蟹籠沉水，均不疊加小水花。另查山路 `stage=load-soil`、碼頭 `stage=forklift` 及列車 `stage=approach` 的首次鏟料、托起與停妥。
    - [物件接觸與材質](mission-design.md#物件接觸與材質)可用轉運站 `stage=luggage`。行李箱拖到半途放手增一次，續拖到行李艙並放妥再增一次。清潔隊 `stage=bags` 兩袋落妥和壓縮共三次。碼頭兩方向都要核對岸上與車船的不同落座聲。農場草捲和捕魚入籃要對照畫面檢查首次接觸，回彈與收網不再增加。
    - [動物反應](mission-design.md#動物反應)可用消防 `stage=rescue` 測小貓落地，另用農場 `stage=dispatch&pet=cat` 與 `pet=dog` 比對平板車出發。捕魚 `stage=complete` 需先以手勢解鎖，首度聞魚抬頭時增加一次。待機、重載過去的動作或減少動態的靜態結尾都不重播。
 7. 總靜音時操作、重開、切到背景及恢復都不補播舊事件。分開驗證單關配樂開關和總靜音。實際試聽時分別核對動作聲單獨播放和旁白、配樂同時播放，記錄裝置與輸出方式。

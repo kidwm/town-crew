@@ -1,3 +1,5 @@
+import { STRETCHER_LOADED_AT } from '../../../runtime/stretcher.ts';
+
 export const stages = ['dispatch', 'hose', 'ground-fire', 'ladder-arrival', 'roof-reach', 'roof-fire', 'rescue', 'stowing', 'ambulance', 'stretcher', 'boarding', 'departure', 'complete'] as const;
 export type Stage = typeof stages[number];
 export type Action = 'entering' | 'ready' | 'dragging' | 'working' | 'returning' | 'unloading';
@@ -9,6 +11,7 @@ export const ENGINE_STOP = -5.6;
 export const STREET_STOP = 6.5;
 export const STREET_Z = 5.9;
 export const HOSE_HOME: Point = { x: -7, y: 0.95, z: 3.5 };
+export const HOSE_CONTACT_AT = 0.45;
 export const HYDRANT: Point = { x: -9, y: 0.95, z: 3.7 };
 export const BASKET_HOME: Point = { x: -1.9, y: 0.25, z: 2.4 };
 export const LADDER_EXTEND_START = 1.4, LADDER_RETRACT_START = 0.6;
@@ -98,7 +101,7 @@ export function advance(s: FireState, delta: number): FireState {
     if (s.action === 'working' && elapsed >= 0.7) return enter(next, s.phase === 'dispatch' ? 'hose' : 'stretcher');
   }
   if (s.phase === 'hose' && s.action === 'working') {
-    next.hose = mix(s.from, HYDRANT, smooth(elapsed / 0.45));
+    next.hose = mix(s.from, HYDRANT, smooth(elapsed / HOSE_CONTACT_AT));
     if (elapsed >= 0.7) return enter(next, 'ground-fire');
   }
   if (isSpraying(s) && s.action === 'dragging' && s.wet !== null) {
@@ -134,7 +137,7 @@ export function advance(s: FireState, delta: number): FireState {
   }
   if (s.phase === 'boarding' && s.action === 'working') {
     const dock = mix(s.from, AMBULANCE_REAR, smooth(elapsed / 0.5));
-    next.stretcher = elapsed < 0.5 ? dock : mix(AMBULANCE_REAR, { ...AMBULANCE_REAR, x: STREET_STOP - 1.3 }, smooth((elapsed - 0.5) / 0.7));
+    next.stretcher = elapsed < 0.5 ? dock : mix(AMBULANCE_REAR, { ...AMBULANCE_REAR, x: STREET_STOP - 1.3 }, smooth((elapsed - 0.5) / (STRETCHER_LOADED_AT - 0.5)));
     if (elapsed >= 1.3) return enter(next, 'departure', 'working');
   }
   if (s.phase === 'departure' && elapsed >= 3.2) return enter(next, 'complete');

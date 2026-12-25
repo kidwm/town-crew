@@ -51,7 +51,7 @@ function rig() {
     },
     async close() { events.push('close'); },
   };
-  const audio = createAudio({ a: 'door', b: 'wood', c: 'bag', alias: 'door' }, ctx as unknown as AudioContext);
+  const audio = createAudio({ a: 'door', b: 'wood', c: 'rail-brake', alias: 'door' }, ctx as unknown as AudioContext);
   return { ctx, events, levels, sources, audio };
 }
 
@@ -70,6 +70,7 @@ test('only mission samples load, concurrent unlocks share work, bursts coalesce 
   audio.voiceStatus('idle');
   assert.equal(levels.at(-1), levels[0]);
   audio.play('c');
+  assert.equal(levels.at(-1), levels[0] * 0.72);
   assert.deepEqual(events, ['start', 'start', 'stop', 'source', 'gain', 'start']);
   assert.equal(sources[0].onended, null);
   sources[1].onended!();

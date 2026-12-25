@@ -19,7 +19,8 @@ import type { MountainScene } from './scene.ts';
 import { mountMountainUI, names, instruction, step, vehicleSteps } from './ui.ts';
 import { mountainIcons } from '../../app/mountain-art.ts';
 export const createMountainAudio = (context?: AudioContext) => createAudio({
-  scoop: 'scrape', rock: 'boulder', pour: 'gravel', sweep: 'brush', parked: 'brake', tip: 'hydraulic', haul: 'diesel',
+  scoop: 'scrape', rock: 'boulder', soil: 'soil', pour: 'gravel',
+  sweep: 'brush', parked: 'brake', tip: 'hydraulic', haul: 'diesel',
 }, context);
 
 export function mountainSound(s: MountainState, next: MountainState) {
@@ -29,7 +30,7 @@ export function mountainSound(s: MountainState, next: MountainState) {
   if (s.motion === 'lift' && s.elapsed < 0.3 && next.elapsed >= 0.3) return 'scoop';
   if (next.delivered.length > s.delivered.length) return 'rock';
   if (!s.loaderDocked && next.loaderDocked) return 'parked';
-  if (scoopFraction(s) === 0 && scoopFraction(next) > 0) return 'scoop';
+  if (scoopFraction(s) === 0 && scoopFraction(next) > 0) return 'soil';
   if (s.motion === 'loader-tip' && s.elapsed < TIP_START && next.elapsed >= TIP_START) return 'tip';
   if (s.phase === 'haul' && next.phase === 'truck-exit') return 'haul';
   if (pourFraction(s) === 0 && pourFraction(next) > 0) return 'pour';

@@ -7,7 +7,8 @@ import { runFrameLoop } from '../../runtime/frame-loop.ts';
 import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
-import { createFire, stages, grab, drive, moveHandle, spray, accept, release, advance, progress, isDriving, isSpraying, isBasket, FIRES, SETTLE_SECONDS, LADDER_EXTEND_START, LADDER_RETRACT_START } from './domain/fire.ts';
+import { startsStretcherRoll } from '../../runtime/stretcher.ts';
+import { createFire, stages, grab, drive, moveHandle, spray, accept, release, advance, progress, isDriving, isSpraying, isBasket, FIRES, SETTLE_SECONDS, HOSE_CONTACT_AT, LADDER_EXTEND_START, LADDER_RETRACT_START } from './domain/fire.ts';
 import type { FireState, Stage, Point, Goal } from './domain/fire.ts';
 import type { FireScene } from './scene.ts';
 import type { createFireAudio } from './sounds.ts';
@@ -27,9 +28,9 @@ export function fireSound(s: FireState, next: FireState) {
   }
   if (next.fires.some((heat, i) => heat === 0 && s.fires[i] > 0)) return 'out';
   if (s.action === 'dragging' && next.action === 'working' && isDriving(s)) return 'parked';
-  if (s.phase === 'hose' && next.phase === 'ground-fire') return 'connected';
+  if (s.phase === 'hose' && s.action === 'working' && s.elapsed < HOSE_CONTACT_AT && next.elapsed >= HOSE_CONTACT_AT) return 'connected';
   if (s.phase === 'rescue' && s.action === 'working' && next.action === 'returning') return 'secured';
-  if (s.phase === 'boarding' && next.phase === 'departure') return 'secured';
+  if (startsStretcherRoll(s, next)) return 'stretcher';
   if (next.rescued.some((done, i) => done && !s.rescued[i])) return s.passenger === 'cat' ? 'kitten' : 'arrived';
 }
 

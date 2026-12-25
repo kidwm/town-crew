@@ -18,7 +18,7 @@ import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
 export const createPortAudio = (context?: AudioContext) => createAudio({
-  moored: 'splash', parked: 'brake', pickup: 'hook', lower: 'winch', fork: 'latch', placed: 'wood', seated: 'container', sail: 'wake',
+  moored: 'splash', parked: 'brake', pickup: 'hook', lower: 'winch', fork: 'forklift', placed: 'wood', seated: 'container', sail: 'wake',
 }, context);
 
 export function portSound(s: PortState, next: PortState) {
