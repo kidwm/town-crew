@@ -54,7 +54,10 @@ export function farmSound(s: FarmState, next: FarmState) {
     if (s.phase === 'secure' && fraction(s, 'secure') < 0.55 && fraction(next, 'secure') >= 0.55) return 'strap';
     if (s.phase === 'haul' && s.travel === 0 && next.travel > 0) return 'haul';
     if ((s.phase === 'cut' || s.phase === 'back') && Math.floor(next.travel * 5) > Math.floor(s.travel * 5)) return 'stalks';
-    if (s.phase === 'unload' && Math.floor((next.elapsed - 0.15) / 1.1) > Math.floor((s.elapsed - 0.15) / 1.1)) return 'grain';
+    if (s.phase === 'unload') {
+      const pour = Math.floor((next.elapsed - 0.15) / 1.1);
+      if (pour > Math.floor((s.elapsed - 0.15) / 1.1)) return pour === 0 ? 'firstGrain' : 'grain';
+    }
     return;
   }
   if (lifting(s.phase)) return 'gate';

@@ -19,7 +19,7 @@ import type { MountainScene } from './scene.ts';
 import { mountMountainUI, names, instruction, step, vehicleSteps } from './ui.ts';
 import { mountainIcons } from '../../app/mountain-art.ts';
 export const createMountainAudio = (context?: AudioContext) => createAudio({
-  push: 'dozer', scoop: 'rock-scoop', rock: 'boulder', soil: 'soil', pour: 'sand',
+  push: 'dozer', scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', soil: 'soil', pour: 'sand',
   sweep: 'brush', parked: 'brake', tip: 'hydraulic', haul: 'diesel', reopen: 'barrier',
   lower: { clip: 'hydraulic', rate: 1, trim: 0.65 },
 }, context);
@@ -29,7 +29,7 @@ export function mountainSound(s: MountainState, next: MountainState) {
       Math.floor(next.pushes[s.pushIndex] * 3) > Math.floor(s.pushes[s.pushIndex] * 3)) return 'push';
   if (s.phase === 'sweep' && Math.floor(next.swept * 6) > Math.floor(s.swept * 6)) return 'sweep';
   if (s.motion === 'lift' && s.elapsed < 0.3 && next.elapsed >= 0.3) return 'scoop';
-  if (next.delivered.length > s.delivered.length) return 'rock';
+  if (next.delivered.length > s.delivered.length) return s.soilLoaded.length > 0 ? 'cushioned' : 'rock';
   if (!s.loaderDocked && next.loaderDocked) return 'parked';
   if (scoopFraction(s) === 0 && scoopFraction(next) > 0) return 'soil';
   if (s.motion === 'loader-tip' && s.elapsed < TIP_START && next.elapsed >= TIP_START) return 'tip';
@@ -49,10 +49,12 @@ export function createMountainSession(app: HTMLDivElement, dev: boolean, onHome:
   const devKey = `town-crew:mountain:dev:v1:${location.search}`;
   const restored = fresh ? undefined : persistence.load(dev, devKey);
   const requestedPalette = Number(params.get('palette'));
-  let state = restored ?? createMountain(phase, dev ? { pattern: params.get('pattern') === 'cluster' ? 'cluster' : 'spread', layout: params.get('layout') === '1' ? 1 : 0, palette: validPassengerPalette(requestedPalette) ? requestedPalette : 0 } : persistence.newRound());
+  // New games stay rocks-first. The other order is valid in current saves.
+  const devOrder = dev && params.get('workOrder') === 'soil-first' ? 'soil-first' : undefined;
+  let state = restored ?? createMountain(phase, dev ? { pattern: params.get('pattern') === 'cluster' ? 'cluster' : 'spread', layout: params.get('layout') === '1' ? 1 : 0, palette: validPassengerPalette(requestedPalette) ? requestedPalette : 0 } : persistence.newRound(), devOrder);
   if (!dev && restored) persistence.rememberRound(state.round);
   function save() { persistence.save(dev, devKey, state); }
-  mountMountainUI(app, dev);
+  mountMountainUI(app, dev, state.workOrder);
   const connect = (scene: MountainScene, audio: ReturnType<typeof createMountainAudio>) => Effect.gen(function* () {
     const events = yield* Effect.acquireRelease(Effect.sync(() => new AbortController()), value => Effect.sync(() => value.abort()));
     const options = { signal: events.signal };
@@ -91,7 +93,7 @@ export function createMountainSession(app: HTMLDivElement, dev: boolean, onHome:
       end(held, cancelled) { if (state.phase === held.phase) update(release(state, cancelled)); save(); },
     }, events.signal);
     yield* Effect.addFinalizer(() => Effect.sync(pointer.cancel));
-    const restart = () => { unlock(); pointer.cancel(); state = createMountain('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round)); music.restart(mountainMusic(state.phase)); audio.stop(); narration.restart(state); save(); };
+    const restart = () => { unlock(); pointer.cancel(); state = createMountain('intro', dev ? chooseRound(state.round) : persistence.newRound(state.round), devOrder); music.restart(mountainMusic(state.phase)); audio.stop(); narration.restart(state); save(); };
     app.querySelectorAll('.restart, .finish-restart').forEach(b => b.addEventListener('click', restart, options));
     app.querySelectorAll('.home, .finish-home').forEach(b => b.addEventListener('click', () => { pointer.cancel(); save(); onHome(); }, options));
     const sound = app.querySelector<HTMLButtonElement>('.sound')!;
@@ -102,7 +104,7 @@ export function createMountainSession(app: HTMLDivElement, dev: boolean, onHome:
     }, options);
     const select = app.querySelector<HTMLSelectElement>('#stage'), layout = app.querySelector<HTMLSelectElement>('#layout'), pattern = app.querySelector<HTMLSelectElement>('#pattern');
     const palette = app.querySelector<HTMLSelectElement>('#palette');
-    const reset = () => { pointer.cancel(); state = createMountain(select!.value as Stage, { layout: Number(layout!.value) as 0 | 1, pattern: pattern!.value as Pattern, palette: Number(palette!.value) }); music.restart(mountainMusic(state.phase)); audio.stop(); narration.restart(state); save(); };
+    const reset = () => { pointer.cancel(); state = createMountain(select!.value as Stage, { layout: Number(layout!.value) as 0 | 1, pattern: pattern!.value as Pattern, palette: Number(palette!.value) }, devOrder); music.restart(mountainMusic(state.phase)); audio.stop(); narration.restart(state); save(); };
     select?.addEventListener('change', reset, options); layout?.addEventListener('change', reset, options); pattern?.addEventListener('change', reset, options); palette?.addEventListener('change', reset, options); app.querySelector('.reset-stage')?.addEventListener('click', reset, options);
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
     app.querySelector('.loading')!.remove();

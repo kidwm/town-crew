@@ -12,7 +12,7 @@ import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
 import { patientOnStretcher, startsAmbulanceClose, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
-import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, DEBRIS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
+import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, TAXI_OPEN_AT, TAXI_CLOSED_AT, DEBRIS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
 import { PULL_START, RAISE_START, rearOnRamp } from './domain/towing.ts';
 import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
 import type { TrafficScene } from './scene.ts';
@@ -20,6 +20,8 @@ import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from '
 export const trafficSounds = {
   photo: 'shutter', clamp: 'wheel-clamp', open: 'rear-open', patrolStop: 'taxi-stop',
   towDepart: { clip: 'diesel', trim: 0.65, rate: 1 },
+  taxiOpen: { clip: 'taxi-open', trim: 0.65, rate: 1 },
+  taxiClose: { clip: 'taxi-door', trim: 0.65, rate: 1 },
   pull: 'tow-winch', ramp: 'ramp-tyres', lift: 'wheel-raise', ambulance: 'ambulance',
   connected: 'tow-hook', cone: 'cone', sweep: 'debris', parked: 'brake', bump: 'bumper', strap: 'ratchet',
   patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
@@ -37,6 +39,12 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
     if (s.elapsed < PULL_START && next.elapsed >= PULL_START) return flatbed ? 'pull' : 'clamp';
     if (flatbed && !rearOnRamp(s) && rearOnRamp(next)) return 'ramp';
     if (!flatbed && s.elapsed < RAISE_START && next.elapsed >= RAISE_START) return 'lift';
+  }
+  if (s.phase === 'reopen') {
+    if (s.elapsed < TAXI_OPEN_AT && next.elapsed >= TAXI_OPEN_AT) return 'taxiOpen';
+    // Start just before contact so the latch lands as the taxi pulls away.
+    const close = TAXI_CLOSED_AT - 0.05;
+    if (s.elapsed < close && next.elapsed >= close) return 'taxiClose';
   }
   if (next.cleaned > s.cleaned) return 'sweep';
   if (s.action === 'dragging' && next.action === 'working') {

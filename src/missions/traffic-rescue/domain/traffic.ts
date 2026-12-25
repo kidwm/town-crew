@@ -100,6 +100,7 @@ export function release(s: TrafficState, cancelled: boolean, goal?: Goal): Traff
 export const REOPEN_PASS_START = 2.6;
 const PASS_FROM = -22, PASS_TO = 22, PASS_DURATION = passingDuration(PASS_FROM, PASS_TO);
 export const REOPEN_ACTIONS = REOPEN_PASS_START + PASS_DURATION;
+export const TAXI_OPEN_AT = 12.5, TAXI_CLOSED_AT = 15;
 // The pickup and the first two phrases of the shipped MIDI span 32½ quarter notes.
 export const REOPEN_END = 32.5 * 0.555556;
 export const canFinishTraffic = (s: TrafficState) => s.phase === 'complete' || (s.phase === 'reopen' && s.elapsed >= REOPEN_ACTIONS);

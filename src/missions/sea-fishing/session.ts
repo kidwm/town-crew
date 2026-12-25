@@ -21,7 +21,7 @@ import { fishingIcons, fishingNames } from '../../app/fishing-art.ts';
 
 export function createFishingAudio(context?: AudioContext) {
   return createAudio({
-    sail: 'wake', moored: 'mooring', splash: 'splash', net: 'net-splash', trawl: 'trawl-set', unfold: 'net-open', trap: 'trap-splash',
+    skiff: 'skiff-wake', sail: 'wake', moored: 'mooring', splash: 'splash', net: 'net-splash', trawl: 'trawl-set', unfold: 'net-open', trap: 'trap-splash',
     bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: 'trawl-drum',
     landed: 'catch', haul: 'fish-haul', crabs: 'crabs', basket: 'fish-basket', cat: 'harbor-cat',
   }, context);
@@ -43,7 +43,7 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
   if (s.phase !== next.phase) return sounds[next.phase];
   // The frame clicks into place near the end of the 1.1 s unfolding motion.
   if (s.phase === 'unfold' && s.elapsed < 0.75 && next.elapsed >= 0.75) return 'unfold';
-  if (s.phase === 'sail' && s.travel === 0 && next.travel > 0) return 'sail';
+  if (s.phase === 'sail' && s.travel === 0 && next.travel > 0) return 'skiff';
   if ((s.phase === 'net-in' || s.phase === 'crab-in' || s.phase === 'trawl-in') &&
       s.elapsed < 0.65 && next.elapsed >= 0.65) return 'sail';
   if (s.phase === 'complete') {

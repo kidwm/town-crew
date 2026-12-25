@@ -61,6 +61,9 @@ export function binPose(s: SanitationState, food: boolean): Point & { tilt: numb
 export const cargoLocal = (round: Round, item: Recyclable): Point => ({ x: round.cargo.indexOf(item) === 0 ? -0.8 : 0.6, y: { cardboard: 1.55, bottles: 1.61, cans: 1.61, paper: 1.505 }[item], z: 0 });
 export const vehicleWidth: Record<Vehicle, number> = { garbage: 2.6, recycle: 2.3, food: 2.7, sweeper: 3.5 };
 
+// Extend both arms over the last 13% of the approach.
+export const BRUSH_DEPLOY_START = 0.87;
+
 /** Fold brushes before merging; automatic approach/departure shares this geometry. */
 export function sweeperHandoff(progress: number, exitX: number, departing: boolean): Pose & { stowed: number } {
   const t = clamp(progress);
@@ -69,5 +72,5 @@ export function sweeperHandoff(progress: number, exitX: number, departing: boole
     return { x: mix(SWEEP_END, exitX, u * u), y: 0, z: mix(SWEEP_Z, ROAD_Z, smooth(merge)), heading: 0.47 * Math.sin(Math.PI * merge), stowed: clamp(t / 0.15) };
   }
   const u = clamp((t - 0.35) / 0.65), merge = smooth(u);
-  return { x: t < 0.35 ? mix(-exitX, -9.5, smooth(t / 0.35)) : mix(-9.5, APPROACH, u), y: 0, z: mix(ROAD_Z, SWEEP_Z, merge), heading: -0.47 * Math.sin(Math.PI * merge), stowed: 1 - smooth((u - 0.8) / 0.2) };
+  return { x: t < 0.35 ? mix(-exitX, -9.5, smooth(t / 0.35)) : mix(-9.5, APPROACH, u), y: 0, z: mix(ROAD_Z, SWEEP_Z, merge), heading: -0.47 * Math.sin(Math.PI * merge), stowed: 1 - smooth((t - BRUSH_DEPLOY_START) / (1 - BRUSH_DEPLOY_START)) };
 }

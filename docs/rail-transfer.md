@@ -62,7 +62,7 @@
 
 ## 動作音效
 
-依[共用準則](mission-design.md#材質差異與機械復位)，由 `approach` 停妥進入 `door` 時，依當班車種播一次煞停聲。高鐵、區間車和捷運用[輪軌減速與短洩氣](../src/runtime/sfx/rail-brake.ogg)。[輕軌](../src/runtime/sfx/tram-stop.ogg)用電機降速和較輕的輪軌聲，六種配對都跟著實際選擇走。兩種煞停聲都用一般增益的 72%，配合旁白再降低音量。中途放手、取消或從已停妥的月台續玩都不補播。
+依[共用準則](mission-design.md#載重車種與材質變化)，由 `approach` 停妥進入 `door` 時，依當班車種播一次煞停聲。[高鐵](../src/runtime/sfx/hsr-stop.ogg)平順降頻，氣流柔和收尾。區間車保留[輪軌減速與短洩氣](../src/runtime/sfx/rail-brake.ogg)。[捷運](../src/runtime/sfx/metro-stop.ogg)分段降頻，最後輕輕煞住。[輕軌](../src/runtime/sfx/tram-stop.ogg)用電機降速和較輕的輪軌聲。六種配對都跟著實際選擇走。四種煞停聲都用一般增益的 72%，配合旁白再降低音量。中途放手、取消或從已停妥的月台續玩都不補播。
 
 四種列車在 `door` 進入 `passengers`、車門完全打開時，共用[滑軌到位聲](../src/runtime/sfx/rail-open.ogg)，一般增益的 72%。一段滑軌減速接輕扣，整列車只播一次。上、下車結束，由 `passengers` 進入 `closing` 時才播一次[氣動滑門聲](../src/runtime/sfx/train-door.ogg)。短促氣流、滑軌和膠條合攏共 0.8 秒，與自動關門動畫等長。整列車只響一次，取代共用滑門聲，途中續玩不重播。
 
