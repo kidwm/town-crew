@@ -30,6 +30,7 @@ export const HAUL_END = -4.6, SHIP_HAUL_END = 5;
 export const craneHome = (direction: Direction): Point => direction === 'load' ? { x: 2.45, z: -3.4 } : { x: 0.2, z: -5.4 };
 export const EMPTY_HOOK_HEIGHT = 4;
 const VEHICLE_SETTLE_SECONDS = 0.4;
+export const FORK_EXIT_TURN_SECONDS = 0.4;
 export const CRANE_HOIST_SECONDS = CRANE_ATTACH_SECONDS + 0.55;
 // Includes whole vehicle/boat lengths and the fixed camera's lateral perspective.
 export const exitDistance = (halfWidth: number) => Math.max(22, halfWidth * 1.2 + 8);
@@ -176,7 +177,7 @@ export function forkPose(s: PortState, exit = 22) {
     return pathPose(route, smooth(s.elapsed / 2), headings, outgoing ? 0 : Math.PI, outgoing ? Math.PI : 0);
   }
   const outgoing = s.round.direction === 'load', homeYaw = outgoing ? Math.PI : 0;
-  if (s.phase === 'forklift-exit') return { ...mix(HOME, { x: -exit, z: HOME.z }, smooth((s.elapsed - 0.4) / 3.1)), yaw: homeYaw + (Math.PI / 2 - homeYaw) * smooth(s.elapsed / 0.4), segment: 0 };
+  if (s.phase === 'forklift-exit') return { ...mix(HOME, { x: -exit, z: HOME.z }, smooth((s.elapsed - FORK_EXIT_TURN_SECONDS) / 3.1)), yaw: homeYaw + (Math.PI / 2 - homeYaw) * smooth(s.elapsed / FORK_EXIT_TURN_SECONDS), segment: 0 };
   if (s.phase !== 'forklift' || s.selected === null) return { ...forkHome(s), yaw: homeYaw, segment: 0 };
   const route = forkRoute(s);
   const p = pathPose(route, s.forkTravel, undefined, outgoing ? s.carrying ? 0 : homeYaw : s.carrying ? pickupYaw(s, s.selected) : 0, s.carrying ? outgoing ? 0 : Math.PI : pickupYaw(s, s.selected));

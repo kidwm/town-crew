@@ -28,6 +28,7 @@ import { mountUI, icons } from './ui.ts';
 const roadMusic = (phase: MissionPhase) => phase === 'traffic' || phase === 'complete' ? 'alla-turca' : openingMusic['road-repair'];
 
 export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaultTuning) {
+  if (s.excavator.action === 'entering' && next.excavator.action === 'ready') return 'excavatorStop';
   if (next.excavator.action === 'scooping' && s.excavator.action !== 'scooping') return 'scoop';
   if (next.excavator.cleared > s.excavator.cleared) return s.excavator.cleared === 0 ? 'firstRubble' : 'rubble';
   if (s.hauler.action === 'dragging' && next.hauler.action === 'leaving') return 'haul';
@@ -36,6 +37,7 @@ export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaul
   if (s.truck.phase === 'dumping' && pose(s.truck, tuning).fill === 0 && pose(next.truck, tuning).fill > 0) return 'dump';
   if (s.truck.phase === 'dumping' && next.truck.phase === 'lowering') return 'pave';
   if (s.truck.phase === 'lowering' && next.truck.phase === 'complete') return 'seated';
+  if (s.phase === 'dump-truck' && s.access === 'opening-exit' && next.access === 'leaving') return 'emptyHaul';
   if (s.phase === 'roller' && s.roller.action === 'entering' && next.roller.action === 'ready') return 'rollerStop';
   if (s.phase === 'roller' && next.phase === 'traffic') return 'reopen';
   if (next.roller.passes > s.roller.passes) return next.roller.passes === 2 ? 'finish' : 'compact';

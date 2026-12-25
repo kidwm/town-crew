@@ -36,6 +36,7 @@ export const samples = [
   'asphalt-empty', 'foundation-gravel', 'soil-on-rocks', 'dozer-turn', 'bag-on-bag', 'food-hatch', 'header-up', 'baler-close',
   'school-swim', 'crab-crawl', 'trawl-fill', 'crab-wake', 'trawl-wake', 'fruit-crate', 'toy-crate', 'fork-raise',
   'fire-stop', 'water-hit', 'basket-stop', 'basket-down', 'stretcher-stop', 'ambulance-start', 'ramp-down', 'van-start',
+  'excavator-stop', 'asphalt-pry', 'roller-stop', 'empty-haul', 'pour-end', 'wall-seat', 'cargo-hook', 'fork-exit',
 ] as const;
 export type Sample = typeof samples[number];
 
@@ -61,6 +62,7 @@ const softerSamples = new Set<Sample>([
   'dozer-turn', 'bag-on-bag', 'food-hatch', 'header-up', 'baler-close',
   'school-swim', 'crab-crawl', 'trawl-fill', 'crab-wake', 'fork-raise',
   'fire-stop', 'water-hit', 'basket-stop', 'basket-down', 'stretcher-stop', 'ramp-down',
+  'excavator-stop', 'roller-stop', 'pour-end', 'wall-seat', 'cargo-hook',
 ]);
 
 type CueSample = Sample | { clip: Sample; trim: number; rate: number };

@@ -25,8 +25,10 @@ import type { HouseScene } from './scene.ts';
 
 export const houseSounds = {
   gravel: 'foundation-gravel', seated: 'bed-seat', mix: 'mixer-drum', pour: 'pour',
+  emptyHaul: { clip: 'empty-haul', rate: 1, trim: 0.65 }, pourEnd: 'pour-end',
   mixerDepart: { clip: 'diesel', rate: 1, trim: 0.65 },
-  parked: 'brake', hook: 'sling-lift', lower: 'winch', wall: 'pin', floor: 'floor-seat', roof: 'roof-seat', retract: 'outrigger',
+  emptyTruck: { clip: 'diesel', rate: 1, trim: 0.7 },
+  parked: 'brake', hook: 'sling-lift', lower: 'winch', wall: 'wall-seat', floor: 'floor-seat', roof: 'roof-seat', retract: 'outrigger',
 } as const;
 
 export function houseSound(s: HouseState, next: HouseState) {
@@ -36,11 +38,22 @@ export function houseSound(s: HouseState, next: HouseState) {
     const { kind } = PARTS[s.placed];
     return kind === 'front' || kind === 'back' ? 'wall' : kind;
   }
-  if (s.phase === 'crane-two' && s.action === 'leaving' && s.elapsed < RETRACT_START && next.elapsed >= RETRACT_START) return 'retract';
+  if (isCrane(s) && s.action === 'leaving') {
+    const final = s.phase === 'crane-two';
+    if (final && s.elapsed < RETRACT_START && next.elapsed >= RETRACT_START) return 'retract';
+    // Let the floor settle on the first delivery and the outriggers fold on the second.
+    const depart = final ? RETRACT_START + 0.8 : 0.65;
+    if (s.elapsed < depart && next.elapsed >= depart) return 'emptyTruck';
+  }
   if (s.phase === 'concrete' && s.action === 'entering' && s.elapsed < 0.55 && next.elapsed >= 0.55) return 'mix';
+  if (s.phase === 'concrete' && s.action === 'dragging' && next.action === 'working') return 'pourEnd';
   if (s.phase === 'concrete' && s.action === 'working' && next.action === 'leaving') return 'mixerDepart';
   if (s.phase === 'gravel' && s.action === 'entering' && next.action === 'ready') return 'parked';
-  if (s.phase === 'gravel' && s.action === 'leaving' && s.elapsed < BED_LEVEL_AT && next.elapsed >= BED_LEVEL_AT) return 'seated';
+  if (s.phase === 'gravel' && s.action === 'leaving') {
+    if (s.elapsed < BED_LEVEL_AT && next.elapsed >= BED_LEVEL_AT) return 'seated';
+    const depart = BED_LEVEL_AT + 0.45;
+    if (s.elapsed < depart && next.elapsed >= depart) return 'emptyHaul';
+  }
   if (s.gravel === 0 && next.gravel > 0) return 'gravel';
   if (next.pours.some((amount, i) => amount >= 0.5 && s.pours[i] < 0.5)) return 'pour';
   if (isDelivery(s) && isCrane(next)) return 'parked';

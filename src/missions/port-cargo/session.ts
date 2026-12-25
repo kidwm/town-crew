@@ -13,15 +13,16 @@ import { screenDistance } from '../../runtime/crane-control.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { CRANE_ATTACH_SECONDS } from '../../runtime/crane-control.ts';
 import { createAudio } from '../../runtime/audio.ts';
-import { HIGH_PICKUP_AT, RETRACT_SECONDS, createPort, chooseRound, missionStages, isCraneStage, loweringStart, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
+import { FORK_EXIT_TURN_SECONDS, HIGH_PICKUP_AT, RETRACT_SECONDS, createPort, chooseRound, missionStages, isCraneStage, loweringStart, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
 import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
 export const createPortAudio = (context?: AudioContext) => createAudio({
-  moored: 'ship-moor', parked: 'brake', pickup: 'hook', lower: 'cargo-winch', fork: 'forklift', highFork: 'fork-high', withdraw: 'fork-out',
+  moored: 'ship-moor', parked: 'brake', pickup: 'cargo-hook', lower: 'cargo-winch', fork: 'forklift', highFork: 'fork-high', withdraw: 'fork-out',
   fruit: 'fruit-crate', toys: 'toy-crate', raise: 'fork-raise',
   ship: 'container', truck: 'truck-seat', retract: 'outrigger', sail: 'ship-wake',
   emptyTruck: { clip: 'diesel', rate: 1, trim: 0.7 },
+  forkDepart: { clip: 'fork-exit', rate: 1, trim: 0.65 },
 }, context);
 
 export function portSound(s: PortState, next: PortState) {
@@ -33,8 +34,13 @@ export function portSound(s: PortState, next: PortState) {
   // Leave room for the last container, then line up the hydraulic stop with the feet folding in.
   const retractAt = RETRACT_SECONDS - 0.5;
   if (s.phase === 'crane-exit' && s.elapsed < retractAt && next.elapsed >= retractAt) return 'retract';
-  // Only the outbound route sends the empty flatbed away with the forklift.
-  if (s.round.direction === 'load' && s.phase === 'forklift-exit' && s.elapsed < 0.2 && next.elapsed >= 0.2) return 'emptyTruck';
+  if (s.phase === 'forklift-exit') {
+    // Only the outbound route sends the flatbed away. Let its engine fade before the forklift.
+    const outbound = s.round.direction === 'load';
+    if (outbound && s.elapsed < 0.2 && next.elapsed >= 0.2) return 'emptyTruck';
+    const depart = outbound ? 1.15 : FORK_EXIT_TURN_SECONDS;
+    if (s.elapsed < depart && next.elapsed >= depart) return 'forkDepart';
+  }
   if (s.round.direction === 'load') {
     // The pallet leaves the truck before the forklift reverses and turns.
     if (s.action === 'picking' && s.elapsed < HIGH_PICKUP_AT && next.elapsed >= HIGH_PICKUP_AT) return 'highFork';
