@@ -90,8 +90,8 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 - 立即觀察 Promise 拒絕，合併 pending 呼叫；同步拋錯／非同步拒絕皆可選降級，後續手勢可重試。
 - 使用 connection signal 取消觀察；開發工具模式每個 connection 最多一次解鎖警告，診斷失敗不回拋 DOM handler。
 - 各關 session 比較一次狀態更新前後的差異，只提交本次發生的[動作音效](mission-design.md#動作與材質音效)。解鎖或接收選關交接的 context 後，只讀取本關用到的短音。相同素材合併請求，解碼完成只放進本關快取。若還沒準備好、context 暫停、檔案或節點失敗，略過當次聲音，後續手勢可重試。選單不載入短音。
-- 任務 audio Layer 持有短音的 AbortController、解碼緩衝與 source／gain。播放結束即斷開節點，同時最多兩聲，第三聲取代最早一聲。相同素材的最小間隔取 200 ms 和音長 80% 較大值。依 AudioContext 時鐘判斷，不另開 timer、Fiber 或逐幀音訊排程。
-- [配樂控制器](../src/runtime/mission-music.ts)沿用 connection 的監聽，把可見性和旁白狀態轉交給音效。短音增益平時 0.46，旁白 loading／playing 時 0.24，已播放的節點以 20 ms 時間常數調整。刷掃、煞車、割穗、落穀、收合與固定、保險桿輕碰、掛桶及蟹殼入籃等較輕的短音另乘 0.72，完整清單見 [softerSamples](../src/runtime/audio.ts)。單獨關閉配樂不影響短音。
+- 任務 audio Layer 持有短音的 AbortController、解碼緩衝與 source／gain。播放結束即斷開節點，同時最多兩聲，第三聲取代最早一聲。同一素材即使以不同音量或速度重用也只解碼一次。最小間隔取 200 ms 和上次實際播放長度（音長除以播放速率）的 80% 較大值。依 AudioContext 時鐘判斷，不另開 timer、Fiber 或逐幀音訊排程。
+- [配樂控制器](../src/runtime/mission-music.ts)沿用 connection 的監聽，把可見性和旁白狀態轉交給音效。短音增益平時 0.46，旁白 loading／playing 時 0.24，已播放的節點以 20 ms 時間常數調整。刷掃、煞車、割穗、落穀、收合與固定、保險桿輕碰、掛桶及蟹殼入籃等較輕的短音另乘 0.72，完整清單見 [softerSamples](../src/runtime/audio.ts)。同一素材可依用途另設增益和速率，旁白開始或結束時保留該次播放的增益比例。單獨關閉配樂不影響短音。
 - 總靜音、hidden、pagehide、重開與開發階段重設立即停止短音並清除間隔紀錄。恢復後等下一個事件。離場取消下載、忽略晚到解碼、清空緩衝、停止及斷開各節點，再關閉 context。清理失敗仍嘗試其餘步驟並保留原因。快取、播放進度和間隔皆不進入存檔。
 - 十二關的 [MIDI 配樂](mission-music.md) 由 connection 的 acquireRelease 擁有 fetch、音符與混音節點，沿用手勢解鎖的任務 AudioContext。frame 依音訊時鐘預排樂句，旁白狀態調整背景音量。hidden、pagehide 或靜音停止預排音符，離場取消讀檔、丟棄晚到結果。樂譜失敗可在下一次手勢重試，存檔僅保留原有工作進度。選關頁由導航 Scope 取得獨立音訊與可取消的 80 ms 排程，操作解鎖後播放標題曲。「聽配樂」借用同一播放器及排程，依音訊時鐘暫停、定位和換曲。切換試聽曲目時釋放上一首的試聽緩衝，關閉面板恢復標題曲，進入關卡時一起釋放。
 - 選關與各關的播放器各自持有一個按需建立的樂句 worker、音色庫及已算好的樂句。只有 frame 可以開始播放，晚到的合成結果只進入同一播放器的快取。切換靜音會停止已排程的振盪器與樂句音源。離場終止 worker、取消讀譜、清除快取並斷開音樂輸出。worker 或 SF3 載入失敗時，該句沿用簡易音色，下次解鎖手勢可重試。
@@ -155,18 +155,18 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 
 | 任務／快照 Schema | version | 定期存檔 | 啟動階段 | 開發前綴 | 組裝入口與必要差異 | 語音控制器及短音數 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [修路](../src/missions/road-repair/persistence.ts) | 1 | 800 ms | 7 | road（特別 key） | [startup](../src/missions/road-repair/startup.ts)；envelope、調校參數、hot.data、貨物所有權與施工順序。進入通車階段時接《土耳其進行曲》。第 4.8 秒寫入徽章與當前快照並開放離場。載貨小卡車與樂句依通車階段的前景時間續接。 | 共用、6 個短音 |
-| [蓋房子](../src/missions/house-build/persistence.ts) | 7 | 800 ms | 6 | house | [startup](../src/missions/house-build/startup.ts)；屋型／家庭摘要、attached 與部分澆灌／吊裝。吊車離場時寫入徽章與完成進度，切換《卡農》並開放重玩。用 `complete.elapsed` 還原 5 秒庭院施工及 10 秒入住，滿 15 秒再存一次，之後保持完成姿態。 | 共用、7 個短音 |
-| [消防](../src/missions/fire-rescue/persistence.ts) | 1 | 800 ms | 7 | fire | [startup](../src/missions/fire-rescue/startup.ts)；無上一回合隨機摘要，另有持續水聲及停止 finalizer；connection Scope 擁有單一預錄語音播放器，靜音／hidden 停播、離場釋放，閒置提醒沿用 frame。出勤與救援演奏《威廉・泰爾》，兩位救援對象都落地、開始收梯時改奏《快樂頌》，續玩與重開依階段選曲。 | 消防／閒置提醒、11 個短音 |
-| [交通](../src/missions/traffic-rescue/persistence.ts) | 3 | 800 ms | 6 | traffic | [startup](../src/missions/traffic-rescue/startup.ts)；上一組雙車顏色、拖吊車型與先後順序。救護車離場時接〈歡慶〉。通車時計同步接送與配樂，第 9.2 秒寫入徽章與快照，v3 可續接第二句的上車進度。 | 共用、11 個短音 |
+| [修路](../src/missions/road-repair/persistence.ts) | 1 | 800 ms | 7 | road（特別 key） | [startup](../src/missions/road-repair/startup.ts)；envelope、調校參數、hot.data、貨物所有權與施工順序。進入通車階段時接《土耳其進行曲》。第 4.8 秒寫入徽章與當前快照並開放離場。載貨小卡車與樂句依通車階段的前景時間續接。 | 共用、8 個短音 |
+| [蓋房子](../src/missions/house-build/persistence.ts) | 7 | 800 ms | 6 | house | [startup](../src/missions/house-build/startup.ts)；屋型／家庭摘要、attached 與部分澆灌／吊裝。吊車離場時寫入徽章與完成進度，切換《卡農》並開放重玩。用 `complete.elapsed` 還原 5 秒庭院施工及 10 秒入住，滿 15 秒再存一次，之後保持完成姿態。 | 共用、8 個短音 |
+| [消防](../src/missions/fire-rescue/persistence.ts) | 1 | 800 ms | 7 | fire | [startup](../src/missions/fire-rescue/startup.ts)；無上一回合隨機摘要，另有持續水聲及停止 finalizer；connection Scope 擁有單一預錄語音播放器，靜音／hidden 停播、離場釋放，閒置提醒沿用 frame。出勤與救援演奏《威廉・泰爾》，兩位救援對象都落地、開始收梯時改奏《快樂頌》，續玩與重開依階段選曲。 | 消防／閒置提醒、12 個短音 |
+| [交通](../src/missions/traffic-rescue/persistence.ts) | 3 | 800 ms | 6 | traffic | [startup](../src/missions/traffic-rescue/startup.ts)；上一組雙車顏色、拖吊車型與先後順序。救護車離場時接〈歡慶〉。通車時計同步接送與配樂，第 9.2 秒寫入徽章與快照，v3 可續接第二句的上車進度。 | 共用、14 個短音 |
 | [警察](../src/missions/police-patrol/persistence.ts) | 3 | 700 ms | 6 | police | [startup](../src/missions/police-patrol/startup.ts)；六項 work 精確鍵集合、三車查驗索引、一般車順序、左右配置、選中重機及含重機／偵防車進場、警員步行與拖吊裝載的自動計時；上一局摘要 key 為 `police:last-round:v3`，不遷移版本 1／2 舊檔。語音依重機選擇切換提示，拖吊裝載完成後播報成功。依查驗身分比對及陪同上車的既有進度選曲。查獲後循環《大黃蜂的飛行》，兩人上車即回巡邏主題。 | 共用、5 個短音 |
 | [碼頭](../src/missions/port-cargo/persistence.ts) | 3 | 700 ms | 6 | port | [startup](../src/missions/port-cargo/startup.ts)；兩方向、懸吊／叉上貨物，scene 含 LineSegments。connection Scope 管理共用語音，依裝船／卸船、取貨／帶貨選句。貨船離岸時起奏〈號笛舞曲〉，揮手時登記完成，沿用 arrival.elapsed 保存客船位置。 | 共用、9 個短音 |
-| [山路](../src/missions/mountain-clearance/persistence.ts) | 4 | 700 ms | 6 | mountain | [startup](../src/missions/mountain-clearance/startup.ts)；本局與上一局摘要保存小巴配色，重玩避開上一色。保留 workOrder、loaderDocked、部分鏟料與抬升。預錄語音依挖斗載石、鏟裝機載土與停妥狀態選句。清掃車收工、進入通車階段時接〈牧人之歌〉。 | 共用、8 個短音 |
+| [山路](../src/missions/mountain-clearance/persistence.ts) | 4 | 700 ms | 6 | mountain | [startup](../src/missions/mountain-clearance/startup.ts)；本局與上一局摘要保存小巴配色，重玩避開上一色。保留 workOrder、loaderDocked、部分鏟料與抬升。預錄語音依挖斗載石、鏟裝機載土與停妥狀態選句。清掃車收工、進入通車階段時接〈牧人之歌〉。 | 共用、9 個短音 |
 | [轉運站](../src/missions/passenger-transfer/persistence.ts) | 4 | 700 ms | 6 | transfer | [startup](../src/missions/passenger-transfer/startup.ts)；同行車、部分開門／行駛、行李及自動時鐘。依同行車與接送順序播報操作，開門、裝妥與坐好後提供語音回饋。末班接送車正式離站時由《小狗圓舞曲》接《小星星變奏曲》。離站滿 4.5 秒即記錄徽章與 v4 進度，允許重玩或回選關；續玩依原自動時鐘接回候車亭。 | 共用、8 個短音 |
-| [清潔隊](../src/missions/sanitation/persistence.ts) | 2 | 700 ms | 6 | sanitation | [startup](../src/missions/sanitation/startup.ts)；接棒次序／回收組合、兩種升桶、空桶／貨物與單向清掃；上一回合 key v2。語音依實際車種及桶別選句，掛妥、收妥、倒空與清掃完成後才播報回饋。《給愛麗絲》在垃圾車交班後於樂句邊界接《少女的祈禱》。 | 共用、12 個短音 |
+| [清潔隊](../src/missions/sanitation/persistence.ts) | 2 | 700 ms | 6 | sanitation | [startup](../src/missions/sanitation/startup.ts)；接棒次序／回收組合、兩種升桶、空桶／貨物與單向清掃；上一回合 key v2。語音依實際車種及桶別選句，掛妥、收妥、倒空與清掃完成後才播報回饋。《給愛麗絲》在垃圾車交班後於樂句邊界接《少女的祈禱》。 | 共用、13 個短音 |
 | [列車轉乘](../src/missions/rail-transfer/persistence.ts) | 1 | 700 ms | 6 | rail | [startup](../src/missions/rail-transfer/startup.ts)；四車任選兩班先到共六組、兩組獨立順序；部分行駛／滑門與終點續接，取消保留工作且不提交；原 city／outbound 完整 v1 仍有效，上一回合 key v1。語音依可選班次與實際車種切換，乘客坐好的回饋只在目的地列車完成上客後播放。第四班列車正式離站時接《費加洛婚禮》序曲。維修車與貨運列車的位置依目前 v1 配置與前景時鐘還原，完成後依本局出車順序排列車圖。滿 6 秒立即記錄徽章與進度，續玩或解除靜音時依演出秒數接入對應樂句。 | 共用、4 個短音 |
-| [農場收穫](../src/missions/farm-harvest/persistence.ts) | 1 | 700 ms | 6 | farm | [startup](../src/missions/farm-harvest/startup.ts)。三種工作順序、單一階段的自動時鐘或拖曳進度決定稻穀、兩捲去向及曲目。取消清除目標與停留，場景另釋放植株的 instance buffer。 | 共用、12 個短音 |
-| [海上捕魚](../src/missions/sea-fishing/persistence.ts) | 1 | 700 ms | 6 | fishing | [startup](../src/missions/sea-fishing/startup.ts)。配置、首魚、魚群、拖曳位置及自動時鐘決定各船、工具、岸上漁獲與配樂。取消保留實際位置，解除手指和未完成停留。拖網船收妥漁獲迴轉時從《鱒魚》切到《船歌》。第四籃卸妥才寫徽章。`complete.elapsed` 保存其後約 28.09 秒的漁港演出，飽和後維持完成畫面，重載依秒數及本局配置還原居民、貓與兩艘休閒船。 | 共用、12 個短音 |
+| [農場收穫](../src/missions/farm-harvest/persistence.ts) | 1 | 700 ms | 6 | farm | [startup](../src/missions/farm-harvest/startup.ts)。三種工作順序、單一階段的自動時鐘或拖曳進度決定稻穀、兩捲去向及曲目。取消清除目標與停留，場景另釋放植株的 instance buffer。 | 共用、13 個短音 |
+| [海上捕魚](../src/missions/sea-fishing/persistence.ts) | 1 | 700 ms | 6 | fishing | [startup](../src/missions/sea-fishing/startup.ts)。配置、首魚、魚群、拖曳位置及自動時鐘決定各船、工具、岸上漁獲與配樂。取消保留實際位置，解除手指和未完成停留。拖網船收妥漁獲迴轉時從《鱒魚》切到《船歌》。第四籃卸妥才寫徽章。`complete.elapsed` 保存其後約 28.09 秒的漁港演出，飽和後維持完成畫面，重載依秒數及本局配置還原居民、貓與兩艘休閒船。 | 共用、13 個短音 |
 
 ## 維護與新增關卡清單
 

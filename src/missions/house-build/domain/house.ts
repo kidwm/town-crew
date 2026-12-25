@@ -7,6 +7,7 @@ export const stages = ['gravel', 'concrete', 'delivery-one', 'crane-one', 'deliv
 export type Stage = typeof stages[number];
 export type Action = 'entering' | 'ready' | 'dragging' | 'working' | 'leaving' | 'pickup' | 'placing' | 'resetting' | 'unhooking';
 export interface Point { x: number; z: number }
+export const BED_LEVEL_AT = 1 / 3;
 export const ALIGN_SECONDS = 0.35;
 export const RETRACT_START = 0.5;
 export const HOUSE = { x: 2, z: -0.4 };

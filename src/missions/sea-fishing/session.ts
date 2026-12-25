@@ -21,7 +21,7 @@ import { fishingIcons, fishingNames } from '../../app/fishing-art.ts';
 
 export function createFishingAudio(context?: AudioContext) {
   return createAudio({
-    sail: 'wake', splash: 'splash', net: 'net-splash', trap: 'trap-splash',
+    sail: 'wake', moored: 'mooring', splash: 'splash', net: 'net-splash', trap: 'trap-splash',
     bite: 'bobber', reel: 'reel', drain: 'wet-net', drum: 'winch',
     landed: 'catch', crabs: 'crabs', basket: 'wood', cat: 'harbor-cat',
   }, context);
@@ -51,6 +51,7 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
   if ((s.phase === 'bite' || s.phase === 'bite-last') &&
       fraction(s, s.phase) < secondDip && fraction(next, s.phase) >= secondDip) return 'bite';
   const unloading = unloadStages[boat(s.phase)];
+  if (s.phase === unloading && s.elapsed === 0 && next.elapsed > 0) return 'moored';
   if (s.phase === unloading && fraction(s, unloading) < basketOnShelf && fraction(next, unloading) >= basketOnShelf) return 'basket';
 }
 

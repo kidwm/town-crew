@@ -12,12 +12,13 @@ import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
 import { startsAmbulanceClose, startsStretcherRoll } from '../../runtime/stretcher.ts';
-import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, SETTLE_SECONDS, DEBRIS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
+import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, DEBRIS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
 import { PULL_START, RAISE_START } from './domain/towing.ts';
 import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
 import type { TrafficScene } from './scene.ts';
 import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from './ui.ts';
 export const trafficSounds = {
+  photo: 'shutter', clamp: 'wheel-clamp', open: 'latch',
   pull: 'winch', lift: 'hydraulic', ambulance: 'ambulance',
   connected: 'hook', cone: 'cone', sweep: 'brush', parked: 'brake', stretcher: 'stretcher', closed: 'rear-doors', bump: 'bumper', strap: 'ratchet',
 } as const;
@@ -25,16 +26,19 @@ export const trafficSounds = {
 export function trafficSound(s: TrafficState, next: TrafficState) {
   if (s.phase === 'collision' && next.phase === s.phase && s.elapsed < 1.45 && next.elapsed >= 1.45) return 'bump';
   if (s.phase === 'ambulance' && s.action === 'entering' && s.elapsed < 0.45 && next.elapsed >= 0.45) return 'ambulance';
+  if (s.phase === 'ambulance' && next.phase === 'stretcher') return 'open';
+  if (s.phase === 'cones' && s.action === 'working' && s.cones.every(Boolean) &&
+      s.elapsed <= FLASH_START && next.elapsed > FLASH_START) return 'photo';
   if (s.phase === 'hook' && s.action === 'working') {
     const flatbed = towType(s) === 'flatbed';
     if (flatbed && next.phase === 'tow-exit') return 'strap';
-    const start = flatbed ? PULL_START : RAISE_START;
-    if (s.elapsed < start && next.elapsed >= start) return flatbed ? 'pull' : 'lift';
+    if (s.elapsed < PULL_START && next.elapsed >= PULL_START) return flatbed ? 'pull' : 'clamp';
+    if (!flatbed && s.elapsed < RAISE_START && next.elapsed >= RAISE_START) return 'lift';
   }
   if (next.cleaned > s.cleaned) return 'sweep';
   if (s.action === 'dragging' && next.action === 'working') {
     if (s.phase === 'cones') return 'cone';
-    if (s.phase === 'hook') return 'connected';
+    if (s.phase === 'hook' && towType(s) === 'flatbed') return 'connected';
     if (isDriving(s) && s.phase !== 'sweep' && s.phase !== 'tow-exit') return 'parked';
   }
   if (startsStretcherRoll(s, next)) return 'stretcher';

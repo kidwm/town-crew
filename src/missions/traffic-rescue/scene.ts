@@ -12,9 +12,9 @@ import { createAmbulance, createStretcher, createPerson, createOfficer, link } f
 import type { DragHint } from '../../runtime/drag-hint.ts';
 import { createCar, createTowTruck, createWheelLiftTruck, createWheelYoke, createSweeper } from './vehicles.ts';
 import { AMBULANCE_CLOSE_SECONDS, STRETCHER_LOADED_AT } from '../../runtime/stretcher.ts';
-import { CARS, CONES, PATIENT, DEBRIS, PALETTE, TOW_LANE, AMBULANCE_LANE, REOPEN_PASS_START, REOPEN_ACTIONS, REOPEN_END, reopeningCarX, towDirection, towType, stages, goals, goalPoint, isDriving, driveEnd, mix, smooth } from './domain/traffic.ts';
+import { FLASH_START, CARS, CONES, PATIENT, DEBRIS, PALETTE, TOW_LANE, AMBULANCE_LANE, REOPEN_PASS_START, REOPEN_ACTIONS, REOPEN_END, reopeningCarX, towDirection, towType, stages, goals, goalPoint, isDriving, driveEnd, mix, smooth } from './domain/traffic.ts';
 import { createTaxiPickup } from './taxi-pickup.ts';
-import { towingPose, towedCarPose, CAR_AXLE, CAR_WHEEL } from './domain/towing.ts';
+import { PULL_START, towingPose, towedCarPose, CAR_AXLE, CAR_WHEEL } from './domain/towing.ts';
 import type { TrafficState, Point } from './domain/traffic.ts';
 const vector = (p: Point) => new THREE.Vector3(p.x, p.y, p.z);
 interface ScreenPoint { x: number; y: number }
@@ -133,7 +133,7 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
       police.root.visible = index >= 1 && s.phase !== 'complete'; police.root.position.set(policeX, 0, AMBULANCE_LANE - (index >= 3 ? 3 : s.phase === 'cones' && working && s.cones.every(Boolean) ? 3 * smooth(t / 0.75) : 0)); police.pose('#f0e8d5', policeX, time, true, false);
       officer.root.visible = index >= 2; officer.root.position.set(-4, 0.1, -6.4); officer.arm.rotation.z = s.phase === 'reopen' && t >= 12
         ? 0.14 + smooth((t - 12) / 0.6) * (2.21 + Math.sin(idle * 4) * 0.3) : s.phase === 'complete' ? 2.35 + Math.sin(idle * 4) * 0.3 : 0.14;
-      cameraProp.visible = s.phase === 'cones' && working && s.cones.every(Boolean); flash.visible = t > 0.25 && t < 0.45;
+      cameraProp.visible = s.phase === 'cones' && working && s.cones.every(Boolean); flash.visible = t > FLASH_START && t < 0.45;
       const rig = towingPose(s), towVisible = ['tow-arrival', 'hook', 'tow-exit'].includes(s.phase);
       const attached = rig.departing || rig.loading && t >= 3.6;
       for (const [vehicle, type] of [[flatbed, 'flatbed'], [wheelLift, 'wheel-lift']] as const) {
@@ -156,7 +156,7 @@ export const createTrafficScene = (host: HTMLElement, makeRenderer = () => new T
       if (rig.loading && s.selected !== null) {
         const car = cars[s.selected].root;
         const axle = new THREE.Vector3(CAR_AXLE, CAR_WHEEL - 0.22, 0).applyEuler(car.rotation).add(car.position);
-        equipment = rig.type === 'flatbed' ? { x: car.position.x + rig.direction * 1.6, y: car.position.y + 0.6, z: car.position.z } : mix({ ...car.position, y: 0.7 }, axle, smooth(t / 1.3));
+        equipment = rig.type === 'flatbed' ? { x: car.position.x + rig.direction * 1.6, y: car.position.y + 0.6, z: car.position.z } : mix({ ...car.position, y: 0.7 }, axle, smooth(t / PULL_START));
       }
       hook.position.copy(vector(equipment)); yoke.position.copy(vector(equipment)); yoke.rotation.y = rig.yaw;
       cable.visible = hook.visible; if (cable.visible) link(cable, new THREE.Vector3(rig.x + rig.direction * 0.5, 1.2, rig.z), hook.position);

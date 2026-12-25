@@ -42,6 +42,7 @@ export function vehiclePoint(round: Round, phase: string, travel: number): Pose 
   return { ...p, heading: 0 };
 }
 export const LID_CLOSED_AT = 1.8;
+export const BIN_RETURN_AT = 2.7;
 
 export function binPose(s: SanitationState, food: boolean): Point & { tilt: number; lid: number } {
   const item = food ? 'food' : 'bin', prefix = food ? 'food' : 'bin', base = destination(s.round, item), p = parked(s.round);
@@ -50,7 +51,7 @@ export function binPose(s: SanitationState, food: boolean): Point & { tilt: numb
   if (s.phase === `${prefix}-tip`) {
     raised = 1 - smooth((s.elapsed - LID_CLOSED_AT) / 0.9);
     tilt = smooth(s.elapsed / 0.65) * (1 - smooth((s.elapsed - (LID_CLOSED_AT - 0.45)) / 0.45));
-    returning = smooth((s.elapsed - 2.7) / 0.9);
+    returning = smooth((s.elapsed - BIN_RETURN_AT) / 0.9);
   }
   const position = food ? { x: base.x, y: mix(base.y, 3.3, raised), z: mix(base.z, p.z + 1.05, raised) }
     : { x: mix(base.x, p.x - 3.65, raised), y: mix(base.y, 2.95, raised), z: base.z };

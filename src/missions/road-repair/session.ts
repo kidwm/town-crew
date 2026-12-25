@@ -33,6 +33,8 @@ export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaul
   if (s.hauler.action === 'dragging' && next.hauler.action === 'leaving') return 'haul';
   if (s.truck.phase === 'dragging' && next.truck.phase === 'dumping') return 'lift';
   if (s.truck.phase === 'dumping' && pose(s.truck, tuning).fill === 0 && pose(next.truck, tuning).fill > 0) return 'dump';
+  if (s.truck.phase === 'lowering' && next.truck.phase === 'complete') return 'seated';
+  if (s.phase === 'roller' && next.phase === 'traffic') return 'reopen';
   if (next.roller.passes > s.roller.passes) return 'compact';
 }
 

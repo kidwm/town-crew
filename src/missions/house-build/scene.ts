@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { gravelFlight, motionPreference } from '../../runtime/motion.ts';
 import { createShapes } from '../../runtime/geometry.ts';
 import { createDump, createMixer, createFlatbed, createCrane, link } from './vehicles.ts';
-import { ALIGN_SECONDS, RETRACT_START, HOUSE, PARTS, LOAD_HOME, EMPTY_HOOK_HEIGHT, pickupPoint, pickupHeight, POUR_TARGETS, DELIVERY_START, DELIVERY_STOP, isCrane, isDelivery, leavingDuration, smooth, partFor, pourIndex } from './domain/house.ts';
+import { BED_LEVEL_AT, ALIGN_SECONDS, RETRACT_START, HOUSE, PARTS, LOAD_HOME, EMPTY_HOOK_HEIGHT, pickupPoint, pickupHeight, POUR_TARGETS, DELIVERY_START, DELIVERY_STOP, isCrane, isDelivery, leavingDuration, smooth, partFor, pourIndex } from './domain/house.ts';
 import { nearCraneHook, craneHint, HOOK_GRIP_HEIGHT, convexOutline, crossesOutline, strokeAt, screenDistance, type ScreenPoint, CRANE_ATTACH_SECONDS, CRANE_RELEASE_SECONDS } from '../../runtime/crane-control.ts';
 import type { HouseState, Point } from './domain/house.ts';
 import { craneTargetReached } from './domain/crane-target.ts';
@@ -231,7 +231,7 @@ export const createHouseScene = (host: HTMLElement, makeRenderer = () => new THR
       crane.roll(craneOffset);
       dump.root.visible = s.phase === 'gravel';
       dump.root.position.set(THREE.MathUtils.lerp(-2.6, offscreen(0, -1, 3.4), arriving + departing), 0, 0); dump.roll(dump.root.position.x);
-      dump.bed.rotation.z = s.action === 'dragging' ? -s.dragPx / 60 * 0.85 : s.action === 'working' ? -0.95 : s.action === 'leaving' ? -0.95 * (1 - Math.min(s.elapsed * 3, 1)) : 0;
+      dump.bed.rotation.z = s.action === 'dragging' ? -s.dragPx / 60 * 0.85 : s.action === 'working' ? -0.95 : s.action === 'leaving' ? -0.95 * (1 - Math.min(s.elapsed / BED_LEVEL_AT, 1)) : 0;
       const remaining = Math.sqrt(Math.max(0.01, 1 - s.gravel));
       dump.cargo.scale.x = dump.cargo.scale.y = remaining;
       dump.cargo.position.set(-0.05 - 1.2 * remaining, 0.22 + 0.16 * remaining, 0);

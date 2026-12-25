@@ -24,6 +24,7 @@ export const PATIENT = { x: 1, y: 0.7, z: -6.4 };
 export const STRETCHER_HOME = { x: -1.8, y: 0.7, z: AMBULANCE_LANE };
 export const AMBULANCE_REAR = { x: 3, y: 0.7, z: AMBULANCE_LANE };
 export const DEBRIS = [-3.8, -2.9, -1.8, -0.9, 0, 0.9, 1.8, 2.9, 3.8];
+export const FLASH_START = 0.25;
 export const SETTLE_SECONDS = 0.4;
 export interface TrafficState {
   version: 3; towTypes: TowPair; firstTow: 0 | 1; phase: Stage; action: Action; elapsed: number;

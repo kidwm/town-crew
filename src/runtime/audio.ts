@@ -5,6 +5,10 @@ const closingAndSecuring = [
   'rear-doors', 'bin-lid', 'ratchet', 'baler-gate', 'outrigger', 'taxi-door', 'luggage-hatch', 'auger',
 ] as const;
 
+const finishingSounds = [
+  'bed-seat', 'mooring', 'wheel-clamp', 'hose-stow', 'barrier', 'train-door', 'shutter',
+] as const;
+
 export const samples = [
   'scrape', 'gravel', 'pour', 'hook', 'wood', 'brake', 'door', 'latch',
   'bag', 'brush', 'steam', 'stalks', 'grain', 'splash', 'reel', 'bottles', 'cans', 'bobber',
@@ -14,6 +18,7 @@ export const samples = [
   'newspaper', 'cardboard', 'scraps', 'rail-brake', 'coupling', 'forklift', 'soil', 'stretcher', 'net-splash', 'trap-splash',
   ...closingAndSecuring,
   'asphalt', 'sand', 'bumper', 'case-settle', 'bin-mount', 'bale-grip', 'wet-net', 'crabs',
+  'baler-pickup', ...finishingSounds,
 ] as const;
 export type Sample = typeof samples[number];
 
@@ -25,24 +30,23 @@ export interface AudioOutput {
 
 const softerSamples = new Set<Sample>([
   'brush', 'brake', 'rail-brake', 'stalks', 'grain', ...closingAndSecuring,
-  'bumper', 'bin-mount', 'crabs',
+  'bumper', 'bin-mount', 'crabs', ...finishingSounds,
 ]);
 
-type Shot = { clip: Sample; source: AudioBufferSourceNode; gain: GainNode };
+type CueSample = Sample | { clip: Sample; trim: number; rate: number };
+const clipOf = (cue: CueSample) => typeof cue === 'string' ? cue : cue.clip;
+type Shot = { trim: number; source: AudioBufferSourceNode; gain: GainNode };
 
 // The mission's audio Layer owns both the context and the short effects.
 // Loading may fill the cache, but only a current game event can start a sound.
-export function createAudio<Cue extends string>(cues: Readonly<Record<Cue, Sample>>, context?: AudioContext,
+export function createAudio<Cue extends string>(cues: Readonly<Record<Cue, CueSample>>, context?: AudioContext,
   beforeResume?: (ctx: AudioContext) => void) {
-  const clips = new Set<Sample>(Object.values(cues));
+  const clips = new Set(Object.values<CueSample>(cues).map(clipOf));
   const requests = new AbortController();
   const pending = new Set<Sample>(), buffers = new Map<Sample, AudioBuffer>();
-  const last = new Map<Sample, number>(), active = new Set<Shot>();
+  const nextAllowed = new Map<Sample, number>(), active = new Set<Shot>();
   let muted = false, hidden = false, speaking = false;
-  const level = (clip: Sample) => {
-    const trim = softerSamples.has(clip) ? 0.72 : 1;
-    return trim * (speaking ? 0.24 : 0.46);
-  };
+  const level = (trim: number) => trim * (speaking ? 0.24 : 0.46);
 
   async function load(ctx: AudioContext, clip: Sample) {
     pending.add(clip);
@@ -67,7 +71,7 @@ export function createAudio<Cue extends string>(cues: Readonly<Record<Cue, Sampl
     releaseAll([() => { if (stopSource) source.stop(); }, () => source.disconnect(), () => gain.disconnect()]);
   }
   function stopAll() {
-    last.clear();
+    nextAllowed.clear();
     releaseAll(Array.from(active, shot => () => release(shot, true)));
   }
   function stop() {
@@ -88,31 +92,34 @@ export function createAudio<Cue extends string>(cues: Readonly<Record<Cue, Sampl
     setHidden(value: boolean) { hidden = value; if (value) stop(); else preload(); },
     voiceStatus(status: NarrationStatus) {
       speaking = status === 'loading' || status === 'playing';
-      for (const { clip, gain } of active) {
-        try { gain.gain.setTargetAtTime(level(clip), context!.currentTime, 0.02); }
+      for (const { trim, gain } of active) {
+        try { gain.gain.setTargetAtTime(level(trim), context!.currentTime, 0.02); }
         catch { /* Keep narration independent of optional effects. */ }
       }
     },
     play(kind: Cue) {
-      const ctx = context, clip = cues[kind], buffer = buffers.get(clip);
+      const ctx = context, cue = cues[kind], clip = clipOf(cue), buffer = buffers.get(clip);
       if (!ctx || ctx.state !== 'running' || muted || hidden || !buffer || requests.signal.aborted) return;
       const now = ctx.currentTime;
-      if (now - (last.get(clip) ?? -Infinity) < Math.max(0.2, buffer.duration * 0.8)) return;
+      if (now < (nextAllowed.get(clip) ?? -Infinity)) return;
+      const rate = typeof cue === 'string' ? 1 : cue.rate;
       let shot: Shot | undefined, source: AudioBufferSourceNode | undefined;
       try {
         if (active.size >= 2) release(active.values().next().value!, true);
         source = ctx.createBufferSource();
         const gain = ctx.createGain();
-        shot = { clip, source, gain };
+        const trim = (softerSamples.has(clip) ? 0.72 : 1) * (typeof cue === 'string' ? 1 : cue.trim);
+        shot = { trim, source, gain };
         active.add(shot);
         source.buffer = buffer;
-        gain.gain.value = level(clip);
+        if (rate !== 1) source.playbackRate.value = rate;
+        gain.gain.value = level(trim);
         source.connect(gain).connect(ctx.destination);
         source.onended = () => {
           try { release(shot!, false); } catch { /* Already silent. */ }
         };
         source.start();
-        last.set(clip, now);
+        nextAllowed.set(clip, now + Math.max(0.2, buffer.duration * 0.8 / rate));
       } catch {
         try { if (shot) release(shot, true); else source?.disconnect(); } catch { /* Partial setup. */ }
       }

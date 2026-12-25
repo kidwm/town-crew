@@ -26,6 +26,8 @@ export function fireSound(s: FireState, next: FireState) {
     const start = s.phase === 'ladder-arrival' ? LADDER_EXTEND_START : LADDER_RETRACT_START;
     if (s.elapsed < start && next.elapsed >= start) return 'ladder';
   }
+  if (s.phase === 'stowing' && s.elapsed < 0.2 && next.elapsed >= 0.2) return 'stow';
+  if (s.phase === 'ambulance' && s.action === 'working' && s.elapsed < 0.6 && next.elapsed >= 0.6) return 'open';
   if (next.fires.some((heat, i) => heat === 0 && s.fires[i] > 0)) return 'out';
   if (s.action === 'dragging' && next.action === 'working' && isDriving(s)) return 'parked';
   if (s.phase === 'hose' && s.action === 'working' && s.elapsed < HOSE_CONTACT_AT && next.elapsed >= HOSE_CONTACT_AT) return 'connected';

@@ -17,7 +17,7 @@ import { createGesture, gestureValue, type RailGesture } from './domain/gesture.
 import type { RailScene } from './scene.ts';
 import { mountRailUI, instruction, names } from './ui.ts';
 import { railIcons, railNames } from '../../app/rail-art.ts';
-export const createRailAudio = (context?: AudioContext) => createAudio({ parked: 'rail-brake', door: 'door', latch: 'latch', depart: 'train' }, context);
+export const createRailAudio = (context?: AudioContext) => createAudio({ parked: 'rail-brake', door: 'train-door', latch: 'latch', depart: 'train' }, context);
 
 export function railSound(s: RailState, next: RailState) {
   if (s.phase === 'approach' && next.phase === 'door') return 'parked';
