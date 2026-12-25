@@ -14,6 +14,7 @@ export const CONE_HOME = { x: -4.5, y: 0.4, z: -4.7 };
 export type TowType = 'flatbed' | 'wheel-lift';
 export type TowPair = [TowType, TowType];
 export const TOW_LANE = 4.2;
+export const TOW_ARRIVAL_SECONDS = 2;
 export const towIndex = (s: TrafficState) => s.towed.some(Boolean) ? 1 - s.firstTow : s.firstTow;
 export const towDirection = (s: TrafficState) => towIndex(s) === 0 ? -1 : 1;
 export const towType = (s: TrafficState) => s.towTypes[towIndex(s)];
@@ -105,7 +106,7 @@ export const TAXI_OPEN_AT = 12.5, TAXI_CLOSED_AT = 15;
 export const REOPEN_END = 32.5 * 0.555556;
 export const canFinishTraffic = (s: TrafficState) => s.phase === 'complete' || (s.phase === 'reopen' && s.elapsed >= REOPEN_ACTIONS);
 export const reopeningCarX = (elapsed: number) => passingCarX(elapsed - REOPEN_PASS_START, PASS_FROM, PASS_TO);
-export const durations: Partial<Record<Stage, number>> = { collision: 3.8, police: 0.5, cones: 0.75, 'tow-arrival': 2, hook: 4.5, 'tow-exit': 1.5, sweeper: 0.5, sweep: 2, ambulance: AMBULANCE_OPEN_SECONDS.traffic, stretcher: 1.4, boarding: STRETCHER_LOADED_AT, departure: 3.2, reopen: REOPEN_END };
+export const durations: Partial<Record<Stage, number>> = { collision: 3.8, police: 0.5, cones: 0.75, 'tow-arrival': TOW_ARRIVAL_SECONDS, hook: 4.5, 'tow-exit': 1.5, sweeper: 0.5, sweep: 2, ambulance: AMBULANCE_OPEN_SECONDS.traffic, stretcher: 1.4, boarding: STRETCHER_LOADED_AT, departure: 3.2, reopen: REOPEN_END };
 export function advance(s: TrafficState, dt: number): TrafficState {
   if (!Number.isFinite(dt) || dt <= 0 || !['entering', 'working'].includes(s.action)) return s;
   const elapsed = s.elapsed + (s.phase === 'reopen' ? dt : Math.min(dt, 0.1)), waiting = { ...s, elapsed };

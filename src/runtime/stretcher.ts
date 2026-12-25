@@ -29,7 +29,7 @@ export function startsAmbulanceClose(s: BoardingFrame, next: BoardingFrame) {
   return s.phase === 'departure' && s.elapsed < closeAt && next.elapsed >= closeAt;
 }
 
-export const ambulanceDepartureSound = { clip: 'diesel', trim: 0.6, rate: 1.12 } as const;
+export const ambulanceDepartureSound = { clip: 'ambulance-start', trim: 0.65, rate: 1 } as const;
 
 export function startsAmbulanceDeparture(s: BoardingFrame, next: BoardingFrame) {
   // Both vehicles are moving by the time the rear-door recording has faded.

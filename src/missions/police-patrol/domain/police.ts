@@ -118,6 +118,7 @@ export function inspectedPose(s: PoliceState, exit = 24) {
   const departing = s.phase === 'inspect' && s.checked < 2 && t >= 2.9;
   return pathPose(route(s.round, departing ? [[x, z], [exit, z]] : [[-exit, z], [x, z]]), s.phase === 'inspect' ? smooth(departing ? (t - 2.9) / 1.5 : t / 1.5) : 1);
 }
+export const RAMP_DOWN_AT = 0.9;
 export const WINCH_START = 1.4;
 export const RAMP_RAISE_START = 4.5;
 export const STRAPS_ON_AT = 5.5;
@@ -125,7 +126,7 @@ export const CLEAR_START = 6.2, ROAD_OPEN_AT = CLEAR_START + 1;
 /** Car tyre contact follows the original flatbed surface as the winch pulls it up and the bed rises. */
 export function recoveryPose(s: PoliceState, exit = 24) {
   const loading = s.phase === 'tow-load', carried = at(s.phase) >= at('depart'), t = s.elapsed;
-  const lowered = loading ? smooth(t / 0.9) * (1 - smooth((t - RAMP_RAISE_START) / (STRAPS_ON_AT - RAMP_RAISE_START))) : 0;
+  const lowered = loading ? smooth(t / RAMP_DOWN_AT) * (1 - smooth((t - RAMP_RAISE_START) / (STRAPS_ON_AT - RAMP_RAISE_START))) : 0;
   const amount = carried ? 1 : loading ? smooth((t - WINCH_START) / 3.1) : 0;
   const rig = vehiclePose(s, 'tow', exit), d = direction(s.round), angle = rampAngle(lowered);
   const localX = (CHECKPOINT.x - CHECKPOINT.towX) * (1 - amount) - 1.15 * amount;
@@ -135,7 +136,7 @@ export function recoveryPose(s: PoliceState, exit = 24) {
   const height = (x: number) => onRamp && x >= rampEdgeX(angle) ? surface(x) : 0;
   const front = height(localX + 1.05), rear = height(localX - 1.05);
   const car = { x: amount > 0 || carried ? rig.x + d * localX : d * CHECKPOINT.x, z: CHECKPOINT.z, y: 0.07 + (front + rear) / 2, yaw: d === 1 ? 0 : Math.PI, pitch: Math.atan2(front - rear, 2.1) };
-  return { rig, car, lowered, amount, rearOnRamp: rear > 0, secured: carried || loading && t >= STRAPS_ON_AT, hooking: loading && t >= 0.9 };
+  return { rig, car, lowered, amount, rearOnRamp: rear > 0, secured: carried || loading && t >= STRAPS_ON_AT, hooking: loading && t >= RAMP_DOWN_AT };
 }
 const automatic: Partial<Record<Stage, number>> = { intro: 1, 'bikes-arrival': 2, inspect: 7.2, 'van-arrival': 1.8, boarding: 2.8, lead: 2, 'tow-arrival': 3.4, 'tow-load': 5.8, depart: 9.5 };
 export const duration = (s: PoliceState) => s.phase === 'inspect' && s.checked < 2 ? 4.4 : automatic[s.phase] ?? 0;

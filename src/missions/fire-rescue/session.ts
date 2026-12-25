@@ -8,7 +8,7 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { patientOnStretcher, startsAmbulanceClose, startsAmbulanceDeparture, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
-import { createFire, stages, grab, drive, moveHandle, spray, accept, release, advance, progress, isDriving, isSpraying, isBasket, FIRES, SETTLE_SECONDS, HOSE_CONTACT_AT, LADDER_EXTEND_START, LADDER_RETRACT_START } from './domain/fire.ts';
+import { createFire, stages, grab, drive, moveHandle, spray, accept, release, advance, progress, isDriving, isSpraying, isBasket, FIRES, SETTLE_SECONDS, HOSE_CONTACT_AT, LADDER_EXTEND_START, LADDER_RETRACT_START, ROOF_DOCK_AT, STRETCHER_STOP_AT } from './domain/fire.ts';
 import type { FireState, Stage, Point, Goal } from './domain/fire.ts';
 import type { FireScene } from './scene.ts';
 import type { createFireAudio } from './sounds.ts';
@@ -27,14 +27,31 @@ export function fireSound(s: FireState, next: FireState) {
     const start = extending ? LADDER_EXTEND_START : LADDER_RETRACT_START;
     if (s.elapsed < start && next.elapsed >= start) return extending ? 'ladder' : 'retract';
   }
-  if (s.phase === 'stowing' && s.elapsed < 0.2 && next.elapsed >= 0.2) return 'stow';
+  if (s.phase === 'stowing') {
+    if (s.elapsed < 0.2 && next.elapsed >= 0.2) return 'stow';
+    // Both trucks are rolling by now, after the hose and ladder have stowed.
+    if (s.elapsed < 1.2 && next.elapsed >= 1.2) return 'convoy';
+  }
   if (startsAmbulanceOpen(s, next, 'fire')) return 'open';
   if (next.fires.some((heat, i) => heat === 0 && s.fires[i] > 0)) return 'out';
+  // Aiming and re-wetting an already cooled spot do not count as first contact.
+  if (s.wet !== null && s.fires[s.wet] === 1 && next.fires[s.wet] < 1) return 'hit';
   if (s.action === 'dragging' && next.action === 'working' && isDriving(s)) {
     return s.phase === 'ambulance' ? 'ambulanceStop' : 'parked';
   }
   if (s.phase === 'hose' && s.action === 'working' && s.elapsed < HOSE_CONTACT_AT && next.elapsed >= HOSE_CONTACT_AT) return 'connected';
-  if (s.phase === 'rescue' && s.action === 'working' && next.action === 'returning') return 'secured';
+  if (s.phase === 'roof-reach' && s.action === 'working') {
+    const start = ROOF_DOCK_AT - 0.3;
+    if (s.elapsed < start && next.elapsed >= start) return 'dock';
+  }
+  if (s.phase === 'rescue' && s.passenger !== null) {
+    if (s.action === 'working' && next.action === 'returning') return 'secured';
+    if (s.action === 'returning' && s.elapsed < 0.5 && next.elapsed >= 0.5) return 'descend';
+  }
+  if (s.phase === 'stretcher' && s.action === 'working') {
+    const start = STRETCHER_STOP_AT - 0.25;
+    if (s.elapsed < start && next.elapsed >= start) return 'stretcherStop';
+  }
   if (!patientOnStretcher(s) && patientOnStretcher(next)) return 'patient';
   if (startsStretcherRoll(s, next)) return 'stretcher';
   if (startsAmbulanceClose(s, next)) return 'closed';

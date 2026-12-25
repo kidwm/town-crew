@@ -5,7 +5,9 @@ import { releaseAll } from '../../runtime/cleanup.ts';
 const cues = {
   stow: 'hose-stow', open: 'rear-open', engine: 'firetruck', ambulance: 'ambulance', ladder: 'ladder', retract: 'ladder-stow',
   ambulanceDepart: ambulanceDepartureSound,
-  parked: 'brake', ambulanceStop: 'ambulance-stop', connected: 'coupling', out: 'steam', secured: 'basket-secure',
+  convoy: { clip: 'diesel', trim: 0.65, rate: 1 },
+  hit: 'water-hit', dock: 'basket-stop', descend: 'basket-down', stretcherStop: 'stretcher-stop',
+  parked: 'fire-stop', ambulanceStop: 'ambulance-stop', connected: 'coupling', out: 'steam', secured: 'basket-secure',
   arrived: 'shoe-landing', kitten: 'kitten', patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
 } as const;
 export type FireCue = keyof typeof cues;

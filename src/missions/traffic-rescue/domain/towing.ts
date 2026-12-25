@@ -1,6 +1,6 @@
 import { rampAngle, rampEdgeX } from '../../../runtime/tow-ramp.ts';
 import { driveWorldX } from './drive-view.ts';
-import { CARS, TOW_LANE, mix, smooth, towDirection, towType } from './traffic.ts';
+import { CARS, TOW_ARRIVAL_SECONDS, TOW_LANE, mix, smooth, towDirection, towType } from './traffic.ts';
 import type { TrafficState } from './traffic.ts';
 
 export const PULL_START = 1.3, RAISE_START = 3.6;
@@ -13,10 +13,11 @@ export const CAR_WHEEL = 0.33;
 export function towingPose(s: TrafficState) {
   const direction = towDirection(s), working = s.action === 'working', t = s.elapsed;
   const loading = s.phase === 'hook' && working, departing = s.phase === 'tow-exit';
-  const x = s.phase === 'tow-arrival' ? direction * (8 + 18 * (1 - smooth(t / 2)))
+  const arrival = smooth(t / TOW_ARRIVAL_SECONDS);
+  const x = s.phase === 'tow-arrival' ? direction * (8 + 18 * (1 - arrival))
     : departing ? driveWorldX(s) + (working ? direction * 24 * smooth(t / 1.5) : 0) : direction * 8;
   const raised = departing ? 1 : loading ? smooth((t - RAISE_START) / 0.9) : 0;
-  const lowered = s.phase === 'tow-arrival' ? smooth(t / 2) : s.phase === 'hook' ? 1 - raised : 0;
+  const lowered = s.phase === 'tow-arrival' ? arrival : s.phase === 'hook' ? 1 - raised : 0;
   return { x, z: TOW_LANE, direction, yaw: direction < 0 ? Math.PI : 0, raised, lowered, loading, departing, type: towType(s) };
 }
 

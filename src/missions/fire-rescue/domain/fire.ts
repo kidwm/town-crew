@@ -16,6 +16,7 @@ export const HYDRANT: Point = { x: -9, y: 0.95, z: 3.7 };
 export const BASKET_HOME: Point = { x: -1.9, y: 0.25, z: 2.4 };
 export const LADDER_EXTEND_START = 1.4, LADDER_RETRACT_START = 0.6;
 export const BASKET_STOWED: Point = { x: STREET_STOP - 1.8, y: 2.65, z: STREET_Z };
+export const ROOF_DOCK_AT = 0.75;
 export const ROOF_DOCK: Point = { x: 3.2, y: 5.05, z: 2.4 };
 export const RESCUES = [
   { id: 'resident' as const, name: '居民', at: { x: 1.35, y: 2.85, z: 1.25 }, dock: { x: 1.35, y: 2.7, z: 2.4 }, ground: { x: -2.1, y: 0, z: 0.8 } },
@@ -23,6 +24,7 @@ export const RESCUES = [
 ] as const;
 export const FIRES: readonly Point[] = [{ x: 0.4, y: 0.45, z: 1.4 }, { x: 3.15, y: 0.9, z: 1.35 }, { x: 5.65, y: 0.45, z: 1.4 }, { x: 3.2, y: 5.35, z: 0.9 }];
 export const STRETCHER_HOME: Point = { x: STREET_STOP - 2.95, y: 0.7, z: 4.35 };
+export const STRETCHER_STOP_AT = 0.4;
 export const PATIENT: Point = { x: -2.1, y: 0.7, z: 0.8 };
 export const AMBULANCE_REAR: Point = { x: STREET_STOP - 2.95, y: 0.95, z: STREET_Z };
 export const SETTLE_SECONDS = 0.4;
@@ -111,7 +113,7 @@ export function advance(s: FireState, delta: number): FireState {
   }
   if (s.phase === 'ladder-arrival' && elapsed >= 2.6) return { ...enter(next, 'roof-reach'), basket: { ...BASKET_HOME } };
   if (s.phase === 'roof-reach' && s.action === 'working') {
-    next.basket = mix(s.from, ROOF_DOCK, smooth(elapsed / 0.75));
+    next.basket = mix(s.from, ROOF_DOCK, smooth(elapsed / ROOF_DOCK_AT));
     if (elapsed >= 0.8) return enter(next, 'roof-fire');
   }
   if (s.phase === 'rescue') {
@@ -132,7 +134,7 @@ export function advance(s: FireState, delta: number): FireState {
   }
   if (s.phase === 'stowing' && elapsed >= 2.8) return { ...enter(next, 'ambulance', 'entering'), truckX: DRIVE_START };
   if (s.phase === 'stretcher' && s.action === 'working') {
-    next.stretcher = mix(s.from, PATIENT, smooth(elapsed / 0.4));
+    next.stretcher = mix(s.from, PATIENT, smooth(elapsed / STRETCHER_STOP_AT));
     if (elapsed >= 1.1) return enter(next, 'boarding');
   }
   if (s.phase === 'boarding' && s.action === 'working') {

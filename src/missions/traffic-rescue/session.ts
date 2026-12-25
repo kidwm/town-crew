@@ -12,8 +12,8 @@ import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { createAudio } from '../../runtime/audio.ts';
 import { ambulanceDepartureSound, patientOnStretcher, startsAmbulanceClose, startsAmbulanceDeparture, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
-import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, TAXI_OPEN_AT, TAXI_CLOSED_AT, DEBRIS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
-import { flatbedDepartureSound, startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
+import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, TAXI_OPEN_AT, TAXI_CLOSED_AT, DEBRIS, TOW_ARRIVAL_SECONDS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
+import { flatbedDepartureSound, startsRampLowerSound, startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
 import { PULL_START, RAISE_START, rearOnRamp } from './domain/towing.ts';
 import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
 import type { TrafficScene } from './scene.ts';
@@ -27,6 +27,7 @@ export const trafficSounds = {
   taxiClose: { clip: 'taxi-door', trim: 0.65, rate: 1 },
   taxiDepart: { clip: 'taxi-start', trim: 0.65, rate: 1 },
   sweeperDepart: { clip: 'diesel', trim: 0.65, rate: 1 },
+  stretcherStop: 'stretcher-stop', lower: 'ramp-down',
   pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', lift: 'wheel-raise', ambulance: 'ambulance',
   connected: 'tow-hook', cone: 'cone', sweep: 'debris', parked: 'brake', bump: 'bumper', strap: 'ratchet',
   patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
@@ -38,6 +39,11 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
   if (startsAmbulanceOpen(s, next, 'traffic')) return 'open';
   if (s.phase === 'cones' && s.action === 'working' && s.cones.every(Boolean) &&
       s.elapsed <= FLASH_START && next.elapsed > FLASH_START) return 'photo';
+  if (s.phase === 'tow-arrival') {
+    if (towType(s) === 'flatbed') {
+      if (startsRampLowerSound(s.elapsed, next.elapsed, TOW_ARRIVAL_SECONDS)) return 'lower';
+    } else if (next.phase === 'hook') return 'parked';
+  }
   if (s.phase === 'hook' && s.action === 'working') {
     const flatbed = towType(s) === 'flatbed';
     if (flatbed && next.phase === 'tow-exit') return 'strap';
@@ -58,6 +64,7 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
   }
   if (next.cleaned > s.cleaned) return 'sweep';
   if (s.action === 'dragging' && next.action === 'working') {
+    if (s.phase === 'stretcher') return 'stretcherStop';
     if (s.phase === 'cones') return 'cone';
     if (s.phase === 'hook' && towType(s) === 'flatbed') return 'connected';
     if (s.phase === 'police') return 'patrolStop';
