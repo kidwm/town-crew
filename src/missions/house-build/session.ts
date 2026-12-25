@@ -24,7 +24,7 @@ import type { HouseState, Stage, Point } from './domain/house.ts';
 import type { HouseScene } from './scene.ts';
 
 export const houseSounds = {
-  gravel: 'gravel', seated: 'bed-seat', mix: 'mixer-drum', pour: 'pour',
+  gravel: 'foundation-gravel', seated: 'bed-seat', mix: 'mixer-drum', pour: 'pour',
   mixerDepart: { clip: 'diesel', rate: 1, trim: 0.65 },
   parked: 'brake', hook: 'sling-lift', lower: 'winch', wall: 'pin', floor: 'floor-seat', roof: 'roof-seat', retract: 'outrigger',
 } as const;

@@ -28,7 +28,9 @@ import {
   times,
 } from './domain/farm.ts';
 import { drag, type Held } from './domain/gesture.ts';
-import { baleContact, baleGripped, baleOnDeck, crop, emptyClampLowering, headerLowering, pipeStowed, vehicle } from './domain/site.ts';
+import {
+  baleContact, baleGripped, baleOnDeck, balerClosed, crop, emptyClampLowering, headerLowering, headerRaised, pipeStowed, vehicle,
+} from './domain/site.ts';
 import type { FarmScene } from './scene.ts';
 import { mountFarmUI, names } from './ui.ts';
 import { farmIcons, farmNames } from '../../app/farm-art.ts';
@@ -50,6 +52,15 @@ export function farmSound(s: FarmState, next: FarmState) {
   if ((s.phase === 'roll' || s.phase === 'roll-last') &&
       fraction(s, s.phase) < baleContact && fraction(next, s.phase) >= baleContact) return 'rolled';
   if (s.phase === next.phase) {
+    // Align the hydraulic stop and the gate latch with the ends of their respective motions.
+    if (s.phase === 'turn' || s.phase === 'dock') {
+      const start = times[s.phase] * headerRaised[s.phase] - 0.4;
+      if (s.elapsed < start && next.elapsed >= start) return 'raise';
+    }
+    if (s.phase === 'tractor-turn' || s.phase === 'tractor-out') {
+      const start = times[s.phase] * balerClosed - 0.3;
+      if (s.elapsed < start && next.elapsed >= start) return 'closeGate';
+    }
     if (s.phase === 'pipe' && s.travel === 0 && next.travel > 0) return 'pipe';
     if (s.phase === 'combine-out') {
       // The tube lands in its cradle 0.4 seconds into the clip.

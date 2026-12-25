@@ -14,7 +14,7 @@ import { createGarbageTruck, createRecyclingTruck, createFoodTruck, createBin, c
 import { createSanitationCamera, resizeSanitationCamera } from './view.ts';
 import { available, currentVehicle, driving, lifting, index, phaseDuration, items, isRecyclable } from './domain/sanitation.ts';
 import type { SanitationState, Item, Recyclable } from './domain/sanitation.ts';
-import { APPROACH, EXIT, SWEEP_END, ROAD_Z, ROAD, BAY_Z, SWEEP_Z, SIDEWALK_Z, sweepDebris, sweeperHandoff, bayOutline, parked, shift, home, destination, vehiclePoint, LID_CLOSED_AT, binPose, cargoLocal, mix, smooth, clamp } from './domain/site.ts';
+import { APPROACH, EXIT, SWEEP_END, ROAD_Z, ROAD, BAY_Z, SWEEP_Z, SIDEWALK_Z, sweepDebris, sweeperHandoff, bayOutline, parked, shift, home, destination, vehiclePoint, BIN_RETURN_AT, LID_CLOSED_AT, binPose, cargoLocal, mix, smooth, clamp } from './domain/site.ts';
 import type { Point } from './domain/site.ts';
 interface Screen { x: number; y: number }
 export const createSanitationScene = (host: HTMLElement, makeRenderer = () => new THREE.WebGLRenderer({ antialias: true })) => Effect.gen(function* () {
@@ -163,7 +163,7 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
     const raise = binStage ? clamp((trashPose.y - 0.65) / 2.3) : 0, foodRaise = foodStage ? clamp((foodPose.y - 0.65) / 2.65) : 0;
     garbage.pose(raise, s.phase === 'compact' ? s.elapsed / phaseDuration('compact') : 0);
     recycle.pose(phase >= index('recycling', s.round) && phase < index('recycle-stow', s.round) ? 1 : s.phase === 'recycle-stow' ? 1 - smooth(s.elapsed / phaseDuration('recycle-stow')) : 0);
-    food.pose(foodRaise, phase >= index('food-lock', s.round) && phase <= index('food-tip', s.round) ? s.phase === 'food-tip' ? 1 - smooth((s.elapsed - 2.7) / 0.6) : 1 : 0, !['food-dock', 'food-lock', 'food-lift', 'food-tip'].includes(s.phase));
+    food.pose(foodRaise, phase >= index('food-lock', s.round) && phase <= index('food-tip', s.round) ? s.phase === 'food-tip' ? 1 - smooth((s.elapsed - BIN_RETURN_AT) / 0.6) : 1 : 0, !['food-dock', 'food-lock', 'food-lift', 'food-tip'].includes(s.phase));
     sweeper.stow(s.phase === 'sweeper-entrance' || s.phase === 'sweeper-departure' ? sweeperHandoff(s.elapsed / phaseDuration(s.phase), exit(), s.phase === 'sweeper-departure').stowed : s.phase === 'sweep' ? 0 : 1);
     sweeper.brush(time, s.phase === 'sweep' && s.action === 'dragging');
     for (const id of items) {

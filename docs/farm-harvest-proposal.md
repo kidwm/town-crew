@@ -96,13 +96,15 @@
 
 ### 動作音效
 
-- 每排割台開始下降時播一次[割台下降聲](../src/runtime/sfx/header-down.ogg)，氣流過後帶一串刀排輕顫，約 0.42 秒收尾，增益 72%。和畫面共用[下降起點](../src/missions/farm-harvest/domain/site.ts)，第一排對正（`align`）到 70%，第二排轉向（`turn`）到 80%。兩種選排順序相同。抬起割台、停在原地或續玩已過起點的動作都不響。
+- 每排割台開始下降時播一次[割台下降聲](../src/runtime/sfx/header-down.ogg)，氣流過後帶一串刀排輕顫，約 0.42 秒收尾，增益 72%。和畫面共用[下降起點](../src/missions/farm-harvest/domain/site.ts)，第一排對正（`align`）到 70%，第二排轉向（`turn`）到 80%。兩種選排順序相同。停在原地或續玩已過起點的動作都不響。
+- 每排割完後播一次[割台抬升聲](../src/runtime/sfx/header-up.ogg)，增益 72%。液壓聲升高，刀排輕顫後停住。和畫面共用抬升終點，第一排在 `turn` 的 20%，第二排在 `dock` 的 15%。各往前推 0.4 秒起播，分別是第 0.13 秒和第 0.11 秒。轉向後放下割台另響。
 - 兩排水稻各依收割方向計算進度，每前進五分之一可聽見割穗沙沙聲。選排、原地按住、倒退和轉彎都不播割穗聲。快速橫越多段按[共用準則](mission-design.md#動作與材質音效)合併。
 - 稻穀貨車停妥時輕響煞車聲。卸穀管在 `pipe` 的實際行程首次離開零時播一次[轉動聲](../src/runtime/sfx/auger.ogg)。只按住、變更拖曳目標或續拖都不重播。對準後，3.3 秒落穀動畫分三陣出聲。第 0.15 秒用[第一陣稻穀落空斗](../src/runtime/sfx/grain-empty.ogg)，穀粒敲在金屬斗底，帶短促共鳴。第 1.25 秒和第 2.35 秒用[稻穀落在穀堆](../src/runtime/sfx/grain.ogg)的沙沙聲。三陣都用一般增益的 72%。依卸穀進度選聲，從中途續玩只播尚未抵達的落點。
 - 三陣落穀結束後，收割機開始離場。在 `combine-out` 的 31% 處[卸穀管收妥](../src/missions/farm-harvest/domain/site.ts)，往前推 0.4 秒播[卸穀管收回聲](../src/runtime/sfx/auger-stow.ogg)。先聽到轉速降低，再聽到管身輕靠支架。增益 72%，轉出聲和落穀聲都不重播。
 - 稻穀貨車在 `haul` 的實際行程首次從零增加時播一次[柴油加速聲](../src/runtime/sfx/diesel.ogg)，與貨車開始移動的換曲時機一致。按住、只改拖曳目標、半途放手再拖或讀回部分行程都不補播。最後的平板車保留寵物送行聲。
 - 捲兩排稻草（`bale`、`again`）時，曳引機前輪先經過，等後方拾取輪真正碰到稻草、[圓窗草捲進度](../src/missions/farm-harvest/domain/site.ts)首次大於零才播[滾輪捲入乾草](../src/runtime/sfx/baler-pickup.ogg)。每排各響一次，依選排順序判斷。半途放手再拖、重載已開始捲草的行程都不補播。
-- 兩次拉起圓捆機後蓋，都等升到頂、進入 `roll` 或 `roll-last` 才播一次[後蓋到位聲](../src/runtime/sfx/baler-gate.ogg)。拉一半放手、轉向和離場收蓋都不響。後蓋聲約 0.80 秒，在草捲落地前結束。
+- 兩次拉起圓捆機後蓋，都等升到頂、進入 `roll` 或 `roll-last` 才播一次[後蓋到位聲](../src/runtime/sfx/baler-gate.ogg)。拉一半放手不響。後蓋聲約 0.80 秒，在草捲落地前結束。
+- 乾草捲落地後，曳引機轉向（`tractor-turn`）和離場（`tractor-out`）各播一次[圓捆機後蓋收合聲](../src/runtime/sfx/baler-close.ogg)，增益 72%。兩次都在動畫的 20% 處關妥，往前推 0.3 秒起播，分別是第 0.36 秒和第 0.16 秒。連桿先動，輕扣對準關妥時刻。續玩已過起點的收蓋動作不補播。
 - 兩捲乾草都在首次碰地時播一次[乾草摩擦和輕落聲](../src/runtime/sfx/straw.ogg)。`roll` 和 `roll-last` 取用畫面的 [baleContact](../src/missions/farm-harvest/domain/site.ts)，在 1.45 秒動畫的 59% 處觸發。回彈、滾停、曳引機轉向和觸地後續玩都不再響。
 - 夾具抱緊乾草時播一次[草梗擠壓和夾具輕扣聲](../src/runtime/sfx/bale-grip.ogg)。兩捲分別在 `clamp`、`clamp-last` 的 80% 處觸發，和草捲開始隨夾具抬起共用 [baleGripped](../src/missions/farm-harvest/domain/site.ts)。選取、開始搬運或過了夾緊時刻才續玩都不再響。靜音時用稻茬、車斗高度、草捲位置辨識結果。
 - 載草捲的空平板車從 `flat-in` 進入 `loader-in`、在農路停妥時沿用一次[稻穀貨車的煞車聲](../src/runtime/sfx/brake.ogg)。左右兩種配置都依同一時機，夾草機到位、裝草或從停妥後續玩都不再響煞車聲。

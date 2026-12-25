@@ -19,14 +19,14 @@ import { mountSanitationUI, names, instruction, vehicleNames } from './ui.ts';
 import { sanitationIcons } from '../../app/sanitation-art.ts';
 const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' ? openingMusic.sanitation : 'maidens-prayer';
 export const createSanitationAudio = (context?: AudioContext) => createAudio({
-  parked: 'brake', bag: 'bag', spill: 'bin-spill', press: 'compactor', lock: 'bin-mount', tip: 'bin-tip', scraps: 'scraps', lid: 'bin-lid', sweep: 'leaves',
-  sideboard: 'sideboard', roll: 'bin-roll', deploy: 'brush-deploy', stow: 'brush-stow',
+  parked: 'brake', bag: 'bag', secondBag: 'bag-on-bag', spill: 'bin-spill', press: 'compactor', lock: 'bin-mount', tip: 'bin-tip', scraps: 'scraps', lid: 'bin-lid', sweep: 'leaves',
+  sideboard: 'sideboard', roll: 'bin-roll', foodReturn: 'food-hatch', deploy: 'brush-deploy', stow: 'brush-stow',
   depart: { clip: 'diesel', trim: 0.65, rate: 1 },
   cardboard: 'cardboard', paper: 'newspaper', bottles: 'bottles', cans: 'cans',
 }, context);
 
 export function sanitationSound(s: SanitationState, next: SanitationState) {
-  if (next.bags.length > s.bags.length) return 'bag';
+  if (next.bags.length > s.bags.length) return s.bags.length === 0 ? 'bag' : 'secondBag';
   if (next.recycled.length > s.recycled.length) return next.recycled[s.recycled.length];
   if (s.phase === 'sweep' && Math.floor(next.swept * 4) > Math.floor(s.swept * 4)) return 'sweep';
   if (s.phase !== next.phase) {
@@ -52,7 +52,7 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
   } else if (s.phase === 'bin-tip' || s.phase === 'food-tip') {
     if (s.elapsed < 0.55 && next.elapsed >= 0.55) return s.phase === 'bin-tip' ? 'spill' : 'scraps';
     if (s.elapsed < LID_CLOSED_AT && next.elapsed >= LID_CLOSED_AT) return 'lid';
-    if (s.elapsed < BIN_RETURN_AT && next.elapsed >= BIN_RETURN_AT) return 'roll';
+    if (s.elapsed < BIN_RETURN_AT && next.elapsed >= BIN_RETURN_AT) return s.phase === 'food-tip' ? 'foodReturn' : 'roll';
   }
 }
 

@@ -12,7 +12,9 @@ import {
   deck,
   depth,
   fieldPose,
+  balerClosed,
   headerLowering,
+  headerRaised,
   pipeStowed,
   loaderPose,
   radius,
@@ -112,8 +114,8 @@ export const createFarmScene = (host: HTMLElement, makeRenderer = () => new THRE
         combine.root.position.set(c.x, 0, c.z);
         combine.root.rotation.y = c.yaw;
         combine.roll(c.distance);
-        combine.table.position.y = 0.07 + 0.48 * (1 - segment(f('align'), headerLowering.align, 1) + segment(f('turn'), 0, 0.2) -
-              segment(f('turn'), headerLowering.turn, 1) + segment(f('dock'), 0, 0.15));
+        combine.table.position.y = 0.07 + 0.48 * (1 - segment(f('align'), headerLowering.align, 1) + segment(f('turn'), 0, headerRaised.turn) -
+              segment(f('turn'), headerLowering.turn, 1) + segment(f('dock'), 0, headerRaised.dock));
         combine.pipe.rotation.y = half * (f('pipe') - segment(f('combine-out'), 0, pipeStowed));
         combine.tank((crop(s, 'near').grain + crop(s, 'far').grain) * 0.5 * (1 - load));
       }
@@ -147,7 +149,7 @@ export const createFarmScene = (host: HTMLElement, makeRenderer = () => new THRE
         tractor.hitch.rotation.y = tr.hinge;
         tractor.roll(tr.distance);
         const second = after(s, 'roll'), row = second ? other(s.baleFirst!) : s.baleFirst ?? 'near';
-        const a = f(second ? 'gate-last' : 'gate'), close = segment(f(second ? 'tractor-out' : 'tractor-turn'), 0, 0.2);
+        const a = f(second ? 'gate-last' : 'gate'), close = segment(f(second ? 'tractor-out' : 'tractor-turn'), 0, balerClosed);
         tractor.hatch.rotation.z = -1.3 * (a - close);
         const size = Math.sqrt(crop(s, row).roll);
         tractor.window.visible = size > 0 && !f(second ? 'roll-last' : 'roll');

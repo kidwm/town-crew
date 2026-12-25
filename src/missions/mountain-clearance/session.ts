@@ -13,7 +13,7 @@ import { createDragHint } from '../../runtime/drag-hint.ts';
 import { pourFraction, scoopFraction, TIP_START, LOWER_START } from './domain/loader.ts';
 import { createAudio } from '../../runtime/audio.ts';
 import { validPassengerPalette } from '../../runtime/passenger-palettes.ts';
-import { createMountain, chooseRound, stages, grab, drive, moveLoader, moveBucket, release, advance, progress, canGrab, canFinish } from './domain/mountain.ts';
+import { createMountain, DOZER_TURN_AT, chooseRound, stages, grab, drive, moveLoader, moveBucket, release, advance, progress, canGrab, canFinish } from './domain/mountain.ts';
 import type { Stage, Pattern, MountainState } from './domain/mountain.ts';
 import type { MountainScene } from './scene.ts';
 import { mountMountainUI, names, instruction, step, vehicleSteps } from './ui.ts';
@@ -21,12 +21,14 @@ import { mountainIcons } from '../../app/mountain-art.ts';
 export const createMountainAudio = (context?: AudioContext) => createAudio({
   push: 'dozer', scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', soil: 'soil', pour: 'sand',
   sweep: 'brush', parked: 'brake', tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
-  loaderStop: 'loader-stop', lower: 'loader-lower',
+  loaderStop: 'loader-stop', lower: 'loader-lower', turn: 'dozer-turn', cover: 'soil-on-rocks',
+  sweeperDepart: { clip: 'diesel', trim: 0.65, rate: 1 },
 }, context);
 
 export function mountainSound(s: MountainState, next: MountainState) {
   if (s.phase === 'push' && next.pushes[s.pushIndex] > s.pushes[s.pushIndex] &&
       Math.floor(next.pushes[s.pushIndex] * 3) > Math.floor(s.pushes[s.pushIndex] * 3)) return 'push';
+  if (s.motion === 'push-return' && s.elapsed < DOZER_TURN_AT && next.elapsed >= DOZER_TURN_AT) return 'turn';
   if (s.phase === 'sweep' && Math.floor(next.swept * 6) > Math.floor(s.swept * 6)) return 'sweep';
   if (s.motion === 'lift' && s.elapsed < 0.3 && next.elapsed >= 0.3) return 'scoop';
   if (next.delivered.length > s.delivered.length) return s.soilLoaded.length > 0 ? 'cushioned' : 'rock';
@@ -36,8 +38,10 @@ export function mountainSound(s: MountainState, next: MountainState) {
   if (s.motion === 'loader-tip' && s.elapsed < TIP_START && next.elapsed >= TIP_START) return 'tip';
   if (s.motion === 'loader-return' && s.elapsed < LOWER_START && next.elapsed >= LOWER_START) return 'lower';
   if (s.phase === 'haul' && next.phase === 'truck-exit') return 'haul';
+  // Let the last brush stroke finish before the engine picks up.
+  if (s.phase === 'sweeper-exit' && s.elapsed < 0.65 && next.elapsed >= 0.65) return 'sweeperDepart';
   if (s.phase === 'sweeper-exit' && next.phase === 'reopen') return 'reopen';
-  if (pourFraction(s) === 0 && pourFraction(next) > 0) return 'pour';
+  if (pourFraction(s) === 0 && pourFraction(next) > 0) return s.delivered.length ? 'cover' : 'pour';
 }
 
 function mountainMusic(phase: Stage) {
