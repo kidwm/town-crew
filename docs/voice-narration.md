@@ -2,13 +2,13 @@
 
 ## 目前進度
 
-2026-12-18 十二關 176／195 句已發布為 Ogg Opus。前十一關全部核對通過，含農場收穫 24 句。海上捕魚已核對 1／20 句。原始 WAV、台詞、配音設定、觸發對應及獨立轉錄紀錄一併保存。
+2026-12-25 十二關 195／195 句已發布為 Ogg Opus，包含海上捕魚 20 句。原始 WAV、台詞、配音設定、觸發對應及獨立轉錄紀錄一併保存。
 
 後續新增或修改台詞時，依指定的每日額度分批補錄。候選音檔通過獨立轉錄後才列入正式清單。已登記的音檔缺失會使 `voice:check` 失敗，遊戲仍可繼續操作。
 
 [農場清單](../src/missions/farm-harvest/voice-assets.json)已移除 `pending`。一般 CI 會核對完整的 24 句，詳見[農場補齊紀錄](#2026-12-18-農場補齊)。
 
-海上捕魚還有 19 句經同意暫列[待補](../src/missions/sea-fishing/voice-assets.json)。僅 [registry](../scripts/voice-registry.mjs) 列明、尚未發布且仍在清單中的 ID 會警告。`npm run voice:generate -- sea-fishing` 使用完整台詞，逐句完成獨立轉錄及發布後移除對應例外。 執行 `npm run voice:check -- --strict` 可列出全部缺項。
+[捕魚清單](../src/missions/sea-fishing/voice-assets.json)也已補齊，詳見[補錄與驗證紀錄](#2026-12-25-海上捕魚補齊)。一般 `npm run voice:check` 已核對十二關的完整台詞，與加上 `--strict` 的檢查範圍相同。任何缺項或 `pending` 都會使檢查失敗。
 
 | 關卡 | 台詞條目 | 核對範圍 |
 | --- | ---: | --- |
@@ -23,7 +23,7 @@
 | [列車轉乘](../src/missions/rail-transfer/domain/narration.ts) | 13，已核對 | 四種車名、任選班次、靠站、開門、乘客坐好、離站與通關 |
 | [清潔隊](../src/missions/sanitation/domain/narration.ts) | 17，已核對 | 兩種接棒順序、任選回收物、垃圾桶／廚餘桶、收妥及倒空 |
 | [農場收穫](../src/missions/farm-harvest/domain/narration.ts) | 24，已核對 | 選排、收稻、卸穀、捲草、夾取、兩台車出發及收工 |
-| [海上捕魚](../src/missions/sea-fishing/domain/narration.ts) | 20，已核對 1 | 兩次收竿共用一句，任選魚群、下網、收籠、拖網、停妥、漁獲與四籃上岸 |
+| [海上捕魚](../src/missions/sea-fishing/domain/narration.ts) | 20，已核對 | 兩次收竿共用一句，任選魚群、下網、收籠、拖網、停妥、漁獲與四籃上岸 |
 
 相同台詞與配音設定可重用已核對的錄音，每個關卡仍保留自己的 cue 來源雜湊；重用證據應標明原始來源，不能冒充新做了一次轉錄。
 
@@ -83,9 +83,9 @@ ASR 輔助核對內容，不保證口音、聲調、音量或幼兒理解度。�
 
 ## Effect 與驗證入口
 
-十關由 [voice-controls.ts](../src/runtime/voice-controls.ts) 用 `Effect.acquireRelease` 取得單一播放器；[mission-narration.ts](../src/runtime/mission-narration.ts) 選取目前提示及一次性事件，沿用消防的 [narration.ts](../src/runtime/narration.ts) 播放與獨立清理。DOM listener 沿用 connection 的 AbortSignal；不另開 timer／Fiber，不改存檔 Schema。重玩與開發重設走 `restart`，狀態推進走 `update`，不能把載入快照當作進度變化。
+消防以外的十一關由 [voice-controls.ts](../src/runtime/voice-controls.ts) 用 `Effect.acquireRelease` 取得單一播放器；[mission-narration.ts](../src/runtime/mission-narration.ts) 選取目前提示及一次性事件，沿用消防的 [narration.ts](../src/runtime/narration.ts) 播放與獨立清理。DOM listener 沿用 connection 的 AbortSignal；不另開 timer／Fiber，不改存檔 Schema。重玩與開發重設走 `restart`，狀態推進走 `update`，不能把載入快照當作進度變化。
 
-`npm run voice:check` 在本機核對註冊 ID、台詞、設定、cue、WAV 與 Ogg 雜湊、路徑、檔名與轉錄紀錄。CI 的 `npm run check` 先跑它，**不連 API、不生成、不自動更新 manifest、不需秘密金鑰**。[registry 測試](../scripts/voice-registry.test.mjs) 會核對選單、已補齊關卡的完整清單及海上捕魚的待補範圍。新增關卡漏登記、空清單或其他缺項都不能通過。
+`npm run voice:check` 在本機核對註冊 ID、台詞、設定、cue、WAV 與 Ogg 雜湊、路徑、檔名與轉錄紀錄。CI 的 `npm run check` 先跑它，**不連 API、不生成、不自動更新 manifest、不需秘密金鑰**。[registry 測試](../scripts/voice-registry.test.mjs) 會核對選單、各關完整清單及批次轉錄的音檔順序。新增關卡漏登記、空清單或其他缺項都不能通過。
 
 - [關卡 cue 測試](../src/missions/narration.test.ts)：所有階段、左右配置、貨物方向、列車組合、清潔順序、取消與成功條件。
 - [共用控制器測試](../src/runtime/mission-narration.test.ts)：介紹交接、最新提示、單次回饋、手勢打斷、靜音／背景／重載／缺檔及晚到結果。
@@ -250,3 +250,25 @@ Codex 內建瀏覽器實測兩種桶子的抬升提示重播、「掛好了！�
 農場 24 句的台詞、配音設定、cue、盲轉錄、WAV 及 Ogg 雜湊均通過，逐檔解碼取樣數與母檔相符。移除農場待補例外後，提交內容的獨立副本通過 `npm run check`，1,012 項 Node 測試、型別及正式建置全數通過。176 份 Ogg 均與建置及 PWA 預快取雜湊一致，無 WAV 進入建置。全站嚴格檢查仍列出海上捕魚 19 句。
 
 內建瀏覽器結合開發跳階、實際拖曳及正式版離線測試，確認 24 句均進入播放狀態，包含兩次夾取與放妥。390×844 離線操作涵蓋重載續玩與收稻成功回饋。最後用完整提交版本重建快取，停止預覽後重載選單，首次進入農場，驗證介紹交接、提示重播、靜音與離場。口音和幼兒理解度仍待人工驗收。
+
+## 2026-12-25 海上捕魚第二批
+
+沿用 `gemini-3.8-flash-tts`、Sulafat 聲線和臺灣華語幼兒配音指令。10 次配音錄製 10 句不同台詞，共 30.01 秒。`intro`、`sail`、`cast`、`reel`、`again`、`choose`、`lower`、`lift`、`net` 九句通過 `gemini-3.1-flash-lite` 獨立盲轉錄，已保存 WAV 母檔、Ogg Opus 發布檔和轉錄證據。台詞、觸發對應與 Effect 播放流程維持原樣。
+
+`fish`「釣到了！」長 0.90 秒，盲轉錄出現「掉到了」和「跳到了」等結果。原始候選已備份至本機 `output/voice-candidates/batch-2026-12-25-pm/fish.wav`，未加入遊戲。當時其他九句尚未錄製，涵蓋捕蟹、拖網、靠岸與通關。批次紀錄見本機 `output/voice-candidates/batch-2026-12-25/verified.json`。
+
+工作區 `npm run check` 通過 1,009 項 Node 測試、型別檢查與正式建置。九份新 Ogg 解碼後的取樣數與母檔相符，185 份 Ogg 在建置及 PWA 預快取的雜湊均正確，未打包 WAV。嚴格檢查仍列出海上捕魚 10 句待補。
+
+內建瀏覽器確認兩次收竿共用提示，選魚群、放網及拉網可重播，升網和拖網兩次倒網均自動播放「好大一網魚！」。正式預覽停止後以 390×844 視窗重載，首次進入海上捕魚，確認介紹交接到開船提示。拖動小艇就位後先播「停好了！」再播選魚提示，重載後可續玩、靜音、重播與回到選關。此次核對播放狀態，口音和幼兒理解度仍待人工驗收。
+
+## 2026-12-25 海上捕魚補齊
+
+額度重置後沿用 `gemini-3.8-flash-tts`、Sulafat 和臺灣華語幼兒配音指令，錄製 10 句共 31.08 秒。第二批的「釣到了！」改錄為「釣到魚了！」，字幕與錄音都取用同一份台詞。兩次魚入籃共用這句。其餘九句維持原文，沿用原有的 Effect 播放與取消流程。
+
+- 單檔盲轉錄通過八句。`pull`、`set`、`tow`、`dock`、`fish`、`complete` 使用 `gemini-3.1-flash-lite`，`reef` 使用 `gemini-3.6-flash`，`crab` 使用 `gemini-3.5-flash-lite`。有些轉錄把釣魚和螃蟹回饋的語尾聽成「啦」和「囉」，兩句各有一份與「了」相符的獨立逐字稿。人工試聽時優先確認語尾。
+- `pot` 和 `haul` 單獨轉錄時出現「蟹龍」和「姑姑」等同音字。本機另將十份原始 WAV 按遊戲順序送出，請模型逐檔各回傳一行，只提供一般遊戲背景及轉錄格式。沒有提供台詞、關卡、提示 ID 或讀音。採用 `gemini-3.1-flash-lite` 的第 3 行「把蟹籠拖到螃蟹旁邊，停一下。」與 `gemini-3.6-flash` 的第 8 行「把鼓鼓的網袋拖回船尾」。後者把其他兩句的停頓分錯行，未採用那些行。兩次都保留原始回覆，沒有改字或合併逐字稿。
+- 批次複核時，先核對輸出行數、每份 WAV 的來源與雜湊，再以既有的 `spokenWords` 逐句比對相同位置的逐字稿。只有通過的句子才由 `publishVoiceClip` 發布。`review.batch` 保存從 1 起算的位置、依序輸入的音檔雜湊和回覆雜湊。離線 CI 會檢查該位置是否對應本句母檔。本機證據與驗證摘要保存在 `output/voice-candidates/batch-2026-12-25-pm/`。
+
+[海上捕魚](sea-fishing.md#操作語音)全數 20 句已核對。Ogg 逐檔解碼後的取樣數與母檔相符。移除最後的待補例外後，提交內容的獨立副本通過 `npm run check`，包含 1,098 項 Node 測試、型別檢查和正式建置。十二關 195 份語音的建置檔與 PWA 預快取雜湊全部相符，沒有打包 WAV。
+
+內建瀏覽器在開發版驗證跳階、提示重播及自動回饋。正式版用 390×844 視窗，等選單顯示全關可離線玩後停止預覽伺服器，重載並首次進入本關。從小艇出港實際拖曳到第四籃送達，20 句均進入播放狀態。另驗證選魚時重載續玩、靜音、重播和回選單。瀏覽器測試檔另做語法檢查。實機喇叭和幼兒理解度仍待人工驗收。

@@ -114,13 +114,15 @@ See the [rail-transfer design and verification](docs/rail-transfer.md).
 
 Choose which of two rice rows to cut first. Drive the combine back, park the grain truck, swing the pipe over the bed and drive away. The first movement of the loaded truck starts the second tune. Choose a straw row for the tractor, lift the baler hatch after each pass, then use the clamp loader to put both rolls on the flatbed and drive it away. [Design and checks](docs/farm-harvest-proposal.md)
 
-Try [the loader in development](http://localhost:5173/?dev=1&mission=farm-harvest&stage=carry&layout=1&cutFirst=far&baleFirst=near&loadFirst=far&pet=cat). The farm has 9 of 24 verified recordings. The remaining cues have text and gesture guidance. Builds warn about the farm's [pending recordings](src/missions/farm-harvest/voice-assets.json) and validate every published clip. Publishing a recording removes its exception. Run `npm run voice:check -- --strict` to require every cue.
+Try [the loader in development](http://localhost:5173/?dev=1&mission=farm-harvest&stage=carry&layout=1&cutFirst=far&baleFirst=near&loadFirst=far&pet=cat). All [24 farm cues](src/missions/farm-harvest/voice-assets.json) have verified recordings.
 
 ### Sea fishing · 海上捕魚
 
 Use a skiff to catch two fish in either order. Choose a school for the lift-net boat, pull up a crab pot, then tow a net through two schools and steer the trawler home. The crew unloads each basket automatically. When the fourth basket lands, two families and a cat come to see the catch as two leisure boats pass. Replays switch sides and change both the fish and the visiting boats. Reloading keeps your choices, partial drags and progress through the harbor scene. [Design and checks](docs/sea-fishing.md)
 
-[Try the crab pot in development](http://localhost:5173/?dev=1&mission=sea-fishing&stage=pull&layout=1&pair=1&firstFish=0&school=1). The fleet sets out to Schubert’s *Die Forelle* and returns to Offenbach’s *Barcarolle*. The cargo dock now uses Handel’s *Alla Hornpipe* for departure. One of the 20 cues has a verified recording. The other 19 have text and visual guidance and are listed in the [pending recordings](src/missions/sea-fishing/voice-assets.json).
+[Try the crab pot in development](http://localhost:5173/?dev=1&mission=sea-fishing&stage=pull&layout=1&pair=1&firstFish=0&school=1). The fleet sets out to Schubert’s *Die Forelle* and returns to Offenbach’s *Barcarolle*. The cargo dock now uses Handel’s *Alla Hornpipe* for departure. All [20 fishing cues](src/missions/sea-fishing/voice-assets.json) have verified recordings.
+
+Run `npm run voice:check` to verify all 195 cues across 12 missions offline. CI checks each line, its triggers and voice settings, the independent transcript, and the hashes of both the WAV master and the Ogg Opus file. See the [recording guide](docs/voice-narration.md) for the publishing workflow.
 
 ## Help the sanitation crew
 

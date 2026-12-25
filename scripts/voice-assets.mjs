@@ -28,12 +28,17 @@ export function masterErrors(clip, bytes, text, sourceHash) {
   if (!review || review.method !== 'independent-asr' || review.referenceTextSupplied !== false || !review.model || !review.reviewedAt
     || review.audioHash !== clip.audioHash || review.sourceHash !== clip.sourceHash
     || spokenWords(review.transcript ?? '') !== spokenWords(text)) errors.push('缺少與目前台詞、設定及母檔綁定的轉錄核對');
+  const batch = review?.batch;
+  if (batch !== undefined && (!Number.isInteger(batch?.position) || batch.position < 1 || !isHash(batch.responseHash)
+    || !Array.isArray(batch.audioHashes) || !batch.audioHashes.every(isHash)
+    || batch.audioHashes[batch.position - 1] !== clip.audioHash)) errors.push('批次轉錄的音檔順序或雜湊不符');
   return errors;
 }
 
 export async function checkVoiceAssets(root, manifest, lines = fireLines, sourceHash = voiceSourceHash, mission = 'fire-rescue') {
   const errors = [];
   if (manifest.version !== 2) errors.push('Unsupported voice manifest version');
+  if (Object.hasOwn(manifest, 'pending')) errors.push('Voice manifests cannot defer clips with pending');
   const ids = Object.keys(lines).sort();
   const actual = Object.keys(manifest.clips ?? {}).sort();
   if (JSON.stringify(actual) !== JSON.stringify(ids)) errors.push(`Missing or unexpected voice IDs (missing: ${ids.filter(id => !actual.includes(id)).join(', ') || 'none'}; unexpected: ${actual.filter(id => !ids.includes(id)).join(', ') || 'none'})`);

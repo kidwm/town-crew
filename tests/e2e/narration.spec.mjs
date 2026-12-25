@@ -15,14 +15,9 @@ for (const mission of missions) test(`${mission}: narration replays, shares mute
   });
   await page.goto(`/#${mission}`);
   if (mission === 'sea-fishing') await expect(page.locator('#app')).toHaveAttribute('data-phase', 'sail');
-  const pending = mission === 'sea-fishing' && fishing.pending?.includes('sail');
   const replay = page.getByRole('button', { name: '再聽一次提示' });
-  if (pending && fishing.clips.intro) {
-    await replay.click();
-    await expect(page.locator('.house-instruction')).toContainText('釣魚小艇');
-  }
   await replay.click();
-  await expect(replay).toHaveAttribute('data-status', pending ? 'unavailable' : 'playing');
+  await expect(replay).toHaveAttribute('data-status', 'playing');
   expect(await page.evaluate(() => window.__voiceMedia.length)).toBe(1);
   await page.getByRole('button', { name: '關閉音效', exact: true }).click();
   await expect(replay).toHaveAttribute('data-status', 'muted');
@@ -30,8 +25,10 @@ for (const mission of missions) test(`${mission}: narration replays, shares mute
   // Wait for the first operation; muting during an intro discards that announcement.
   await expect(page.locator('#app')).not.toHaveAttribute('data-phase', /^(intro|collision|entrance)$/);
   await replay.click();
-  await expect(replay).toHaveAttribute('data-status', pending ? 'unavailable' : 'playing');
+  await expect(replay).toHaveAttribute('data-status', 'playing');
   if (mission === 'sea-fishing') {
+    await expect(page.locator('.house-instruction')).toContainText('釣魚小艇');
+    expect(await page.evaluate(() => window.__voiceMedia[0].src)).toContain(fishing.clips.sail.file);
     const { from, to } = await gesture(page, await page.locator('.drag-hint').getAttribute('data-direction'));
     await page.mouse.move(from.x, from.y);
     await page.mouse.down();

@@ -261,17 +261,20 @@ test('menu reloads and all previously unopened missions load offline', async ({ 
       await expect(page.locator('.music-toggle')).toHaveAttribute('data-renderer', 'worker');
       // All registered recordings must be precached, including unopened missions.
       const replay = page.getByRole('button', { name: '再聽一次提示' });
+      if (mission === 'sea-fishing') await expect(page.locator('#app')).toHaveAttribute('data-phase', 'sail');
+      await replay.click();
+      await expect(replay).toHaveAttribute('data-status', 'playing');
       if (mission === 'sea-fishing') {
-        // The first boat's mooring feedback must play offline even while the intro is pending.
-        await expect(page.locator('#app')).toHaveAttribute('data-phase', 'sail');
+        await expect(page.locator('.house-instruction')).toContainText('釣魚小艇');
         const { from, to } = await gesture(page, await page.locator('.drag-hint').getAttribute('data-direction'));
         await page.mouse.move(from.x, from.y);
         await page.mouse.down();
         await page.mouse.move(to.x, to.y);
         await page.mouse.up();
         await expect(page.locator('#app')).toHaveAttribute('data-phase', 'cast');
-      } else await replay.click();
-      await expect(replay).toHaveAttribute('data-status', 'playing');
+        await expect(page.locator('.house-instruction')).toHaveText('停好了！');
+        await expect(replay).toHaveAttribute('data-status', 'playing');
+      }
       await page.reload();
       await expect(page.locator('canvas')).toBeVisible();
       await expect(page.locator('.loading')).toBeHidden();

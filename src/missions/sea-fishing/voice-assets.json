@@ -51,27 +51,1235 @@
       },
       "file": "voice/sea-fishing/parked.a3b8a89bfff9.ogg",
       "opusHash": "a3b8a89bfff9b3bb5b87a0c9fb76ef4078f15ab0ff53cf74106d9f1e1296863b"
+    },
+    "intro": {
+      "textHash": "40c8b38762271283933815fc224e7fa45c608349db289138039f3bab731a2197",
+      "sourceHash": "2e784b46b53f229daa20c8aa9280c1c6c03334974b94385f2d7a99324f0af2b6",
+      "audioHash": "b2f9a4927896f540c5b8aca911219729016320116bb654e1134555eabbd3aa4e",
+      "generation": {
+        "sourceHash": "2e784b46b53f229daa20c8aa9280c1c6c03334974b94385f2d7a99324f0af2b6",
+        "speechHash": "44870368ffce050149f13658c32c4452992049c6a20ba0c81d32deaa4603aa3d",
+        "audioHash": "b2f9a4927896f540c5b8aca911219729016320116bb654e1134555eabbd3aa4e",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-24T23:27:43.946Z",
+        "usage": {
+          "total_tokens": 110,
+          "total_input_tokens": 16,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 16
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 94,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 94
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 16
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "一起幫漁夫把魚和螃蟹帶回港吧。",
+        "sourceHash": "2e784b46b53f229daa20c8aa9280c1c6c03334974b94385f2d7a99324f0af2b6",
+        "audioHash": "b2f9a4927896f540c5b8aca911219729016320116bb654e1134555eabbd3aa4e",
+        "reviewedAt": "2026-12-24T23:27:45.778Z",
+        "usage": {
+          "total_tokens": 163,
+          "total_input_tokens": 149,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 94
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 14,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 149
+        }
+      },
+      "file": "voice/sea-fishing/intro.a9d4762eb468.ogg",
+      "opusHash": "a9d4762eb4689b6ead75ff4401492d383fc012d27dae15364d842b874365aa5d"
+    },
+    "sail": {
+      "textHash": "6c78bb50b8a63052ec31faad4e7cd6b169036f4dbb32d9135c9f130c2ef7bb59",
+      "sourceHash": "f7fec9951e27a3dd8684a1f4b485a54a9a298beec913f06a9b9e9372da7e0179",
+      "audioHash": "517644c29d3edae1613984c0a62b8f27a9ecb06301b9ee94ae449aee7bfa1dc7",
+      "generation": {
+        "sourceHash": "f7fec9951e27a3dd8684a1f4b485a54a9a298beec913f06a9b9e9372da7e0179",
+        "speechHash": "350776c9ae279f88321d52a4511c5783e4690863a5d7b02db40a16c5c86a4860",
+        "audioHash": "517644c29d3edae1613984c0a62b8f27a9ecb06301b9ee94ae449aee7bfa1dc7",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-24T23:28:02.477Z",
+        "usage": {
+          "total_tokens": 87,
+          "total_input_tokens": 12,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 12
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 75,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 75
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 12
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "把釣魚小艇拖到發亮的地方。",
+        "sourceHash": "f7fec9951e27a3dd8684a1f4b485a54a9a298beec913f06a9b9e9372da7e0179",
+        "audioHash": "517644c29d3edae1613984c0a62b8f27a9ecb06301b9ee94ae449aee7bfa1dc7",
+        "reviewedAt": "2026-12-24T23:28:15.047Z",
+        "usage": {
+          "total_tokens": 141,
+          "total_input_tokens": 130,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 75
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 11,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 130
+        }
+      },
+      "file": "voice/sea-fishing/sail.000205162fc5.ogg",
+      "opusHash": "000205162fc56fe3c30adb6cdb99ca50dada2dc8ca4d9a01b3221637942bf190"
+    },
+    "cast": {
+      "textHash": "4a7d79589d6c9b0ea0318cf4b2a25b4b252ae1b2e4273c5fe276776f0ac35140",
+      "sourceHash": "fc28e712f13d1a4ddddc8850c493499108e80dbc8f423cd2008558e6dd22d6cb",
+      "audioHash": "b8d4662b7f12cabe6ed50f1897687c91aa67c6dcd6623526d65eebc68c254f1c",
+      "generation": {
+        "sourceHash": "fc28e712f13d1a4ddddc8850c493499108e80dbc8f423cd2008558e6dd22d6cb",
+        "speechHash": "d5bd6d4bd27c6ac463233e6f06b2552a126cbb9d7f930946a6c96c4a8442aa4c",
+        "audioHash": "b8d4662b7f12cabe6ed50f1897687c91aa67c6dcd6623526d65eebc68c254f1c",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-24T23:28:23.223Z",
+        "usage": {
+          "total_tokens": 135,
+          "total_input_tokens": 17,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 17
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 118,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 118
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 17
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "想先釣哪一條？把浮標拖過去，停一下。",
+        "sourceHash": "fc28e712f13d1a4ddddc8850c493499108e80dbc8f423cd2008558e6dd22d6cb",
+        "audioHash": "b8d4662b7f12cabe6ed50f1897687c91aa67c6dcd6623526d65eebc68c254f1c",
+        "reviewedAt": "2026-12-24T23:28:24.716Z",
+        "usage": {
+          "total_tokens": 189,
+          "total_input_tokens": 173,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 118
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 16,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 173
+        }
+      },
+      "file": "voice/sea-fishing/cast.f24d463883c9.ogg",
+      "opusHash": "f24d463883c9ffee8c08f1e4f0219bc8329f6a81da6830f4a0d3a3453d25545a"
+    },
+    "reel": {
+      "textHash": "9fd4b1af3f95c46e115ebf8af5ec17045f0c37b7299c5098ea1a73cefe328d4a",
+      "sourceHash": "26cfcae27e6ddd5a3f68328b7de5f57516d68e96c4d9ef3373400c73682127fd",
+      "audioHash": "4890b7f603df4614b273ae6334894f05bc81e177d642387ac58f205ca6e023bb",
+      "generation": {
+        "sourceHash": "26cfcae27e6ddd5a3f68328b7de5f57516d68e96c4d9ef3373400c73682127fd",
+        "speechHash": "9f6fc1aca294187547f0d3e99ac1c5fd2256975480d2106df0c9e18ff0a2dd90",
+        "audioHash": "4890b7f603df4614b273ae6334894f05bc81e177d642387ac58f205ca6e023bb",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-24T23:28:43.702Z",
+        "usage": {
+          "total_tokens": 44,
+          "total_input_tokens": 7,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 7
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 37,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 37
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 7
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "往上拉釣竿。",
+        "sourceHash": "26cfcae27e6ddd5a3f68328b7de5f57516d68e96c4d9ef3373400c73682127fd",
+        "audioHash": "4890b7f603df4614b273ae6334894f05bc81e177d642387ac58f205ca6e023bb",
+        "reviewedAt": "2026-12-24T23:28:44.723Z",
+        "usage": {
+          "total_tokens": 98,
+          "total_input_tokens": 92,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 37
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 6,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 92
+        }
+      },
+      "file": "voice/sea-fishing/reel.b57dca76e595.ogg",
+      "opusHash": "b57dca76e5957c0802f47e03ab12a9187b62a9690365ddeafbbba23eb0a9d282"
+    },
+    "again": {
+      "textHash": "f7cd7d27f34a15675b9fd9a392f92b637dd3821311b36fa7deec87d82960441d",
+      "sourceHash": "4844c0ebabd0f196034256b572a57e061ef3749812ba2bcb2342525a68886d47",
+      "audioHash": "3c2d108b811ae3c65f7da7eb31babd7d82a8f068bb24052f85d2ce0b167f0e9a",
+      "generation": {
+        "sourceHash": "4844c0ebabd0f196034256b572a57e061ef3749812ba2bcb2342525a68886d47",
+        "speechHash": "d4a4af715b7a3da571587524979f81be15838fb88c00c6594c624d4ee341fcf2",
+        "audioHash": "3c2d108b811ae3c65f7da7eb31babd7d82a8f068bb24052f85d2ce0b167f0e9a",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-24T23:29:26.261Z",
+        "usage": {
+          "total_tokens": 105,
+          "total_input_tokens": 14,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 14
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 91,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 91
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 14
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "把浮標拖到另一條魚旁邊，停一下。",
+        "sourceHash": "4844c0ebabd0f196034256b572a57e061ef3749812ba2bcb2342525a68886d47",
+        "audioHash": "3c2d108b811ae3c65f7da7eb31babd7d82a8f068bb24052f85d2ce0b167f0e9a",
+        "reviewedAt": "2026-12-24T23:29:27.627Z",
+        "usage": {
+          "total_tokens": 159,
+          "total_input_tokens": 146,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 91
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 13,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 146
+        }
+      },
+      "file": "voice/sea-fishing/again.a99a4143ee6b.ogg",
+      "opusHash": "a99a4143ee6bf4e9b279f335b4abfcef242965a61a435a2f3b02761fe7575f08"
+    },
+    "choose": {
+      "textHash": "c7746a152f14bbde09520e31b77aff0c47de58ed2d49c8c0ccb8973faf1f1c6e",
+      "sourceHash": "755069411575f11234aa9e917a66f7ba1d6a0c674611db8cc3e6048072ec0c6e",
+      "audioHash": "fb08dd1874b6337c86ee61d7c4a937dd5452484845563d86223e806123d21495",
+      "generation": {
+        "sourceHash": "755069411575f11234aa9e917a66f7ba1d6a0c674611db8cc3e6048072ec0c6e",
+        "speechHash": "8f4843295dce47a6d170591a1b915fce56aeabf74b066133f8912356e850f3ea",
+        "audioHash": "fb08dd1874b6337c86ee61d7c4a937dd5452484845563d86223e806123d21495",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-24T23:29:47.471Z",
+        "usage": {
+          "total_tokens": 123,
+          "total_input_tokens": 15,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 15
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 108,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 108
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 15
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "選一群魚，把漁船拖到旁邊發亮的地方。",
+        "sourceHash": "755069411575f11234aa9e917a66f7ba1d6a0c674611db8cc3e6048072ec0c6e",
+        "audioHash": "fb08dd1874b6337c86ee61d7c4a937dd5452484845563d86223e806123d21495",
+        "reviewedAt": "2026-12-24T23:29:48.834Z",
+        "usage": {
+          "total_tokens": 177,
+          "total_input_tokens": 163,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 108
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 14,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 163
+        }
+      },
+      "file": "voice/sea-fishing/choose.da92924d08c4.ogg",
+      "opusHash": "da92924d08c49123c83cb0cdc212db56fe02a0c05c74fbd3ba9b03e2fdc1bb37"
+    },
+    "lower": {
+      "textHash": "577a6dd38956a7281925b451e49a2d348d1820d135ae63df2cdba4cdd75278a2",
+      "sourceHash": "eadf653b8b1de29c0d59904eacc03e6e501a6f08164d25cad5fbb4356f4b0a70",
+      "audioHash": "cb321aaf1d6a539186b7e5b77d598aac1b674e2f397c7cd7b941b2791780d235",
+      "generation": {
+        "sourceHash": "eadf653b8b1de29c0d59904eacc03e6e501a6f08164d25cad5fbb4356f4b0a70",
+        "speechHash": "7eef01186568a943c91f4e3580f96dd59be0a17c1949d7b13a05ccd9292b10dd",
+        "audioHash": "cb321aaf1d6a539186b7e5b77d598aac1b674e2f397c7cd7b941b2791780d235",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-24T23:30:08.779Z",
+        "usage": {
+          "total_tokens": 123,
+          "total_input_tokens": 13,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 13
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 110,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 110
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 13
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "把方方的網往下拉，放進水裡。",
+        "sourceHash": "eadf653b8b1de29c0d59904eacc03e6e501a6f08164d25cad5fbb4356f4b0a70",
+        "audioHash": "cb321aaf1d6a539186b7e5b77d598aac1b674e2f397c7cd7b941b2791780d235",
+        "reviewedAt": "2026-12-24T23:30:11.215Z",
+        "usage": {
+          "total_tokens": 177,
+          "total_input_tokens": 165,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 110
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 12,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 165
+        }
+      },
+      "file": "voice/sea-fishing/lower.6ac92f83d0a9.ogg",
+      "opusHash": "6ac92f83d0a94385d61aa2f977a110770f996926a191158c2c0d385de77a457f"
+    },
+    "lift": {
+      "textHash": "e307bf77455ccd69ceaefa97cd4c22c8125ea5c5ca90480e1516fdc45d380042",
+      "sourceHash": "6c7d8b1e751dc1a2652808dbffcb493e46870f49eb07347261078239e536e15a",
+      "audioHash": "afe0590993b5293c513ea6fd59d2ee4f20174ae98224b45fdd9fdf20e9673047",
+      "generation": {
+        "sourceHash": "6c7d8b1e751dc1a2652808dbffcb493e46870f49eb07347261078239e536e15a",
+        "speechHash": "5466d980c4cd47360ff073329f1766208b7035f94236c7eb9fa155ef7e42e65e",
+        "audioHash": "afe0590993b5293c513ea6fd59d2ee4f20174ae98224b45fdd9fdf20e9673047",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-24T23:30:29.049Z",
+        "usage": {
+          "total_tokens": 53,
+          "total_input_tokens": 7,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 7
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 46,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 46
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 7
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "把網往上拉。",
+        "sourceHash": "6c7d8b1e751dc1a2652808dbffcb493e46870f49eb07347261078239e536e15a",
+        "audioHash": "afe0590993b5293c513ea6fd59d2ee4f20174ae98224b45fdd9fdf20e9673047",
+        "reviewedAt": "2026-12-24T23:30:30.593Z",
+        "usage": {
+          "total_tokens": 107,
+          "total_input_tokens": 101,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 46
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 6,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 101
+        }
+      },
+      "file": "voice/sea-fishing/lift.8856c8dc0d54.ogg",
+      "opusHash": "8856c8dc0d54755ebaf1c0e4c30f76c76815ba1df9c344ba798787048ce22197"
+    },
+    "net": {
+      "textHash": "3cd9018d8bfe9ec888100f813920cf3b444f23a6e52199519ac71a96891aa685",
+      "sourceHash": "918b1cc3b01998732cbef073e6e105fe7b02e924a0360909b5696ba2b11f2400",
+      "audioHash": "bd3c14d863ce7d7bc0ba11975a865feab880a4120438f8c898af706db8580c5c",
+      "generation": {
+        "sourceHash": "918b1cc3b01998732cbef073e6e105fe7b02e924a0360909b5696ba2b11f2400",
+        "speechHash": "fa1602f1f72e5e266e6e669bfe6eac79b9df6098273df4c22565fdd4ca50b6d5",
+        "audioHash": "bd3c14d863ce7d7bc0ba11975a865feab880a4120438f8c898af706db8580c5c",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-24T23:30:50.792Z",
+        "usage": {
+          "total_tokens": 60,
+          "total_input_tokens": 7,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 7
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 53,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 53
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 7
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "好 大 一 網 魚 。",
+        "sourceHash": "918b1cc3b01998732cbef073e6e105fe7b02e924a0360909b5696ba2b11f2400",
+        "audioHash": "bd3c14d863ce7d7bc0ba11975a865feab880a4120438f8c898af706db8580c5c",
+        "reviewedAt": "2026-12-24T23:31:10.218Z",
+        "usage": {
+          "total_tokens": 116,
+          "total_input_tokens": 108,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 53
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 8,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 108
+        }
+      },
+      "file": "voice/sea-fishing/net.05e134606c40.ogg",
+      "opusHash": "05e134606c40a3f6f9ee512eba5172e3f0b175769a3bb175c3d7dfab84153631"
+    },
+    "pull": {
+      "textHash": "d247681f25030a0f785fa97b5bf0e7e1bcee20b0d94fefc4ef99da462d934d60",
+      "sourceHash": "501996e9b7dc3c83e1ca8645b996823644ed30e42cf710f277a481934547bd86",
+      "audioHash": "2a76c36bb2e38aed6fc689fe55c15a07ea4f731bef12dbf8078bbb9c9ddb2baa",
+      "generation": {
+        "sourceHash": "501996e9b7dc3c83e1ca8645b996823644ed30e42cf710f277a481934547bd86",
+        "speechHash": "e6c8f2046839fe8b6f2420cfbf0ba290e21de2dd7035a2cb6cfebc5b8d8f6eee",
+        "audioHash": "2a76c36bb2e38aed6fc689fe55c15a07ea4f731bef12dbf8078bbb9c9ddb2baa",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-25T08:01:14.894Z",
+        "usage": {
+          "total_tokens": 99,
+          "total_input_tokens": 13,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 13
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 86,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 86
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 13
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "往上拉浮球，把蟹籠拉起來。",
+        "sourceHash": "501996e9b7dc3c83e1ca8645b996823644ed30e42cf710f277a481934547bd86",
+        "audioHash": "2a76c36bb2e38aed6fc689fe55c15a07ea4f731bef12dbf8078bbb9c9ddb2baa",
+        "reviewedAt": "2026-12-25T08:01:16.082Z",
+        "usage": {
+          "total_tokens": 153,
+          "total_input_tokens": 141,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 86
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 12,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 141
+        }
+      },
+      "file": "voice/sea-fishing/pull.0821c5407726.ogg",
+      "opusHash": "0821c54077268841a7bf26cefad460797b2769090205c250f5c0b1a114eba0b4"
+    },
+    "reef": {
+      "textHash": "8ea08b5bd597b7c1b84206fe65dd281d009adf909237e56a9bf5eb0c3c40bfd5",
+      "sourceHash": "6a16cf8fc52c8fdbd318494fd5c2e4fb50281a180968e241f1114111b701b0e2",
+      "audioHash": "be4eb4c501518555e0454847158d472c7a3cbf2af50e7b17222588a222be57ca",
+      "generation": {
+        "sourceHash": "6a16cf8fc52c8fdbd318494fd5c2e4fb50281a180968e241f1114111b701b0e2",
+        "speechHash": "595fa16b0421ef069b850f1cee15900da83a0deb4bfec1dbd3427b76c5b73a31",
+        "audioHash": "be4eb4c501518555e0454847158d472c7a3cbf2af50e7b17222588a222be57ca",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-25T08:00:33.347Z",
+        "usage": {
+          "total_tokens": 96,
+          "total_input_tokens": 11,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 11
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 85,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 85
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 11
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.6-flash",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "把捕蟹船拖到發亮的地方",
+        "sourceHash": "6a16cf8fc52c8fdbd318494fd5c2e4fb50281a180968e241f1114111b701b0e2",
+        "audioHash": "be4eb4c501518555e0454847158d472c7a3cbf2af50e7b17222588a222be57ca",
+        "reviewedAt": "2026-12-25T08:01:51.358Z",
+        "usage": {
+          "total_tokens": 1170,
+          "total_input_tokens": 140,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 85
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 9,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 1021,
+          "initial_input_tokens": 140
+        }
+      },
+      "file": "voice/sea-fishing/reef.789a9c4e9399.ogg",
+      "opusHash": "789a9c4e9399445633f5c833cc1b0d4b8882395d738c744f68484308b60d8572"
+    },
+    "set": {
+      "textHash": "cae451d9a5b19723dbb5d5dcb0cbbba03c324339c8f66112d2732b03fd72cae9",
+      "sourceHash": "7be0cae533485b4c974b3358dfb0dbaa991f9ca030f29b424b22c614c29d71a2",
+      "audioHash": "6ddb444d4abc15ef6bea93b6abe085be26efa0e4b756ad887292cbc02a50750a",
+      "generation": {
+        "sourceHash": "7be0cae533485b4c974b3358dfb0dbaa991f9ca030f29b424b22c614c29d71a2",
+        "speechHash": "8444494e99a8dffff7806cb8e9ed96ea6530cd2fa7584e75a5b34741f1727abf",
+        "audioHash": "6ddb444d4abc15ef6bea93b6abe085be26efa0e4b756ad887292cbc02a50750a",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-25T08:01:57.178Z",
+        "usage": {
+          "total_tokens": 79,
+          "total_input_tokens": 12,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 12
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 67,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 67
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 12
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "把船尾的網袋拖到海裡。",
+        "sourceHash": "7be0cae533485b4c974b3358dfb0dbaa991f9ca030f29b424b22c614c29d71a2",
+        "audioHash": "6ddb444d4abc15ef6bea93b6abe085be26efa0e4b756ad887292cbc02a50750a",
+        "reviewedAt": "2026-12-25T08:01:58.544Z",
+        "usage": {
+          "total_tokens": 133,
+          "total_input_tokens": 122,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 67
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 11,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 122
+        }
+      },
+      "file": "voice/sea-fishing/set.beb125212759.ogg",
+      "opusHash": "beb125212759d17781ee3611423cc468f421127a63723b916496292bfc11f29b"
+    },
+    "crab": {
+      "textHash": "f71b1ba58789575919d10be97f814d0824db1c066a1a73fa45dc33e6ba12ccf9",
+      "sourceHash": "f3e84e6991397604398cfc9c4a99df60d8af804f38e93354adb9e8b8e7547610",
+      "audioHash": "c13e73df5db88d6f21b28107c77026dbb8227fcffcc4c6169a83b56daa97e833",
+      "generation": {
+        "sourceHash": "f3e84e6991397604398cfc9c4a99df60d8af804f38e93354adb9e8b8e7547610",
+        "speechHash": "e3501f9a9431f4aca7f44176d3cbfcdb89eef10520756b7b51c1c0e5aa6db2a2",
+        "audioHash": "c13e73df5db88d6f21b28107c77026dbb8227fcffcc4c6169a83b56daa97e833",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-25T08:01:35.707Z",
+        "usage": {
+          "total_tokens": 47,
+          "total_input_tokens": 8,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 8
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 39,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 39
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 8
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.5-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "螃蟹進籃子了",
+        "sourceHash": "f3e84e6991397604398cfc9c4a99df60d8af804f38e93354adb9e8b8e7547610",
+        "audioHash": "c13e73df5db88d6f21b28107c77026dbb8227fcffcc4c6169a83b56daa97e833",
+        "reviewedAt": "2026-12-25T08:02:06.349Z",
+        "usage": {
+          "total_tokens": 100,
+          "total_input_tokens": 94,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 39
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 6,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 94
+        }
+      },
+      "file": "voice/sea-fishing/crab.c328a238eebd.ogg",
+      "opusHash": "c328a238eebdefe858c35ddbbdaa74ec2d458d604222b362ce2fff86f3d0dff2"
+    },
+    "tow": {
+      "textHash": "d000020c5a2e1d715d0eab34abfee08de7080d4873a651bc1f0254b902727bd0",
+      "sourceHash": "0a80212f713e6f6047be8aa1ce5743fb19cc272be91e2e6a51a38a456d8f7df9",
+      "audioHash": "f4bd32960a7cf4c7b263aa9c10ed9f79d519e12dbe73c0a3925a3ba6e484d69e",
+      "generation": {
+        "sourceHash": "0a80212f713e6f6047be8aa1ce5743fb19cc272be91e2e6a51a38a456d8f7df9",
+        "speechHash": "39ea42d71fc5879fe027fd1e1bff50024fb645b04298eaefa540b3df5831422b",
+        "audioHash": "f4bd32960a7cf4c7b263aa9c10ed9f79d519e12dbe73c0a3925a3ba6e484d69e",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-25T08:02:18.675Z",
+        "usage": {
+          "total_tokens": 139,
+          "total_input_tokens": 16,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 16
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 123,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 123
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 16
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "沿著箭頭拖動拖網船，帶著網往前走。",
+        "sourceHash": "0a80212f713e6f6047be8aa1ce5743fb19cc272be91e2e6a51a38a456d8f7df9",
+        "audioHash": "f4bd32960a7cf4c7b263aa9c10ed9f79d519e12dbe73c0a3925a3ba6e484d69e",
+        "reviewedAt": "2026-12-25T08:02:24.208Z",
+        "usage": {
+          "total_tokens": 193,
+          "total_input_tokens": 178,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 123
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 15,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 178
+        }
+      },
+      "file": "voice/sea-fishing/tow.03982587fe2b.ogg",
+      "opusHash": "03982587fe2b4b6823aa82a85b44286cdd9768ca402b4d97328b984f9136ddeb"
+    },
+    "dock": {
+      "textHash": "04278ee8b80478d2186aa402ce8d92cc82da4ccd8e0583da2c1801a63a72658a",
+      "sourceHash": "9c640c476dd275a77f550fe19149502e51205b065c25f5e11adae82441f2aaf3",
+      "audioHash": "85eee0c05e31b858db12e17db7b710a56cb376c54998eafcc654a2455bd87b61",
+      "generation": {
+        "sourceHash": "9c640c476dd275a77f550fe19149502e51205b065c25f5e11adae82441f2aaf3",
+        "speechHash": "6ed7a91f22eee3a17757078c5857441449ef7c4abfbf42a869feed63ab5264e2",
+        "audioHash": "85eee0c05e31b858db12e17db7b710a56cb376c54998eafcc654a2455bd87b61",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-25T08:03:00.136Z",
+        "usage": {
+          "total_tokens": 105,
+          "total_input_tokens": 13,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 13
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 92,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 92
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 13
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "把拖網船拖到岸邊發亮的地方。",
+        "sourceHash": "9c640c476dd275a77f550fe19149502e51205b065c25f5e11adae82441f2aaf3",
+        "audioHash": "85eee0c05e31b858db12e17db7b710a56cb376c54998eafcc654a2455bd87b61",
+        "reviewedAt": "2026-12-25T08:03:01.618Z",
+        "usage": {
+          "total_tokens": 159,
+          "total_input_tokens": 147,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 55
+            },
+            {
+              "modality": "audio",
+              "tokens": 92
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 12,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 147
+        }
+      },
+      "file": "voice/sea-fishing/dock.db6d6f8587c7.ogg",
+      "opusHash": "db6d6f8587c71dd7688fd9ab9a2468fabe419cfdd5fef7e96b663c87b03eb28f"
+    },
+    "complete": {
+      "textHash": "3d9e016e73d203c0b67b0e2fd052e514a84e642b00f28242d4364423ea6806be",
+      "sourceHash": "25b28eb7682b772997f9de6fe7b23489ee8fb893ba44d1390a6e5ce7a991c9d9",
+      "audioHash": "d130603fcb3035588f20dbf5d11fe4b74119b9993846de2f32ee3226a94d3808",
+      "generation": {
+        "sourceHash": "25b28eb7682b772997f9de6fe7b23489ee8fb893ba44d1390a6e5ce7a991c9d9",
+        "speechHash": "89339861c0e836d0b7d749c36561625aadd9988abbada288d1bb72cac9d3582f",
+        "audioHash": "d130603fcb3035588f20dbf5d11fe4b74119b9993846de2f32ee3226a94d3808",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-25T08:03:21.041Z",
+        "usage": {
+          "total_tokens": 92,
+          "total_input_tokens": 10,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 10
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 82,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 82
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 10
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "四籃都送到了，謝謝你。",
+        "sourceHash": "25b28eb7682b772997f9de6fe7b23489ee8fb893ba44d1390a6e5ce7a991c9d9",
+        "audioHash": "d130603fcb3035588f20dbf5d11fe4b74119b9993846de2f32ee3226a94d3808",
+        "reviewedAt": "2026-12-25T08:03:28.858Z",
+        "usage": {
+          "total_tokens": 146,
+          "total_input_tokens": 137,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 82
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 9,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 137
+        }
+      },
+      "file": "voice/sea-fishing/complete.b77da9655021.ogg",
+      "opusHash": "b77da965502196e15f5caf7c2a2df053195ac1fbeababce63fcb7999f42abd77"
+    },
+    "fish": {
+      "textHash": "cd71d91aded553227c2f89b18962d86ce8f1b502e5e8165bef7f4adf97b567f9",
+      "sourceHash": "d22425ed68133f259181a0ab7fe2a6fb465d2b56657cdee8b580fb222b2b29e4",
+      "audioHash": "a693e33d7b7f44d2d34989297c353d1c01b9e95354a6d16cd9675582d83cd31b",
+      "generation": {
+        "sourceHash": "d22425ed68133f259181a0ab7fe2a6fb465d2b56657cdee8b580fb222b2b29e4",
+        "speechHash": "87fd4a1a8694ff201f61f72c8c5d14eaf7b37e5bc3d5157dad9f67d0134303b0",
+        "audioHash": "a693e33d7b7f44d2d34989297c353d1c01b9e95354a6d16cd9675582d83cd31b",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-25T08:03:41.525Z",
+        "usage": {
+          "total_tokens": 40,
+          "total_input_tokens": 6,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 6
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 34,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 34
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 6
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是一段幼兒城市遊戲的旁白。將音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。只回傳逐字稿。",
+        "referenceTextSupplied": false,
+        "transcript": "釣到魚了！",
+        "sourceHash": "d22425ed68133f259181a0ab7fe2a6fb465d2b56657cdee8b580fb222b2b29e4",
+        "audioHash": "a693e33d7b7f44d2d34989297c353d1c01b9e95354a6d16cd9675582d83cd31b",
+        "reviewedAt": "2026-12-25T08:03:46.173Z",
+        "usage": {
+          "total_tokens": 94,
+          "total_input_tokens": 89,
+          "input_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 34
+            },
+            {
+              "modality": "text",
+              "tokens": 55
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 5,
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 89
+        }
+      },
+      "file": "voice/sea-fishing/fish.97c19c531e6f.ogg",
+      "opusHash": "97c19c531e6f11fa9424f06741ca371488926d5b769f8cf647d109b1c1c77f78"
+    },
+    "pot": {
+      "textHash": "3979e432c8ee8679fb35431018149ba898869193a7b440d764a4e37edc230008",
+      "sourceHash": "7e175d30a6f9df8b5d122496194e5ff720154aae59fffdfddb489db8d8b8386e",
+      "audioHash": "c0b89e914c014c0e9971873b34912f688d4440d023bc551b0e0a0dfaea7aa03d",
+      "generation": {
+        "sourceHash": "7e175d30a6f9df8b5d122496194e5ff720154aae59fffdfddb489db8d8b8386e",
+        "speechHash": "b3bd6d4f9f0210efb58dfbdaa6c1533f54866db4667a13de064c136a0e100834",
+        "audioHash": "c0b89e914c014c0e9971873b34912f688d4440d023bc551b0e0a0dfaea7aa03d",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-25T08:00:54.783Z",
+        "usage": {
+          "total_tokens": 105,
+          "total_input_tokens": 13,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 13
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 92,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 92
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 13
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.1-flash-lite",
+        "prompt": "這是幾段幼兒城市遊戲的旁白。將每個音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。每個音檔一行，依序只回傳逐字稿，不加編號。",
+        "referenceTextSupplied": false,
+        "transcript": "把蟹籠拖到螃蟹旁邊，停一下。",
+        "sourceHash": "7e175d30a6f9df8b5d122496194e5ff720154aae59fffdfddb489db8d8b8386e",
+        "audioHash": "c0b89e914c014c0e9971873b34912f688d4440d023bc551b0e0a0dfaea7aa03d",
+        "reviewedAt": "2026-12-25T08:09:25.175Z",
+        "batch": {
+          "position": 3,
+          "audioHashes": [
+            "a693e33d7b7f44d2d34989297c353d1c01b9e95354a6d16cd9675582d83cd31b",
+            "be4eb4c501518555e0454847158d472c7a3cbf2af50e7b17222588a222be57ca",
+            "c0b89e914c014c0e9971873b34912f688d4440d023bc551b0e0a0dfaea7aa03d",
+            "2a76c36bb2e38aed6fc689fe55c15a07ea4f731bef12dbf8078bbb9c9ddb2baa",
+            "c13e73df5db88d6f21b28107c77026dbb8227fcffcc4c6169a83b56daa97e833",
+            "6ddb444d4abc15ef6bea93b6abe085be26efa0e4b756ad887292cbc02a50750a",
+            "f4bd32960a7cf4c7b263aa9c10ed9f79d519e12dbe73c0a3925a3ba6e484d69e",
+            "2a89623a87a9f362010c9353e53c409328b9ce752b25434be581f6745c6db1ff",
+            "85eee0c05e31b858db12e17db7b710a56cb376c54998eafcc654a2455bd87b61",
+            "d130603fcb3035588f20dbf5d11fe4b74119b9993846de2f32ee3226a94d3808"
+          ],
+          "responseHash": "ee1f6fddcfe8b50f73de307692110758e2b92f6dd6ec36cfd295268db3fd207c"
+        }
+      },
+      "file": "voice/sea-fishing/pot.85d63c78560f.ogg",
+      "opusHash": "85d63c78560ff7521aa8cc6464df9a1c97da647e5544f32c13942a11a6c4ffb1"
+    },
+    "haul": {
+      "textHash": "71d7a981abc5c1398a02fe843ef7c69c0170a952e14dc93cccb70ac3a898c3d3",
+      "sourceHash": "427bbc4b0df742392077c8f85888e547adf405e056a0d2adf6f351eb1ac30db6",
+      "audioHash": "2a89623a87a9f362010c9353e53c409328b9ce752b25434be581f6745c6db1ff",
+      "generation": {
+        "sourceHash": "427bbc4b0df742392077c8f85888e547adf405e056a0d2adf6f351eb1ac30db6",
+        "speechHash": "7561a619e24a8af2b3424259ce19cfe91fef7b45041ccfea7ae514f277f7b1ab",
+        "audioHash": "2a89623a87a9f362010c9353e53c409328b9ce752b25434be581f6745c6db1ff",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Sulafat",
+        "generatedAt": "2026-12-25T08:02:38.944Z",
+        "usage": {
+          "total_tokens": 92,
+          "total_input_tokens": 12,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 12
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_output_tokens": 80,
+          "output_tokens_by_modality": [
+            {
+              "modality": "audio",
+              "tokens": 80
+            }
+          ],
+          "total_tool_use_tokens": 0,
+          "total_thought_tokens": 0,
+          "initial_input_tokens": 12
+        }
+      },
+      "review": {
+        "method": "independent-asr",
+        "model": "gemini-3.6-flash",
+        "prompt": "這是幾段幼兒城市遊戲的旁白。將每個音檔實際聽到的全部語音以繁體中文逐字轉錄，保留語助詞，不要猜測、改寫、加前言或說明。每個音檔一行，依序只回傳逐字稿，不加編號。",
+        "referenceTextSupplied": false,
+        "transcript": "把鼓鼓的網袋拖回船尾",
+        "sourceHash": "427bbc4b0df742392077c8f85888e547adf405e056a0d2adf6f351eb1ac30db6",
+        "audioHash": "2a89623a87a9f362010c9353e53c409328b9ce752b25434be581f6745c6db1ff",
+        "reviewedAt": "2026-12-25T08:09:54.570Z",
+        "batch": {
+          "position": 8,
+          "audioHashes": [
+            "a693e33d7b7f44d2d34989297c353d1c01b9e95354a6d16cd9675582d83cd31b",
+            "be4eb4c501518555e0454847158d472c7a3cbf2af50e7b17222588a222be57ca",
+            "c0b89e914c014c0e9971873b34912f688d4440d023bc551b0e0a0dfaea7aa03d",
+            "2a76c36bb2e38aed6fc689fe55c15a07ea4f731bef12dbf8078bbb9c9ddb2baa",
+            "c13e73df5db88d6f21b28107c77026dbb8227fcffcc4c6169a83b56daa97e833",
+            "6ddb444d4abc15ef6bea93b6abe085be26efa0e4b756ad887292cbc02a50750a",
+            "f4bd32960a7cf4c7b263aa9c10ed9f79d519e12dbe73c0a3925a3ba6e484d69e",
+            "2a89623a87a9f362010c9353e53c409328b9ce752b25434be581f6745c6db1ff",
+            "85eee0c05e31b858db12e17db7b710a56cb376c54998eafcc654a2455bd87b61",
+            "d130603fcb3035588f20dbf5d11fe4b74119b9993846de2f32ee3226a94d3808"
+          ],
+          "responseHash": "2b2eb1e3d6537f40dafbe3780469d6d9558b251d0b45e50f6c36e46221789974"
+        }
+      },
+      "file": "voice/sea-fishing/haul.460d274a0488.ogg",
+      "opusHash": "460d274a04888266eab6cf366e5ff8ef3494a5c689d0b9827c8c6766b52cca69"
     }
-  },
-  "pending": [
-    "intro",
-    "sail",
-    "cast",
-    "reel",
-    "again",
-    "choose",
-    "lower",
-    "lift",
-    "reef",
-    "pot",
-    "pull",
-    "set",
-    "tow",
-    "haul",
-    "dock",
-    "fish",
-    "net",
-    "crab",
-    "complete"
-  ]
+  }
 }

@@ -18,17 +18,3 @@ export const voiceRegistry = [
     mission: plan.mission, lines: plan.lines, source: id => voiceSource(plan, id),
   })),
 ].map(item => ({ ...item, manifestPath: `src/missions/${item.mission}/voice-assets.json` }));
-
-// Authoring and strict checks always see the full script. New fishing lines cannot opt in.
-const fishingPending = new Set([
-  'intro', 'sail', 'cast', 'reel', 'again', 'choose', 'lower', 'lift', 'reef', 'pot',
-  'pull', 'set', 'tow', 'haul', 'dock', 'fish', 'net', 'crab', 'complete',
-]);
-export function releaseVoiceLines(entry, manifest) {
-  if (entry.mission !== 'sea-fishing' || !manifest.pending?.length) return entry.lines;
-  const lines = { ...entry.lines };
-  for (const id of manifest.pending) {
-    if (fishingPending.has(id) && !Object.hasOwn(manifest.clips, id)) delete lines[id];
-  }
-  return lines;
-}
