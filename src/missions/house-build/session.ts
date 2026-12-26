@@ -25,6 +25,7 @@ import type { HouseScene } from './scene.ts';
 
 export const houseSounds = {
   bird: ambience('field-bird', 0.25),
+  carStop: { clip: 'taxi-stop', rate: 1, trim: 0.75 },
   carOpen: { clip: 'taxi-open', rate: 1, trim: 0.65 }, carClose: { clip: 'taxi-door', rate: 1, trim: 0.65 },
   gravel: 'foundation-gravel', seated: 'bed-seat', mix: 'mixer-drum', pour: 'pour',
   emptyHaul: { clip: 'empty-haul', rate: 1, trim: 0.65 }, pourEnd: 'pour-end',
@@ -40,7 +41,10 @@ export const houseSounds = {
 export function houseSound(s: HouseState, next: HouseState) {
   if (s.phase === 'complete') {
     const bird = YARD_SECONDS + 0.6, open = YARD_SECONDS + ARRIVAL.doors;
-    if (s.elapsed < bird && next.elapsed >= bird) return 'bird';
+    // End the short brake sound as the car parks, before the doors swing open.
+    const brake = YARD_SECONDS + (ARRIVAL.parked - 0.52);
+    if (s.elapsed < bird && next.elapsed >= bird && next.elapsed < brake - 1) return 'bird';
+    if (s.elapsed < brake && next.elapsed >= brake && next.elapsed < YARD_SECONDS + ARRIVAL.parked) return 'carStop';
     if (s.elapsed < open && next.elapsed >= open) return 'carOpen';
     // One latch for the family car, just before the doors finish closing.
     const close = YARD_SECONDS + ARRIVAL.shut + ARRIVAL.doorSeconds - 0.05;

@@ -28,7 +28,8 @@ export function createFishingAudio(context?: AudioContext) {
     trawlMoor: { clip: 'mooring', rate: 0.95, trim: 1 },
     school: 'school-swim', farSchool: { clip: 'school-swim', rate: 1, trim: 0.8 },
     crawl: 'crab-crawl', fill: 'trawl-fill', fullNet: 'trawl-full',
-    splash: 'splash', net: 'net-splash', trawl: 'trawl-set', unfold: 'net-open', trap: 'trap-splash',
+    splash: 'splash', net: 'net-splash', farNet: { clip: 'net-splash', rate: 1, trim: 0.8 },
+    trawl: 'trawl-set', unfold: 'net-open', trap: 'trap-splash',
     bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: 'trawl-drum',
     landed: 'catch', secondFish: 'second-fish', haul: 'fish-haul', trawlCatch: 'trawl-catch', crabs: 'crabs',
     skiffBasket: 'skiff-basket', basket: 'fish-basket', crabBasket: 'crab-basket', cat: 'harbor-cat',
@@ -36,7 +37,7 @@ export function createFishingAudio(context?: AudioContext) {
 }
 
 const sounds: Partial<Record<Stage, Parameters<ReturnType<typeof createFishingAudio>['play']>[0]>> = {
-  bite: 'splash', 'bite-last': 'splash', gather: 'net', crawl: 'trap', tow: 'trawl',
+  bite: 'splash', 'bite-last': 'splash', crawl: 'trap', tow: 'trawl',
   land: 'reel', 'land-last': 'reel', tip: 'drain', empty: 'pot', hoist: 'drum',
 };
 
@@ -68,11 +69,15 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
       if (trawlCatch(s, i) < 0.5 && trawlCatch(next, i) >= 0.5) return i === 0 ? 'fill' : 'fullNet';
     }
   }
-  if (s.phase !== next.phase) return sounds[next.phase];
+  if (s.phase !== next.phase) {
+    if (next.phase === 'gather') return s.school === 0 ? 'farNet' : 'net';
+    return sounds[next.phase];
+  }
   // Leave room for the catch announcement on the way home and the mooring at the dock.
   if (s.phase === 'skiff-home' && s.elapsed < 1.6 && next.elapsed >= 1.6) return 'lap';
   if (s.phase === 'net-home' && s.elapsed < 2.28 && next.elapsed >= 2.28) return 'returning';
   if (s.phase === 'crab-home' && s.elapsed < 1.8 && next.elapsed >= 1.8) return 'shallows';
+  if (s.phase === 'net-out' && s.elapsed < 0.45 && next.elapsed >= 0.45) return 'lap';
   if (s.phase === 'crab-out' && s.elapsed < 0.45 && next.elapsed >= 0.45) return 'gull';
   if (!reducedMotion && s.phase === 'hoist' && fraction(s, 'hoist') < 0.55 && fraction(next, 'hoist') >= 0.55) return 'fry';
   // The frame clicks into place near the end of the 1.1 s unfolding motion.

@@ -13,7 +13,7 @@ import { createDragHint } from '../../runtime/drag-hint.ts';
 import { pourFraction, scoopFraction, TIP_START, LOWER_START } from './domain/loader.ts';
 import { ambience, createAudio } from '../../runtime/audio.ts';
 import { validPassengerPalette } from '../../runtime/passenger-palettes.ts';
-import { createMountain, DOZER_TURN_AT, DOZER_EXIT_TURN_AT, chooseRound, stages, grab, drive, moveLoader, moveBucket, release, advance, progress, canGrab, canFinish } from './domain/mountain.ts';
+import { createMountain, DOZER_TURN_AT, DOZER_EXIT_TURN_AT, SHUTTLE_STOP_AT, SHUTTLE_DEPART_AT, chooseRound, stages, grab, drive, moveLoader, moveBucket, release, advance, progress, canGrab, canFinish } from './domain/mountain.ts';
 import type { Stage, Pattern, MountainState } from './domain/mountain.ts';
 import type { MountainScene } from './scene.ts';
 import { mountMountainUI, names, instruction, step, vehicleSteps } from './ui.ts';
@@ -29,7 +29,7 @@ export const createMountainAudio = (context?: AudioContext) => createAudio({
   sweep: 'brush', sweep2: brush(0.94), sweep3: brush(0.88), sweep4: brush(0.82), sweep5: brush(0.76), sweep6: brush(0.7),
   parked: { clip: 'empty-flatbed-stop', rate: 0.95, trim: 1 }, tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
   excavatorStop: 'excavator-stop', loaderStop: 'loader-stop', lower: 'loader-lower', turn: 'dozer-turn', cover: 'soil-on-rocks',
-  dozerDepart: { clip: 'dozer-start', trim: 0.6, rate: 1 },
+  dozerDepart: { clip: 'excavator-start', trim: 0.6, rate: 0.96 },
   excavatorDepart: { clip: 'excavator-start', trim: 0.65, rate: 1 },
   loaderDepart: { clip: 'loader-start', trim: 0.6, rate: 1 },
   sweeperStop: 'sweeper-stop', sweeperDepart: { clip: 'sweeper-start', trim: 0.65, rate: 1 },
@@ -76,7 +76,10 @@ export function mountainSound(s: MountainState, next: MountainState) {
   // Let the last brush stroke finish before the engine picks up.
   if (s.phase === 'sweeper-exit' && s.elapsed < 0.65 && next.elapsed >= 0.65) return 'sweeperDepart';
   if (s.phase === 'sweeper-exit' && next.phase === 'reopen') return 'reopen';
-  if (s.phase === 'reopen' && s.elapsed < 6.4 && next.elapsed >= 6.4) return 'breeze';
+  if (s.phase === 'reopen' && next.phase === 'reopen') {
+    if (s.elapsed < 6.4 && next.elapsed >= 6.4 && next.elapsed < SHUTTLE_STOP_AT) return 'breeze';
+    if (s.elapsed < SHUTTLE_STOP_AT && next.elapsed >= SHUTTLE_STOP_AT && next.elapsed < SHUTTLE_DEPART_AT) return 'bird';
+  }
   if (pourFraction(s) === 0 && pourFraction(next) > 0) {
     return s.delivered.length > 0 && s.soilLoaded.length === 0 ? 'cover' : 'pour';
   }

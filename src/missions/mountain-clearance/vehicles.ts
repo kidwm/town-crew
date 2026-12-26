@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Shapes } from '../../runtime/geometry.ts';
-import { pushPoint, DOZER_TURN_AT, DOZER_EXIT_TURN_AT, PUSH_HEADING, mix, smooth, REOPEN_SECONDS } from './domain/mountain.ts';
+import { pushPoint, DOZER_TURN_AT, DOZER_EXIT_TURN_AT, PUSH_HEADING, mix, smooth, REOPEN_SECONDS, SHUTTLE_STOP_AT, SHUTTLE_DEPART_AT } from './domain/mountain.ts';
 import type { MountainState } from './domain/mountain.ts';
 import { createBoulder } from '../../runtime/rocks.ts';
 import { createBus } from '../../runtime/passenger-bus.ts';
@@ -27,8 +27,8 @@ export function createMountainShuttle(shapes: Shapes) {
     if (!bus.root.visible) return;
     // Ease to a greeting beside the crew, then carry on around the bend.
     const greetingX = 3;
-    const x = t < 11 ? -edge + (greetingX + edge) * smooth((t - 4) / 7)
-      : greetingX + (edge - greetingX) * smooth((t - 12) / (REOPEN_SECONDS - 12));
+    const x = t < SHUTTLE_STOP_AT ? -edge + (greetingX + edge) * smooth((t - 4) / (SHUTTLE_STOP_AT - 4))
+      : greetingX + (edge - greetingX) * smooth((t - SHUTTLE_DEPART_AT) / (REOPEN_SECONDS - SHUTTLE_DEPART_AT));
     const lane = mountainLane(x);
     bus.root.position.set(x, 0.04, lane.z); bus.root.rotation.y = lane.heading;
     bus.pose(x + edge, t, 0, color);

@@ -88,7 +88,9 @@
 
 從離站途中續玩或進入結尾都不補播客車加速聲。
 
-末班車開始自動離站時，[結尾計時](../src/missions/rail-transfer/domain/rail.ts)從零開始，跨入 `celebrate` 繼續計時。兩班[工作列車](../src/missions/rail-transfer/domain/service-arrival.ts)減速時各響一次，與客車共用解碼。
+末班車開始自動離站時，[結尾計時](../src/missions/rail-transfer/domain/rail.ts)從零開始，跨入 `celebrate` 繼續計時。第 3.8 秒末班車離開畫面時，[月台旁的樹葉再響一次](mission-design.md#離場環境音與機具遠近)，和第二組進場共用原速、增益 25% 的同一檔。跨過起音點達 0.2 秒、旁白或動作聲尚未結束時都略過。續玩不補播，跳到煞車時優先響煞車聲。
+
+兩班[工作列車](../src/missions/rail-transfer/domain/service-arrival.ts)減速時各響一次，與客車共用解碼。
 
 - 前排維修車在第 6.25 秒沿用輕軌煞停聲，速度 104%、原增益的 55%，約第 7.06 秒停妥。
 - 後排貨運列車在第 10.9 秒沿用區間車輪軌和洩氣聲，速度 96%、原增益的 45%，約第 11.76 秒停妥。

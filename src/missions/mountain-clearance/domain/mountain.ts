@@ -40,6 +40,7 @@ export interface MountainState extends LoaderState {
 const manual = (phase: Stage) => ['push', 'load-soil', 'excavate', 'haul', 'sweep'].includes(phase);
 export const REOPEN_PHRASE_SECONDS = 8;
 export const REOPEN_SECONDS = 2 * REOPEN_PHRASE_SECONDS;
+export const SHUTTLE_STOP_AT = 11, SHUTTLE_DEPART_AT = 12;
 export function canFinish(s: MountainState) {
   return s.phase === 'complete' || (s.phase === 'reopen' && s.elapsed >= REOPEN_PHRASE_SECONDS);
 }

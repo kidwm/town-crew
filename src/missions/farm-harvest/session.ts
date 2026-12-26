@@ -38,9 +38,13 @@ import { farmIcons, farmNames } from '../../app/farm-art.ts';
 
 export { createFarmAudio };
 export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) {
-  if (s.phase === 'align' || s.phase === 'turn') {
+  if ((s.phase === 'align' || s.phase === 'turn') && s.cutFirst) {
     const start = headerLowering[s.phase];
-    if (fraction(s, s.phase) < start && fraction(next, s.phase) >= start) return 'header';
+    if (fraction(s, s.phase) < start && fraction(next, s.phase) >= start) {
+      // On a turn the cutter lifts from the finished row and lowers into the next.
+      const row = s.phase === 'align' ? s.cutFirst : other(s.cutFirst);
+      return row === 'far' ? 'farHeader' : 'header';
+    }
   }
   if ((s.phase === 'bale' || s.phase === 'again') && s.baleFirst) {
     const row = s.phase === 'bale' ? s.baleFirst : other(s.baleFirst);
@@ -66,13 +70,19 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
     if (s.phase === 'tractor-in' && s.elapsed < 0.65 && next.elapsed >= 0.65) return 'bird';
     if (s.phase === 'flat-in' && s.elapsed < 0.7 && next.elapsed >= 0.7) return 'bird';
     // Align the hydraulic stop and the gate latch with the ends of their respective motions.
-    if (s.phase === 'turn' || s.phase === 'dock') {
+    if ((s.phase === 'turn' || s.phase === 'dock') && s.cutFirst) {
       const start = times[s.phase] * headerRaised[s.phase] - 0.4;
-      if (s.elapsed < start && next.elapsed >= start) return 'raise';
+      if (s.elapsed < start && next.elapsed >= start) {
+        const row = s.phase === 'turn' ? s.cutFirst : other(s.cutFirst);
+        return row === 'far' ? 'farRaise' : 'raise';
+      }
     }
-    if (s.phase === 'tractor-turn' || s.phase === 'tractor-out') {
+    if ((s.phase === 'tractor-turn' || s.phase === 'tractor-out') && s.baleFirst) {
       const start = times[s.phase] * balerClosed - 0.3;
-      if (s.elapsed < start && next.elapsed >= start) return 'closeGate';
+      if (s.elapsed < start && next.elapsed >= start) {
+        const row = s.phase === 'tractor-turn' ? s.baleFirst : other(s.baleFirst);
+        return row === 'far' ? 'farCloseGate' : 'closeGate';
+      }
     }
     // Give the cutter or gate time to settle before the turn or drive off.
     if (s.phase === 'turn' || s.phase === 'dock' || s.phase === 'tractor-turn') {
@@ -107,7 +117,10 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
     }
     return;
   }
-  if (lifting(s.phase)) return 'gate';
+  if (lifting(s.phase) && s.baleFirst) {
+    const row = s.phase === 'gate' ? s.baleFirst : other(s.baleFirst);
+    return row === 'far' ? 'farGate' : 'gate';
+  }
   if (s.phase === 'loader-in' && next.phase === 'pick') return 'loaderStop';
   if (next.phase === 'place' || next.phase === 'place-last') return 'lift';
   if (next.phase === 'pipe') return 'parked';

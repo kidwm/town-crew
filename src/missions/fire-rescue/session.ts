@@ -50,7 +50,9 @@ export function fireSound(s: FireState, next: FireState) {
   }
   if (s.phase === 'rescue' && s.passenger !== null) {
     if (s.action === 'working' && next.action === 'returning') return 'secured';
-    if (s.action === 'returning' && s.elapsed < 0.5 && next.elapsed >= 0.5) return 'descend';
+    if (s.action === 'returning' && s.elapsed < 0.5 && next.elapsed >= 0.5) {
+      return s.passenger === 'cat' ? 'catDescend' : 'descend';
+    }
   }
   if (s.phase === 'stretcher' && s.action === 'working') {
     const start = STRETCHER_STOP_AT - 0.25;

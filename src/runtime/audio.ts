@@ -41,7 +41,7 @@ export const samples = [
   'garbage-start', 'recycle-start', 'food-start', 'food-open', 'grain-start', 'combine-turn', 'tractor-turn', 'bale-lift',
   'school-stop', 'school-start', 'sweeper-stop', 'sweeper-start', 'fire-convoy', 'mixer-start',
   'skiff-moor', 'crab-moor', 'skiff-basket', 'freight-stop', 'freight-start',
-  'dump-stop', 'garbage-stop', 'recycle-stop', 'food-stop', 'excavator-start', 'roller-start', 'dozer-start', 'loader-start',
+  'dump-stop', 'garbage-stop', 'recycle-stop', 'food-stop', 'excavator-start', 'roller-start', 'loader-start',
   'rock-stack', 'deck-full', 'flatbed-full', 'second-fish', 'trawl-full',
   'patrol-stop', 'patrol-start', 'tow-stop', 'empty-flatbed-stop', 'tractor-start',
   'rice-breeze', 'field-bird', 'pine-wind', 'valley-bird', 'quay-lap', 'distant-gull', 'shoal-ripple', 'street-leaves',

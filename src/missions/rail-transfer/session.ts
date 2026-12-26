@@ -12,7 +12,7 @@ import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { parkingGrip } from '../../runtime/parking.ts';
 import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts';
 import { ambience, createAudio } from '../../runtime/audio.ts';
-import { available, advance, canFinish, chooseRound, createRail, drive, finaleTime, grab, progress, release, stages, validRound, origins, destinations, type RailState, type Direction, type Stage, type Train } from './domain/rail.ts';
+import { available, advance, canFinish, chooseRound, createRail, departureSeconds, drive, finaleTime, grab, progress, release, stages, validRound, origins, destinations, type RailState, type Direction, type Stage, type Train } from './domain/rail.ts';
 import { createGesture, gestureValue, type RailGesture } from './domain/gesture.ts';
 import { freightEntrance, freightStop } from './domain/service-arrival.ts';
 import type { RailScene } from './scene.ts';
@@ -36,6 +36,7 @@ export function railSound(s: RailState, next: RailState) {
   if (before !== undefined && after !== undefined) {
     if (before < 6.25 && after >= 6.25 && after < freightEntrance) return 'maintenanceBrake';
     if (before < 10.9 && after >= 10.9 && after < freightStop) return 'freightBrake';
+    if (before < departureSeconds && after >= departureSeconds && after < departureSeconds + 0.2) return 'leaves';
   }
   if (!s.selected) return;
   if (s.phase === 'approach' && next.phase === 'door') return `${s.selected}-stop` as const;
