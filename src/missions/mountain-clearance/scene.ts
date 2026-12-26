@@ -15,13 +15,14 @@ import { createTownTree } from '../../runtime/town-scenery.ts';
 import { createTrafficCone } from '../../runtime/traffic-cone.ts';
 import { createRoadBarrier } from '../../runtime/road-barrier.ts';
 import { PASSENGER_PALETTES } from '../../runtime/passenger-palettes.ts';
-import { createBulldozer, bulldozerPose, createLoader, createSoilPile, createMountainShuttle, mountainLane } from './vehicles.ts';
+import { createBulldozer, bulldozerPose, createLoader, createSoilPile, createMountainShuttle } from './vehicles.ts';
+import { roadSections, roadMarkings, mountainLane } from './domain/road.ts';
 import { brushEdgeX, residueXs } from './sweep.ts';
 import { stageOrder, rocks, cargo, smooth, mix, canGrab, PUSH_Z, PUSH_HEADING, pushPoint, soilPoint, ARM_Z, BED, CARRY_HEIGHT, HAUL_START, HAUL_END, SWEEP_START, SWEEP_END, SWEEP_Z, GUARDRAIL_Z, BARRIER_X, CONE_X } from './domain/mountain.ts';
-import { loaderPose, soilRemaining, soilInTruck, POUR_START, POUR_END, LOADER_DOCK } from './domain/loader.ts';
+import { approachLimit, loaderPose, wheelTravel, soilRemaining, soilInTruck, POUR_START, POUR_END, LOADER_DOCK } from './domain/loader.ts';
 import type { SoilId } from './domain/loader.ts';
 import type { MountainState, Point } from './domain/mountain.ts';
-import type { DragHint } from '../../runtime/drag-hint.ts';
+import { dragHintCycleLength, type DragHint } from '../../runtime/drag-hint.ts';
 interface Screen { x: number; y: number }
 
 export const createMountainScene = (host: HTMLElement, makeRenderer = () => new THREE.WebGLRenderer({ antialias: true })) => Effect.gen(function* () {
@@ -39,16 +40,19 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
   const { box, material } = shapes;
   addGround(site, 150, -0.17, '#b6cc9b');
   const outline = new THREE.Shape();
-  const vertices = [[-40, -4], [-12, -4], [-8, -2.7], [8, -2.7], [12, -4], [40, -4], [40, 1.7], [12, 1.7], [8, 6.8], [-8, 6.8], [-12, 1.7], [-40, 1.7]];
-  vertices.forEach(([x, z], i) => i ? outline.lineTo(x, -z) : outline.moveTo(x, -z)); outline.closePath();
+  roadSections.forEach(({ x, far }, i) => i ? outline.lineTo(x, -far) : outline.moveTo(x, -far));
+  for (const { x, near } of [...roadSections].reverse()) outline.lineTo(x, -near);
+  outline.closePath();
   const roadGeometry = new THREE.ShapeGeometry(outline); roadGeometry.rotateX(-Math.PI / 2);
   const road = new THREE.Mesh(roadGeometry, material('#a1a794')); road.position.y = 0.02; road.receiveShadow = true; site.add(road);
   // Excavator loads the original-size truck first, then leaves its rear clear for the loader.
-  box(site, [16.3, 0.12, 3.35], [0.6, -0.04, -4.35], '#c8b895');
-  for (let x = -35; x <= 35; x += 2.7) {
-    const z = Math.abs(x) > 11 ? -1.2 : Math.abs(x) > 8 ? -0.4 : 0.35;
-    box(site, [1.1, 0.02, 0.08], [x, 0.04, z], '#f4e9ca');
+  box(site, [16.3, 0.12, 3.35], [0.6, -0.05, -4.35], '#c8b895');
+  const divider = new THREE.Group();
+  for (const { x, z, heading } of roadMarkings()) {
+    box(divider, [1, 0.012, 0.095], [x, 0.03, z], '#f4e9ca').rotation.y = heading;
   }
+  shapes.fuse(divider);
+  site.add(divider);
   // One continuous silhouette, with broad facets behind the lighter grass verge.
   const ridge = new THREE.Group();
   const peaks = [[-24, 2.8], [-16, 3.1], [-12, 4.6], [-9, 4.4], [-5, 3.1],
@@ -131,7 +135,7 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
     camera.updateProjectionMatrix(); renderer.setSize(r.width, r.height);
   })), value => Effect.sync(() => value.disconnect()));
   resize.observe(host);
-  let roundSide = 1;
+  let roundSide = 1, previousTime = 0, loaderRoll = 0;
   const exit = () => Math.max(19, camera.right + 8);
   function screen(p: Point): Screen {
     camera.updateMatrixWorld(true); const r = canvas.getBoundingClientRect(), v = new THREE.Vector3(p.x * roundSide, p.y, p.z).project(camera);
@@ -158,7 +162,7 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
   function goals(s: MountainState) {
     if (s.phase === 'load-soil' && s.action !== 'auto') {
       if (s.loaderCarrying) return s.loaderDocked ? [{ id: 'raise', point: task(s).to }] : [];
-      return ([0, 1] as const).flatMap(id => s.soilLoaded.includes(id) || s.loaderSelected !== null && s.loaderTravel > 0 && s.loaderSelected !== id ? [] : [{ id: `soil-${id}`, point: screen(soilPoint(id)) }]);
+      return ([0, 1] as const).flatMap(id => s.soilLoaded.includes(id) ? [] : [{ id: `soil-${id}`, point: screen(soilPoint(id)) }]);
     }
     if (s.phase !== 'excavate' || s.action === 'auto') return [];
     return s.carried !== null ? [{ id: 'bed', point: screen(BED) }] : rocks(s.round).flatMap((p, i) => s.delivered.includes(i) ? [] : [{ id: String(i), point: screen(p) }]);
@@ -190,21 +194,36 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
     ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -(s.carried === null ? 0.85 : CARRY_HEIGHT)), p);
     return { x: p.x * roundSide, y: p.y, z: p.z };
   }
-  function loaderTarget(s: MountainState, point: Screen, raw: Screen) {
+  function loaderTarget(s: MountainState, point: Screen, raw: Screen, travelAtGrab = 0) {
     const r = canvas.getBoundingClientRect(), finger = { x: point.x - r.x, y: point.y - r.y }, actual = { x: raw.x - r.x, y: raw.y - r.y };
-    const remaining = ([0, 1] as const).filter(id => !s.soilLoaded.includes(id));
     const distance = (p: Screen) => Math.min(Math.hypot(p.x - finger.x, p.y - finger.y), Math.hypot(p.x - actual.x, p.y - actual.y));
-    const id: SoilId = s.loaderSelected !== null && (s.loaderCarrying || s.loaderTravel > 0) ? s.loaderSelected : remaining.sort((a, b) => distance(screen(soilPoint(a))) - distance(screen(soilPoint(b))))[0] ?? 0;
-    const startState = { ...s, loaderSelected: id, loaderTravel: 0 }, start = task(startState).from, goal = task(startState).to;
-    if (distance(goal) < 25) return { id, desired: 1 };
-    if (!s.loaderCarrying && s.loaderTravel === 0) return { id, desired: 0 };
-    const dx = goal.x - start.x, dy = goal.y - start.y;
-    return { id, desired: ((finger.x - start.x) * dx + (finger.y - start.y) * dy) / (dx * dx + dy * dy) };
+    const { from, to } = task({ ...s, loaderTravel: s.loaderCarrying ? 0 : travelAtGrab });
+    const project = (goal: Screen) => {
+      const dx = goal.x - from.x, dy = goal.y - from.y;
+      return ((finger.x - from.x) * dx + (finger.y - from.y) * dy) / (dx * dx + dy * dy);
+    };
+    if (s.loaderCarrying) return { id: s.loaderSelected!, desired: distance(to) < 25 ? 1 : project(to) };
+
+    // Follow the gesture direction while the finger is still between the cab
+    // and the heaps. Only an actual hit (including the grip offset) can dig.
+    const choices = ([0, 1] as const).filter(id => !s.soilLoaded.includes(id)).map(id => {
+      const goal = screen(soilPoint(id)), along = project(goal), d = distance(goal);
+      const t = THREE.MathUtils.clamp(along, 0, 1);
+      const miss = Math.hypot(finger.x - from.x - (goal.x - from.x) * t, finger.y - from.y - (goal.y - from.y) * t);
+      return { id, along, score: d < 25 ? d - 25 : miss, reached: d < 25 };
+    });
+    const { id, along, reached } = choices.sort((a, b) => a.score - b.score)[0];
+    const initial = travelAtGrab / approachLimit(s);
+    return { id, desired: reached ? 1 : Math.min(0.98, initial + along * (along > 0 ? 1 - initial : 1)) };
   }
   return { canvas, screen, task, goals, hit, driveTarget, bucketTarget, loaderTarget,
-    hint(s: MountainState): DragHint | undefined {
+    hint(s: MountainState, choiceTime = 0): DragHint | undefined {
       if (!canGrab(s)) return;
-      const t = task(s), dx = t.to.x - t.from.x, dy = t.to.y - t.from.y;
+      const t = task(s);
+      if (s.phase === 'load-soil' && !s.loaderCarrying && !s.soilLoaded.length && !s.loaderTravel && !reduced.matches) {
+        t.to = screen(soilPoint(Math.floor(choiceTime / dragHintCycleLength({})) % 2 === 0 ? 0 : 1));
+      }
+      const dx = t.to.x - t.from.x, dy = t.to.y - t.from.y;
       const from = s.phase === 'load-soil' && s.loaderCarrying && !s.loaderDocked ? parkingGrip(t.from, t.to) : t.from;
       return { from, to: t.to, direction: dy < 0 && Math.abs(dy) > Math.abs(dx) ? 'up' : dx < 0 ? 'left' : 'right', label: s.phase === 'load-soil' ? s.loaderDocked ? '向上拖曳，抬高鏟斗倒料' : s.loaderCarrying ? '拖鏟裝機到車斗後方停好' : '拖鏟裝機到任一土堆' : s.phase === 'excavate' ? s.carried !== null ? '拖挖斗到砂石車車斗' : '拖挖斗到任一大石頭' : s.phase === 'push' ? '拖推土機，把土石推到旁邊' : '按住車子，沿箭頭拖曳' };
     },
@@ -220,8 +239,16 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
       dozer.root.position.set(p.x, 0.04, p.z); dozer.root.rotation.y = heading; dozer.pose(lift);
       loader.root.visible = index >= at('loader-arrival') && index <= at('loader-exit');
       const loading = loaderPose(s, exit());
-      loader.root.position.set(loading.point.x, 0.04, loading.point.z); loader.root.rotation.y = loading.heading;
-      loader.pose(loading.lift, loading.tilt, loading.fill, loading.point.x + loading.point.z + (s.motion === 'loader-scoop' ? t : 0));
+      // Ease a change of mind across the shared stretch without snapping the bucket.
+      const turn = (time - previousTime) * 5;
+      previousTime = time;
+      loader.root.rotation.y = s.phase === 'load-soil' && !s.loaderCarrying && !s.soilLoaded.length && s.action === 'dragging' && turn > 0
+        ? THREE.MathUtils.clamp(loading.heading, loader.root.rotation.y - turn, loader.root.rotation.y + turn)
+        : loading.heading;
+      loaderRoll = loader.root.visible
+        ? loaderRoll + wheelTravel(loader.root.position, loading.point, loader.root.rotation.y) : 0;
+      loader.root.position.set(loading.point.x, 0.04, loading.point.z);
+      loader.pose(loading.lift, loading.tilt, loading.fill, loaderRoll);
       truck.root.visible = index >= at('truck-arrival') && index <= at('truck-exit');
       let truckX = HAUL_START;
       if (s.phase === 'truck-arrival') truckX += (1 - smooth(t / 2.2)) * exit();

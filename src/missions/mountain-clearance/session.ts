@@ -159,16 +159,16 @@ export function createMountainSession(app: HTMLDivElement, dev: boolean, onHome:
       if (finished && !dev) persistence.markCompleted();
       state = next; if (checkpoint || finished) save();
     }
-    const pointer = bindPrimaryDrag<{ phase: Stage; origin: { x: number; y: number }; offset: { x: number; y: number } }>(scene.canvas, {
+    const pointer = bindPrimaryDrag<{ phase: Stage; loaderTravel: number; origin: { x: number; y: number }; offset: { x: number; y: number } }>(scene.canvas, {
       start(event) {
         unlock(); if (!scene.hit(event.clientX, event.clientY, state)) return;
         const r = scene.canvas.getBoundingClientRect(), from = scene.task(state).from; update(grab(state));
-        return { phase: state.phase, origin: { x: event.clientX, y: event.clientY }, offset: { x: r.x + from.x - event.clientX, y: r.y + from.y - event.clientY } };
+        return { phase: state.phase, loaderTravel: state.loaderTravel, origin: { x: event.clientX, y: event.clientY }, offset: { x: r.x + from.x - event.clientX, y: r.y + from.y - event.clientY } };
       },
       move(event, held) {
         if (state.phase !== held.phase || state.action !== 'dragging' || Math.hypot(event.clientX - held.origin.x, event.clientY - held.origin.y) < 10) return;
         const p = { x: event.clientX + held.offset.x, y: event.clientY + held.offset.y };
-        if (state.phase === 'load-soil') { const target = scene.loaderTarget(state, p, { x: event.clientX, y: event.clientY }); update(moveLoader(state, target.id, target.desired)); return; }
+        if (state.phase === 'load-soil') { const target = scene.loaderTarget(state, p, { x: event.clientX, y: event.clientY }, held.loaderTravel); update(moveLoader(state, target.id, target.desired)); return; }
         update(state.phase === 'excavate' ? moveBucket(state, scene.bucketTarget(state, p)) : drive(state, scene.driveTarget(state, p)));
       },
       end(held, cancelled) { if (state.phase === held.phase) update(release(state, cancelled)); save(); },
@@ -190,16 +190,23 @@ export function createMountainSession(app: HTMLDivElement, dev: boolean, onHome:
     document.addEventListener('visibilitychange', () => { previous = performance.now(); if (document.hidden) save(); }, options); window.addEventListener('pagehide', save, options);
     app.querySelector('.loading')!.remove();
     const targets = app.querySelector<HTMLElement>('.mountain-targets')!, grip = app.querySelector<HTMLElement>('.mountain-grip')!;
-    let targetKey = '', displayed: Stage | undefined, displayedOrder: MountainState['workOrder'] | undefined;
+    let targetKey = '', choiceTime = 0, displayed: Stage | undefined, displayedOrder: MountainState['workOrder'] | undefined;
     const label = (selector: string, text: string) => { const n = app.querySelector(selector)!; if (n.textContent !== text) n.textContent = text; };
     function animate(now: number) {
       music.frame();
       const dt = document.hidden ? 0 : Math.min((now - previous) / 1000, 0.1); previous = now; time += dt; update(advance(state, dt));
       const held = pointer.context(); if (held && (held.phase !== state.phase || state.action !== 'dragging')) pointer.cancel();
-      scene.render(state, time); hint.update(scene.hint(state), time);
+      choiceTime = state.phase === 'load-soil' && state.action === 'ready' && !state.loaderCarrying && !state.soilLoaded.length ? choiceTime + dt : 0;
+      scene.render(state, time); hint.update(scene.hint(state, choiceTime), time);
       const goals = scene.goals(state), key = goals.map(g => g.id).join(',');
       if (key !== targetKey) { targets.innerHTML = goals.map(g => `<div class="mountain-goal ${g.id === 'bed' ? 'mountain-bed' : g.id === 'raise' ? 'mountain-raise' : ''}" role="img" aria-label="${g.id === 'bed' ? '砂石車車斗' : g.id === 'raise' ? '向上抬升鏟斗' : g.id.startsWith('soil-') ? '待鏟土堆' : '大石頭'}" data-goal="${g.id}">${g.id === 'bed' ? '<span>↓</span>' : g.id === 'raise' ? '<span>↑</span>' : ''}</div>`).join(''); targetKey = key; }
-      goals.forEach(g => { const node = targets.querySelector<HTMLElement>(`[data-goal="${g.id}"]`)!; node.style.left = `${g.point.x}px`; node.style.top = `${g.point.y}px`; node.dataset.ready = String(state.dwell > 0 && (g.id === 'bed' || g.id === 'raise' || String(state.aimed) === g.id || `soil-${state.loaderSelected}` === g.id)); });
+      goals.forEach(g => {
+        const node = targets.querySelector<HTMLElement>(`[data-goal="${g.id}"]`)!;
+        node.style.left = `${g.point.x}px`; node.style.top = `${g.point.y}px`;
+        const soil = g.id === `soil-${state.loaderSelected}`;
+        node.dataset.aimed = String(soil && state.action === 'dragging' && state.desired > 0);
+        node.dataset.ready = String(state.dwell > 0 && (g.id === 'bed' || g.id === 'raise' || String(state.aimed) === g.id || soil));
+      });
       grip.hidden = state.phase !== 'excavate' || state.action === 'auto'; if (!grip.hidden) { const p = scene.task(state).from; grip.style.left = `${p.x}px`; grip.style.top = `${p.y}px`; }
       app.dataset.phase = state.phase; app.dataset.action = state.action; app.dataset.motion = state.motion; app.dataset.layout = String(state.round.layout); app.dataset.pattern = state.round.pattern; app.dataset.palette = String(state.round.palette); app.dataset.delivered = state.delivered.join(','); app.dataset.carried = state.carried === null ? '' : String(state.carried); app.dataset.work = JSON.stringify({ pushes: state.pushes, haul: state.haul, swept: state.swept });
       app.dataset.soilLoaded = state.soilLoaded.join(','); app.dataset.loaderCarrying = String(state.loaderCarrying); app.dataset.loaderSelected = state.loaderSelected === null ? '' : String(state.loaderSelected); app.dataset.loaderTravel = String(state.loaderTravel); app.dataset.loaderDocked = String(state.loaderDocked); app.dataset.workOrder = state.workOrder;

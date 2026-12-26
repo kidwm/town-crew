@@ -2,7 +2,7 @@ import { choosePassengerPalette, validPassengerPalette } from '../../../runtime/
 import { reachable } from '../../../runtime/excavator-arm.ts';
 import type { Point } from '../../../runtime/excavator-arm.ts';
 import { ARM_Z, PIVOT, HOME, BED, CARRY_HEIGHT, DWELL, smooth, mix } from './site.ts';
-import { loaderRoute, routeLength, SCOOP_SECONDS, PARK_SECONDS, TIP_SECONDS, loaderReturnSeconds } from './loader.ts';
+import { approachLimit, loaderRoute, routeLength, SCOOP_SECONDS, PARK_SECONDS, TIP_SECONDS, loaderReturnSeconds } from './loader.ts';
 import type { LoaderState, SoilId } from './loader.ts';
 export * from './site.ts';
 
@@ -60,9 +60,10 @@ export function grab(s: MountainState): MountainState {
 }
 export function moveLoader(s: MountainState, id: SoilId, desired: number): MountainState {
   if (s.phase !== 'load-soil' || s.action !== 'dragging' || ![0, 1].includes(id) || !Number.isFinite(desired)) return s;
-  const selected = s.loaderCarrying || s.loaderTravel > 0 ? s.loaderSelected : id;
+  const selected = s.loaderCarrying ? s.loaderSelected : id;
   if (selected === null || s.soilLoaded.includes(selected)) return s;
-  return { ...s, loaderSelected: selected, desired: Math.max(0, Math.min(1, desired)), dwell: desired >= 0.999 && selected === s.loaderSelected ? s.dwell : 0 };
+  const target = !s.loaderCarrying && desired < 0.999 ? desired * approachLimit(s) : desired;
+  return { ...s, loaderSelected: selected, desired: Math.max(0, Math.min(1, target)), dwell: desired >= 0.999 && selected === s.loaderSelected ? s.dwell : 0 };
 }
 export function drive(s: MountainState, desired: number): MountainState {
   return s.action === 'dragging' && ['push', 'haul', 'sweep'].includes(s.phase) && Number.isFinite(desired) ? { ...s, desired: Math.max(0, Math.min(1, desired)), dwell: desired >= 0.999 ? s.dwell : 0 } : s;
@@ -99,14 +100,14 @@ export function advance(s: MountainState, delta: number): MountainState {
   const dt = Math.min(delta, 0.1), elapsed = s.elapsed + dt;
   if (s.phase === 'load-soil' && (s.action === 'dragging' || s.motion === 'loader-finish')) {
     if (s.loaderSelected === null) return s;
-    // Choose a pile by holding at it or releasing there, rather than locking the
-    // nearer pile during the first few pixels of a continuous drag.
-    if (s.action === 'dragging' && !s.loaderCarrying && s.loaderTravel === 0 && s.desired >= 0.999) {
-      const dwell = s.dwell + dt;
-      return dwell >= DWELL ? { ...s, dwell: 0, action: 'auto', motion: 'loader-finish', elapsed: 0 } : { ...s, dwell };
-    }
-    const goal = s.motion === 'loader-finish' ? 1 : s.desired;
+    const choosing = s.action === 'dragging' && !s.loaderCarrying;
+    const goal = choosing ? Math.min(s.desired, approachLimit(s)) : s.motion === 'loader-finish' ? 1 : s.desired;
     const loaderTravel = toward(s.loaderTravel, goal, dt / (s.loaderDocked ? 1.2 : routeLength(loaderRoute(s)) / 4.8));
+    if (choosing) {
+      const dwell = s.desired >= 0.999 ? s.dwell + dt : 0;
+      return dwell >= DWELL ? { ...s, loaderTravel, dwell: 0, action: 'auto', motion: 'loader-finish', elapsed: 0 }
+        : { ...s, loaderTravel, dwell };
+    }
     const dwell = loaderTravel >= 0.999 && goal >= 0.999 ? s.dwell + dt : 0;
     return loaderTravel >= 1 && (s.motion === 'loader-finish' || dwell >= DWELL)
       ? { ...s, loaderTravel, dwell: 0, action: 'auto', motion: !s.loaderCarrying ? 'loader-scoop' : s.loaderDocked ? 'loader-tip' : 'loader-park', elapsed: 0 }

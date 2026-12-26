@@ -11,7 +11,8 @@ import { createTrafficCone } from '../../../runtime/traffic-cone.ts';
 import { createSweeper } from '../../../runtime/sweeper.ts';
 import { createBulldozer, bulldozerPose, createLoader, createSoilPile } from '../vehicles.ts';
 
-import { loaderPose, loaderRoute, loaderHome, loaderReturnRoute, loaderReturnSeconds, routeLength, soilRemaining, soilInTruck, SCOOP_SECONDS, PARK_SECONDS, TIP_SECONDS, RETURN_SECONDS, LOADER_DOCK } from './loader.ts';
+import { approachLimit, loaderPose, loaderRoute, loaderHome, loaderReturnRoute, loaderReturnSeconds, routeLength, soilRemaining, soilInTruck, wheelTravel, SCOOP_SECONDS, PARK_SECONDS, TIP_SECONDS, RETURN_SECONDS, LOADER_DOCK } from './loader.ts';
+import { mountainLane, roadSection, roadMarkings } from './road.ts';
 import { HAUL_START, pushPoint, BARRIER_X, CONE_X } from './site.ts';
 
 const tick = (s: MountainState, seconds: number) => { for (let i = 0; i < seconds * 50; i++) s = advance(s, 0.02); return s; };
@@ -202,19 +203,83 @@ test('current loader progress retains docking and elapsed time; version 2 is rej
   for (const value of [state, full, pouring]) assert.equal(resumeMountain({ ...value, version: 2 }), undefined);
 });
 
+test('a short drag rolls the loader forward from a side-on arrival before reaching either pile', () => {
+  const ready = createMountain('load-soil'), start = loaderPose(ready);
+  assert.equal(start.heading, Math.PI);
+  assert.deepEqual(loaderPose({ ...createMountain('loader-arrival'), elapsed: 2 }), start);
+  for (const id of [0, 1] as const) {
+    const s = advance(moveLoader(grab(ready), id, 0.45), 0.05);
+    const pose = loaderPose(s);
+    assert.ok(pose.point.x < start.point.x);
+    assert.ok(wheelTravel(start.point, pose.point, pose.heading) > 0);
+    assert.ok(wheelTravel(pose.point, start.point, start.heading) < 0);
+    assert.ok(id === 0 ? pose.heading < Math.PI : pose.heading > Math.PI);
+    assert.equal(s.dwell, 0);
+    const stopped = restored(release(s));
+    assert.deepEqual(loaderPose(stopped), pose);
+    assert.deepEqual(tick(stopped, 1), stopped);
+    assert.equal(release(grab(stopped)).action, 'ready');
+    assert.equal(soilRemaining(stopped, id), 1);
+  }
+});
 test('brief loader endpoint passes and cancellation never silently finish work after reload', () => {
   let s = tick(moveLoader(grab(createMountain('load-soil')), 0, 1), 0.18);
-  assert.equal(s.loaderTravel, 0); assert.equal(s.motion, 'none');
+  assert.equal(s.loaderTravel, approachLimit(s)); assert.equal(s.motion, 'none');
   s = restored(release(s, true)); assert.equal(tick(s, 3).loaderCarrying, false);
+  assert.equal(s.dwell, 0); assert.equal(s.loaderTravel, approachLimit(s));
+  assert.equal(release(grab(s)).motion, 'none');
   s = until(release(moveLoader(grab(s), 0, 1)), s => s.motion === 'loader-scoop');
   assert.equal(moveLoader(s, 1, 1), s);
 });
-test('passing the nearer pile does not commit it before choosing the farther pile', () => {
-  let s = tick(moveLoader(grab(createMountain('load-soil')), 0, 1), 0.18);
-  assert.equal(s.loaderTravel, 0); assert.equal(s.action, 'dragging');
-  s = moveLoader(s, 1, 1); assert.equal(s.dwell, 0); assert.equal(s.loaderSelected, 1);
-  s = tick(s, 0.45); assert.equal(s.motion, 'loader-finish'); assert.equal(s.loaderSelected, 1);
-  s = until(s, s => s.loaderCarrying && s.action === 'ready'); assert.equal(s.loaderSelected, 1); assert.equal(soilRemaining(s, 0), 1);
+test('changing piles in either direction keeps the wheels in place and restarts the hold', () => {
+  for (const first of [0, 1] as const) {
+    const other = first === 0 ? 1 : 0;
+    let s = tick(moveLoader(grab(createMountain('load-soil')), first, 1), 0.32);
+    assert.ok(s.loaderTravel > 0); assert.equal(s.action, 'dragging');
+    const before = loaderPose(s);
+    s = moveLoader(s, other, 1); assert.equal(s.dwell, 0); assert.equal(s.loaderSelected, other);
+    const after = loaderPose(s);
+    assert.ok(Math.hypot(before.point.x - after.point.x, before.point.z - after.point.z) < 1e-8);
+    assert.ok(Math.abs(wheelTravel(before.point, after.point, after.heading)) < 1e-8);
+    s = tick(s, 0.18); assert.equal(s.action, 'dragging');
+    s = tick(s, 0.24); assert.equal(s.motion, 'loader-finish'); assert.equal(s.loaderSelected, other);
+    s = until(restored(s), s => s.loaderCarrying && s.action === 'ready');
+    assert.equal(s.loaderSelected, other); assert.equal(soilRemaining(s, first), 1);
+  }
+});
+test('road dashes stay centred and equally spaced along both bends', () => {
+  const marks = roadMarkings().sort((a, b) => a.x - b.x);
+  assert.ok(marks.some(m => m.heading < -0.3) && marks.some(m => m.heading > 0.3));
+  for (const [i, mark] of marks.entries()) {
+    const { x, z, heading } = mark, { far, near } = roadSection(x);
+    assert.ok(Math.abs((z - far) - (near - z)) < 1e-8);
+    for (const end of [-0.5, 0.5]) {
+      const edge = roadSection(x + end * Math.cos(heading));
+      assert.ok(Math.abs(z - end * Math.sin(heading) - edge.center) < 0.045);
+    }
+    if (i) {
+      const prev = marks[i - 1];
+      let length = 0;
+      for (let j = 1; j <= 32; j++) {
+        const step = (x - prev.x) / 32, u = prev.x + step * j;
+        length += Math.hypot(step, roadSection(u).center - roadSection(u - step).center);
+      }
+      assert.ok(Math.abs(length - 2.1) < 0.001);
+    }
+  }
+});
+test('the car and greeting shuttle follow one lane and clear the divider throughout the bends', () => {
+  // The scaled shuttle encloses the smaller waiting car, including its bumpers.
+  for (let i = -160; i <= 160; i++) {
+    const x = i / 10, { z, heading } = mountainLane(x);
+    const { far, center } = roadSection(x);
+    assert.ok(Math.abs(z - (far + center) / 2) < 1e-8);
+    for (const dx of [-2.91, 2.91]) for (const dz of [-1.22, 1.22]) {
+      const edge = roadSection(x + dx * Math.cos(heading) + dz * Math.sin(heading));
+      const corner = z - dx * Math.sin(heading) + dz * Math.cos(heading);
+      assert.ok(corner > edge.far && corner < edge.center - 0.05);
+    }
+  }
 });
 test('obsolete mountain versions and missing work order are rejected without migration', () => {
   for (const phase of ['push', 'truck-arrival', 'excavate', 'haul', 'complete'] as const) {

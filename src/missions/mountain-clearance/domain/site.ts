@@ -22,7 +22,7 @@ export function soilPoint(index: 0 | 1, pushed = 1): Point {
 export const HAUL_START = 2.4, HAUL_END = -6.6;
 export const SWEEP_START = -6.5, SWEEP_END = 6.5, SWEEP_Z = 3.4;
 export const GUARDRAIL_Z = 7.2;
-export const BARRIER_X = [-8.4, 9.2] as const, CONE_X = [-8.9, 9.5] as const;
+export const BARRIER_X = [-8.4, 9.2] as const, CONE_X = [-8.9, 9.95] as const;
 export const DWELL = 0.4;
 export const smooth = (t: number) => { const n = Math.max(0, Math.min(1, t)); return n * n * (3 - 2 * n); };
 export const mix = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });

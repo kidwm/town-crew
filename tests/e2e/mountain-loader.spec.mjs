@@ -25,7 +25,23 @@ for (const pattern of ['spread', 'cluster']) for (const layout of [0, 1]) {
       await withPausedClock(page, async () => {
         const h = await hinted(), pile = await centre(`[data-goal="soil-${selected}"]`);
         await down(h.from);
-        for (let i = 1; i <= 12; i++) { await direct({ x: h.from.x + (pile.x - h.from.x) * i / 12, y: h.from.y + (pile.y - h.from.y) * i / 12 }); await page.clock.runFor(16); }
+        if (n === 0) {
+          const other = page.locator(`[data-goal="soil-${1 - selected}"]`);
+          const p = await centre(`[data-goal="soil-${1 - selected}"]`);
+          await direct({ x: (h.from.x + p.x) / 2, y: (h.from.y + p.y) / 2 });
+          await page.clock.runFor(100);
+          expect(Number(await app.getAttribute('data-loader-travel'))).toBeGreaterThan(0);
+          await expect(other).toHaveAttribute('data-aimed', 'true');
+          await direct(p); await page.clock.runFor(100);
+          await expect(other).toHaveAttribute('data-ready', 'true');
+          await expect(page.locator('[data-goal^="soil-"]')).toHaveCount(2);
+          // Change the choice without lifting the finger.
+          await direct(pile); await page.clock.runFor(48);
+          await expect(other).toHaveAttribute('data-ready', 'false');
+          await expect(page.locator(`[data-goal="soil-${selected}"]`)).toHaveAttribute('data-ready', 'true');
+        } else {
+          for (let i = 1; i <= 12; i++) { await direct({ x: h.from.x + (pile.x - h.from.x) * i / 12, y: h.from.y + (pile.y - h.from.y) * i / 12 }); await page.clock.runFor(16); }
+        }
         await up(); await expect(app).toHaveAttribute('data-loader-selected', String(selected));
         const route = loaderRoute({ ...createMountain('load-soil'), soilLoaded, loaderSelected: selected });
         await page.clock.runFor(Math.ceil(routeLength(route) / 4.8 * 1000) + 80);

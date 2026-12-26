@@ -5,12 +5,7 @@ import type { MountainState } from './domain/mountain.ts';
 import { createBoulder } from '../../runtime/rocks.ts';
 import { createBus } from '../../runtime/passenger-bus.ts';
 import { createResident } from '../../runtime/resident.ts';
-
-/** Follow the bend from the outer lane onto the cleared section. */
-export function mountainLane(x: number) {
-  const bend = Math.max(0, Math.min(1, (Math.abs(x) - 8) / 4));
-  return { z: 0.3 - 1.5 * smooth(bend), heading: Math.atan(Math.sign(x) * 2.25 * bend * (1 - bend)) };
-}
+import { mountainLane } from './domain/road.ts';
 
 export function createMountainShuttle(shapes: Shapes) {
   const bus = createBus(shapes, 'bus');

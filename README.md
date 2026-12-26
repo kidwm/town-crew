@@ -225,9 +225,11 @@ There is no timer, penalty, fare collection or passenger sorting quiz.
    to a rock, then start a new drag toward the real bed. Two rocks sit below a third
    nestled between them. The bed keeps its original length, with no soil layer
    raising the stones. The excavator leaves before the loader arrives.
-3. A compact skid loader takes either soil pile. Each trip has three distinct actions:
-   drag to a pile to scoop, drag the loaded vehicle to the parking ring behind the
-   truck, then start a separate upward drag to raise the bucket. Parking consumes
+3. A compact skid loader enters from the side facing the two piles. Drag toward
+   either pile to roll forward and steer. The highlighted pile can change until
+   you release over it or hold there for 0.4 seconds to scoop. Drag the loaded
+   vehicle to the parking ring behind the truck, then start a separate upward
+   drag to raise the bucket. Parking consumes
    the driving gesture and waits with the bucket low. Partial lift survives release,
    cancellation and reload; reaching the upper target automatically advances and tips
    the bucket, visibly pouring soil into gaps around the rocks. It backs clear before
@@ -238,14 +240,16 @@ There is no timer, penalty, fare collection or passenger sorting quiz.
 5. Drag the sweeper across the foreground road once. Its brushes progressively remove
    the fine residue, retaining cleaned sections through interruption. It leaves before
    the barriers move aside.
-6. The waiting car crosses in a six-second reopening animation. Workers wave; confetti,
-   replay and selection buttons appear without another tap.
+6. The road edges define the curved, evenly spaced centre markings and the lane
+   followed by the waiting car and shuttle. Passengers and workers wave to each
+   other. Replay and selection become available after eight seconds. The scene
+   finishes after sixteen seconds.
 
 The camera stays fixed throughout both mirrored layouts. Every new round has two pushes,
-three rock loads, two soil loads, one haul and one sweep. Two rock distributions alternate;
-layout and the child's soil/rock orders remain independent. Version-3 snapshots also save
-parking and partial lift. Only complete version-3 snapshots resume; older versions start fresh.
-Current version-3 soil-first saves remain valid; new rounds use the rock-first flow.
+three rock loads, two soil loads, one haul and one sweep. Two rock distributions alternate.
+Layout and the child's soil and rock orders remain independent. Complete version-4
+snapshots retain the shuttle colour, work order, partial approach, parking and lift.
+Older versions start fresh. New rounds use the rock-first flow.
 
 ## Move cargo at the dock
 

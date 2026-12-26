@@ -166,7 +166,8 @@ Rust／Bevy 歷史版本不作為現行模型來源。模型由 Three.js 程式�
 | 工程隊員、樹木及通行小客車 | 沿用：[emergency-models.ts](../src/runtime/emergency-models.ts)、[town-scenery.ts](../src/runtime/town-scenery.ts)、[car.ts](../src/runtime/car.ts) | 原制服人物與可動揮手手臂、低多邊形樹木及可變車色小客車；小車採 0.72 比例，無新人物輪廓。 |
 | 交通錐與路障 | 沿用：[traffic-cone.ts](../src/runtime/traffic-cone.ts)、[mountain-clearance/scene.ts](../src/missions/mountain-clearance/scene.ts) | 交通錐直接匯入；路障原樣抽為 [road-barrier.ts](../src/runtime/road-barrier.ts) 供兩關共用，離場後才移開。 |
 | 山坡、護欄、裝車區與土堆 | 新增場景：[mountain-clearance/scene.ts](../src/missions/mountain-clearance/scene.ts) | 綠色低多邊形山坡、灰褐岩壁、低護欄、山側裝車區、兩條橫向車道的土石堆及細砂土殘留；整關固定視角，側面露出刮板與土堆移動，道路前側與護欄留出倒退／換道空間。山側岩石退讓並擴大裝車區供鏟裝機直達車尾裝料；第一趟倒完就近等待下一堆，細砂殘留與已移走的土堆不阻擋動線。既有形體、材質與天然小石組成。 |
-| 小手、目標光圈與紙花 | 沿用：[drag-hint.ts](../src/runtime/drag-hint.ts)、山路 `session.ts`／`scene.ts` | 光圈對應真實土堆、大石與車斗；小手、抓取點及左右配置共用同一場景投影。 |
+| 山路與中央虛線 | [road.ts](../src/missions/mountain-clearance/domain/road.ts)、[scene.ts](../src/missions/mountain-clearance/scene.ts) | 兩側路緣、等距虛線、小車與小巴的動線共用同一組道路斷面。砂色裝車區獨立於車道。 |
+| 小手、目標光圈與紙花 | 沿用：[drag-hint.ts](../src/runtime/drag-hint.ts)、山路 `session.ts`／`scene.ts` | 光圈對應真實土堆、大石與車斗。鏟裝機側向待機時，小手輪流指向兩堆土。拖曳時目標亮黃圈，對準後變為綠色實線。小手、抓取點及左右配置共用同一場景投影。 |
 | 選關與五車圖示 | SVG：[mountain-art.ts](../src/app/mountain-art.ts)、[road-vehicle-art.ts](../src/app/road-vehicle-art.ts)、[traffic-vehicle-art.ts](../src/app/traffic-vehicle-art.ts) | 新增山景推土機選關卡片、推土機及小型四輪鏟裝機圖示；原修路／交通車輛圖示原樣抽出供兩關使用，砂石清運圖示將路面塊色換為天然石頭色。 |
 
 2026-10-17 擴充為五車：兩次推土、三次大石裝車、兩次鏟土裝車、一次清運及一次清掃。補路、壓路與倒料場留待試玩後再討論。

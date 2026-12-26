@@ -7,6 +7,7 @@
 }
 .mountain-targets { position: absolute; inset: 0; pointer-events: none; }
 .mountain-goal, .mountain-grip { position: absolute; transform: translate(-50%, -50%); border: 2px dashed #fff6cf; border-radius: 50%; width: 42px; height: 42px; pointer-events: none; box-shadow: 0 0 0 3px #fff5cd25; }
+.mountain-goal[data-aimed='true'] { border: 3px dashed #fff7c4; background: #ffcf544d; box-shadow: 0 0 0 3px #ffcd6777, 0 0 14px #ffdb76; }
 .mountain-goal[data-ready='true'] { border-style: solid; border-color: #ecffd0; background: #92c28b66; }
 .mountain-bed { width: 68px; height: 54px; border-radius: 14px; display: grid; place-items: center; color: #fff6cf; font-size: 26px; }
 .mountain-raise { display: grid; place-items: center; color: #fff6cf; font-size: 26px; }
@@ -176,6 +177,14 @@ input[type='range'] { width: 100%; display: block; margin: 14px 0 0; accent-colo
   .mission-steps { right: 20px; bottom: 33px; gap: 7px; }
   .mission-steps > span { width: 36px; height: 36px; border-radius: 10px; }
   .road-progress { right: 20px; bottom: 20px; gap: 6px; }
+}
+/* Keep the piles and lift target clear above the scrollable stage selector. */
+@media (orientation: portrait) and (max-height: 650px) {
+  body[data-dev='true'] .mountain-world { bottom: 88px; }
+  .mountain-world + .dev-panel { height: 88px; padding: 8px 12px; gap: 12px; }
+  body[data-dev='true'] .mountain-world :is(.masthead, .house-detail) { display: none; }
+  body[data-dev='true'] .mountain-world .controls { top: 6px; }
+  body[data-dev='true'] .mountain-world .voice-caption { top: 54px; }
 }
 @media (max-height: 480px) {
   .masthead { top: 14px; left: 18px; }

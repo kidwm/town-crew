@@ -3,7 +3,48 @@ import test from 'node:test';
 import { Effect } from 'effect';
 import { framingHarness, framingSizes } from '../../../../tests/helpers/framing.ts';
 import { createMountainScene } from '../scene.ts';
-import { createMountain, resumeMountain, CARRY_HEIGHT, SWEEP_START, SWEEP_END } from './mountain.ts';
+import { advance, createMountain, grab, moveLoader, release, resumeMountain, CARRY_HEIGHT, SWEEP_START, SWEEP_END } from './mountain.ts';
+import { dragHintCycleLength } from '../../../runtime/drag-hint.ts';
+
+test('the side-on loader follows either projected drag, allows retargeting, and resumes at the same grip', async t => {
+  const h = framingHarness(t);
+  await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
+    const scene = yield* createMountainScene(h.host, h.make);
+    for (const [width, height] of framingSizes) for (const layout of [0, 1] as const) {
+      h.resize(width, height);
+      const start = createMountain('load-soil', { layout, pattern: 'spread', palette: 0 });
+      scene.render(start, 0);
+      const bounds = h.bounds('mountain-skid-loader'), bucket = h.bounds('loader-bucket');
+      const { from } = scene.task(start);
+      assert.ok(scene.hit(from.x, from.y, start));
+      const goals = scene.goals(start);
+      assert.equal(goals.length, 2);
+      const direction = layout === 0 ? -1 : 1;
+      assert.ok(direction * (bucket.max.x + bucket.min.x - bounds.max.x - bounds.min.x) > 0);
+      for (const id of [0, 1] as const) {
+        const to = goals[id].point, other = goals[1 - id].point;
+        const hint = scene.hint(start, dragHintCycleLength({}) * id)!;
+        assert.deepEqual(hint.to, to);
+        assert.equal(hint.direction, layout === 0 ? 'left' : 'right');
+        assert.ok(direction * (to.x - from.x) > 40);
+        const halfway = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+        const target = scene.loaderTarget(start, halfway, halfway);
+        assert.equal(target.id, id);
+        assert.ok(target.desired > 0 && target.desired < 1);
+        const moving = advance(moveLoader(grab(start), target.id, target.desired), 0.08);
+        assert.ok(moving.loaderTravel > 0 && moving.dwell === 0);
+        assert.equal(scene.goals(moving).length, 2);
+        const moved = scene.task(moving).from;
+        assert.ok(direction * (moved.x - from.x) > 1);
+        const resumed = resumeMountain(release(moving, true))!;
+        assert.deepEqual(scene.task(resumed).from, moved);
+        assert.deepEqual(scene.loaderTarget(resumed, other, other, resumed.loaderTravel), { id: 1 - id, desired: 1 });
+        const off = { x: to.x, y: to.y - height / 2 };
+        assert.ok(scene.loaderTarget(moving, off, off).desired < 1);
+      }
+    }
+  })));
+});
 
 test('mountain retains raised tools and whole vehicles through mirrored cleanup handoffs', async t => {
   const h = framingHarness(t);
@@ -22,6 +63,12 @@ test('mountain retains raised tools and whole vehicles through mirrored cleanup 
         for (const id of [0, 1] as const) for (const carrying of [false, true]) for (let n = 0; n <= 10; n++) {
           const s = createMountain('load-soil', round); s.loaderSelected = id; s.loaderCarrying = carrying; s.loaderTravel = n / 10;
           scene.render(s, 0); h.visible('mountain-skid-loader'); h.visible('dump-truck');
+          s.soilLoaded = [id === 0 ? 1 : 0];
+          scene.render(s, 0); h.visible('mountain-skid-loader');
+          if (carrying) {
+            s.loaderDocked = true;
+            scene.render(s, 0); h.visible('mountain-skid-loader'); h.visible('loader-bucket');
+          }
         }
       }
     }
