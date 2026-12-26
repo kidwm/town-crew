@@ -3,15 +3,21 @@ import test from 'node:test';
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { checkVoiceAssets, masterFile, opusFile, sha256 } from './voice-assets.mjs';
+import { checkVoiceAssets, masterErrors, masterFile, opusFile, sha256 } from './voice-assets.mjs';
+import { voiceRegistry } from './voice-registry.mjs';
+
+async function loadMission(mission) {
+  const entry = voiceRegistry.find(item => item.mission === mission);
+  const manifest = JSON.parse(await readFile(new URL(`../${entry.manifestPath}`, import.meta.url), 'utf8'));
+  return { entry, manifest };
+}
 
 for (const mission of ['fire-rescue', 'road-repair']) test(`${mission}: offline CI verifies master, published Opus, provenance and independent review`, async t => {
   const root = await mkdtemp(join(tmpdir(), 'voice-assets-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const manifest = JSON.parse(await readFile(new URL(`../src/missions/${mission}/voice-assets.json`, import.meta.url), 'utf8'));
-  const original = manifest.clips.intro;
-  const source = original.sourceHash, text = original.review.transcript;
-  const clip = { ...original, textHash: sha256(text) };
+  const { entry, manifest } = await loadMission(mission);
+  const clip = manifest.clips.intro;
+  const text = entry.lines.intro, source = sha256(JSON.stringify(entry.source('intro')));
   const wavPath = masterFile(mission, 'intro', clip.audioHash);
   const wav = await readFile(new URL(`../${wavPath}`, import.meta.url));
   const ogg = await readFile(new URL(`../public/${clip.file}`, import.meta.url));
@@ -28,6 +34,7 @@ for (const mission of ['fire-rescue', 'road-repair']) test(`${mission}: offline 
   assert.match((await checkVoiceAssets(root, { version: 2, clips: {} }, { intro: text }, () => source, mission)).join(), /Missing/);
   assert.match((await check({ ...clip, file: 'voice/another-mission/foo.ogg' })).join(), /invalid Ogg path/);
   assert.match((await check({ ...clip, review: { ...clip.review, referenceTextSupplied: true } })).join(), /轉錄核對/);
+  assert.match((await check({ ...clip, review: { ...clip.review, transcript: text + '囉' } })).join(), /轉錄核對/);
   assert.match((await check({ ...clip, review: { ...clip.review, audioHash: clip.opusHash } })).join(), /轉錄核對/);
 
   const changed = Buffer.from(wav); changed[100] ^= 1;
@@ -50,4 +57,18 @@ for (const mission of ['fire-rescue', 'road-repair']) test(`${mission}: offline 
   const disguised = opusFile(mission, 'intro', clip.audioHash);
   await writeFile(join(root, 'public', disguised), wav);
   assert.match((await check({ ...clip, opusHash: clip.audioHash, file: disguised })).join(), /invalid Ogg Opus/);
+});
+
+test('a reused door recording needs a review bound to the rail cues', async () => {
+  const { entry: rail, manifest } = await loadMission('rail-transfer');
+  const passenger = voiceRegistry.find(entry => entry.mission === 'passenger-transfer');
+  const clip = manifest.clips.door;
+  const wav = await readFile(new URL(`../${masterFile(rail.mission, 'door', clip.audioHash)}`, import.meta.url));
+  const source = sha256(JSON.stringify(rail.source('door')));
+  const check = review => masterErrors({ ...clip, review }, wav, rail.lines.door, source);
+  assert.deepEqual(check(clip.review), []);
+
+  // Keep the recording and transcript identical. Only the cue binding is stale.
+  const sourceHash = sha256(JSON.stringify(passenger.source('door')));
+  assert.match(check({ ...clip.review, sourceHash }).join(), /轉錄核對/);
 });
