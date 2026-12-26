@@ -8,7 +8,7 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { patientOnStretcher, startsAmbulanceClose, startsAmbulanceDeparture, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
-import { createFire, stages, grab, drive, moveHandle, spray, accept, release, advance, progress, isDriving, isSpraying, isBasket, FIRES, SETTLE_SECONDS, HOSE_CONTACT_AT, LADDER_EXTEND_START, LADDER_RETRACT_START, ROOF_DOCK_AT, STRETCHER_STOP_AT } from './domain/fire.ts';
+import { createFire, stages, grab, drive, moveHandle, spray, accept, release, advance, progress, isDriving, isSpraying, isBasket, FIRES, STEAM_BELOW, SETTLE_SECONDS, HOSE_CONTACT_AT, LADDER_EXTEND_START, LADDER_RETRACT_START, ROOF_DOCK_AT } from './domain/fire.ts';
 import type { FireState, Stage, Point, Goal } from './domain/fire.ts';
 import type { FireScene } from './scene.ts';
 import type { createFireAudio } from './sounds.ts';
@@ -37,14 +37,17 @@ export function fireSound(s: FireState, next: FireState) {
   if (next.fires.some((heat, i) => heat === 0 && s.fires[i] > 0)) {
     return s.phase === 'roof-fire' ? 'roofOut' : 'out';
   }
-  // Aiming and re-wetting an already cooled spot do not count as first contact.
-  if (s.wet !== null && s.fires[s.wet] === 1 && next.fires[s.wet] < 1) {
+  // Short passes add up, but only the first visible steam gets a splash.
+  if (s.wet !== null && s.fires[s.wet] >= STEAM_BELOW && next.fires[s.wet] < STEAM_BELOW) {
     return s.phase === 'roof-fire' ? 'roofHit' : 'hit';
   }
   if (s.action === 'dragging' && next.action === 'working' && isDriving(s)) {
     return s.phase === 'ambulance' ? 'ambulanceStop' : 'parked';
   }
-  if (s.phase === 'hose' && s.action === 'working' && s.elapsed < HOSE_CONTACT_AT && next.elapsed >= HOSE_CONTACT_AT) return 'connected';
+  if (s.phase === 'hose' && s.action === 'working') {
+    const start = HOSE_CONTACT_AT - 0.05;
+    if (s.elapsed < start && next.elapsed >= start) return 'connected';
+  }
   if (s.phase === 'roof-reach' && s.action === 'working') {
     const start = ROOF_DOCK_AT - 0.3;
     if (s.elapsed < start && next.elapsed >= start) return 'dock';
@@ -59,8 +62,8 @@ export function fireSound(s: FireState, next: FireState) {
     }
   }
   if (s.phase === 'stretcher' && s.action === 'working') {
-    const start = STRETCHER_STOP_AT - 0.25;
-    if (s.elapsed < start && next.elapsed >= start) return 'stretcherStop';
+    // At 1.04× the basket brake clicks 0.29 s later, as the stretcher stops at 0.4 s.
+    if (s.elapsed < 0.11 && next.elapsed >= 0.11) return 'stretcherStop';
   }
   if (!patientOnStretcher(s) && patientOnStretcher(next)) return 'patient';
   if (startsStretcherRoll(s, next)) return 'stretcher';

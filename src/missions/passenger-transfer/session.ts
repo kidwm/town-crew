@@ -1,4 +1,5 @@
 import { ambience, createAudio } from '../../runtime/audio.ts';
+import { taxiBrakeLead, taxiDoorLatchLead } from '../vehicle-sounds.ts';
 import { openingMusic } from '../../runtime/music-catalog.ts';
 import { acquireVoiceControls } from '../../runtime/voice-controls.ts';
 import { voicePlan } from './domain/narration.ts';
@@ -21,22 +22,25 @@ import { mountTransferUI, stageName, instruction, vehicleNames } from './ui.ts';
 import { transferIcons } from '../../app/transfer-art.ts';
 
 const coachStop = { clip: 'bus-stop', rate: 0.95, trim: 0.92 } as const;
+const schoolStop = { clip: 'sweeper-stop', rate: 1.04, trim: 1 } as const;
 export const createTransferAudio = (context?: AudioContext) => createAudio({
   leaves: ambience('street-leaves'), farewellLeaves: ambience('street-leaves', 0.25),
   farewellBird: ambience('field-bird', 0.25),
-  schoolWait: { clip: 'school-stop', rate: 1, trim: 0.5 },
+  schoolWait: { ...schoolStop, trim: 0.5 },
   coachWait: { ...coachStop, trim: coachStop.trim * 0.5 },
   taxiWait: { clip: 'taxi-stop', rate: 1, trim: 0.55 },
   busStop: 'bus-stop', door: { clip: 'hsr-open', rate: 0.96, trim: 0.92 }, fold: 'bus-fold',
   busDepart: { clip: 'bus-start', rate: 1, trim: 0.85 },
-  schoolStop: 'school-stop', schoolOpen: 'school-open', schoolClose: 'school-close',
+  schoolStop, schoolOpen: 'school-open', schoolClose: 'school-close',
   schoolDepart: { clip: 'school-start', rate: 1, trim: 0.85 },
   coachStop,
-  hatchOpen: 'hatch-open', hatch: 'luggage-hatch',
+  hatchOpen: { clip: 'hatch-open', rate: 1, trim: 0.85 }, hatch: 'luggage-hatch',
   coachDepart: { clip: 'bus-start', rate: 0.96, trim: 0.96 * 0.85 },
   taxiStop: 'taxi-stop', taxiOpen: 'taxi-open', taxiClose: { clip: 'taxi-door', rate: 1, trim: 0.82 },
   taxiDepart: { clip: 'taxi-start', rate: 1, trim: 0.85 },
-  wheels: 'suitcase', luggage: 'case-settle', platformCase: { clip: 'case-settle', rate: 1, trim: 0.55 },
+  wheels: { clip: 'suitcase', rate: 1, trim: 0.78 }, luggage: 'case-settle',
+  platformStep: { clip: 'shoe-landing', rate: 1, trim: 0.25 / 0.72 },
+  platformCase: { clip: 'case-settle', rate: 1, trim: 0.55 },
 }, context);
 
 export function transferSound(s: TransitState, next: TransitState) {
@@ -46,13 +50,13 @@ export function transferSound(s: TransitState, next: TransitState) {
       const vehicle = final ? finalVehicle(s.round) : companion(s.round);
       // End the last bus brake just before the instruction to drive it to the platform.
       const end = final ? FINAL_ENTRANCE_SECONDS - 0.1 : ENTRANCE.companionStart + ENTRANCE.companionSeconds;
-      const brake = end - (vehicle === 'school' ? 0.46 : 0.52);
+      const brake = end - (vehicle === 'school' ? 0.51 : 0.52);
       if (s.elapsed < brake && next.elapsed >= brake && next.elapsed < end) {
         return vehicle === 'school' ? 'schoolWait' : 'coachWait';
       }
       if (!final) {
         const taxi = ENTRANCE.taxiStart + ENTRANCE.taxiSeconds;
-        if (s.elapsed < taxi - 0.52 && next.elapsed >= taxi - 0.52 && next.elapsed < taxi) return 'taxiWait';
+        if (s.elapsed < taxi - taxiBrakeLead && next.elapsed >= taxi - taxiBrakeLead && next.elapsed < taxi) return 'taxiWait';
         if (s.elapsed < 1.4 && next.elapsed >= 1.4 && next.elapsed < brake - 1) return 'leaves';
       }
       return;
@@ -65,12 +69,14 @@ export function transferSound(s: TransitState, next: TransitState) {
     if (s.phase === 'loading' && s.elapsed < 1 && next.elapsed >= 1) return 'luggage';
     const start = doorClosingStart[s.phase];
     if (start !== undefined) {
+      // Only the sixth traveller's step, 30 ms before reaching platform height at 4.28 s.
+      if (s.phase === 'unloading' && s.elapsed < 4.25 && next.elapsed >= 4.25 && next.elapsed < 4.45) return 'platformStep';
       // The case lands at 5.2 s, just before the folding door starts closing.
       if (s.phase === 'unloading' && s.elapsed < 5.1 && next.elapsed >= 5.1 && next.elapsed < start) return 'platformCase';
       // The coach shuts both doors together. Use only the hatch and time its latch to contact.
       const vehicle = currentVehicle(s);
       const end = start + DOOR_CLOSE_SECONDS;
-      const at = vehicle === 'taxi' ? end - 0.05 : vehicle === 'coach' ? end - 0.4 : start;
+      const at = vehicle === 'taxi' ? end - taxiDoorLatchLead : vehicle === 'coach' ? end - 0.4 : start;
       if (s.elapsed < at && next.elapsed >= at) {
         if (vehicle === 'taxi') return 'taxiClose';
         if (vehicle === 'coach') return 'hatch';

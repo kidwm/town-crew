@@ -32,6 +32,7 @@ export const craneHome = (direction: Direction): Point => direction === 'load' ?
 export const EMPTY_HOOK_HEIGHT = 4;
 const VEHICLE_SETTLE_SECONDS = 0.4;
 export const FORK_EXIT_TURN_SECONDS = 0.4;
+export const QUAY_FORK_LOWER_AT = 0.5;
 export const CRANE_HOIST_SECONDS = CRANE_ATTACH_SECONDS + 0.55;
 // Includes whole vehicle/boat lengths and the fixed camera's lateral perspective.
 export const exitDistance = (halfWidth: number) => Math.max(22, halfWidth * 1.2 + 8);
@@ -186,14 +187,14 @@ export function forkPose(s: PortState, exit = 22) {
     p.z += LOADING_APPROACH * (smooth((s.elapsed - 0.6) / 0.5) - smooth((s.elapsed - 1.35) / 0.5));
     p.yaw = Math.PI * (1 - smooth((s.elapsed - 1.85) / 0.6));
   }
-  if (s.action === 'loading') p.z += outgoing ? -1.1 * smooth(s.elapsed / 0.5) : LOADING_APPROACH * smooth((s.elapsed - 0.8) / 0.6);
+  if (s.action === 'loading') p.z += outgoing ? -1.1 * smooth(s.elapsed / QUAY_FORK_LOWER_AT) : LOADING_APPROACH * smooth((s.elapsed - 0.8) / 0.6);
   // Side pickup turns forward toward the truck; loading inserts only after lifting.
   return p;
 }
 export function forkHeight(s: PortState) {
   if (s.round.direction === 'load') {
     if (s.action === 'picking') return 0.04 + 1.2 * smooth(s.elapsed / 0.6) + 0.12 * smooth((s.elapsed - HIGH_PICKUP_AT) / 0.25) - 1.06 * smooth((s.elapsed - 1.85) / 0.6);
-    if (s.action === 'loading') return 0.3 - 0.26 * smooth((s.elapsed - 0.5) / 0.5);
+    if (s.action === 'loading') return 0.3 - 0.26 * smooth((s.elapsed - QUAY_FORK_LOWER_AT) / 0.5);
     return s.carrying ? 0.3 : 0.04;
   }
   const f = forkPose(s);

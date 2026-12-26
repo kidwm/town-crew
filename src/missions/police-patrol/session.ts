@@ -13,6 +13,7 @@ import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts'
 import { createChoiceMarkers } from './choice-markers.ts';
 import { choosingBike, createBikeHintClock, advanceBikeHint } from './domain/choice-hint.ts';
 import { ambience, createAudio } from '../../runtime/audio.ts';
+import { taxiDoorLatchLead } from '../vehicle-sounds.ts';
 import { flatbedDepartureSound, rampLowerSound, startsRampLowerSound, startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
 import { createPolice, escortingSuspect, CREW_ABOARD_AT, INSPECTION_RELEASE_AT, WANTED_MATCH_AT, CAR_DOOR_OPEN_AT, PATROL_DEPART_AT, BIKE_DEPART_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, recoveryPose, RAMP_DOWN_AT, WINCH_START, RAMP_RAISE_START, STRAPS_ON_AT, CLEAR_START, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
 import type { Stage, Vehicle, PoliceState, Bike } from './domain/police.ts';
@@ -28,8 +29,9 @@ export const createPoliceAudio = (context?: AudioContext) => createAudio({
   vanDepart: { clip: 'van-start', trim: 0.65, rate: 1 }, lower: rampLowerSound,
   taxiDepart: { clip: 'taxi-start', trim: 0.85, rate: 1 }, freightDepart: { clip: 'freight-start', trim: 0.65 * 0.85, rate: 1 },
   flatbedDepart: flatbedDepartureSound,
-  hook: { clip: 'latch', rate: 1, trim: 0.55 }, lead: { clip: 'motorbike', rate: 1, trim: 0.8 },
-  secured: 'ratchet', pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', reopen: 'barrier',
+  hook: { clip: 'tow-hook', rate: 1, trim: 0.5 / 0.72 }, lead: { clip: 'motorbike', rate: 1, trim: 0.8 },
+  secured: 'ratchet', pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise',
+  reopen: { clip: 'barrier', rate: 1, trim: 0.82 },
   bikeDepart: { clip: 'motorbike', rate: 1, trim: 0.55 }, farBikeDepart: { clip: 'motorbike', rate: 1, trim: 0.55 * 0.84 },
   towLeaves: ambience('street-leaves', 0.25), leaves: ambience('street-leaves'),
 }, context);
@@ -41,7 +43,7 @@ export function policeSound(s: PoliceState, next: PoliceState) {
   if (s.phase === 'inspect' && s.checked === 2) {
     const open = CAR_DOOR_OPEN_AT - 0.06;
     if (s.elapsed < open && next.elapsed >= open) return 'carOpen';
-    const close = CAR_DOOR_CLOSE_START + CAR_DOOR_SECONDS - 0.05;
+    const close = CAR_DOOR_CLOSE_START + CAR_DOOR_SECONDS - taxiDoorLatchLead;
     if (s.elapsed < close && next.elapsed >= close) return 'carDoor';
   }
   if (s.phase === 'van-arrival' && s.elapsed < 0.45 && next.elapsed >= 0.45 && next.elapsed < 0.65) return 'towLeaves';
@@ -52,7 +54,7 @@ export function policeSound(s: PoliceState, next: PoliceState) {
   if (s.phase === 'tow-load') {
     if (startsRampLowerSound(s.elapsed, next.elapsed, RAMP_DOWN_AT) && next.elapsed < RAMP_DOWN_AT) return 'lower';
     // Land the hook on the first movement and leave room for its click before the winch.
-    const hook = WINCH_START - 0.07, pull = WINCH_START + 0.18;
+    const hook = WINCH_START - 0.1, pull = WINCH_START + 0.18;
     if (s.elapsed < hook && next.elapsed >= hook && next.elapsed < hook + 0.2) return 'hook';
     if (s.elapsed < pull && next.elapsed >= pull && next.elapsed < pull + 0.2) return 'pull';
     if (!recoveryPose(s).rearOnRamp && recoveryPose(next).rearOnRamp) return 'ramp';
@@ -66,7 +68,8 @@ export function policeSound(s: PoliceState, next: PoliceState) {
     // The selected bike left with the van. Bike 0 waits in the farther lane.
     if (s.elapsed < BIKE_DEPART_AT && next.elapsed >= BIKE_DEPART_AT) return s.selected === 'bike1' ? 'farBikeDepart' : 'bikeDepart';
     if (s.elapsed < CLEAR_START && next.elapsed >= CLEAR_START) return 'reopen';
-    if (s.elapsed < 7.8 && next.elapsed >= 7.8) return 'leaves';
+    // The first rustle peaks as the passing car reaches the centre at 8.35 s.
+    if (s.elapsed < 8.2 && next.elapsed >= 8.2 && next.elapsed < 8.4) return 'leaves';
   }
   if (s.phase === next.phase) return;
   if (s.phase === 'transport' && next.phase === 'tow-arrival') return 'vanDepart';

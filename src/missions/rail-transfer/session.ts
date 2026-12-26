@@ -19,6 +19,7 @@ import { mountRailUI, instruction, names } from './ui.ts';
 import { railIcons, railNames } from '../../app/rail-art.ts';
 export const createRailAudio = (context?: AudioContext) => createAudio({
   leaves: ambience('street-leaves', 0.25), bird: ambience('field-bird', 0.25),
+  maintenanceRun: ambience('tram', 0.25),
   maintenanceBrake: { clip: 'tram-stop', rate: 1.04, trim: 0.55 },
   freightBrake: { clip: 'rail-brake', rate: 0.96, trim: 0.45 },
   // Both layouts keep high-speed and regional trains on the back tracks.
@@ -26,15 +27,15 @@ export const createRailAudio = (context?: AudioContext) => createAudio({
   'metro-stop': 'metro-stop', 'tram-stop': 'tram-stop',
   'high-speed-open': { clip: 'hsr-open', rate: 1, trim: 0.9 }, 'regional-open': { clip: 'rail-open', rate: 1, trim: 0.9 },
   'metro-open': 'metro-open',
-  'tram-open': { clip: 'rail-open', rate: 1.04, trim: 0.92 },
+  'tram-open': { clip: 'rail-open', rate: 1.08, trim: 0.92 },
   'high-speed-close': { clip: 'hsr-close', rate: 1, trim: 0.85 }, 'regional-close': { clip: 'train-door', rate: 1, trim: 0.85 },
   'metro-close': 'metro-close', 'tram-close': 'tram-close',
   'high-speed': { clip: 'hsr', rate: 1, trim: 0.85 }, regional: { clip: 'train', rate: 1, trim: 0.85 },
-  metro: 'metro', tram: 'tram',
+  metro: { clip: 'metro', rate: 1, trim: 0.88 }, tram: 'tram',
 }, context);
 
 const finaleCues = [
-  [departureSeconds, 0.2, 'leaves'],
+  [departureSeconds + 0.25, 0.2, 'maintenanceRun'],
   [6.25, 0.15, 'maintenanceBrake'],
   [8.7, 0.2, 'bird'],
   [10.9, 0.15, 'freightBrake'],

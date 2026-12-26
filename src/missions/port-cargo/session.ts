@@ -14,18 +14,19 @@ import { createDragHint } from '../../runtime/drag-hint.ts';
 import { CRANE_ATTACH_SECONDS } from '../../runtime/crane-control.ts';
 import { ambience, createAudio } from '../../runtime/audio.ts';
 import { freightStopSound } from '../construction-sounds.ts';
-import { FORK_EXIT_TURN_SECONDS, HIGH_PICKUP_AT, DEPLOY_SECONDS, RETRACT_SECONDS, FERRY_MIDPOINT, farewellTime, createPort, chooseRound, missionStages, isCraneStage, loweringStart, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
+import { FORK_EXIT_TURN_SECONDS, HIGH_PICKUP_AT, QUAY_FORK_LOWER_AT, DEPLOY_SECONDS, RETRACT_SECONDS, FERRY_MIDPOINT, farewellTime, createPort, chooseRound, missionStages, isCraneStage, loweringStart, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
 import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
 export const createPortAudio = (context?: AudioContext) => createAudio({
-  quayLap: ambience('quay-lap', 0.25), lap: ambience('quay-lap'),
+  quayLap: ambience('quay-lap', 0.25),
   gull: ambience('distant-gull', 0.25), ferry: ambience('trawl-wake', 0.25),
-  moored: 'ship-moor', emptyMoor: { clip: 'mooring', rate: 1.04, trim: 0.9 },
+  moored: { clip: 'ship-moor', rate: 1, trim: 0.84 }, emptyMoor: { clip: 'mooring', rate: 1.04, trim: 0.9 },
   parked: 'empty-flatbed-stop', freightStop: freightStopSound,
   pickup: { clip: 'sling-lift', rate: 0.96, trim: 1 }, shipPickup: { clip: 'sling-lift', rate: 0.96, trim: 0.84 },
   lower: 'cargo-winch', shipLower: { clip: 'cargo-winch', rate: 1, trim: 0.84 },
   fork: { clip: 'forklift', rate: 1, trim: 0.84 }, emptyFork: { clip: 'hydraulic', rate: 1, trim: 0.5 }, highFork: 'fork-high',
+  lowerFork: { clip: 'hydraulic', rate: 1, trim: 0.38 },
   withdraw: 'fork-out', farWithdraw: { clip: 'fork-out', rate: 1, trim: 0.84 },
   fruit: { clip: 'fruit-crate', rate: 1, trim: 0.9 }, toys: { clip: 'toy-crate', rate: 1, trim: 0.9 },
   raise: { clip: 'wheel-raise', rate: 1.04, trim: 0.82 },
@@ -46,7 +47,11 @@ export function portSound(s: PortState, next: PortState) {
   }
   if (s.action === 'lowering' && next.action === 'lowering') {
     const start = loweringStart(s);
-    if (s.elapsed <= start && next.elapsed > start) return outbound ? 'shipLower' : 'lower';
+    // On the long traverse, align the winch peak with the fastest part of the descent.
+    const winch = s.lift === 1 && start > 0
+      ? s.elapsed < 0.85 && next.elapsed >= 0.85
+      : s.elapsed <= start && next.elapsed > start;
+    if (winch) return outbound ? 'shipLower' : 'lower';
   }
   if (s.phase === 'crane-ready') {
     // Finish the hydraulic stroke as the supports touch down.
@@ -61,8 +66,6 @@ export function portSound(s: PortState, next: PortState) {
   }
   // The empty ship and loaded truck leave together. Let the wake fade first.
   if (s.phase === 'departure' && !outbound && s.elapsed < 0.9 && next.elapsed >= 0.9) return 'freightDepart';
-  // Let the wake and truck fade first. The gull is heard only once during the farewell.
-  if (s.phase === 'departure' && s.elapsed < 2.2 && next.elapsed >= 2.2) return 'lap';
   if (s.phase === 'arrival' && next.phase === 'arrival') {
     // One final lap as the ferry recedes, 15 seconds after departure.
     if (next.elapsed >= 11.4) return s.elapsed < 11.4 && next.elapsed < 11.6 ? 'quayLap' : undefined;
@@ -85,6 +88,8 @@ export function portSound(s: PortState, next: PortState) {
   if (outbound) {
     // The pallet leaves the truck before the forklift reverses and turns.
     if (s.action === 'picking' && s.elapsed < HIGH_PICKUP_AT && next.elapsed >= HIGH_PICKUP_AT) return 'highFork';
+    if (s.action === 'loading' && next.action === 'loading' &&
+        s.elapsed < QUAY_FORK_LOWER_AT && next.elapsed >= QUAY_FORK_LOWER_AT) return 'lowerFork';
   } else {
     // Only the shore-to-truck route raises a loaded pallet before insertion.
     if (s.action === 'dragging' && next.action === 'loading') return 'raise';

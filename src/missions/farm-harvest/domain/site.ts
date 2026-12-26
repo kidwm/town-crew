@@ -26,6 +26,7 @@ export const dockTurnStart = 0.2;
 export const combineExitStart = 0.32;
 export const tractorExitStart = 0.21;
 export const loaderTurnedOut = 0.55;
+export const carryTurnStart = 0.08;
 export const headerLowering = { align: 0.7, turn: 0.8 } as const;
 export const header = 2.4, pickup = -2.12, tow = 3.1;
 export function crop(s: FarmState, row: Row) {
@@ -123,7 +124,7 @@ export function loaderPose(s: FarmState, edge: number) {
   const home = -1.15;
   const z = mix(mix(mid, home, turn), bz - 0.62, segment(go, 0, 0.44)) + 0.62 * segment(go, 0.44, 0.62) +
     (3.9 - bz) * carry + (road - 3.9) * segment(put, 0.26, 0.61) - (road - home) * withdraw;
-  const steer = 0.4 * Math.sign(slot - bx) * Math.sin(pi * segment(carry, 0.08, 0.88));
+  const steer = 0.4 * Math.sign(slot - bx) * Math.sin(pi * segment(carry, carryTurnStart, 0.88));
   const reverse = -Math.sign(bx) * 0.62 * Math.sin(pi * segment(go, 0, 0.43));
   const yaw = -pi / 2 * (turn + turnOut) + reverse + steer;
   const distance = (edge + 3) * f('loader-in') + (last ? 21 : 0) + 4 * go + (3.9 - bz) * carry + 2.1 * put - 7 * withdraw +

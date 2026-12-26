@@ -29,6 +29,7 @@ export function startsAmbulanceClose(s: BoardingFrame, next: BoardingFrame) {
   return s.phase === 'departure' && s.elapsed < closeAt && next.elapsed >= closeAt;
 }
 
+export const stretcherStopSound = { clip: 'basket-stop', trim: 0.94, rate: 1.04 } as const;
 export const ambulanceDepartureSound = { clip: 'sweeper-start', trim: 0.65, rate: 0.99 } as const;
 
 export function startsAmbulanceDeparture(s: BoardingFrame, next: BoardingFrame) {

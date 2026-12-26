@@ -28,7 +28,8 @@ import { mountUI, icons } from './ui.ts';
 const roadMusic = (phase: MissionPhase) => phase === 'traffic' || phase === 'complete' ? 'alla-turca' : openingMusic['road-repair'];
 
 export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaultTuning) {
-  if (s.excavator.action === 'entering' && next.excavator.action === 'ready') return 'excavatorStop';
+  if (s.excavator.action === 'entering' && next.excavator.action === 'entering' &&
+      s.excavator.elapsed < 0.36 && next.excavator.elapsed >= 0.36 && next.excavator.elapsed < 0.56) return 'excavatorStop';
   if (next.excavator.action === 'scooping' && s.excavator.action !== 'scooping') {
     const piece = next.excavator.carried;
     const far = piece !== null && roadDamage(s.round).chunks[piece].z < 0;
@@ -43,6 +44,9 @@ export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaul
     if (s.excavator.elapsed < at && (next.excavator.elapsed >= at || next.excavator.cleared > slot)) {
       return slot === 0 ? 'firstRubble' : slot === 1 ? 'rubble' : 'lastRubble';
     }
+    // Leave the first impact clear of the 0.41 s hydraulic sound.
+    if (slot === 0 && s.excavator.elapsed < 0.25 && next.excavator.elapsed >= 0.25 &&
+        next.excavator.elapsed < 0.39) return 'firstLower';
   }
   if (s.hauler.action === 'dragging' && next.hauler.action === 'leaving') return 'haul';
   if (s.truck.phase === 'entering' && next.truck.phase === 'ready') return 'dumpStop';
@@ -60,9 +64,13 @@ export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaul
   }
   if (s.phase === 'roller' && next.roller.action === 'entering' &&
       s.roller.elapsed < 0.59 && next.roller.elapsed >= 0.59 && next.roller.elapsed < 0.79) return 'rollerStop';
-  if (s.phase === 'roller' && next.phase === 'traffic') return 'reopen';
-  // Traffic uses uncapped elapsed time. Skip a late rustle that would run into the truck.
-  if (s.phase === 'traffic' && s.elapsed < 3.35 && next.elapsed >= 3.35 && next.elapsed < 3.55) return 'leaves';
+  if (next.phase === 'traffic') {
+    // One update can cross from the departing roller into the traffic sequence.
+    const from = s.phase === 'traffic' ? s.elapsed : 0;
+    if (from < 0.15 && next.elapsed >= 0.15 && next.elapsed < 0.85) return 'reopen';
+    if (from < 3.35 && next.elapsed >= 3.35 && next.elapsed < 3.55) return 'leaves';
+    if (from < 6.65 && next.elapsed >= 6.65 && next.elapsed < 6.85) return 'bird';
+  }
   if (next.roller.passes > s.roller.passes) return next.roller.passes === 2 ? 'finish' : 'compact';
 }
 

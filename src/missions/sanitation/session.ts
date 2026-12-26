@@ -21,20 +21,22 @@ import { mountSanitationUI, names, instruction, vehicleNames } from './ui.ts';
 import { sanitationIcons } from '../../app/sanitation-art.ts';
 const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' ? openingMusic.sanitation : 'maidens-prayer';
 export const createSanitationAudio = (context?: AudioContext) => createAudio({
-  rustle: ambience('street-leaves'), quietStreet: ambience('street-leaves', 0.25),
+  rustle: ambience('street-leaves'), quietStreet: ambience('street-leaves', 0.25), bird: ambience('field-bird', 0.25),
   garbageStop: { clip: 'bus-stop', rate: 0.96, trim: 0.65 / 0.72 }, recycleStop: 'recycle-stop', foodStop: 'food-stop',
-  bag: 'bag', secondBag: 'bag-on-bag', spill: 'bin-spill', press: 'compactor', lock: 'bin-mount', tip: 'bin-tip', scraps: 'scraps', lid: 'bin-lid',
+  bag: 'bag', secondBag: 'bag-on-bag', press: 'compactor', lock: 'bin-mount', tip: 'bin-tip', scraps: 'scraps', lid: 'bin-lid',
   fullRoll: { clip: 'bin-roll', rate: 0.96, trim: 0.65 },
   farLock: { clip: 'bin-mount', rate: 1, trim: 0.84 },
   farTip: { clip: 'bin-tip', rate: 1, trim: 0.84 },
+  spill: { clip: 'bin-spill', rate: 1, trim: 0.84 },
   farLid: { clip: 'bin-lid', rate: 1, trim: 0.84 },
   lower: { clip: 'hydraulic', rate: 1, trim: 0.45 }, farLower: { clip: 'hydraulic', rate: 1, trim: 0.45 * 0.84 },
   sweep: 'leaves', sweepLight: { clip: 'leaves', rate: 1.04, trim: 0.87 }, sweepEnd: { clip: 'leaves', rate: 1.04, trim: 0.72 },
-  sideboard: 'sideboard', roll: 'bin-roll', foodReturn: 'food-hatch', deploy: 'brush-deploy', stow: 'brush-stow',
+  sideboard: 'sideboard', roll: 'bin-roll', foodReturn: 'food-hatch',
+  deploy: { clip: 'hydraulic', rate: 1.12, trim: 0.8 }, stow: 'brush-stow',
   garbageDepart: { clip: 'garbage-start', trim: 0.65, rate: 1 },
   sweeperDepart: { clip: 'sweeper-start', trim: 0.55, rate: 1 },
-  recycleDepart: { clip: 'recycle-start', trim: 0.65, rate: 1 },
-  foodDepart: { clip: 'food-start', trim: 0.65, rate: 1 }, foodOpen: 'food-open',
+  recycleDepart: { clip: 'excavator-start', trim: 0.56, rate: 1.04 },
+  foodDepart: { clip: 'mixer-start', trim: 0.59, rate: 1.01 }, foodOpen: 'food-open',
   cardboard: 'cardboard', paper: 'newspaper', bottles: 'bottles', cans: 'cans',
   secondCardboard: { clip: 'cardboard', rate: 1, trim: 0.85 }, secondPaper: { clip: 'newspaper', rate: 1, trim: 0.85 },
   secondBottles: { clip: 'bottles', rate: 1, trim: 0.85 }, secondCans: { clip: 'cans', rate: 1, trim: 0.85 },
@@ -75,6 +77,9 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
     if (from.y <= origin.y && to.y <= origin.y && !rolled(from) && rolled(to)) return 'fullRoll';
   } else if (s.phase === 'garbage-departure') {
     if (s.elapsed < 1.45 && next.elapsed >= 1.45 && next.elapsed < 1.65) return 'quietStreet';
+  } else if (s.phase === 'recycle-entrance' || s.phase === 'food-entrance') {
+    // Only the last collection truck, whichever service goes second.
+    if (s.elapsed < 1.7 && next.elapsed >= 1.7 && next.elapsed < 1.85 && currentVehicle(s) === vehicleOrder(s.round)[2]) return 'quietStreet';
   } else if (s.phase === 'sweeper-entrance') {
     if (s.elapsed < 0.85 && next.elapsed >= 0.85) return 'rustle';
     const at = BRUSH_DEPLOY_START * phaseDuration(s.phase);
@@ -86,21 +91,22 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
     if (s.elapsed < 1.25 && next.elapsed >= 1.25) return 'sweeperDepart';
     if (s.elapsed < at && next.elapsed >= at) return 'stow';
   } else if (s.phase === 'celebrate') {
-    if (s.elapsed < 0.75 && next.elapsed >= 0.75) return 'quietStreet';
+    if (s.elapsed < 0.75 && next.elapsed >= 0.75 && next.elapsed < 0.95) return 'bird';
   } else if (s.phase === 'recycle-stow') {
     // The panel latches a quarter second into the clip.
     const at = phaseDuration('recycle-stow') - 0.25;
     if (s.elapsed < at && next.elapsed >= at) return 'sideboard';
   } else if (s.phase === 'compact') {
-    // At one third of the cycle the plate is almost fully in, clear of the second bag's landing.
-    const press = phaseDuration('compact') / 3;
-    if (s.elapsed < press && next.elapsed >= press) return 'press';
+    // The heavy stroke peaks around 0.82 s, just before maximum compression at 0.85 s.
+    if (s.elapsed < 0.78 && next.elapsed >= 0.78) return 'press';
   } else if (s.phase === 'bin-tip' || s.phase === 'food-tip') {
     if (s.elapsed < 0.55 && next.elapsed >= 0.55) return s.phase === 'bin-tip' ? 'spill' : 'scraps';
     if (s.elapsed < LID_CLOSED_AT && next.elapsed >= LID_CLOSED_AT) return s.phase === 'bin-tip' ? 'farLid' : 'lid';
     // Leave the last 0.41 s for the hydraulic stroke before the bin rolls away.
     if (s.elapsed < 2.18 && next.elapsed >= 2.18 && next.elapsed < 2.29) return s.phase === 'bin-tip' ? 'farLower' : 'lower';
-    if (s.elapsed < BIN_RETURN_AT && next.elapsed >= BIN_RETURN_AT) return s.phase === 'food-tip' ? 'foodReturn' : 'roll';
+    // The food hatch closes as soon as the bin starts rolling. The shorter dry roll starts later.
+    const roll = s.phase === 'food-tip' ? BIN_RETURN_AT : 2.82;
+    if (s.elapsed < roll && next.elapsed >= roll) return s.phase === 'food-tip' ? 'foodReturn' : 'roll';
   }
 }
 

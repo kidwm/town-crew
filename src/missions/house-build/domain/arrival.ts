@@ -4,7 +4,7 @@ import type { HouseState, Point } from './house.ts';
 // garage, car, passengers and walking paths together.
 export const GARAGE = { x: -5.65, z: 0.15, width: 4, depth: 3.9, floor: 0.12, height: 2.35 };
 export const FAMILY_CAR_SCALE = 0.82;
-export const ARRIVAL = { parked: 3.8, doors: 4.05, doorSeconds: 0.4, exit: 4.45, walk: 5.25, shut: 5.9, duration: 10 };
+export const ARRIVAL = { parked: 3.8, doors: 4.05, doorSeconds: 0.4, exit: 4.45, exitSeconds: 0.65, walk: 5.25, shut: 5.9, duration: 10 };
 export const YARD_SECONDS = 5;
 export const SHOW_END = YARD_SECONDS + ARRIVAL.duration;
 export const PET_TURN_SECONDS = 0.38;
@@ -50,7 +50,7 @@ export function arrivingResident(t: number, index: number, car = arrivalCar(t)) 
   const out = { x: GARAGE.x + side * 1.22, z: 0.25 - row * FAMILY_CAR_SCALE };
   const end = { x: 1.1 + index * 0.65, z: 2.55 };
   const delay = index * 0.08;
-  const exit = ease((t - ARRIVAL.exit - delay) / 0.65);
+  const exit = ease((t - ARRIVAL.exit - delay) / ARRIVAL.exitSeconds);
   const walk = clamp((t - ARRIVAL.walk - delay) / (4.45 - delay));
   if (t < ARRIVAL.walk + delay) return {
     x: seat.x + (out.x - seat.x) * exit, z: seat.z + (out.z - seat.z) * exit,

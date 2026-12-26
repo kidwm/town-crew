@@ -12,6 +12,7 @@ export const STREET_STOP = 6.5;
 export const STREET_Z = 5.9;
 export const HOSE_HOME: Point = { x: -7, y: 0.95, z: 3.5 };
 export const HOSE_CONTACT_AT = 0.45;
+export const STEAM_BELOW = 0.95;
 export const HYDRANT: Point = { x: -9, y: 0.95, z: 3.7 };
 export const BASKET_HOME: Point = { x: -1.9, y: 0.25, z: 2.4 };
 export const LADDER_EXTEND_START = 1.4, LADDER_RETRACT_START = 0.6;

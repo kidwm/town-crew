@@ -11,7 +11,7 @@ import { motionPreference } from '../../runtime/motion.ts';
 import { createShapes } from '../../runtime/geometry.ts';
 import type { DragHint } from '../../runtime/drag-hint.ts';
 import { createEngine, createLadder, createAmbulance, createStretcher, createPerson, createCat, link } from './vehicles.ts';
-import { stages, goals, isBasket, isDriving, isSpraying, smooth, mix, ENGINE_STOP, STREET_STOP, STREET_Z, HYDRANT, BASKET_HOME, BASKET_STOWED, LADDER_EXTEND_START, LADDER_RETRACT_START, RESCUES, FIRES, AMBULANCE_REAR } from './domain/fire.ts';
+import { stages, goals, isBasket, isDriving, isSpraying, smooth, mix, ENGINE_STOP, STREET_STOP, STREET_Z, HYDRANT, BASKET_HOME, BASKET_STOWED, LADDER_EXTEND_START, LADDER_RETRACT_START, RESCUES, FIRES, STEAM_BELOW, AMBULANCE_REAR } from './domain/fire.ts';
 import type { FireState, Point, Goal } from './domain/fire.ts';
 
 interface ScreenPoint { x: number; y: number }
@@ -279,7 +279,7 @@ export const createFireScene = (host: HTMLElement, makeRenderer = () => new THRE
         drop.scale.setScalar((1 - u * u) * 1.44);
       });
       steam.forEach(({ mesh, p, index: i, i: j }) => {
-        mesh.visible = isSpraying(s) && s.fires[i] < 0.95;
+        mesh.visible = isSpraying(s) && s.fires[i] < STEAM_BELOW;
         const rise = (time * 0.8 + j / 3) % 1; mesh.position.set(p.x + Math.sin(j * 5) * 0.4, p.y + rise * 1.4, p.z); mesh.scale.setScalar((0.25 + rise) * (1 - s.fires[i]));
       });
       let sitting = 0, turn = 0;

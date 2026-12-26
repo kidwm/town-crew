@@ -14,6 +14,7 @@ import { createDragHint } from '../../runtime/drag-hint.ts';
 import { CRANE_ATTACH_SECONDS } from '../../runtime/crane-control.ts';
 import { ambience, type createAudio } from '../../runtime/audio.ts';
 import { emptyBedSound, emptyHaulSound, freightStopSound } from '../construction-sounds.ts';
+import { taxiDoorLatchLead } from '../vehicle-sounds.ts';
 import { icons as roadIcons } from '../road-repair/ui.ts';
 import { BED_LEVEL_AT, ALIGN_SECONDS, RETRACT_START, createHouse, grab, release, dragGravel, moveChute, drive, moveLoad, advance, progress, stages, PARTS, isCrane, isDelivery } from './domain/house.ts';
 import { CRANE_TARGET_RADIUS } from './domain/crane-target.ts';
@@ -26,7 +27,8 @@ import type { HouseScene } from './scene.ts';
 
 export const houseSounds = {
   bird: ambience('field-bird', 0.25), leaves: ambience('street-leaves', 0.25),
-  cat: ambience('farm-cat', 0.3), dog: ambience('farm-dog', 0.3),
+  cat: ambience('farm-cat', 0.25), dog: ambience('farm-dog', 0.3),
+  footstep: { clip: 'shoe-landing', rate: 1, trim: 0.28 / 0.72 },
   carStop: { clip: 'taxi-stop', rate: 1, trim: 0.75 },
   carOpen: { clip: 'taxi-open', rate: 1, trim: 0.65 }, carClose: { clip: 'taxi-door', rate: 1, trim: 0.65 },
   gravel: { clip: 'gravel', rate: 0.96, trim: 0.72 }, seated: emptyBedSound, mix: 'mixer-drum', pour: 'pour',
@@ -48,9 +50,11 @@ export function houseSound(s: HouseState, next: HouseState) {
     if (s.elapsed < bird && next.elapsed >= bird && next.elapsed < brake - 1) return 'bird';
     if (s.elapsed < brake && next.elapsed >= brake && next.elapsed < YARD_SECONDS + ARRIVAL.parked) return 'carStop';
     if (s.elapsed < open && next.elapsed >= open && next.elapsed < open + ARRIVAL.doorSeconds) return 'carOpen';
-    // One latch for both doors, with its impact 85 ms into the clip.
-    const close = YARD_SECONDS + ARRIVAL.shut + ARRIVAL.doorSeconds - 0.085;
+    const step = YARD_SECONDS + ARRIVAL.exit + ARRIVAL.exitSeconds;
+    if (s.elapsed < step && next.elapsed >= step && next.elapsed < step + 0.2) return 'footstep';
+    const close = YARD_SECONDS + ARRIVAL.shut + ARRIVAL.doorSeconds - taxiDoorLatchLead;
     if (s.elapsed < close && next.elapsed >= close && next.elapsed < close + 0.2) return 'carClose';
+    if (s.round.pet === 'none' && s.elapsed < 12.7 && next.elapsed >= 12.7 && next.elapsed < 12.9) return 'leaves';
     const turn = SHOW_END - PET_TURN_SECONDS;
     if (s.round.pet !== 'none' && s.elapsed < turn && next.elapsed >= turn && next.elapsed < turn + 0.2) return s.round.pet;
     return;
@@ -60,18 +64,19 @@ export function houseSound(s: HouseState, next: HouseState) {
     return s.phase === 'delivery-one' ? 'bird' : 'leaves';
   }
   if (s.action === 'pickup' || s.action === 'placing') {
+    const { kind } = PARTS[s.placed], heavy = kind === 'floor' || kind === 'roof';
+    // The panel touches down at 1.15 s. On a long frame prefer contact over the winch.
+    const seat = kind === 'floor' ? 1.11 : 1.08;
+    if (s.action === 'placing' && s.elapsed < seat && (next.elapsed >= seat || next.placed > s.placed)) {
+      if (kind === 'back') return 'backWall';
+      return kind === 'front' ? 'wall' : kind;
+    }
     const pickup = s.action === 'pickup', at = pickup ? CRANE_ATTACH_SECONDS : ALIGN_SECONDS;
     if (s.elapsed < at && next.elapsed >= at) {
-      const { kind } = PARTS[s.placed], heavy = kind === 'floor' || kind === 'roof';
       if (pickup) return heavy ? 'hookHeavy' : 'hook';
       if (kind === 'back') return 'lowerBack';
       return heavy ? 'lowerHeavy' : 'lower';
     }
-  }
-  if (next.placed > s.placed) {
-    const { kind } = PARTS[s.placed];
-    if (kind === 'back') return 'backWall';
-    return kind === 'front' ? 'wall' : kind;
   }
   if (isCrane(s) && s.action === 'leaving') {
     const final = s.phase === 'crane-two';
@@ -83,7 +88,8 @@ export function houseSound(s: HouseState, next: HouseState) {
   if (s.phase === 'concrete' && s.action === 'entering' && s.elapsed < 0.3 && next.elapsed >= 0.3) return 'mix';
   if (s.phase === 'concrete' && s.action === 'dragging' && next.action === 'working') return 'pourEnd';
   if (s.phase === 'concrete' && s.action === 'working' && next.action === 'leaving') return 'mixerDepart';
-  if (s.phase === 'gravel' && s.action === 'entering' && next.action === 'ready') return 'dumpStop';
+  if (s.phase === 'gravel' && s.action === 'entering' && next.action === 'entering' &&
+      s.elapsed < 0.65 && next.elapsed >= 0.65 && next.elapsed < 0.85) return 'dumpStop';
   if (s.phase === 'gravel' && s.action === 'leaving') {
     if (s.elapsed < BED_LEVEL_AT && next.elapsed >= BED_LEVEL_AT) return 'seated';
     const depart = BED_LEVEL_AT + 0.45;

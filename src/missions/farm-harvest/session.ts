@@ -29,7 +29,7 @@ import {
 } from './domain/farm.ts';
 import { drag, type Held } from './domain/gesture.ts';
 import {
-  baleContact, baleOnDeck, balerClosed, combineExitStart, crop, dockTurnStart, emptyClampLowering,
+  baleContact, baleOnDeck, balerClosed, carryTurnStart, combineExitStart, crop, dockTurnStart, emptyClampLowering,
   fieldTurnStart, headerLowering, headerRaised, loaderTurnedOut, pipeStowed, tractorExitStart, vehicle,
 } from './domain/site.ts';
 import type { FarmScene } from './scene.ts';
@@ -37,7 +37,8 @@ import { mountFarmUI, names } from './ui.ts';
 import { farmIcons, farmNames } from '../../app/farm-art.ts';
 
 export { createFarmAudio };
-const cuttingMarks = [0.03, 0.32, 0.61, 0.9];
+const cuttingMarks = [0.03, 0.32, 0.61];
+const lastCuttingMark = 0.9;
 
 export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) {
   if ((s.phase === 'align' || s.phase === 'turn') && s.cutFirst) {
@@ -65,6 +66,7 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
     // Only the first approach passes two standing rows. Reduced motion freezes the stalks.
     if (!reducedMotion && s.phase === 'align' && s.elapsed < 0.15 && next.elapsed >= 0.15) return 'breeze';
     if (s.phase === 'truck-in' && s.elapsed < 0.55 && next.elapsed >= 0.55 && next.elapsed < 0.75) return 'bird';
+    if (s.phase === 'tractor-in' && s.elapsed < 1.45 && next.elapsed >= 1.45 && next.elapsed < 1.6) return 'tractorStop';
     if (s.phase === 'flat-in') {
       if (s.elapsed < 0.7 && next.elapsed >= 0.7 && next.elapsed < 0.9) return 'bird';
       if (s.elapsed < 1.66 && next.elapsed >= 1.66 && next.elapsed < 1.81) return 'flatbedStop';
@@ -74,6 +76,10 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
     if ((s.phase === 'clamp' || s.phase === 'clamp-last') && s.loadFirst && s.elapsed < 1.54 && next.elapsed >= 1.54) {
       const row = s.phase === 'clamp' ? s.loadFirst : other(s.loadFirst);
       return row === 'far' ? 'farGrip' : 'grip';
+    }
+    if ((s.phase === 'carry' || s.phase === 'carry-last') && s.loadFirst && s.travel < carryTurnStart && next.travel >= carryTurnStart) {
+      const row = s.phase === 'carry' ? s.loadFirst : other(s.loadFirst);
+      if (row === 'far') return 'farCarry';
     }
     // The implement and the following turn or departure share the row just finished.
     if ((s.phase === 'turn' || s.phase === 'dock') && s.cutFirst) {
@@ -111,7 +117,9 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
       // The header clears the field well before the combine finishes its pass.
       const row = s.phase === 'cut' ? s.cutFirst : other(s.cutFirst);
       const before = crop(s, row).grain, after = crop(next, row).grain;
-      if (after < 1 && cuttingMarks.some(at => before < at && after >= at)) return row === 'far' ? 'farStalks' : 'stalks';
+      if (after >= 1) return;
+      if (before < lastCuttingMark && after >= lastCuttingMark) return row === 'far' ? 'farLastStalks' : 'lastStalks';
+      if (cuttingMarks.some(at => before < at && after >= at)) return row === 'far' ? 'farStalks' : 'stalks';
     }
     if (s.phase === 'unload') {
       const pour = Math.floor((next.elapsed - 0.15) / 1.1);

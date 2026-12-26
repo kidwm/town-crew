@@ -1,17 +1,19 @@
 import { createAudio } from '../../runtime/audio.ts';
-import { ambulanceDepartureSound } from '../../runtime/stretcher.ts';
+import { ambulanceDepartureSound, stretcherStopSound } from '../../runtime/stretcher.ts';
 import { releaseAll } from '../../runtime/cleanup.ts';
 
 const cues = {
-  stow: { clip: 'hose-stow', rate: 1, trim: 0.72 }, open: 'rear-open', engine: 'firetruck', ambulance: 'ambulance', ladder: 'ladder', retract: 'ladder-stow',
+  stow: { clip: 'hose-stow', rate: 1, trim: 0.72 }, open: 'rear-open',
+  engine: { clip: 'firetruck', rate: 1, trim: 0.82 }, ambulance: 'ambulance', ladder: 'ladder', retract: 'ladder-stow',
   ambulanceDepart: ambulanceDepartureSound,
   convoy: { clip: 'fire-convoy', trim: 0.65, rate: 1 },
   hit: 'water-hit', roofHit: { clip: 'water-hit', rate: 1, trim: 0.82 },
-  dock: 'basket-stop', rescueDock: { clip: 'basket-stop', rate: 1, trim: 0.7 },
+  dock: { clip: 'basket-stop', rate: 1, trim: 0.82 }, rescueDock: { clip: 'basket-stop', rate: 1, trim: 0.7 },
   catDock: { clip: 'basket-stop', rate: 1, trim: 0.7 * 0.82 },
-  secured: 'basket-secure', catSecured: { clip: 'basket-secure', rate: 1, trim: 0.82 },
+  secured: { clip: 'tow-hook', rate: 1, trim: 0.6 / 0.72 },
+  catSecured: { clip: 'tow-hook', rate: 1, trim: 0.6 / 0.72 * 0.82 },
   descend: 'basket-down', catDescend: { clip: 'basket-down', rate: 1, trim: 0.82 },
-  stretcherStop: 'stretcher-stop',
+  stretcherStop: { ...stretcherStopSound, trim: stretcherStopSound.trim * 0.84 },
   parked: { clip: 'fire-stop', rate: 1, trim: 0.84 }, ambulanceStop: 'ambulance-stop', connected: 'coupling',
   out: 'steam', roofOut: { clip: 'steam', rate: 1, trim: 0.82 },
   arrived: 'shoe-landing', kitten: 'kitten', patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',

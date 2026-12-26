@@ -97,12 +97,13 @@
 ### 動作音效
 
 - [自然環境短音](mission-design.md#自然環境短音)隨動畫各響一次。第一排 `align` 第 0.15 秒響[稻穗隨風摩擦](../src/runtime/sfx/rice-breeze.ogg)，增益 35%，長 0.803 秒，兩種選排順序都在割台下降前收尾。啟用減少動態效果時，[稻穗停止擺動](../src/missions/farm-harvest/field.ts)，同步略過風聲。
-- [遠處雀鳥短鳴](../src/runtime/sfx/field-bird.ogg)只留給兩台貨車。稻穀貨車進場（`truck-in`）第 0.55 秒響一次，讓出第 1.9 秒的停車提示。中間曳引機進場（`tractor-in`）保持安靜，等空平板車進場（`flat-in`）第 0.70 秒再響一次。兩次共用同一檔，原速、增益 25%。遇到旁白或動作聲就讓位，已錯過起音 0.20 秒或續玩時不補播。
+- [遠處雀鳥短鳴](../src/runtime/sfx/field-bird.ogg)只留給兩台貨車。稻穀貨車進場（`truck-in`）第 0.55 秒響一次，讓出第 1.9 秒的停車提示。空平板車進場（`flat-in`）第 0.70 秒再響一次。兩次共用同一檔，原速、增益 25%。遇到旁白或動作聲就讓位，已錯過起音 0.20 秒或續玩時不補播。
+- 曳引機進場（`tractor-in`）第 1.45 秒沿用夾草機的[輕煞聲](../src/runtime/sfx/loader-stop.ogg)，原速、增益 35%，約 1.94 秒收尾，接著才讓孩子選草排。若晚到 0.15 秒、旁白或其他音效未結束，就略過這一聲。
 - 每排割台開始下降時播一次[割台下降聲](../src/runtime/sfx/header-down.ogg)，氣流過後帶一串刀排輕顫，約 0.42 秒收尾，近排增益 72%，遠排 57.6%。和畫面共用[下降起點](../src/missions/farm-harvest/domain/site.ts)，第一排對正（`align`）到 70%，第二排轉向（`turn`）到 80%。兩種選排順序相同。停在原地或續玩已過起點的動作都不響。
 - 每排割完後播一次[割台抬升聲](../src/runtime/sfx/header-up.ogg)，音量跟著剛割完的那排。液壓聲升高，刀排輕顫後停住。和畫面共用抬升終點，第一排在 `turn` 的 20%，第二排在 `dock` 的 15%。各往前推 0.4 秒起播，分別是第 0.13 秒和第 0.11 秒。轉向後放下割台另響，改用下一排的音量。
 - 第一排割完，`turn` 的 24% 開始轉向，再過 0.2 秒（約第 0.84 秒）播[收割機轉彎聲](../src/runtime/sfx/combine-turn.ogg)，讓孩子先聽見割台抬起，再聽見輪胎擦過泥土和稻茬，最後才是割台下降。依剛割完的那排，近排增益 72%，遠排 57.6%。第二排割完進入 `dock`，先抬割台，在行程 20% 開始轉向卸穀位。再過 0.2 秒（第 0.88 秒）沿用同一檔轉彎聲。兩排都跟著[車身轉向](../src/missions/farm-harvest/domain/site.ts)出聲，各播一次。
 - [遠近排音量](mission-design.md#既有素材的力度與遠近)跟著[實際作業位置](../src/missions/farm-harvest/session.ts)走。[割穗](../src/runtime/sfx/stalks.ogg)依 `cutFirst` 決定去程，回程換另一排。割台升降也依 `cutFirst` 換排。拾取輪、後蓋開合和草捲落地則依 `baleFirst` 決定捲草順序。[這些農機動作](mission-design.md#離場環境音與機具遠近)依各自的基準音量，遠排再乘 80%。遠近排不改變速度，第二捲落地時兩排都稍微加速。先收遠排再從近排捲草也適用。
-- 去程與回程各依[實際收割量](../src/missions/farm-harvest/domain/site.ts) `crop(s, row).grain` 首次跨過 3%、32%、61%、90% 時播割穗沙沙聲。車身走到約 74% 時刀頭已離開稻叢，後段留白。選排、原地按住、倒退和轉彎都不播割穗聲。快速橫越多段按[共用準則](mission-design.md#動作與材質音效)合併。
+- 去程與回程各依[實際收割量](../src/missions/farm-harvest/domain/site.ts) `crop(s, row).grain` 首次跨過 3%、32%、61%、90% 時播割穗沙沙聲。前三聲近排 72%、遠排 57.6%。割到最後一撮時再乘 80%，近排 57.6%、遠排 46.08%。車身走到約 74% 時刀頭已離開稻叢，後段留白。選排、原地按住、倒退和轉彎都不播割穗聲。快速橫越多段按[共用準則](mission-design.md#動作與材質音效)只播最後跨過的那一聲。
 - 稻穀貨車停到收割機旁，從 `park` 進入 `pipe` 才響一次[空平板車氣煞與懸吊回彈](../src/runtime/sfx/empty-flatbed-stop.ogg)。與載草車共用一份解碼。載穀空車速度 104%，在 72% 基礎上再乘 90%，實際增益 64.8%。載草車保持原速和 72%。半途放手或取消都不響，停妥後續玩不補播。[原煞車母檔](../sfx-masters/brake.wav)保留。
 - 卸穀管在 `pipe` 的實際行程首次離開零時播一次[轉動聲](../src/runtime/sfx/auger.ogg)。只按住、變更拖曳目標或續拖都不重播。對準後，3.3 秒落穀動畫分三陣出聲。第 0.15 秒用[第一陣稻穀落空斗](../src/runtime/sfx/grain-empty.ogg)，穀粒敲在金屬斗底，帶短促共鳴。第 1.25 秒用[稻穀落在穀堆](../src/runtime/sfx/grain.ogg)的沙沙聲，第 2.35 秒沿用第二陣的錄音，速度降到 96%。三陣以一般增益的 72% 為基準，第三陣[再乘 85%](mission-design.md#共用音效與母檔保存)。依卸穀進度選聲，從中途續玩只播尚未抵達的落點。
 - 三陣落穀結束後，收割機開始離場。在 `combine-out` 的 31% 處[卸穀管收妥](../src/missions/farm-harvest/domain/site.ts)，往前推 0.4 秒播[卸穀管收回聲](../src/runtime/sfx/auger-stow.ogg)。先聽到轉速降低，再聽到管身輕靠支架。增益 72%，轉出聲和落穀聲都不重播。收割機在 `combine-out` 的 32% 才開始移動，再過 0.3 秒（約第 1.07 秒）沿用[柴油起步聲](../src/runtime/sfx/diesel.ogg)，增益 60%。收管後續玩只響尚未到達的起步聲，起步後續玩不補播。
@@ -114,14 +115,17 @@
 - 兩捲乾草都在首次碰地時播一次[乾草摩擦和輕落聲](../src/runtime/sfx/straw.ogg)。`roll` 和 `roll-last` 共用畫面的 [baleContact](../src/missions/farm-harvest/domain/site.ts)，在 1.45 秒動畫的 59% 處觸發。第一捲依 `baleFirst` 判斷排位，原速，近排增益 100%、遠排 80%。第二捲在另一排，速度 104%，近排增益 90%、遠排 72%，讓尾音在後蓋收合聲前結束。回彈、滾停、後續裝車順序和觸地後續玩都不重播。
 - 夾爪合攏時，`clamp`、`clamp-last` 都從第 1.54 秒開始播一次[草梗擠壓和夾具輕扣聲](../src/runtime/sfx/bale-grip.ogg)。草梗先摩擦，輕扣對上第 1.76 秒[夾緊並抬起](../src/missions/farm-harvest/domain/site.ts)的畫面，約第 2.15 秒收尾，讓出第 2.20 秒的回饋。依[當次夾取的排位](mission-design.md#收尾演出與操作遠近)調整音量。第一捲看 `loadFirst`，第二捲看另一排，原速，近排增益 100%、遠排 80%。選取、開始搬運或過了起音點才續玩都不再響。靜音時用稻茬、車斗高度、草捲位置辨識結果。
 - 空平板車在 `flat-in` 第 1.66 秒響一次[氣煞、懸吊和空木板回彈](../src/runtime/sfx/empty-flatbed-stop.ogg)，接在鳥鳴之後，到第 2.20 秒停妥。夾草機接著進場，在 `loader-in` 第 1.51 秒轉正時響一次[降轉與液壓卸力聲](../src/runtime/sfx/loader-stop.ogg)，到第 2 秒停妥才讓孩子選草捲。兩聲都用原速、增益 72%。兩側配置相同，若已晚 0.15 秒就略過，交接時不再響。
+- 夾草機從遠排搬運時，在 `carry` 或 `carry-last` 首次跨過 8%、[車頭開始轉向](../src/missions/farm-harvest/domain/site.ts)時，沿用離場的[輕柴油起步聲](../src/runtime/sfx/school-start.ogg)，速度 97%、增益 36%。第一趟用 `loadFirst`，第二趟看另一排。近排路程短，省去引擎聲。拖到一半放手、取消再拖或越過起點後續玩都不補播。
 - 兩趟載草到平板車邊，分別從 `carry`、`carry-last` 進入 `place`、`place-last`，帶重抬臂時播[液壓升起與草梗輕擦](../src/runtime/sfx/bale-lift.ogg)，增益 72%。約 0.66 秒收尾，對應抬高的前 38%。半途放手不響，從放置中途續玩不補播。詳見[清潔隊車種與農機作業細節](mission-design.md#清潔隊車種與農機作業細節)。
-- 兩捲草在 `place`、`place-last` 的 78% 處碰到平板車，共用[厚草壓上車板的悶響](../src/runtime/sfx/bale-seat.ogg)。第一捲用原速，第二捲用 95% 速度。每捲只響一次，都用一般增益的 72%。聲音、車板承重與夾具鬆開共用 [baleOnDeck](../src/missions/farm-harvest/domain/site.ts)，比等到 1.8 秒動畫結束早約 0.4 秒。依搬運順序調速，退開或從落座後續玩不再響落座聲。
+- 兩捲草在 `place`、`place-last` 的 78% 處碰到平板車，沿用[碼頭第一箱上車的車板承重聲](../src/runtime/sfx/truck-seat.ogg)，每捲只響一次，增益都是 77%。第一捲速度 104%，第二捲用第一捲的 95%，即原速的 98.8%。保留[原落座聲母檔](../sfx-masters/bale-seat.wav)。聲音、車板承重與夾具鬆開共用 [baleOnDeck](../src/missions/farm-harvest/domain/site.ts)，比等到 1.8 秒動畫結束早約 0.4 秒。依搬運順序調速，退開或從落座後續玩不再響落座聲。
 - 最後一捲放妥後進入 `secure`。等草捲落座聲收尾，第 0.93 秒播一次[束帶壓緊草捲聲](../src/runtime/sfx/bale-strap.ogg)。兩下棘輪帶著乾草摩擦聲，原速約 0.64 秒，增益 72%。最後一下扣響貼近第 1.45 秒第二條束帶拉緊的畫面，兩條共用這一聲。
 - 第一捲放妥後進入 `retreat`，第二捲綁好後進入 `loader-out`。兩趟都等夾草機退離車板、[空夾具開始下降](../src/missions/farm-harvest/domain/site.ts)才沿用一次[鏟裝機回油與連桿聲](../src/runtime/sfx/loader-lower.ogg)，增益 72%。以夾具實際下降進度判斷，鬆爪、剛開始倒退時不響。上述短音都遵守[收合與固定](mission-design.md#收合與固定)的續玩規則。
-- 只有最後的 `loader-out` 在 2.6 秒動畫的 55%（第 1.43 秒）響一次[輕柴油起步聲](../src/runtime/sfx/school-start.ogg)。起音和[車身轉正](../src/missions/farm-harvest/domain/site.ts)共用 `loaderTurnedOut`，等空夾具降妥才響。與山路鏟裝機[共用起步聲設定](../src/missions/construction-sounds.ts)，速度 97%、增益 66%，約 0.76 秒收尾。[原機架震動母檔](../sfx-masters/loader-start.wav)保留。左右配置和兩種裝車順序都一樣。第一趟退開、續玩已經轉正的車或解除靜音都不補播。
-- 農夫揮手時，等孩子把最後一輛平板車拖到出口、開始自動駛離（`dispatch` → `depart`），才依 `round.pet` 播一聲[貓叫](../src/runtime/sfx/farm-cat.ogg)或[狗叫](../src/runtime/sfx/farm-dog.ogg)。按住、半途取消、送行中重載和完成畫面搖尾巴都不重播。保留結尾旁白的空間，詳見[動物反應](mission-design.md#動物反應)。
+- 最後退場時，`loader-out` 在 2.6 秒動畫的 55%（第 1.43 秒）響一次[輕柴油起步聲](../src/runtime/sfx/school-start.ogg)。起音和[車身轉正](../src/missions/farm-harvest/domain/site.ts)共用 `loaderTurnedOut`，等空夾具降妥才響。與山路鏟裝機[共用起步聲設定](../src/missions/construction-sounds.ts)，速度 97%、增益 66%，約 0.76 秒收尾。[原機架震動母檔](../sfx-masters/loader-start.wav)保留。左右配置和兩種裝車順序都一樣。第一趟退開、續玩已經轉正的車或解除靜音都不補播。
+- 農夫揮手時，等孩子把最後一輛平板車拖到出口、開始自動駛離（`dispatch` → `depart`），才依 `round.pet` 播一聲[貓叫](../src/runtime/sfx/farm-cat.ogg)或[狗叫](../src/runtime/sfx/farm-dog.ogg)。貓叫較長，增益 72%，狗叫維持 100%。按住、半途取消、送行中重載和完成畫面搖尾巴都不重播。保留結尾旁白的空間，詳見[動物反應](mission-design.md#動物反應)。
 
-**第四十批驗收重點**　用[音效事件測試](../src/missions/sounds.test.ts)核對兩側進場和兩種捲草、夾取順序。聽清兩台貨車的鳥鳴、曳引機進場的留白，以及平板車和夾草機各自的煞車。從落地、夾取、綁紮與離場中途續玩，只播尚未到達的聲音。
+**第四十批驗收重點**　用[音效事件測試](../src/missions/sounds.test.ts)核對兩側進場和兩種捲草、夾取順序。聽清兩台貨車的鳥鳴、曳引機進場沒有鳥鳴，以及平板車和夾草機各自的煞車。從落地、夾取、綁紮與離場中途續玩，只播尚未到達的聲音。
+
+**第四十一批驗收重點**　核對兩排最後一撮稻梗各自變輕，曳引機選排前只有一次輕煞。交換裝車順序，確認只有遠排草捲動身時響引擎，第二捲壓上平板車時聲音較低。送行只響當局動物一聲。
 
 ### 語音與畫面共用台詞
 

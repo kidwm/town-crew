@@ -156,7 +156,7 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 前兩輛受檢車不開門，停妥和查驗時保持安靜，放行開始駛離時各響一次。聲音與[車輛動畫](../src/missions/police-patrol/domain/police.ts)共用 `INSPECTION_RELEASE_AT`，在各自的 `inspect` 第 2.90 秒，依 `inspectionKind` 取當前車種。受檢車道偏遠，起步聲沿用原速，音量各乘 85%。計程車的[小車起步聲](../src/runtime/sfx/taxi-start.ogg)從 72% 降至 61.2%，載貨平板車的[柴油升轉和棧板回震](../src/runtime/sfx/freight-start.ogg)從 65% 降至 55.25%。左右配置、計程車或貨車先到都相同。已過放行時刻才續玩或解除靜音不補播。詳見[工程車收工交棒與載重停車聲](mission-design.md#工程車收工交棒與載重停車聲)。
 
-第三輛車停在原地，`inspect` 第 2.90 秒開始查驗、第 3.50 秒完成比對都保持安靜。第 3.74 秒播[門扣聲](../src/runtime/sfx/latch.ogg)，比 [`CAR_DOOR_OPEN_AT`](../src/missions/police-patrol/domain/police.ts) 提早 0.06 秒，讓第一下扣響對上第 3.80 秒車門開妥、駕駛現身。第 4.30 秒開始關門，第 4.55 秒播[計程車關門聲](../src/runtime/sfx/taxi-door.ogg)，第 4.60 秒扣妥。兩聲都用原速，音量各乘 85%，開門增益為 55.25%，關門為 61.2%。左右配置都只響一次開門和一次關門，讀檔已過起音點不補播。共用門扣素材的拖鉤維持原有增益。
+第三輛車停在原地，`inspect` 第 2.90 秒開始查驗、第 3.50 秒完成比對都保持安靜。第 3.74 秒播[門扣聲](../src/runtime/sfx/latch.ogg)，比 [`CAR_DOOR_OPEN_AT`](../src/missions/police-patrol/domain/police.ts) 提早 0.06 秒，讓第一下扣響對上第 3.80 秒車門開妥、駕駛現身。第 4.30 秒開始關門，第 4.515 秒播[計程車關門聲](../src/runtime/sfx/taxi-door.ogg)，以[共用的 85 毫秒提前量](../src/missions/vehicle-sounds.ts)對準第 4.60 秒扣妥。兩聲都用原速，音量各乘 85%，開門增益為 55.25%，關門為 61.2%。左右配置都只響一次開門和一次關門，讀檔已過起音點不補播。
 
 偵防車在 `van-arrival` 第 0.45 秒經過行道樹，播一次[樹葉聲](../src/runtime/sfx/street-leaves.ogg)，原速、增益 25%。約第 1.33 秒收尾，讓出第 1.80 秒的操作提示。若已到第 0.65 秒、旁白正在載入或播放、其他短音尚未結束，就略過。與拖吊車進場和通車後的樹葉聲共用一次解碼。
 
@@ -166,7 +166,9 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 `tow-arrival` 第 1.8 秒，偵防車駛出畫面、[拖吊車開始倒車進場](../src/missions/police-patrol/domain/police.ts)時，響一次[行道樹葉](../src/runtime/sfx/street-leaves.ogg)，原速、一般增益的 25%。約第 2.68 秒收尾，留出第 3.4 秒的操作提示。兩種配置都與通車後的樹葉聲共用一次解碼。若畫面直接跳到第 2 秒或更晚、旁白正在載入或播放，或動作聲尚未結束，就略過這一聲。靜音或續玩錯過也不補播。
 
-拖吊車停穩後，`tow-load` 第 0.5 秒開始[斜板下滑](../src/runtime/sfx/loader-lower.ogg)，沿用鏟裝機降斗聲，速度 93%、增益 66.96%。與交通救援[共用起音判斷](../src/runtime/tow-ramp.ts)，讓金屬板的悶響對準 [RAMP_DOWN_AT](../src/missions/police-patrol/domain/police.ts) 第 0.9 秒觸地。起音後續玩不重播。第 1.33 秒用[門扣聲](../src/runtime/sfx/latch.ogg)輕扣一次，增益 55%，對準第 1.4 秒[開始牽引](../src/missions/police-patrol/domain/police.ts)。再等 0.18 秒，到第 1.58 秒才播與交通救援共用的[電動捲索聲](../src/runtime/sfx/tow-winch.ogg)。等 `recoveryPose` 的後輪首次離開路面、滾上斜板（約第 3.1 秒），才播一次[輪胎壓過斜板](../src/runtime/sfx/ramp-tyres.ogg)。前輪先上板、平板回正與裝載後續玩都不重播輪胎聲。
+拖吊車停穩後，`tow-load` 第 0.5 秒開始[斜板下滑](../src/runtime/sfx/loader-lower.ogg)，沿用鏟裝機降斗聲，速度 93%、增益 66.96%。與交通救援[共用起音判斷](../src/runtime/tow-ramp.ts)，讓金屬板的悶響對準 [RAMP_DOWN_AT](../src/missions/police-patrol/domain/police.ts) 第 0.9 秒觸地。起音後續玩不重播。
+
+第 1.30 秒播一次與交通救援共用的[鋼鉤扣合聲](../src/runtime/sfx/tow-hook.ogg)，原速、增益 50%。主要扣響對準第 1.40 秒[鋼鉤抵達車頭](../src/missions/police-patrol/scene.ts)，與受檢車的門扣聲分開。再等 0.18 秒，到第 1.58 秒才播與交通救援共用的[電動捲索聲](../src/runtime/sfx/tow-winch.ogg)。等 `recoveryPose` 的後輪首次離開路面、滾上斜板（約第 3.1 秒），才播一次[輪胎壓過斜板](../src/runtime/sfx/ramp-tyres.ogg)。前輪先上板、平板回正與裝載後續玩都不重播輪胎聲。
 
 平板在第 4.5 秒開始回升，等 [0.2 秒](../src/runtime/tow-ramp.ts)，第 4.7 秒才播一次[載重回升聲](../src/runtime/sfx/ramp-raise.ogg)。與交通救援共用，增益 72%。液壓聲和車板回震合成一檔，約 0.59 秒收尾，為第 5.5 秒的固定帶留出間隔。
 
@@ -180,11 +182,17 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 留守重機在 `depart` 第 4.40 秒駛離，與[車輛位置](../src/missions/police-patrol/domain/police.ts)共用 `BIKE_DEPART_AT`。沿用[帶路重機的起步聲](../src/runtime/sfx/motorbike.ogg)和原速，兩台共用一次解碼。選 `bike1` 帶路時，留守的是遠側 `bike0`，增益 46.2%。選 `bike0` 帶路時，留守的是近側 `bike1`，增益 55%。左右鏡射不改變遠近，撤場只有留守的那台響一次。
 
-車輛離場後，`depart` 第 6.2 秒開始移開路障，沿用修路和山路的[路障底座擦地聲](../src/runtime/sfx/barrier.ogg)。與畫面共用 [CLEAR_START](../src/missions/police-patrol/domain/police.ts)，左右兩種配置都只響一次。路錐和標誌同步收起，第 7.2 秒恢復通車。第 7.8 秒響一次[行道樹葉](../src/runtime/sfx/street-leaves.ogg)，原速、增益 30%。遵循[自然環境短音](mission-design.md#自然環境短音)規則，遇到旁白或其他短音就略過。設置臨檢站不響，已過起音點才續玩或解除靜音都不補播。
+車輛離場後，`depart` 第 6.20 秒開始移開路障，與畫面共用 [CLEAR_START](../src/missions/police-patrol/domain/police.ts)。路障往遠側退兩個單位，沿用修路和山路的[路障底座擦地聲](../src/runtime/sfx/barrier.ogg)，原速、增益 72% 再乘 82%，實際為 59.04%。左右兩種配置都只響一次。路錐和標誌同步收起，不另出聲。
+
+第 7.20 秒恢復通車，小客車約在第 8.35 秒駛過路中央。第 8.20 秒響一次[行道樹葉](../src/runtime/sfx/street-leaves.ogg)，原速、增益 30%。第一陣葉聲對準小客車經過，約第 9.08 秒收尾，讓出第 9.50 秒的完成語音。若畫面跳到第 8.40 秒或更晚，或已有旁白或其他短音，依[自然環境短音](mission-design.md#自然環境短音)規則略過。設置臨檢站不響，已過起音點才續玩或解除靜音都不補播。
 
 ### 第四十批驗收重點
 
 依[關卡音效事件測試](../src/missions/sounds.test.ts)核對兩種左右配置和放行順序，第三輛車只響兩下門聲，查驗時不播起步或樹葉聲。從偵防車進場起音前後續玩，確認樹葉聲只在有效時段響一次。分別選兩台重機帶路，檢查留守車的遠近與起步音量，帶隊聲和拖鉤聲維持原設定。
+
+### 第四十一批驗收重點
+
+核對第三輛車關妥時的門扣，以及拖吊裝車時先扣鉤、後捲索的順序。在兩種左右配置分別選兩台重機帶路，確認留守車先走，遠側路障才移開。通車時測試從第 8.20 秒前後續玩，以及直接跳過第 8.40 秒，避免葉聲重播或蓋到完成提示。
 
 ## Effect 整合清單
 

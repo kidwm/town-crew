@@ -26,12 +26,14 @@ const push = (rate: number, trim: number) => ({ clip: 'dozer', rate, trim } as c
 
 export const createMountainAudio = (context?: AudioContext) => createAudio({
   pines: ambience('pine-wind', 0.35), bird: ambience('valley-bird', 0.25), breeze: ambience('pine-wind', 0.25),
+  shuttleStop: ambience('bus-stop', 0.35),
   push: 'dozer', pushHeavy: push(0.96, 1), pushEnd: push(1.04, 0.84),
   farPush: push(1, 0.84), farPushHeavy: push(0.96, 0.84), farPushEnd: push(1.04, 0.84 * 0.84),
   scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', stacked: 'rock-stack',
   soil: 'soil', farSoil: { clip: 'soil', rate: 1, trim: 0.84 }, pour: 'sand',
   sweep: 'brush', sweep2: brush(0.88), sweep3: brush(0.76), sweep4: brush(0.7),
-  parked: { clip: 'empty-flatbed-stop', rate: 0.95, trim: 1 }, tip: 'hydraulic', scoopLift: { clip: 'hydraulic', rate: 1, trim: 0.5 },
+  parked: { clip: 'empty-flatbed-stop', rate: 0.95, trim: 1 }, tip: 'hydraulic',
+  scoopLift: { clip: 'hydraulic', rate: 1, trim: 0.5 }, farScoopLift: { clip: 'hydraulic', rate: 1, trim: 0.42 },
   haul: { clip: 'loaded-haul', rate: 1, trim: 0.85 }, reopen: 'barrier',
   excavatorStop: 'excavator-stop', lower: 'loader-lower', turn: 'dozer-turn', cover: 'soil-on-rocks',
   loaderStop: { clip: 'loader-stop', rate: 1, trim: 0.84 },
@@ -60,10 +62,10 @@ export function mountainSound(s: MountainState, next: MountainState) {
       if (from < x && to >= x) return cue;
     }
   }
-  if (s.motion === 'lift' && s.elapsed < 0.3 && next.elapsed >= 0.3) return 'scoop';
-  if (next.delivered.length > s.delivered.length) {
-    // The third slot rests on the lower pair regardless of what lines the bed.
-    if (next.delivered.length === 3) return 'stacked';
+  if (s.motion === 'lift' && s.elapsed < 0.15 && next.elapsed >= 0.15) return 'scoop';
+  if (s.motion === 'unload' && s.elapsed < 1.08 && (next.elapsed >= 1.08 || next.delivered.length > s.delivered.length)) {
+    // The clock resets at contact, so identify the bed from the previous frame.
+    if (s.delivered.length === 2) return 'stacked';
     return s.soilLoaded.length > 0 ? 'cushioned' : 'rock';
   }
   // Use the gaps between machines, before the approaching vehicle brakes.
@@ -77,17 +79,23 @@ export function mountainSound(s: MountainState, next: MountainState) {
     if (s.elapsed < 0.35 && next.elapsed >= 0.35 && next.elapsed < 0.5) return 'bird';
     if (s.elapsed < 1.47 && next.elapsed >= 1.47 && next.elapsed < 1.67) return 'sweeperStop';
   }
-  if (s.phase === 'truck-arrival' && next.phase === s.phase && s.elapsed < 0.65 && next.elapsed >= 0.65) return 'pines';
-  if (s.phase === 'truck-arrival' && next.phase !== s.phase) return 'parked';
+  if (s.phase === 'truck-arrival' && next.phase === s.phase) {
+    if (s.elapsed < 1.63 && next.elapsed >= 1.63 && next.elapsed < 1.83) return 'parked';
+    if (s.elapsed < 0.65 && next.elapsed >= 0.65 && next.elapsed < 0.85) return 'pines';
+  }
   if (!s.loaderDocked && next.loaderDocked) return 'loaderStop';
   if (scoopFraction(s) === 0 && scoopFraction(next) > 0) {
     // Mirroring the site leaves pile 0 in the back row, whichever is dug first.
     return s.loaderSelected === 0 ? 'farSoil' : 'soil';
   }
   if (s.motion === 'loader-scoop' && s.soilLoaded.length === 0 &&
-      s.elapsed < 1 && next.elapsed >= 1 && next.elapsed < 1.2) return 'scoopLift';
+      s.elapsed < 1 && next.elapsed >= 1 && next.elapsed < 1.2) return s.loaderSelected === 0 ? 'farScoopLift' : 'scoopLift';
   if (s.motion === 'loader-tip' && s.elapsed < TIP_START && next.elapsed >= TIP_START) return 'tip';
-  if (s.motion === 'loader-return' && s.elapsed < LOWER_START && next.elapsed >= LOWER_START) return 'lower';
+  if (s.motion === 'loader-return' && next.motion === 'loader-return') {
+    const lower = LOWER_START + 0.22;
+    if (s.elapsed < lower && next.elapsed >= lower && next.elapsed < lower + 0.2) return 'lower';
+    if (s.soilLoaded.length === 1 && s.elapsed < 2.55 && next.elapsed >= 2.55 && next.elapsed < 2.75) return 'breeze';
+  }
   // The dozer backs up first. The other machines accelerate as soon as they clear the truck.
   if (s.phase === 'dozer-exit' && s.elapsed < DOZER_EXIT_TURN_AT && next.elapsed >= DOZER_EXIT_TURN_AT) return 'dozerDepart';
   if (s.elapsed < 0.35 && next.elapsed >= 0.35) {
@@ -95,11 +103,14 @@ export function mountainSound(s: MountainState, next: MountainState) {
     if (s.phase === 'loader-exit') return 'loaderDepart';
   }
   if (s.phase === 'haul' && next.phase === 'truck-exit') return 'haul';
-  // Let the last brush stroke finish before the engine picks up.
-  if (s.phase === 'sweeper-exit' && s.elapsed < 0.65 && next.elapsed >= 0.65) return 'sweeperDepart';
+  if (s.phase === 'sweeper-exit' && next.phase === s.phase &&
+      s.elapsed < 0.2 && next.elapsed >= 0.2 && next.elapsed < 0.4) return 'sweeperDepart';
   if (s.phase === 'sweeper-exit' && next.phase === 'reopen') return 'reopen';
   if (s.phase === 'reopen' && next.phase === 'reopen') {
-    if (s.elapsed < 6.4 && next.elapsed >= 6.4 && next.elapsed < SHUTTLE_STOP_AT) return 'breeze';
+    // End the rustle before the brake and the short brake before the bird.
+    const brake = SHUTTLE_STOP_AT - 0.65;
+    if (s.elapsed < 6.4 && next.elapsed >= 6.4 && next.elapsed < brake - 1) return 'breeze';
+    if (s.elapsed < brake && next.elapsed >= brake && next.elapsed < SHUTTLE_STOP_AT - 0.5) return 'shuttleStop';
     if (s.elapsed < SHUTTLE_STOP_AT && next.elapsed >= SHUTTLE_STOP_AT && next.elapsed < SHUTTLE_DEPART_AT) return 'bird';
   }
   if (pourFraction(s) === 0 && pourFraction(next) > 0) {

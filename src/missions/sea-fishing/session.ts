@@ -33,9 +33,10 @@ export function createFishingAudio(context?: AudioContext) {
     splash: 'splash', net: 'net-splash', farNet: { clip: 'net-splash', rate: 1, trim: 0.8 },
     trawl: 'trawl-set', trap: 'trap-splash',
     unfold: { clip: 'net-open', rate: 1.04, trim: 1 }, farUnfold: { clip: 'net-open', rate: 1.04, trim: 0.8 },
-    bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: 'trawl-drum',
+    bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: { clip: 'tow-winch', rate: 0.95, trim: 1 },
     farDrain: { clip: 'wet-net', rate: 1, trim: 0.8 }, farHaul: { clip: 'fish-haul', rate: 1, trim: 0.8 },
-    landed: 'catch', secondFish: 'second-fish', haul: 'fish-haul', trawlCatch: 'trawl-catch', crabs: 'crabs',
+    landed: 'catch', secondFish: { clip: 'second-fish', rate: 1, trim: 0.84 },
+    haul: 'fish-haul', trawlCatch: 'trawl-catch', crabs: 'crabs',
     skiffBasket: 'skiff-basket', basket: 'fish-basket', crabBasket: 'crab-basket', cat: 'harbor-cat',
   }, context);
 }
@@ -89,12 +90,15 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
   if (!reducedMotion && s.phase === 'hoist' && fraction(s, 'hoist') < 0.55 && fraction(next, 'hoist') >= 0.55) return 'fry';
   if (s.phase === 'sail' && s.travel === 0 && next.travel > 0) return 'skiff';
   if (s.phase === 'dock' && s.travel === 0 && next.travel > 0) return 'dockWake';
-  if ((s.phase === 'net-in' || s.phase === 'crab-in' || s.phase === 'trawl-in') &&
-      s.elapsed < 0.65 && next.elapsed >= 0.65) {
-    return s.phase === 'net-in' ? 'sail' : s.phase === 'crab-in' ? 'crabWake' : 'trawlWake';
+  if (s.phase === 'net-in' && s.elapsed < 0.55 && next.elapsed >= 0.55) return 'sail';
+  if ((s.phase === 'crab-in' || s.phase === 'trawl-in') && s.elapsed < 0.65 && next.elapsed >= 0.65) {
+    return s.phase === 'crab-in' ? 'crabWake' : 'trawlWake';
   }
   if (s.phase === 'complete') {
     if (reducedMotion) return;
+    // The first child leans over the basket between the first passing boat and the crabs.
+    const shore = showStart + 8.5;
+    if (s.elapsed < shore && next.elapsed >= shore && next.elapsed < shore + 0.2) return 'lap';
     const start = showStart + kittenHeadLift.start;
     if (s.elapsed < start && next.elapsed >= start && next.elapsed < showStart + kittenHeadLift.end) return 'cat';
     // Both crabs rise together on the completion clock, before the kitten reacts.
