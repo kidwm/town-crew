@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Shapes } from '../../runtime/geometry.ts';
-import { pushPoint, DOZER_TURN_AT, DOZER_EXIT_TURN_AT, PUSH_HEADING, mix, smooth, REOPEN_SECONDS, SHUTTLE_STOP_AT, SHUTTLE_DEPART_AT } from './domain/mountain.ts';
+import { pushPoint, DOZER_TURN_AT, DOZER_EXIT_TURN_AT, PUSH_HEADING, PUSH_Z, mix, smooth, REOPEN_SECONDS, SHUTTLE_STOP_AT, SHUTTLE_DEPART_AT } from './domain/mountain.ts';
 import type { MountainState } from './domain/mountain.ts';
 import { createBoulder } from '../../runtime/rocks.ts';
 import { createBus } from '../../runtime/passenger-bus.ts';
@@ -17,14 +17,14 @@ export function createMountainShuttle(shapes: Shapes) {
     bus.root.add(rider.root);
     return rider;
   });
-  function render(t: number, edge: number, color: string, idle: number) {
+  function render(t: number, edge: number, color: string, idle: number, layout: MountainState['round']['layout']) {
     bus.root.visible = t > 4 && t < REOPEN_SECONDS;
     if (!bus.root.visible) return;
     // Ease to a greeting beside the crew, then carry on around the bend.
     const greetingX = 3;
     const x = t < SHUTTLE_STOP_AT ? -edge + (greetingX + edge) * smooth((t - 4) / (SHUTTLE_STOP_AT - 4))
       : greetingX + (edge - greetingX) * smooth((t - SHUTTLE_DEPART_AT) / (REOPEN_SECONDS - SHUTTLE_DEPART_AT));
-    const lane = mountainLane(x);
+    const lane = mountainLane(x, layout, 2.6);
     bus.root.position.set(x, 0.04, lane.z); bus.root.rotation.y = lane.heading;
     bus.pose(x + edge, t, 0, color);
     riders.forEach((rider, i) => {
@@ -41,10 +41,12 @@ export function bulldozerPose(s: MountainState, exit: number) {
   const start = pushPoint(s.pushIndex, 0), back = { ...start, x: start.x - 0.5, z: start.z };
   let point = pushPoint(s.pushIndex, s.pushes[s.pushIndex]), heading = PUSH_HEADING;
   let lift = s.action === 'dragging' || s.motion === 'drive-finish' ? 0 : 0.7;
-  const t = s.elapsed;
+  const t = s.elapsed, openZ = PUSH_Z[s.round.layout];
   if (s.phase === 'intro') {
-    point = t < 0.95 ? { ...back, x: back.x - (1 - smooth(t / 0.95)) * exit } : mix(back, start, smooth((t - 0.95) / 0.35));
-    heading = t < 0.95 ? 0 : PUSH_HEADING; lift = 1;
+    const entry = { ...back, z: openZ };
+    point = t < 0.95 ? { ...entry, x: back.x - (1 - smooth(t / 0.95)) * exit } : mix(entry, start, smooth((t - 0.95) / 0.35));
+    const turn = smooth((t - 0.8) / 0.2) * (1 - smooth((t - 1.16) / 0.14));
+    heading = Math.atan2(entry.z - start.z, start.x - entry.x) * turn; lift = 1;
   } else if (s.motion === 'push-return') {
     const next = pushPoint(1, 0), nextBack = { ...next, x: next.x - 0.5, z: next.z };
     point = t < DOZER_TURN_AT ? mix(point, back, smooth(t / DOZER_TURN_AT))
@@ -52,9 +54,12 @@ export function bulldozerPose(s: MountainState, exit: number) {
       : mix(nextBack, next, smooth((t - 1.25) / 0.35));
     heading = t >= DOZER_TURN_AT && t < 1.25 ? -Math.PI / 2 : PUSH_HEADING; lift = 1;
   } else if (s.phase === 'dozer-exit') {
-    point = t < DOZER_EXIT_TURN_AT ? mix(point, back, smooth(t / DOZER_EXIT_TURN_AT))
-      : { ...back, x: back.x - exit * smooth((t - DOZER_EXIT_TURN_AT) / 1.8) };
-    heading = t < DOZER_EXIT_TURN_AT ? PUSH_HEADING : Math.PI; lift = 1;
+    // Back into the open lane before leaving past the waiting car.
+    const u = smooth(t / DOZER_EXIT_TURN_AT);
+    const slope = 6 * u * (1 - u) * (point.z - openZ) / (point.x - back.x);
+    point = t < DOZER_EXIT_TURN_AT ? { ...mix(point, back, u), z: point.z + (openZ - point.z) * smooth(u) }
+      : { ...back, z: openZ, x: back.x - exit * smooth((t - DOZER_EXIT_TURN_AT) / 1.8) };
+    heading = t < DOZER_EXIT_TURN_AT ? -Math.atan(slope) : Math.PI; lift = 1;
   }
   return { point, heading, lift };
 }

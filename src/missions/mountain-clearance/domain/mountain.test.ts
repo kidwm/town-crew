@@ -1,19 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import { OBB } from 'three/addons/math/OBB.js';
 import { createMountain, stages, chooseRound, rocks, cargo, grab, drive, moveLoader, moveBucket, release, advance, resumeMountain, progress, canFinish, BED, HOME, PIVOT, ARM_Z, SWEEP_Z, GUARDRAIL_Z, soilPoint } from './mountain.ts';
 import type { MountainState, Round } from './mountain.ts';
 import { reachable, elbow, BOOM, STICK } from '../../../runtime/excavator-arm.ts';
 import { createShapes } from '../../../runtime/geometry.ts';
+import { createCar } from '../../../runtime/car.ts';
 import { createDumpTruck } from '../../../runtime/dump-truck.ts';
 import { createRoadBarrier } from '../../../runtime/road-barrier.ts';
 import { createTrafficCone } from '../../../runtime/traffic-cone.ts';
 import { createSweeper } from '../../../runtime/sweeper.ts';
 import { createBulldozer, bulldozerPose, createLoader, createSoilPile } from '../vehicles.ts';
+import { sweeperPose } from '../sweep.ts';
 
 import { approachLimit, loaderPose, loaderRoute, loaderHome, loaderReturnRoute, loaderReturnSeconds, routeLength, soilRemaining, soilInTruck, wheelTravel, SCOOP_SECONDS, PARK_SECONDS, TIP_SECONDS, RETURN_SECONDS, LOADER_DOCK } from './loader.ts';
-import { mountainLane, roadSection, roadMarkings } from './road.ts';
-import { HAUL_START, pushPoint, BARRIER_X, CONE_X } from './site.ts';
+import { mountainLane, roadSection, roadMarkings, traffic } from './road.ts';
+import { HAUL_START, SWEEP_START, pushPoint } from './site.ts';
 
 const tick = (s: MountainState, seconds: number) => { for (let i = 0; i < seconds * 50; i++) s = advance(s, 0.02); return s; };
 const until = (s: MountainState, reached: (s: MountainState) => boolean) => { for (let i = 0; i < 2000 && !reached(s); i++) s = advance(s, 0.02); assert.ok(reached(s), `timed out at ${s.phase}/${s.motion}`); return s; };
@@ -268,18 +271,63 @@ test('road dashes stay centred and equally spaced along both bends', () => {
     }
   }
 });
-test('the car and greeting shuttle follow one lane and clear the divider throughout the bends', () => {
-  // The scaled shuttle encloses the smaller waiting car, including its bumpers.
-  for (let i = -160; i <= 160; i++) {
-    const x = i / 10, { z, heading } = mountainLane(x);
-    const { far, center } = roadSection(x);
-    assert.ok(Math.abs(z - (far + center) / 2) < 1e-8);
-    for (const dx of [-2.91, 2.91]) for (const dz of [-1.22, 1.22]) {
+test('the car and shuttle each keep right through both bends in either travel direction', () => {
+  for (const layout of [0, 1] as const) for (const [length, width, span] of [[1.23, 0.73, 1.2], [2.91, 1.22, 2.6]]) for (let i = -160; i <= 160; i++) {
+    const x = i / 10, { z, heading } = mountainLane(x, layout, span);
+    const { far, near, center } = roadSection(x);
+    assert.ok(Math.abs(z - ((layout === 0 ? near : far) + center) / 2) < 1e-8);
+    for (const dx of [-length, length]) for (const dz of [-width, width]) {
       const edge = roadSection(x + dx * Math.cos(heading) + dz * Math.sin(heading));
       const corner = z - dx * Math.sin(heading) + dz * Math.cos(heading);
-      assert.ok(corner > edge.far && corner < edge.center - 0.05);
+      assert.ok(corner > edge.far && corner < edge.near);
+      assert.ok(layout === 0 ? corner > edge.center + 0.05 : corner < edge.center - 0.05);
     }
   }
+});
+test('the waiting car and entrance gate leave room for the dozer and sweeper in both layouts', () => {
+  const shapes = createShapes(), car = createCar(shapes), barrier = createRoadBarrier(shapes), cone = createTrafficCone(shapes);
+  const dozer = createBulldozer(shapes), sweeper = createSweeper(shapes);
+  // Work in local site coordinates. A world-aligned box would include the
+  // empty corners alongside the turning sweeper.
+  function boxes(root: THREE.Object3D) {
+    const result: OBB[] = [];
+    root.updateMatrixWorld(true);
+    root.traverseVisible(mesh => {
+      if (!(mesh instanceof THREE.Mesh) || !mesh.material.colorWrite) return;
+      mesh.geometry.computeBoundingBox();
+      const box = new OBB().fromBox3(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld);
+      mesh.geometry.boundingBox.getCenter(box.center).applyMatrix4(mesh.matrixWorld);
+      result.push(box);
+    });
+    return result;
+  }
+  car.root.scale.setScalar(0.72);
+  for (const layout of [0, 1] as const) {
+    const { waitX, gates: [entry] } = traffic[layout], lane = mountainLane(waitX, layout, 1.2);
+    car.root.position.set(waitX, 0.04, lane.z); car.root.rotation.y = lane.heading;
+    barrier.position.set(entry.x, 0, entry.z); cone.position.set(entry.coneX, 0, entry.coneZ);
+    const fixed = [...boxes(barrier), ...boxes(cone)];
+    const clear = (root: THREE.Object3D, at: string) =>
+      assert.ok(boxes(root).every(a => fixed.every(b => !a.intersectsOBB(b))), `${layout}: ${at}`);
+    clear(car.root, 'waiting'); fixed.push(...boxes(car.root));
+    for (const phase of ['intro', 'push', 'dozer-exit'] as const) {
+      const s = createMountain(phase, { layout, pattern: 'spread', palette: 0 });
+      if (phase === 'push') { s.pushes = [1, 0]; s.motion = 'push-return'; s.action = 'auto'; }
+      for (let n = 0; n <= 100; n++) {
+        s.elapsed = n / 100 * (phase === 'intro' ? 1.3 : phase === 'push' ? 1.6 : 2.7);
+        const p = bulldozerPose(s, 22.4);
+        dozer.root.position.set(p.point.x, 0.04, p.point.z); dozer.root.rotation.y = p.heading; dozer.pose(p.lift);
+        clear(dozer.root, `${phase} at ${s.elapsed}`);
+      }
+    }
+    for (let i = -260; i <= -40; i++) {
+      const x = i / 20, p = sweeperPose(x, layout);
+      sweeper.root.position.set(x, 0.04, p.z); sweeper.root.rotation.y = p.heading;
+      sweeper.stow(p.stow); sweeper.brush(x, x > SWEEP_START);
+      clear(sweeper.root, `sweeper at ${x}`);
+    }
+  }
+  shapes.disposeMaterials();
 });
 test('obsolete mountain versions and missing work order are rejected without migration', () => {
   for (const phase of ['push', 'truck-arrival', 'excavate', 'haul', 'complete'] as const) {
@@ -303,12 +351,17 @@ test('contradictory loader saves cannot duplicate soil, skip loads or carry soil
 });
 test('loader full body and raised bucket clear boulders, parked truck, other soil, barriers and guardrail in every configuration', () => {
   const shapes = createShapes(), loader = createLoader(shapes), truck = createDumpTruck(shapes, true), piles = [createSoilPile(shapes, 0), createSoilPile(shapes, 1)], site = new THREE.Group(); site.add(loader.root, truck.root, ...piles);
-  const obstacles = BARRIER_X.flatMap((x, i) => { const barrier = createRoadBarrier(shapes), cone = createTrafficCone(shapes); barrier.position.set(x, 0, -0.55); cone.position.set(CONE_X[i], 0, 0.9); site.add(barrier, cone); return [barrier, cone]; });
+  const obstacles = traffic[0].gates.map(() => ({ barrier: createRoadBarrier(shapes), cone: createTrafficCone(shapes) }));
+  for (const { barrier, cone } of obstacles) site.add(barrier, cone);
   piles.forEach((pile, i) => { const p = soilPoint(i as 0 | 1); pile.position.set(p.x, 0, p.z); });
   const bounds = (root: THREE.Object3D) => { const boxes: THREE.Box3[] = []; root.traverse(o => { if (o instanceof THREE.Mesh && o.visible && !Array.isArray(o.material) && o.material.colorWrite) boxes.push(new THREE.Box3().setFromObject(o)); }); return boxes; };
   for (const layout of [0, 1] as const) for (const pattern of ['spread', 'cluster'] as const) for (const workOrder of ['rocks-first', 'soil-first'] as const) {
+    obstacles.forEach(({ barrier, cone }, i) => {
+      const g = traffic[layout].gates[i];
+      barrier.position.set(g.x, 0, g.z); cone.position.set(g.coneX, 0, g.coneZ);
+    });
     const side = layout ? -1 : 1; site.scale.x = side; truck.root.position.set(HAUL_START, 0.04, ARM_Z); site.updateMatrixWorld(true);
-    const obstacleBoxes = obstacles.flatMap(o => bounds(o)), truckBoxes = bounds(truck.root), pileBoxes = piles.map(pile => bounds(pile)), rockBoxes = (workOrder === 'rocks-first' ? [cargo(0), cargo(1), cargo(2)] : rocks({ pattern })).map(p => new THREE.Box3(new THREE.Vector3(p.x * side - 0.57, p.y - 0.57, p.z - 0.57), new THREE.Vector3(p.x * side + 0.57, p.y + 0.57, p.z + 0.57)));
+    const obstacleBoxes = obstacles.flatMap(({ barrier, cone }) => [...bounds(barrier), ...bounds(cone)]), truckBoxes = bounds(truck.root), pileBoxes = piles.map(pile => bounds(pile)), rockBoxes = (workOrder === 'rocks-first' ? [cargo(0), cargo(1), cargo(2)] : rocks({ pattern })).map(p => new THREE.Box3(new THREE.Vector3(p.x * side - 0.57, p.y - 0.57, p.z - 0.57), new THREE.Vector3(p.x * side + 0.57, p.y + 0.57, p.z + 0.57)));
     for (const id of [0, 1] as const) for (const secondTrip of [false, true]) {
       const base: MountainState = { ...createMountain('load-soil', { layout, pattern, palette: 0 }, workOrder), soilLoaded: secondTrip ? [(1 - id) as 0 | 1] : [], loaderSelected: id };
       const states: MountainState[] = [];

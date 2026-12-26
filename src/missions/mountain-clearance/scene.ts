@@ -16,9 +16,9 @@ import { createTrafficCone } from '../../runtime/traffic-cone.ts';
 import { createRoadBarrier } from '../../runtime/road-barrier.ts';
 import { PASSENGER_PALETTES } from '../../runtime/passenger-palettes.ts';
 import { createBulldozer, bulldozerPose, createLoader, createSoilPile, createMountainShuttle } from './vehicles.ts';
-import { roadSections, roadMarkings, mountainLane } from './domain/road.ts';
-import { brushEdgeX, residueXs } from './sweep.ts';
-import { stageOrder, rocks, cargo, smooth, mix, canGrab, PUSH_Z, PUSH_HEADING, pushPoint, soilPoint, ARM_Z, BED, CARRY_HEIGHT, HAUL_START, HAUL_END, SWEEP_START, SWEEP_END, SWEEP_Z, GUARDRAIL_Z, BARRIER_X, CONE_X } from './domain/mountain.ts';
+import { roadSections, roadMarkings, mountainLane, traffic } from './domain/road.ts';
+import { brushEdgeX, residueXs, sweeperPose } from './sweep.ts';
+import { stageOrder, rocks, cargo, smooth, mix, canGrab, PUSH_Z, PUSH_HEADING, pushPoint, soilPoint, ARM_Z, BED, CARRY_HEIGHT, HAUL_START, HAUL_END, SWEEP_START, SWEEP_END, GUARDRAIL_Z } from './domain/mountain.ts';
 import { approachLimit, loaderPose, wheelTravel, soilRemaining, soilInTruck, POUR_START, POUR_END, LOADER_DOCK } from './domain/loader.ts';
 import type { SoilId } from './domain/loader.ts';
 import type { MountainState, Point } from './domain/mountain.ts';
@@ -98,12 +98,15 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
     box(site, [0.12, 0.78, 0.12], [x, 0.35, GUARDRAIL_Z], '#899b8c');
     shapes.panel(site, [1.8, 0.17, 0.1], [x + 0.7, 0.65, GUARDRAIL_Z], '#d5d6ba');
   }
-  const barriers = BARRIER_X.map(x => { const root = createRoadBarrier(shapes); root.position.set(x, 0, -0.55); site.add(root); return root; });
-  const cones = CONE_X.map(x => { const c = createTrafficCone(shapes); c.position.set(x, 0, 0.9); site.add(c); return c; });
+  const gates = traffic[0].gates.map(() => {
+    const barrier = createRoadBarrier(shapes), cone = createTrafficCone(shapes);
+    site.add(barrier, cone);
+    return { barrier, cone };
+  });
   const parking = createParkingBay(site, 'loader-parking', 4.45, 2.5, LOADER_DOCK.x - 0.45, 0.05, LOADER_DOCK.z);
   const dozer = createBulldozer(shapes), loader = createLoader(shapes), excavator = createExcavatorModel(shapes), truck = createDumpTruck(shapes, true), sweeper = createSweeper(shapes), car = createCar(shapes);
   [dozer.root, loader.root, excavator.root, truck.root, sweeper.root, car.root].forEach(v => site.add(v)); truck.cargo.visible = false;
-  car.root.scale.setScalar(0.72);
+  car.root.name = 'mountain-car'; car.root.scale.setScalar(0.72);
   const shuttle = createMountainShuttle(shapes); site.add(shuttle.root);
   const workers = [createPerson(shapes, true), createPerson(shapes, true)]; workers.forEach((w, i) => { w.root.position.set(6.7 + i * 0.85, 0, -6.3); site.add(w.root); });
   const boulders = ['#887262', '#756b66', '#817366'].map((color, i) => {
@@ -157,7 +160,7 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
     }
     if (s.phase === 'push') return { from: screen(pushPose(s)), to: screen(pushPoint(s.pushIndex, 1)), value: s.pushes[s.pushIndex] };
     if (s.phase === 'haul') return { from: screen({ x: HAUL_START + (HAUL_END - HAUL_START) * s.haul, y: 1.2, z: ARM_Z }), to: screen({ x: HAUL_END, y: 1.2, z: ARM_Z }), value: s.haul };
-    return { from: screen({ x: SWEEP_START + (SWEEP_END - SWEEP_START) * s.swept, y: 1.2, z: SWEEP_Z }), to: screen({ x: SWEEP_END, y: 1.2, z: SWEEP_Z }), value: s.swept };
+    return { from: screen(sweeperPose(SWEEP_START + (SWEEP_END - SWEEP_START) * s.swept, s.round.layout)), to: screen(sweeperPose(SWEEP_END, s.round.layout)), value: s.swept };
   }
   function goals(s: MountainState) {
     if (s.phase === 'load-soil' && s.action !== 'auto') {
@@ -180,7 +183,7 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
   }
   function driveTarget(s: MountainState, point: Screen) {
     const r = canvas.getBoundingClientRect(), finger = { x: point.x - r.x, y: point.y - r.y }, info = task(s);
-    const start = s.phase === 'push' ? screen(pushPoint(s.pushIndex, 0)) : s.phase === 'haul' ? screen({ x: HAUL_START, y: 1.2, z: ARM_Z }) : screen({ x: SWEEP_START, y: 1.2, z: SWEEP_Z });
+    const start = s.phase === 'push' ? screen(pushPoint(s.pushIndex, 0)) : s.phase === 'haul' ? screen({ x: HAUL_START, y: 1.2, z: ARM_Z }) : screen(sweeperPose(SWEEP_START, s.round.layout));
     if (Math.hypot(finger.x - info.to.x, finger.y - info.to.y) < 22) return 1;
     const dx = info.to.x - start.x, dy = info.to.y - start.y;
     return ((finger.x - start.x) * dx + (finger.y - start.y) * dy) / (dx * dx + dy * dy);
@@ -295,13 +298,21 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
       residues.forEach(r => { r.visible = r.position.x > edge; });
       sweeper.root.visible = index >= at('sweeper-arrival') && index <= at('sweeper-exit');
       const sweepX = s.phase === 'sweeper-arrival' ? SWEEP_START - (1 - smooth(t / 2)) * exit() : s.phase === 'sweeper-exit' ? SWEEP_END + (exit() - SWEEP_END) * smooth(t / 2.2) : SWEEP_START + (SWEEP_END - SWEEP_START) * s.swept;
-      sweeper.root.position.set(sweepX, 0.04, SWEEP_Z); sweeper.roll(sweepX); sweeper.brush(time, s.phase === 'sweep' && s.action !== 'ready'); sweeper.beacon(time, false);
+      const sweep = sweeperPose(sweepX, s.round.layout);
+      sweeper.root.position.set(sweepX, 0.04, sweep.z); sweeper.root.rotation.y = sweep.heading;
+      sweeper.stow(sweep.stow); sweeper.roll(sweepX); sweeper.brush(time, s.phase === 'sweep' && s.action !== 'ready'); sweeper.beacon(time, false);
       const reopened = s.phase === 'reopen' || s.phase === 'complete', opening = s.phase === 'complete' ? 1 : reopened ? smooth(t / 1) : 0;
-      barriers.forEach(b => { b.position.z = -0.55 - opening * 6.6; }); cones.forEach(c => { c.visible = !reopened || (s.phase === 'reopen' && t < 0.9); });
+      const road = traffic[s.round.layout];
+      gates.forEach(({ barrier, cone }, i) => {
+        const gate = road.gates[i];
+        barrier.position.set(gate.x, 0, gate.z + opening * (gate.openZ - gate.z));
+        cone.position.set(gate.coneX, 0, gate.coneZ);
+        cone.visible = !reopened || (s.phase === 'reopen' && t < 0.9);
+      });
       const u = s.phase === 'complete' ? 1 : s.phase === 'reopen' ? smooth((t - 1.2) / 4.8) : 0;
-      const carDistance = exit() + 10, carX = -10 + carDistance * u, lane = mountainLane(carX);
+      const carDistance = exit() - road.waitX, carX = road.waitX + carDistance * u, lane = mountainLane(carX, s.round.layout, 1.2);
       car.root.position.set(carX, 0.04, lane.z); car.root.rotation.y = lane.heading; car.pose('#d99679', u * carDistance, time, false, false);
-      shuttle.render(s.phase === 'reopen' ? t : 0, exit(), PASSENGER_PALETTES[s.round.palette].bus, idle);
+      shuttle.render(s.phase === 'reopen' ? t : 0, exit(), PASSENGER_PALETTES[s.round.palette].bus, idle, s.round.layout);
       workers.forEach((w, i) => {
         const greetCar = smooth(t - i * 0.2) * (1 - smooth((t - 4.5) / 1.2));
         const greetBus = smooth((t - 8.8 - i * 0.3) / 0.8) * (1 - smooth((t - 14) / 1.5));
@@ -311,7 +322,7 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
       });
       dust.forEach((d, i) => {
         d.visible = (s.phase === 'push' || s.phase === 'sweep') && s.action !== 'ready'; const u = (time * 0.8 + i / 12) % 1;
-        d.position.set(s.phase === 'push' ? p.x + Math.cos(PUSH_HEADING) * 2 + Math.sin(i * 4) * 0.6 : sweepX + 0.6, 0.25 + u * 0.55, s.phase === 'push' ? p.z - Math.sin(PUSH_HEADING) * 2 + Math.cos(i * 4) * 0.6 : SWEEP_Z + Math.sin(i * 3)); d.scale.setScalar(Math.sin(u * Math.PI));
+        d.position.set(s.phase === 'push' ? p.x + Math.cos(PUSH_HEADING) * 2 + Math.sin(i * 4) * 0.6 : sweepX + 0.6, 0.25 + u * 0.55, s.phase === 'push' ? p.z - Math.sin(PUSH_HEADING) * 2 + Math.cos(i * 4) * 0.6 : sweep.z + Math.sin(i * 3)); d.scale.setScalar(Math.sin(u * Math.PI));
       });
       confetti.forEach((c, i) => { c.visible = s.phase === 'complete'; const u = (time * 0.25 + i / 28) % 1; c.position.set(Math.sin(i * 5) * 7, 7 - u * 6, Math.cos(i * 7) * 4); c.rotation.set(time, i, time + i); c.scale.setScalar(Math.sin(u * Math.PI)); });
       renderer.render(scene, camera);

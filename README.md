@@ -241,8 +241,9 @@ There is no timer, penalty, fare collection or passenger sorting quiz.
 5. Drag the sweeper across the foreground road once. Its brushes progressively remove
    the fine residue, retaining cleaned sections through interruption. It leaves before
    the barriers move aside.
-6. The road edges define the curved, evenly spaced centre markings and the lane
-   followed by the waiting car and shuttle. Passengers and workers wave to each
+6. The road edges define the curved, evenly spaced centre markings. The waiting
+   car and shuttle keep right in both layouts. They use the guardrail side when
+   heading right and the mountain side when heading left. Passengers and workers wave to each
    other. Replay and selection become available after eight seconds. The scene
    finishes after sixteen seconds.
 
