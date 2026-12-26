@@ -19,12 +19,13 @@ import { mountSanitationUI, names, instruction, vehicleNames } from './ui.ts';
 import { sanitationIcons } from '../../app/sanitation-art.ts';
 const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' ? openingMusic.sanitation : 'maidens-prayer';
 export const createSanitationAudio = (context?: AudioContext) => createAudio({
-  rustle: ambience('street-leaves'),
+  rustle: ambience('street-leaves'), quietStreet: ambience('street-leaves', 0.25),
   garbageStop: 'garbage-stop', recycleStop: 'recycle-stop', foodStop: 'food-stop',
   bag: 'bag', secondBag: 'bag-on-bag', spill: 'bin-spill', press: 'compactor', lock: 'bin-mount', tip: 'bin-tip', scraps: 'scraps', lid: 'bin-lid',
   sweep: 'leaves', sweepLight: { clip: 'leaves', rate: 1.04, trim: 0.87 }, sweepEnd: { clip: 'leaves', rate: 1.04, trim: 0.72 },
   sideboard: 'sideboard', roll: 'bin-roll', foodReturn: 'food-hatch', deploy: 'brush-deploy', stow: 'brush-stow',
   garbageDepart: { clip: 'garbage-start', trim: 0.65, rate: 1 },
+  sweeperDepart: { clip: 'sweeper-start', trim: 0.55, rate: 1 },
   recycleDepart: { clip: 'recycle-start', trim: 0.65, rate: 1 },
   foodDepart: { clip: 'food-start', trim: 0.65, rate: 1 }, foodOpen: 'food-open',
   cardboard: 'cardboard', paper: 'newspaper', bottles: 'bottles', cans: 'cans',
@@ -57,7 +58,11 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
   } else if (s.phase === 'sweeper-departure') {
     // Keep the final sweep audible, then latch both brushes together.
     const at = BRUSH_STOW_END * phaseDuration(s.phase) - 0.18;
+    // The sweeper has merged back into the travel lane by this point.
+    if (s.elapsed < 1.25 && next.elapsed >= 1.25) return 'sweeperDepart';
     if (s.elapsed < at && next.elapsed >= at) return 'stow';
+  } else if (s.phase === 'celebrate') {
+    if (s.elapsed < 0.75 && next.elapsed >= 0.75) return 'quietStreet';
   } else if (s.phase === 'recycle-stow') {
     // The panel latches a quarter second into the clip.
     const at = phaseDuration('recycle-stow') - 0.25;

@@ -12,7 +12,7 @@ import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { ambience, createAudio } from '../../runtime/audio.ts';
 import { ambulanceDepartureSound, patientOnStretcher, startsAmbulanceClose, startsAmbulanceDeparture, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
-import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, PATROL_DEPART_AT, TAXI_OPEN_AT, TAXI_CLOSED_AT, DEBRIS, TOW_ARRIVAL_SECONDS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
+import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, PATROL_DEPART_AT, TAXI_STOP_AT, TAXI_OPEN_AT, TAXI_CLOSED_AT, DEBRIS, TOW_ARRIVAL_SECONDS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
 import { flatbedDepartureSound, startsRampLowerSound, startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
 import { PULL_START, RAISE_START, rearOnRamp } from './domain/towing.ts';
 import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
@@ -24,6 +24,7 @@ export const trafficSounds = {
   ambulanceStop: 'ambulance-stop', ambulanceDepart: ambulanceDepartureSound,
   flatbedDepart: flatbedDepartureSound,
   wheelLiftDepart: { clip: 'wheel-lift-start', trim: 0.65, rate: 1 },
+  taxiStop: { clip: 'taxi-stop', trim: 0.75, rate: 1 },
   taxiOpen: { clip: 'taxi-open', trim: 0.65, rate: 1 },
   taxiClose: { clip: 'taxi-door', trim: 0.65, rate: 1 },
   taxiDepart: { clip: 'taxi-start', trim: 0.65, rate: 1 },
@@ -65,8 +66,10 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
     if (s.elapsed < close && next.elapsed >= close) return 'taxiClose';
     const depart = TAXI_CLOSED_AT + 0.4;
     if (s.elapsed < depart && next.elapsed >= depart) return 'taxiDepart';
-    // A long reopening frame must leave room for the taxi door.
-    if (s.elapsed < 9.6 && next.elapsed >= 9.6 && next.elapsed < TAXI_OPEN_AT - 1) return 'bird';
+    // Finish braking as the taxi stops. Skip sounds whose animation has already passed.
+    const brake = TAXI_STOP_AT - 0.52;
+    if (s.elapsed < brake && next.elapsed >= brake && next.elapsed < TAXI_STOP_AT) return 'taxiStop';
+    if (s.elapsed < 9.6 && next.elapsed >= 9.6 && next.elapsed < brake - 1) return 'bird';
   }
   if (s.phase === 'sweep' && next.cleaned > s.cleaned) {
     // First, middle and last patch only. A long drag sounds the latest one crossed.

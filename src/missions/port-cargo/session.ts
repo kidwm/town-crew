@@ -13,17 +13,18 @@ import { screenDistance } from '../../runtime/crane-control.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { CRANE_ATTACH_SECONDS } from '../../runtime/crane-control.ts';
 import { ambience, createAudio } from '../../runtime/audio.ts';
-import { FORK_EXIT_TURN_SECONDS, HIGH_PICKUP_AT, DEPLOY_SECONDS, RETRACT_SECONDS, createPort, chooseRound, missionStages, isCraneStage, loweringStart, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
+import { FORK_EXIT_TURN_SECONDS, HIGH_PICKUP_AT, DEPLOY_SECONDS, RETRACT_SECONDS, FERRY_MIDPOINT, farewellTime, createPort, chooseRound, missionStages, isCraneStage, loweringStart, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
 import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
 export const createPortAudio = (context?: AudioContext) => createAudio({
-  lap: ambience('quay-lap'), gull: ambience('distant-gull', 0.25),
+  lap: ambience('quay-lap'), gull: ambience('distant-gull', 0.25), ferry: ambience('trawl-wake', 0.25),
   moored: 'ship-moor', emptyMoor: { clip: 'mooring', rate: 1.04, trim: 0.9 },
   parked: 'empty-flatbed-stop', freightStop: 'freight-stop',
-  pickup: { clip: 'sling-lift', rate: 0.96, trim: 1 }, lower: 'cargo-winch',
+  pickup: { clip: 'sling-lift', rate: 0.96, trim: 1 }, shipPickup: { clip: 'sling-lift', rate: 0.96, trim: 0.84 },
+  lower: 'cargo-winch', shipLower: { clip: 'cargo-winch', rate: 1, trim: 0.84 },
   fork: 'forklift', highFork: 'fork-high', withdraw: 'fork-out',
-  fruit: 'fruit-crate', toys: 'toy-crate', raise: 'fork-raise',
+  fruit: 'fruit-crate', toys: 'toy-crate', raise: { clip: 'wheel-raise', rate: 1.04, trim: 0.82 },
   ship: { clip: 'deck-full', rate: 1.04, trim: 0.92 }, fullShip: 'deck-full',
   truck: 'truck-seat', fullTruck: 'flatbed-full',
   sail: 'ship-wake', emptyWake: { clip: 'trawl-wake', rate: 1.04, trim: 0.88 },
@@ -36,10 +37,12 @@ export const createPortAudio = (context?: AudioContext) => createAudio({
 
 export function portSound(s: PortState, next: PortState) {
   const outbound = s.round.direction === 'load';
-  if (s.action === 'hoisting' && s.elapsed < CRANE_ATTACH_SECONDS && next.elapsed >= CRANE_ATTACH_SECONDS) return 'pickup';
+  if (s.action === 'hoisting' && s.elapsed < CRANE_ATTACH_SECONDS && next.elapsed >= CRANE_ATTACH_SECONDS) {
+    return outbound ? 'pickup' : 'shipPickup';
+  }
   if (s.action === 'lowering' && next.action === 'lowering') {
     const start = loweringStart(s);
-    if (s.elapsed <= start && next.elapsed > start) return 'lower';
+    if (s.elapsed <= start && next.elapsed > start) return outbound ? 'shipLower' : 'lower';
   }
   if (s.phase === 'crane-ready') {
     // Finish the hydraulic stroke as the supports touch down.
@@ -56,7 +59,10 @@ export function portSound(s: PortState, next: PortState) {
   if (s.phase === 'departure' && !outbound && s.elapsed < 0.8 && next.elapsed >= 0.8) return 'freightDepart';
   // Let the wake and truck fade first. The gull is heard only once during the farewell.
   if (s.phase === 'departure' && s.elapsed < 2.2 && next.elapsed >= 2.2) return 'lap';
-  if (s.phase === 'arrival' && s.elapsed < 2.4 && next.elapsed >= 2.4) return 'gull';
+  if (s.phase === 'arrival') {
+    if (s.elapsed < 2.4 && next.elapsed >= 2.4) return 'gull';
+    if (farewellTime(s) < FERRY_MIDPOINT && farewellTime(next) >= FERRY_MIDPOINT) return 'ferry';
+  }
   if (s.phase === 'forklift-exit') {
     // Only the outbound route sends the flatbed away. Let its engine fade before the forklift.
     if (outbound && s.elapsed < 0.2 && next.elapsed >= 0.2) return 'emptyTruck';

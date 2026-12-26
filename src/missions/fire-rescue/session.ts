@@ -37,7 +37,9 @@ export function fireSound(s: FireState, next: FireState) {
     return s.phase === 'roof-fire' ? 'roofOut' : 'out';
   }
   // Aiming and re-wetting an already cooled spot do not count as first contact.
-  if (s.wet !== null && s.fires[s.wet] === 1 && next.fires[s.wet] < 1) return 'hit';
+  if (s.wet !== null && s.fires[s.wet] === 1 && next.fires[s.wet] < 1) {
+    return s.phase === 'roof-fire' ? 'roofHit' : 'hit';
+  }
   if (s.action === 'dragging' && next.action === 'working' && isDriving(s)) {
     return s.phase === 'ambulance' ? 'ambulanceStop' : 'parked';
   }

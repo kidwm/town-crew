@@ -426,7 +426,7 @@ test('each fire splashes only on first cooling, then hisses once even after re-a
     const wet = fire.spray(held, point, id);
     assert.equal(fireSound(held, wet), undefined);
     const first = listen(wet, fire.advance, fireSound, 1);
-    assert.deepEqual(first.events, ['hit']);
+    assert.deepEqual(first.events, [id === 3 ? 'roofHit' : 'hit']);
     const away = fire.spray(first.state, point, null);
     assert.equal(fireSound(first.state, away), undefined);
     const again = fire.spray(away, point, id);
@@ -703,7 +703,7 @@ test('patrol, motorcycle, van and tow truck stops follow the vehicle in both lay
   }
 });
 
-test('the pickup taxi opens for the resident and latches on departure without replay on resume', () => {
+test('the pickup taxi brakes, opens for the resident and latches on departure without replay on resume', () => {
   const clearing = listen(traffic.createTraffic('reopen'), traffic.advance, trafficSound, 19);
   assert.deepEqual(clearing.events, []);
   const patrol = listen(traffic.resumeTraffic(clearing.state)!, traffic.advance, trafficSound, 2);
@@ -714,7 +714,11 @@ test('the pickup taxi opens for the resident and latches on departure without re
   assert.deepEqual(waiting.events, ['bird']);
   assert.equal(trafficSound(passing.state, traffic.advance(passing.state, 2.5)), undefined);
   assert.equal(trafficSound(passing.state, traffic.advance(passing.state, 3)), 'taxiOpen');
-  const parked = listen(traffic.resumeTraffic(waiting.state)!, traffic.advance, trafficSound, 56);
+  const approaching = listen(traffic.resumeTraffic(waiting.state)!, traffic.advance, trafficSound, 36);
+  assert.deepEqual(approaching.events, []);
+  const brake = listen(traffic.resumeTraffic(approaching.state)!, traffic.advance, trafficSound, 1);
+  assert.deepEqual(brake.events, ['taxiStop']);
+  const parked = listen(traffic.resumeTraffic(brake.state)!, traffic.advance, trafficSound, 19);
   assert.deepEqual(parked.events, []);
   const open = listen(traffic.resumeTraffic(parked.state)!, traffic.advance, trafficSound, 2);
   assert.deepEqual(open.events, ['taxiOpen']);
@@ -729,6 +733,17 @@ test('the pickup taxi opens for the resident and latches on departure without re
   const gone = listen(traffic.resumeTraffic(leaving.state)!, traffic.advance, trafficSound, 61);
   assert.deepEqual(gone.events, []);
   assert.equal(gone.state.phase, 'complete');
+});
+
+test('a delayed traffic frame skips the bird before braking and never brakes after parking', () => {
+  const start = traffic.createTraffic('reopen');
+  const beforeBird = traffic.advance(start, 9.5);
+  const at = (t: number) => trafficSound(beforeBird, traffic.advance(start, t));
+  assert.equal(at(11), undefined);
+  assert.equal(at(11.47), undefined);
+  assert.equal(at(11.48), 'taxiStop');
+  assert.equal(at(12), undefined);
+  assert.equal(at(12.5), 'taxiOpen');
 });
 
 test('debris sounds only at the first, middle and last patches, even after a reversal and reload', () => {
@@ -998,7 +1013,7 @@ test('both quay routes sound the crate that actually landed, in either order', (
       const held = port.grab(s);
       const pickup = fork ? port.drive(held, 1, id) : port.moveLoad(held, port.craneSource(s, id), id);
       const raised = listen(pickup, port.advance, portSound, 180);
-      assert.deepEqual(raised.events, [fork ? 'highFork' : 'pickup']);
+      assert.deepEqual(raised.events, [fork ? 'highFork' : 'shipPickup']);
       const carry = port.grab(raised.state);
       assert.equal(portSound(carry, port.release(carry, true)), undefined);
       const drop = fork ? port.drive(carry, 1) : port.moveLoad(carry, port.craneTarget(raised.state));
@@ -1028,7 +1043,7 @@ test('the second pallet sounds the loaded deck or truck regardless of crate orde
         const drop = ship ? port.moveLoad(carry, port.craneTarget(carry)) : port.drive(carry, 1);
         const landed = listen(drop, port.advance, portSound, 180);
         const seat = ship ? ['ship', 'fullShip'][slot] : ['truck', 'fullTruck'][slot];
-        const expected = ship ? ['lower', seat] : ['raise', seat, 'withdraw'];
+        const expected = ship ? ['shipLower', seat] : ['raise', seat, 'withdraw'];
         if (slot === 1) expected.push(...(ship ? ['retract', 'craneDepart'] : ['forkDepart']));
         assert.deepEqual(landed.events, expected);
         state = port.resumePort(landed.state)!;
@@ -1058,9 +1073,9 @@ test('port hook, cargo placement and cancellation follow both crane directions',
     assert.equal(portSound(drag, port.release(drag, true)), undefined);
     const lift = port.moveLoad(drag, port.craneSource(s, 0), 0);
     const held = listen(lift, port.advance, portSound, 30);
-    assert.deepEqual(held.events, ['pickup']);
+    assert.deepEqual(held.events, [direction === 'load' ? 'pickup' : 'shipPickup']);
     const lower = port.moveLoad(port.grab(held.state), port.craneTarget(held.state));
-    assert.deepEqual(listen(lower, port.advance, portSound, 60).events, ['lower', direction === 'load' ? 'ship' : 'fruit']);
+    assert.deepEqual(listen(lower, port.advance, portSound, 60).events, direction === 'load' ? ['shipLower', 'ship'] : ['lower', 'fruit']);
     const fork = port.createPort('forklift', s.round);
     const pickup = listen(port.drive(port.grab(fork), 1, 0), port.advance, portSound, 180);
     assert.deepEqual(pickup.events, [direction === 'load' ? 'highFork' : 'fork']);
@@ -1084,7 +1099,18 @@ test('port hook, cargo placement and cancellation follow both crane directions',
     assert.equal(shore.state.phase, 'arrival');
     const farewell = listen(port.resumePort(shore.state)!, port.advance, portSound, 50);
     assert.deepEqual(farewell.events, ['gull']);
-    assert.deepEqual(listen(port.resumePort(farewell.state)!, port.advance, portSound, 250).events, []);
+    assert.deepEqual(listen(port.resumePort(farewell.state)!, port.advance, portSound, 250).events, ['ferry']);
+  }
+});
+
+test('the ferry wake crosses the midpoint once after the gull on either quay route', () => {
+  for (const direction of ['load', 'unload'] as const) for (const layout of [0, 1] as const) {
+    const arrival = port.createPort('arrival', { direction, layout, palette: 0 });
+    const before = listen(arrival, port.advance, portSound, 156);
+    assert.deepEqual(before.events, ['gull']);
+    const crossing = listen(port.resumePort(before.state)!, port.advance, portSound, 1);
+    assert.deepEqual(crossing.events, ['ferry']);
+    assert.deepEqual(listen(port.resumePort(crossing.state)!, port.advance, portSound, 140).events, []);
   }
 });
 
@@ -1498,7 +1524,23 @@ test('sweeper brushes deploy together late on approach and latch together when s
     assert.deepEqual(end.events, []);
     const stow = listen(sanitation.resumeSanitation(end.state)!, sanitation.advance, sanitationSound, 1);
     assert.deepEqual(stow.events, ['stow']);
-    assert.deepEqual(listen(sanitation.resumeSanitation(stow.state)!, sanitation.advance, sanitationSound, 55).events, []);
+    assert.deepEqual(listen(sanitation.resumeSanitation(stow.state)!, sanitation.advance, sanitationSound, 55).events, ['sweeperDepart']);
+  }
+});
+
+test('the sweeper accelerates after merging, then the empty street rustles once during celebration', () => {
+  for (const layout of [0, 1] as const) {
+    const round = { ...sanitation.defaultRound, layout };
+    const merging = listen(sanitation.createSanitation('sweeper-departure', round), sanitation.advance, sanitationSound, 24);
+    assert.deepEqual(merging.events, ['stow']);
+    const moving = listen(sanitation.resumeSanitation(merging.state)!, sanitation.advance, sanitationSound, 1);
+    assert.deepEqual(moving.events, ['sweeperDepart']);
+    const quiet = listen(sanitation.resumeSanitation(moving.state)!, sanitation.advance, sanitationSound, 45);
+    assert.equal(quiet.state.phase, 'celebrate');
+    assert.deepEqual(quiet.events, []);
+    const leaves = listen(sanitation.resumeSanitation(quiet.state)!, sanitation.advance, sanitationSound, 2);
+    assert.deepEqual(leaves.events, ['quietStreet']);
+    assert.deepEqual(listen(sanitation.resumeSanitation(leaves.state)!, sanitation.advance, sanitationSound, 50).events, []);
   }
 });
 
@@ -1649,7 +1691,11 @@ test('the grain truck brakes once after parking beside the combine', () => {
 
 test('the empty farm flatbed and loader each stop once on arrival', () => {
   for (const layout of [0, 1] as const) {
-    const approach = listen(farm.createFarm('flat-in', { layout, pet: 'dog' }), farm.advance, farmSound, 43);
+    const entry = listen(farm.createFarm('flat-in', { layout, pet: 'dog' }), farm.advance, farmSound, 13);
+    assert.deepEqual(entry.events, []);
+    const bird = listen(farm.resumeFarm(entry.state)!, farm.advance, farmSound, 1);
+    assert.deepEqual(bird.events, ['bird']);
+    const approach = listen(farm.resumeFarm(bird.state)!, farm.advance, farmSound, 29);
     assert.deepEqual(approach.events, []);
     const parked = listen(farm.resumeFarm(approach.state)!, farm.advance, farmSound, 2);
     assert.equal(parked.state.phase, 'loader-in');

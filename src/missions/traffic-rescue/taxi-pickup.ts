@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import { createTaxi } from '../../runtime/taxi.ts';
 import type { Shapes } from '../../runtime/geometry.ts';
 import type { createPerson } from '../../runtime/emergency-models.ts';
-import { REOPEN_ACTIONS, REOPEN_END, TAXI_OPEN_AT, TAXI_CLOSED_AT, smooth } from './domain/traffic.ts';
+import { REOPEN_ACTIONS, REOPEN_END, TAXI_STOP_AT, TAXI_OPEN_AT, TAXI_CLOSED_AT, smooth } from './domain/traffic.ts';
 
 const laneZ = -4.7, stopX = 0;
-const stopAt = TAXI_OPEN_AT - 0.5, closeAt = TAXI_CLOSED_AT - 0.55;
+const closeAt = TAXI_CLOSED_AT - 0.55;
 const waitingZ = -6.4, thresholdZ = -5.92;
 const seatOffset = { x: 0.62, y: 0.48, z: -0.22 };
 const lerp = THREE.MathUtils.lerp;
@@ -25,14 +25,14 @@ export function createTaxiPickup(shapes: Shapes, camera: THREE.OrthographicCamer
     root: taxi.root,
     render(t: number, resident: ReturnType<typeof createPerson>) {
       taxi.root.visible = t >= REOPEN_ACTIONS && t < REOPEN_END;
-      const arrival = THREE.MathUtils.clamp((t - REOPEN_ACTIONS) / (stopAt - REOPEN_ACTIONS), 0, 1);
+      const arrival = THREE.MathUtils.clamp((t - REOPEN_ACTIONS) / (TAXI_STOP_AT - REOPEN_ACTIONS), 0, 1);
       const departure = THREE.MathUtils.clamp((t - TAXI_CLOSED_AT) / (REOPEN_END - TAXI_CLOSED_AT), 0, 1);
       const laneOffset = laneZ * Math.sin(bearing);
       const startX = (camera.right + laneOffset - silhouette.min.x) / Math.cos(bearing);
       const exitX = (camera.left + laneOffset - silhouette.max.x) / Math.cos(bearing);
       const x = stopX + (startX - stopX) * (1 - arrival) ** 2 + (exitX - stopX) * departure ** 2;
       taxi.root.position.set(x, 0, laneZ);
-      const open = smooth((t - stopAt) / (TAXI_OPEN_AT - stopAt)) * (1 - smooth((t - closeAt) / (TAXI_CLOSED_AT - closeAt)));
+      const open = smooth((t - TAXI_STOP_AT) / (TAXI_OPEN_AT - TAXI_STOP_AT)) * (1 - smooth((t - closeAt) / (TAXI_CLOSED_AT - closeAt)));
       taxi.pose(-x, t, open);
 
       // Approach from behind the open door, then step through it into the rear seat.

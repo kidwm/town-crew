@@ -64,6 +64,7 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
     // Only the first approach passes two standing rows. Reduced motion freezes the stalks.
     if (!reducedMotion && s.phase === 'align' && s.elapsed < 0.15 && next.elapsed >= 0.15) return 'breeze';
     if (s.phase === 'tractor-in' && s.elapsed < 0.65 && next.elapsed >= 0.65) return 'bird';
+    if (s.phase === 'flat-in' && s.elapsed < 0.7 && next.elapsed >= 0.7) return 'bird';
     // Align the hydraulic stop and the gate latch with the ends of their respective motions.
     if (s.phase === 'turn' || s.phase === 'dock') {
       const start = times[s.phase] * headerRaised[s.phase] - 0.4;

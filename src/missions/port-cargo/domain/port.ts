@@ -269,6 +269,7 @@ export const DEPARTURE_SECONDS = 3.6;
 // Each four-bar Alla Hornpipe phrase has 12 half-note beats at 84 bpm.
 export const FAREWELL_PHRASE = 12 * 60 / 84;
 export const FERRY_ENTRANCE = 5.7;
+export const FERRY_MIDPOINT = (FERRY_ENTRANCE + 2 * FAREWELL_PHRASE) / 2;
 export function farewellTime(s: PortState) {
   if (s.phase === 'departure') return s.elapsed;
   if (s.phase === 'arrival') return DEPARTURE_SECONDS + s.elapsed;
