@@ -13,6 +13,7 @@ import { screenDistance } from '../../runtime/crane-control.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { CRANE_ATTACH_SECONDS } from '../../runtime/crane-control.ts';
 import { ambience, createAudio } from '../../runtime/audio.ts';
+import { freightStopSound } from '../construction-sounds.ts';
 import { FORK_EXIT_TURN_SECONDS, HIGH_PICKUP_AT, DEPLOY_SECONDS, RETRACT_SECONDS, FERRY_MIDPOINT, farewellTime, createPort, chooseRound, missionStages, isCraneStage, loweringStart, craneSource, forkCount, available, grab, drive, moveLoad, release, advance, canFinish, progress, smooth } from './domain/port.ts';
 import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
@@ -21,10 +22,11 @@ export const createPortAudio = (context?: AudioContext) => createAudio({
   quayLap: ambience('quay-lap', 0.25), lap: ambience('quay-lap'),
   gull: ambience('distant-gull', 0.25), ferry: ambience('trawl-wake', 0.25),
   moored: 'ship-moor', emptyMoor: { clip: 'mooring', rate: 1.04, trim: 0.9 },
-  parked: 'empty-flatbed-stop', freightStop: 'freight-stop',
+  parked: 'empty-flatbed-stop', freightStop: freightStopSound,
   pickup: { clip: 'sling-lift', rate: 0.96, trim: 1 }, shipPickup: { clip: 'sling-lift', rate: 0.96, trim: 0.84 },
   lower: 'cargo-winch', shipLower: { clip: 'cargo-winch', rate: 1, trim: 0.84 },
-  fork: 'forklift', highFork: 'fork-high', withdraw: 'fork-out',
+  fork: 'forklift', emptyFork: { clip: 'hydraulic', rate: 1, trim: 0.5 }, highFork: 'fork-high',
+  withdraw: 'fork-out', farWithdraw: { clip: 'fork-out', rate: 1, trim: 0.84 },
   fruit: 'fruit-crate', toys: 'toy-crate', raise: { clip: 'wheel-raise', rate: 1.04, trim: 0.82 },
   ship: { clip: 'deck-full', rate: 1.04, trim: 0.92 }, fullShip: 'deck-full',
   truck: 'truck-seat', fullTruck: 'flatbed-full',
@@ -75,16 +77,17 @@ export function portSound(s: PortState, next: PortState) {
     const at = outbound ? 2.3 : 2.7, until = outbound ? 2.5 : 2.9;
     if (s.elapsed < at && next.elapsed >= at && next.elapsed < until) return 'quayLap';
   }
+  // On the quay the load rises immediately. At the truck the empty forks rise first.
+  if (s.action === 'dragging' && next.action === 'picking') return outbound ? 'emptyFork' : 'fork';
   if (outbound) {
     // The pallet leaves the truck before the forklift reverses and turns.
     if (s.action === 'picking' && s.elapsed < HIGH_PICKUP_AT && next.elapsed >= HIGH_PICKUP_AT) return 'highFork';
   } else {
-    if (!s.carrying && next.carrying) return 'fork';
     // Only the shore-to-truck route raises a loaded pallet before insertion.
     if (s.action === 'dragging' && next.action === 'loading') return 'raise';
   }
   // Let the pallet settle before the tines slide clear.
-  if (s.action === 'returning' && s.elapsed < 0.35 && next.elapsed >= 0.35) return 'withdraw';
+  if (s.action === 'returning' && s.elapsed < 0.35 && next.elapsed >= 0.35) return outbound ? 'farWithdraw' : 'withdraw';
   // Both routes stage pallets on the quay, then seat them on the ship or flatbed.
   if (next.unloaded.length > s.unloaded.length) return next.unloaded[s.unloaded.length] === 0 ? 'fruit' : 'toys';
   if (next.loaded.length > s.loaded.length) {

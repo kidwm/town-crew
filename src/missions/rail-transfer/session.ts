@@ -25,14 +25,17 @@ export const createRailAudio = (context?: AudioContext) => createAudio({
   'high-speed-stop': 'hsr-stop', 'regional-stop': 'rail-brake', 'metro-stop': 'metro-stop', 'tram-stop': 'tram-stop',
   'high-speed-open': 'hsr-open', 'regional-open': 'rail-open', 'metro-open': 'metro-open',
   'tram-open': { clip: 'rail-open', rate: 1.04, trim: 0.92 },
-  'high-speed-close': 'hsr-close', 'regional-close': 'train-door', 'metro-close': 'metro-close', 'tram-close': 'tram-close',
   // Both layouts keep high-speed and regional trains on the back tracks.
+  'high-speed-close': { clip: 'hsr-close', rate: 1, trim: 0.85 }, 'regional-close': { clip: 'train-door', rate: 1, trim: 0.85 },
+  'metro-close': 'metro-close', 'tram-close': 'tram-close',
   'high-speed': { clip: 'hsr', rate: 1, trim: 0.85 }, regional: { clip: 'train', rate: 1, trim: 0.85 },
   metro: 'metro', tram: 'tram',
 }, context);
 
 export function railSound(s: RailState, next: RailState) {
   if (s.phase === 'entrance' && s.order.length === 2 && s.elapsed < 1.5 && next.elapsed >= 1.5) return 'leaves';
+  if (s.phase === 'passengers' && next.phase === 'passengers' && s.order.length === 0 &&
+      s.elapsed < 3.2 && next.elapsed >= 3.2 && next.elapsed < 3.4) return 'leaves';
   // The finale clock can cross a phase boundary or skip an entire braking motion.
   const before = finaleTime(s), after = finaleTime(next);
   if (before !== undefined && after !== undefined) {

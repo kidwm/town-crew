@@ -11,19 +11,21 @@ const traffic = [
 export type Craft = typeof traffic[number][number];
 
 const secondStart = 1.13;
-const secondEnd = (kind: Craft) => kind === 'sailboat' ? 3 : 2.82;
+function crossingWindow(kind: Craft, index: number) {
+  if (index === 1) return { start: secondStart, end: kind === 'sailboat' ? 3 : 2.82 };
+  return kind === 'speedboat' ? { start: 0.12, end: 0.92 } : { start: 0, end: 1.12 };
+}
 
-export function secondCrossing(round: Round) {
-  const kind = traffic[round.pair][1];
-  return { kind, center: showStart + (secondStart + secondEnd(kind)) * phrase / 2 };
+export function crossingCenter(round: Round, elapsed: number) {
+  const index = elapsed < showStart + secondStart * phrase ? 0 : 1;
+  const kind = traffic[round.pair][index], { start, end } = crossingWindow(kind, index);
+  return { kind, center: showStart + (start + end) * phrase / 2 };
 }
 
 export function crossings(round: Round, elapsed: number, edge: number) {
   const t = (elapsed - showStart) / phrase;
   return traffic[round.pair].map((kind, i) => {
-    const fast = kind === 'speedboat';
-    const start = i ? secondStart : fast ? 0.12 : 0;
-    const end = i ? secondEnd(kind) : fast ? 0.92 : 1.12;
+    const { start, end } = crossingWindow(kind, i);
     const direction = i ? -1 : 1;
     return {
       kind, direction, z: i ? -2.98 : -3.86,

@@ -20,28 +20,31 @@ import { mountMountainUI, names, instruction, step, vehicleSteps } from './ui.ts
 import { mountainIcons } from '../../app/mountain-art.ts';
 
 const brush = (trim: number) => ({ clip: 'brush', rate: 1, trim } as const);
+const push = (rate: number, trim: number) => ({ clip: 'dozer', rate, trim } as const);
 
 export const createMountainAudio = (context?: AudioContext) => createAudio({
   pines: ambience('pine-wind', 0.35), bird: ambience('valley-bird', 0.25), breeze: ambience('pine-wind', 0.25),
-  push: 'dozer', pushHeavy: { clip: 'dozer', rate: 0.96, trim: 1 }, pushEnd: { clip: 'dozer', rate: 1.04, trim: 0.84 },
+  push: 'dozer', pushHeavy: push(0.96, 1), pushEnd: push(1.04, 0.84),
+  farPush: push(1, 0.84), farPushHeavy: push(0.96, 0.84), farPushEnd: push(1.04, 0.84 * 0.84),
   scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', stacked: 'rock-stack',
   soil: 'soil', farSoil: { clip: 'soil', rate: 1, trim: 0.84 }, pour: 'sand',
   sweep: 'brush', sweep2: brush(0.94), sweep3: brush(0.88), sweep4: brush(0.82), sweep5: brush(0.76), sweep6: brush(0.7),
   parked: { clip: 'empty-flatbed-stop', rate: 0.95, trim: 1 }, tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
   excavatorStop: 'excavator-stop', loaderStop: 'loader-stop', lower: 'loader-lower', turn: 'dozer-turn', cover: 'soil-on-rocks',
+  loaderWait: { clip: 'loader-stop', rate: 1, trim: 0.6 },
   dozerDepart: { clip: 'excavator-start', trim: 0.6, rate: 0.96 },
   excavatorDepart: { clip: 'excavator-start', trim: 0.65, rate: 1 },
   loaderDepart: { clip: 'loader-start', trim: 0.6, rate: 1 },
   sweeperStop: 'sweeper-stop', sweeperDepart: { clip: 'sweeper-start', trim: 0.65, rate: 1 },
 }, context);
 
-const pushCues = ['push', 'pushHeavy', 'pushEnd'] as const;
+const pushCues = [['farPush', 'farPushHeavy', 'farPushEnd'], ['push', 'pushHeavy', 'pushEnd']] as const;
 const sweepCues = ['sweep', 'sweep2', 'sweep3', 'sweep4', 'sweep5', 'sweep6'] as const;
 
 export function mountainSound(s: MountainState, next: MountainState) {
   if (s.phase === 'push') {
-    const pass = s.pushIndex, reached = Math.floor(next.pushes[pass] * pushCues.length);
-    if (reached > Math.floor(s.pushes[pass] * pushCues.length)) return pushCues[reached - 1];
+    const pass = s.pushIndex, cues = pushCues[pass], reached = Math.floor(next.pushes[pass] * cues.length);
+    if (reached > Math.floor(s.pushes[pass] * cues.length)) return cues[reached - 1];
   }
   if (s.motion === 'push-return' && s.elapsed < DOZER_TURN_AT && next.elapsed >= DOZER_TURN_AT) return 'turn';
   if (s.phase === 'sweep') {
@@ -55,6 +58,11 @@ export function mountainSound(s: MountainState, next: MountainState) {
     return s.soilLoaded.length > 0 ? 'cushioned' : 'rock';
   }
   // Use the gaps between machines, before the approaching vehicle brakes.
+  if (s.phase === next.phase && (s.phase === 'loader-arrival' || s.phase === 'excavator-arrival')) {
+    if (s.phase === 'loader-arrival' && s.elapsed < 1.5 && next.elapsed >= 1.5 && next.elapsed < 1.7) return 'loaderWait';
+    const second = s.phase === (s.workOrder === 'rocks-first' ? 'loader-arrival' : 'excavator-arrival');
+    if (second && s.elapsed < 0.35 && next.elapsed >= 0.35 && next.elapsed < 0.5) return 'breeze';
+  }
   if (s.phase === next.phase && s.elapsed < 0.65 && next.elapsed >= 0.65) {
     if (s.phase === 'truck-arrival') return 'pines';
     if (s.phase === 'sweeper-arrival') return 'bird';

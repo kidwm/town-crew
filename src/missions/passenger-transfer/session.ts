@@ -25,13 +25,13 @@ export const createTransferAudio = (context?: AudioContext) => createAudio({
   schoolWait: { clip: 'school-stop', rate: 1, trim: 0.5 },
   coachWait: { ...coachStop, trim: coachStop.trim * 0.5 },
   taxiWait: { clip: 'taxi-stop', rate: 1, trim: 0.55 },
-  busStop: 'bus-stop', door: 'bus-open', fold: 'bus-fold', busDepart: 'bus-start',
+  busStop: 'bus-stop', door: { clip: 'hsr-open', rate: 0.96, trim: 0.92 }, fold: 'bus-fold', busDepart: 'bus-start',
   schoolStop: 'school-stop', schoolOpen: 'school-open', schoolClose: 'school-close', schoolDepart: 'school-start',
   coachStop,
   hatchOpen: 'hatch-open', hatch: 'luggage-hatch',
   coachDepart: { clip: 'bus-start', rate: 0.96, trim: 0.96 },
   taxiStop: 'taxi-stop', taxiOpen: 'taxi-open', taxiClose: 'taxi-door', taxiDepart: 'taxi-start',
-  wheels: 'suitcase', luggage: 'case-settle',
+  wheels: 'suitcase', luggage: 'case-settle', platformCase: { clip: 'case-settle', rate: 1, trim: 0.55 },
 }, context);
 
 export function transferSound(s: TransitState, next: TransitState) {
@@ -57,6 +57,8 @@ export function transferSound(s: TransitState, next: TransitState) {
     if (s.phase === 'celebrate' && s.elapsed < wave && next.elapsed >= wave) return 'farewellLeaves';
     const start = doorClosingStart[s.phase];
     if (start !== undefined) {
+      // The case lands at 5.2 s, just before the folding door starts closing.
+      if (s.phase === 'unloading' && s.elapsed < 5.1 && next.elapsed >= 5.1 && next.elapsed < start) return 'platformCase';
       // The coach shuts both doors together. Use only the hatch and time its latch to contact.
       const vehicle = currentVehicle(s);
       const end = start + DOOR_CLOSE_SECONDS;
@@ -67,10 +69,11 @@ export function transferSound(s: TransitState, next: TransitState) {
         return vehicle === 'school' ? 'schoolClose' : 'fold';
       }
     }
-    if (s.phase === 'luggage' && s.action === 'dragging' && next.action === 'dragging') {
+    if (s.phase === 'luggage' && s.action === 'dragging' && next.action === 'dragging' && !s.aim && !next.aim) {
       const home = suitcaseHome(s.round);
-      if (s.luggage.x === home.x && s.luggage.z === home.z &&
-          (next.luggage.x !== home.x || next.luggage.z !== home.z)) return 'wheels';
+      // scene.world projects pointer drags onto y = 0.6, above the resting case.
+      const rolled = (bag: TransitState['luggage']) => Math.hypot(bag.x - home.x, bag.z - home.z) >= 0.18 - 1e-9;
+      if (s.luggage.y <= 0.6 && next.luggage.y <= 0.6 && !rolled(s.luggage) && rolled(next.luggage)) return 'wheels';
     }
     return;
   }

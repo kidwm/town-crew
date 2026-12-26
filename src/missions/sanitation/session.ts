@@ -13,7 +13,7 @@ import { createDragHint } from '../../runtime/drag-hint.ts';
 import { acquireMusicControls } from '../../runtime/mission-music.ts';
 import { createSanitation, chooseRound, validRound, stages, available, currentVehicle, driving, lifting, grab, drive, moveItem, release, advance, progress, vehicles, cargoPairs, vehicleOrder, stageOrder, phaseDuration } from './domain/sanitation.ts';
 import type { Stage, SanitationState, Item, Service } from './domain/sanitation.ts';
-import { BIN_RETURN_AT, BRUSH_DEPLOY_START, BRUSH_STOW_END, LID_CLOSED_AT } from './domain/site.ts';
+import { BIN_RETURN_AT, BRUSH_DEPLOY_START, BRUSH_STOW_END, LID_CLOSED_AT, home } from './domain/site.ts';
 import type { SanitationScene } from './scene.ts';
 import { mountSanitationUI, names, instruction, vehicleNames } from './ui.ts';
 import { sanitationIcons } from '../../app/sanitation-art.ts';
@@ -22,6 +22,10 @@ export const createSanitationAudio = (context?: AudioContext) => createAudio({
   rustle: ambience('street-leaves'), quietStreet: ambience('street-leaves', 0.25),
   garbageStop: 'garbage-stop', recycleStop: 'recycle-stop', foodStop: 'food-stop',
   bag: 'bag', secondBag: 'bag-on-bag', spill: 'bin-spill', press: 'compactor', lock: 'bin-mount', tip: 'bin-tip', scraps: 'scraps', lid: 'bin-lid',
+  fullRoll: { clip: 'bin-roll', rate: 0.96, trim: 0.65 },
+  farLock: { clip: 'bin-mount', rate: 1, trim: 0.84 },
+  farTip: { clip: 'bin-tip', rate: 1, trim: 0.84 },
+  farLid: { clip: 'bin-lid', rate: 1, trim: 0.84 },
   sweep: 'leaves', sweepLight: { clip: 'leaves', rate: 1.04, trim: 0.87 }, sweepEnd: { clip: 'leaves', rate: 1.04, trim: 0.72 },
   sideboard: 'sideboard', roll: 'bin-roll', foodReturn: 'food-hatch', deploy: 'brush-deploy', stow: 'brush-stow',
   garbageDepart: { clip: 'garbage-start', trim: 0.65, rate: 1 },
@@ -49,8 +53,16 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
     if (s.phase === 'food-exit') return 'foodDepart';
     // The roof hatch opens as the bin moves into position, before its rim locks.
     if (next.phase === 'food-lock') return 'foodOpen';
-    if (s.phase === 'bin-lock' || s.phase === 'food-lock') return 'lock';
-    if (next.phase === 'bin-tip' || next.phase === 'food-tip') return 'tip';
+    if (s.phase === 'bin-lock') return 'farLock';
+    if (s.phase === 'food-lock') return 'lock';
+    if (next.phase === 'bin-tip') return 'farTip';
+    if (next.phase === 'food-tip') return 'tip';
+  } else if (s.phase === 'bin-dock' && s.held === 'bin' && next.held === 'bin' && !s.near && !next.near) {
+    const origin = home(s.round, 'bin'), from = s.positions.bin, to = next.positions.bin;
+    const rolled = (p: typeof origin) => Math.hypot(p.x - origin.x, p.z - origin.z) >= 0.25;
+    if (from.y <= origin.y && to.y <= origin.y && !rolled(from) && rolled(to)) return 'fullRoll';
+  } else if (s.phase === 'garbage-departure') {
+    if (s.elapsed < 1.45 && next.elapsed >= 1.45 && next.elapsed < 1.65) return 'quietStreet';
   } else if (s.phase === 'sweeper-entrance') {
     if (s.elapsed < 0.85 && next.elapsed >= 0.85) return 'rustle';
     const at = BRUSH_DEPLOY_START * phaseDuration(s.phase);
@@ -73,7 +85,7 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
     if (s.elapsed < press && next.elapsed >= press) return 'press';
   } else if (s.phase === 'bin-tip' || s.phase === 'food-tip') {
     if (s.elapsed < 0.55 && next.elapsed >= 0.55) return s.phase === 'bin-tip' ? 'spill' : 'scraps';
-    if (s.elapsed < LID_CLOSED_AT && next.elapsed >= LID_CLOSED_AT) return 'lid';
+    if (s.elapsed < LID_CLOSED_AT && next.elapsed >= LID_CLOSED_AT) return s.phase === 'bin-tip' ? 'farLid' : 'lid';
     if (s.elapsed < BIN_RETURN_AT && next.elapsed >= BIN_RETURN_AT) return s.phase === 'food-tip' ? 'foodReturn' : 'roll';
   }
 }

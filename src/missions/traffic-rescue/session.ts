@@ -12,15 +12,17 @@ import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { ambience, createAudio } from '../../runtime/audio.ts';
 import { ambulanceDepartureSound, patientOnStretcher, startsAmbulanceClose, startsAmbulanceDeparture, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
-import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, PATROL_DEPART_AT, TAXI_STOP_AT, TAXI_OPEN_AT, TAXI_CLOSED_AT, DEBRIS, TOW_ARRIVAL_SECONDS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
-import { flatbedDepartureSound, startsRampLowerSound, startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
+import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, PATROL_DEPART_AT, TAXI_STOP_AT, TAXI_OPEN_AT, TAXI_CLOSED_AT, DEBRIS, TOW_ARRIVAL_SECONDS, towDirection, towIndex, towType, canFinishTraffic } from './domain/traffic.ts';
+import { flatbedDepartureSound, rampLowerSound, startsRampLowerSound, startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
 import { PULL_START, RAISE_START, rearOnRamp } from './domain/towing.ts';
 import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
 import type { TrafficScene } from './scene.ts';
 import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from './ui.ts';
 export const trafficSounds = {
   bird: ambience('field-bird', 0.25),
-  photo: 'shutter', clamp: 'wheel-clamp', open: 'rear-open', patrolStop: 'patrol-stop', patrolDepart: 'patrol-start',
+  photo: 'shutter', clamp: 'wheel-clamp', open: 'rear-open',
+  patrolStop: { clip: 'patrol-stop', rate: 1, trim: 0.85 },
+  patrolDepart: { clip: 'patrol-start', rate: 1, trim: 0.78 },
   ambulanceStop: 'ambulance-stop', ambulanceDepart: ambulanceDepartureSound,
   flatbedDepart: flatbedDepartureSound,
   wheelLiftDepart: { clip: 'wheel-lift-start', trim: 0.65, rate: 1 },
@@ -29,12 +31,14 @@ export const trafficSounds = {
   taxiClose: { clip: 'taxi-door', trim: 0.65, rate: 1 },
   taxiDepart: { clip: 'taxi-start', trim: 0.65, rate: 1 },
   sweeperStop: 'sweeper-stop', sweeperDepart: { clip: 'sweeper-start', trim: 0.65, rate: 1 },
-  stretcherStop: 'stretcher-stop', lower: 'ramp-down',
-  pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', lift: 'wheel-raise', ambulance: 'ambulance',
+  stretcherStop: 'stretcher-stop', lower: rampLowerSound,
+  pull: 'tow-winch', longPull: { clip: 'tow-winch', rate: 1.04, trim: 1 },
+  ramp: 'ramp-tyres', raise: 'ramp-raise', lift: 'wheel-raise', ambulance: 'ambulance',
   connected: 'tow-hook', farConnected: { clip: 'tow-hook', rate: 1, trim: 0.84 },
   cone: 'cone', secondCone: { clip: 'cone', rate: 1.04, trim: 0.85 },
   sweep: 'debris', sweepMiddle: { clip: 'debris', rate: 1.04, trim: 0.9 },
-  parked: { clip: 'recycle-stop', rate: 0.95, trim: 0.95 }, bump: 'bumper', strap: 'ratchet',
+  parked: { clip: 'recycle-stop', rate: 0.95, trim: 0.95 },
+  bump: { clip: 'taxi-door', rate: 0.96, trim: 1 }, strap: 'ratchet',
   patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
 } as const;
 
@@ -45,6 +49,7 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
   if (s.phase === 'cones' && s.action === 'working' && s.cones.every(Boolean) &&
       s.elapsed <= FLASH_START && next.elapsed > FLASH_START) return 'photo';
   if (s.phase === 'tow-arrival') {
+    if (s.towed.some(Boolean) && next.phase === s.phase && s.elapsed < 0.45 && next.elapsed >= 0.45 && next.elapsed < 0.65) return 'bird';
     if (towType(s) === 'flatbed') {
       if (startsRampLowerSound(s.elapsed, next.elapsed, TOW_ARRIVAL_SECONDS)) return 'lower';
     } else if (next.phase === 'hook') return 'parked';
@@ -52,25 +57,26 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
   if (s.phase === 'hook' && s.action === 'working') {
     const flatbed = towType(s) === 'flatbed';
     if (flatbed && next.phase === 'tow-exit') return 'strap';
-    if (s.elapsed < PULL_START && next.elapsed >= PULL_START) return flatbed ? 'pull' : 'clamp';
+    if (s.elapsed < PULL_START && next.elapsed >= PULL_START) {
+      if (!flatbed) return 'clamp';
+      return s.selected === towIndex(s) ? 'pull' : 'longPull';
+    }
     if (flatbed && !rearOnRamp(s) && rearOnRamp(next)) return 'ramp';
     if (flatbed && startsRampRaiseSound(s.elapsed, next.elapsed, RAISE_START)) return 'raise';
     if (!flatbed && s.elapsed < RAISE_START && next.elapsed >= RAISE_START) return 'lift';
   }
   // Leave the last brush impact clear before the automatic drive off.
   if (s.phase === 'sweep' && s.action === 'working' && s.elapsed < 0.55 && next.elapsed >= 0.55) return 'sweeperDepart';
-  if (s.phase === 'reopen') {
-    if (s.elapsed < PATROL_DEPART_AT && next.elapsed >= PATROL_DEPART_AT) return 'patrolDepart';
-    if (s.elapsed < TAXI_OPEN_AT && next.elapsed >= TAXI_OPEN_AT) return 'taxiOpen';
+  if (s.phase === 'reopen' && next.phase === s.phase) {
+    // Skip stale crossings after a delayed frame and check the current action instead.
+    const crossed = (at: number) => s.elapsed < at && next.elapsed >= at && next.elapsed < at + 0.2;
+    if (crossed(PATROL_DEPART_AT)) return 'patrolDepart';
+    if (crossed(9.6)) return 'bird';
+    if (crossed(TAXI_STOP_AT - 0.52)) return 'taxiStop';
+    if (crossed(TAXI_OPEN_AT)) return 'taxiOpen';
     // Start just before contact so the latch lands as the taxi pulls away.
-    const close = TAXI_CLOSED_AT - 0.05;
-    if (s.elapsed < close && next.elapsed >= close) return 'taxiClose';
-    const depart = TAXI_CLOSED_AT + 0.4;
-    if (s.elapsed < depart && next.elapsed >= depart) return 'taxiDepart';
-    // Finish braking as the taxi stops. Skip sounds whose animation has already passed.
-    const brake = TAXI_STOP_AT - 0.52;
-    if (s.elapsed < brake && next.elapsed >= brake && next.elapsed < TAXI_STOP_AT) return 'taxiStop';
-    if (s.elapsed < 9.6 && next.elapsed >= 9.6 && next.elapsed < brake - 1) return 'bird';
+    if (crossed(TAXI_CLOSED_AT - 0.05)) return 'taxiClose';
+    if (crossed(TAXI_CLOSED_AT + 0.4)) return 'taxiDepart';
   }
   if (s.phase === 'sweep' && next.cleaned > s.cleaned) {
     // First, middle and last patch only. A long drag sounds the latest one crossed.

@@ -12,7 +12,7 @@ import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts';
 import { ambience, createAudio } from '../../runtime/audio.ts';
 import { basketOnShelf, catchInBasket, firstCrabInside, schoolX, secondDip, trawlCatch, unloadStages } from './domain/site.ts';
-import { kittenHeadLift, secondCrossing } from './domain/harbor.ts';
+import { kittenHeadLift, crossingCenter } from './domain/harbor.ts';
 import { advance, fraction, canReplay, createFishing, type FishingState, grab, homecomingTime, progress, release, secondTune, showStart, type Stage, stages, boat, parking } from './domain/fishing.ts';
 import { drag, type Held } from './domain/gesture.ts';
 import type { FishingScene } from './scene.ts';
@@ -23,14 +23,17 @@ export function createFishingAudio(context?: AudioContext) {
   return createAudio({
     lap: ambience('quay-lap', 0.25), shallows: ambience('shoal-ripple'), returning: ambience('wake', 0.25), fry: ambience('school-swim', 0.25),
     gull: ambience('distant-gull', 0.25), sailboat: ambience('shoal-ripple', 0.25),
+    speedboat: ambience('skiff-wake', 0.25), claws: ambience('crab-crawl', 0.25),
     skiff: 'skiff-wake', sail: 'wake', crabWake: 'crab-wake', trawlWake: 'trawl-wake',
+    dockWake: { clip: 'trawl-wake', rate: 1, trim: 0.5 },
     skiffMoor: 'skiff-moor', netMoor: 'mooring', crabMoor: 'crab-moor',
     trawlMoor: { clip: 'mooring', rate: 0.95, trim: 1 },
     school: 'school-swim', farSchool: { clip: 'school-swim', rate: 1, trim: 0.8 },
     crawl: 'crab-crawl', fill: { clip: 'trawl-full', rate: 1.04, trim: 0.76 }, fullNet: 'trawl-full',
     splash: 'splash', net: 'net-splash', farNet: { clip: 'net-splash', rate: 1, trim: 0.8 },
-    trawl: 'trawl-set', unfold: 'net-open', trap: 'trap-splash',
+    trawl: 'trawl-set', unfold: 'net-open', farUnfold: { clip: 'net-open', rate: 1, trim: 0.8 }, trap: 'trap-splash',
     bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: 'trawl-drum',
+    farDrain: { clip: 'wet-net', rate: 1, trim: 0.8 }, farHaul: { clip: 'fish-haul', rate: 1, trim: 0.8 },
     landed: 'catch', secondFish: 'second-fish', haul: 'fish-haul', trawlCatch: 'trawl-catch', crabs: 'crabs',
     skiffBasket: 'skiff-basket', basket: 'fish-basket', crabBasket: 'crab-basket', cat: 'harbor-cat',
   }, context);
@@ -38,7 +41,7 @@ export function createFishingAudio(context?: AudioContext) {
 
 const sounds: Partial<Record<Stage, Parameters<ReturnType<typeof createFishingAudio>['play']>[0]>> = {
   bite: 'splash', 'bite-last': 'splash', crawl: 'trap', tow: 'trawl',
-  land: 'reel', 'land-last': 'reel', tip: 'drain', empty: 'pot', hoist: 'drum',
+  land: 'reel', 'land-last': 'reel', empty: 'pot', hoist: 'drum',
 };
 
 const dockSounds = {
@@ -54,7 +57,7 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
     if (fraction(s, s.phase) < contact && fraction(next, s.phase) >= contact) {
       if (s.phase === 'empty') return 'crabs';
       if (s.phase === 'hoist') return 'trawlCatch';
-      if (s.phase === 'tip') return 'haul';
+      if (s.phase === 'tip') return s.school === 0 ? 'farHaul' : 'haul';
       return s.phase === 'land-last' ? 'secondFish' : 'landed';
     }
   }
@@ -71,6 +74,7 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
   }
   if (s.phase !== next.phase) {
     if (next.phase === 'gather') return s.school === 0 ? 'farNet' : 'net';
+    if (next.phase === 'tip') return s.school === 0 ? 'farDrain' : 'drain';
     return sounds[next.phase];
   }
   // Leave room for the catch announcement on the way home and the mooring at the dock.
@@ -81,8 +85,9 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
   if (s.phase === 'crab-out' && s.elapsed < 0.45 && next.elapsed >= 0.45) return 'gull';
   if (!reducedMotion && s.phase === 'hoist' && fraction(s, 'hoist') < 0.55 && fraction(next, 'hoist') >= 0.55) return 'fry';
   // The frame clicks into place near the end of the 1.1 s unfolding motion.
-  if (s.phase === 'unfold' && s.elapsed < 0.75 && next.elapsed >= 0.75) return 'unfold';
+  if (s.phase === 'unfold' && s.elapsed < 0.75 && next.elapsed >= 0.75) return s.school === 0 ? 'farUnfold' : 'unfold';
   if (s.phase === 'sail' && s.travel === 0 && next.travel > 0) return 'skiff';
+  if (s.phase === 'dock' && s.travel === 0 && next.travel > 0) return 'dockWake';
   if ((s.phase === 'net-in' || s.phase === 'crab-in' || s.phase === 'trawl-in') &&
       s.elapsed < 0.65 && next.elapsed >= 0.65) {
     return s.phase === 'net-in' ? 'sail' : s.phase === 'crab-in' ? 'crabWake' : 'trawlWake';
@@ -91,9 +96,11 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
     if (reducedMotion) return;
     const start = showStart + kittenHeadLift.start;
     if (s.elapsed < start && next.elapsed >= start && next.elapsed < showStart + kittenHeadLift.end) return 'cat';
-    const { kind, center } = secondCrossing(s.round);
+    // Both crabs rise together on the completion clock, before the kitten reacts.
+    if (s.elapsed < 14.3 && next.elapsed >= 14.3 && next.elapsed < 14.5) return 'claws';
+    const { kind, center } = crossingCenter(s.round, next.elapsed);
     if (s.elapsed < center && next.elapsed >= center && next.elapsed < center + 0.2) {
-      return kind === 'sailboat' ? 'sailboat' : 'returning';
+      return kind === 'yacht' ? 'returning' : kind;
     }
     return;
   }

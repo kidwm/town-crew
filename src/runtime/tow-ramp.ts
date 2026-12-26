@@ -4,7 +4,9 @@ export const rampEdgeX = (angle: number) => 0.85 - (4.7 + 1.25 / 2) * Math.cos(a
 
 export const flatbedDepartureSound = { clip: 'flatbed-start', trim: 0.65, rate: 1 } as const;
 
-// The lip of the ramp touches the pavement 0.4 seconds into the recording.
+// Slowing the loader's 0.373 s impact to 93% keeps contact at 0.4 s on both ramps.
+export const rampLowerSound = { clip: 'loader-lower', trim: 0.93, rate: 0.93 } as const;
+
 export function startsRampLowerSound(elapsed: number, next: number, contact: number) {
   const at = contact - 0.4;
   return elapsed < at && next >= at;

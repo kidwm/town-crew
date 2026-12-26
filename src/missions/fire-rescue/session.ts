@@ -49,6 +49,8 @@ export function fireSound(s: FireState, next: FireState) {
     if (s.elapsed < start && next.elapsed >= start) return 'dock';
   }
   if (s.phase === 'rescue' && s.passenger !== null) {
+    // The brake's click lands 0.3 s later, as the basket reaches the window.
+    if (s.action === 'working' && s.elapsed < 0.2 && next.elapsed >= 0.2) return 'rescueDock';
     if (s.action === 'working' && next.action === 'returning') return 'secured';
     if (s.action === 'returning' && s.elapsed < 0.5 && next.elapsed >= 0.5) {
       return s.passenger === 'cat' ? 'catDescend' : 'descend';

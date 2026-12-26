@@ -13,6 +13,7 @@ import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { CRANE_ATTACH_SECONDS } from '../../runtime/crane-control.ts';
 import { ambience, type createAudio } from '../../runtime/audio.ts';
+import { emptyBedSound, emptyHaulSound, freightStopSound } from '../construction-sounds.ts';
 import { icons as roadIcons } from '../road-repair/ui.ts';
 import { BED_LEVEL_AT, ALIGN_SECONDS, RETRACT_START, createHouse, grab, release, dragGravel, moveChute, drive, moveLoad, advance, progress, stages, PARTS, isCrane, isDelivery } from './domain/house.ts';
 import { CRANE_TARGET_RADIUS } from './domain/crane-target.ts';
@@ -27,11 +28,11 @@ export const houseSounds = {
   bird: ambience('field-bird', 0.25),
   carStop: { clip: 'taxi-stop', rate: 1, trim: 0.75 },
   carOpen: { clip: 'taxi-open', rate: 1, trim: 0.65 }, carClose: { clip: 'taxi-door', rate: 1, trim: 0.65 },
-  gravel: 'foundation-gravel', seated: 'bed-seat', mix: 'mixer-drum', pour: 'pour',
-  emptyHaul: { clip: 'empty-haul', rate: 1, trim: 0.65 }, pourEnd: 'pour-end',
+  gravel: { clip: 'gravel', rate: 0.96, trim: 0.72 }, seated: emptyBedSound, mix: 'mixer-drum', pour: 'pour',
+  emptyHaul: emptyHaulSound, pourEnd: 'pour-end',
   mixerDepart: { clip: 'mixer-start', rate: 1, trim: 0.65 },
   emptyTruck: { clip: 'diesel', rate: 1, trim: 0.7 },
-  dumpStop: 'dump-stop', freightStop: 'freight-stop', hook: 'sling-lift',
+  dumpStop: 'dump-stop', freightStop: freightStopSound, hook: 'sling-lift',
   hookHeavy: { clip: 'sling-lift', rate: 0.95, trim: 1 },
   lower: 'winch', lowerBack: { clip: 'winch', rate: 1, trim: 0.84 }, lowerHeavy: 'cargo-winch',
   wall: 'wall-seat', backWall: { clip: 'wall-seat', rate: 1, trim: 0.84 },
@@ -74,7 +75,7 @@ export function houseSound(s: HouseState, next: HouseState) {
     const depart = final ? RETRACT_START + 0.8 : 0.65;
     if (s.elapsed < depart && next.elapsed >= depart) return 'emptyTruck';
   }
-  if (s.phase === 'concrete' && s.action === 'entering' && s.elapsed < 0.55 && next.elapsed >= 0.55) return 'mix';
+  if (s.phase === 'concrete' && s.action === 'entering' && s.elapsed < 0.3 && next.elapsed >= 0.3) return 'mix';
   if (s.phase === 'concrete' && s.action === 'dragging' && next.action === 'working') return 'pourEnd';
   if (s.phase === 'concrete' && s.action === 'working' && next.action === 'leaving') return 'mixerDepart';
   if (s.phase === 'gravel' && s.action === 'entering' && next.action === 'ready') return 'dumpStop';
@@ -85,7 +86,8 @@ export function houseSound(s: HouseState, next: HouseState) {
   }
   if (s.gravel === 0 && next.gravel > 0) return 'gravel';
   if (next.pours.some((amount, i) => amount >= 0.5 && s.pours[i] < 0.5)) return 'pour';
-  if (isDelivery(s) && isCrane(next)) return 'freightStop';
+  // Brake at the parking mark, 0.6 s before the delivery feedback.
+  if (isDelivery(s) && s.action === 'dragging' && next.action === 'working') return 'freightStop';
 }
 const icons = {
   gravel: roadIcons['dump-truck'],

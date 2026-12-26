@@ -6,7 +6,7 @@ const closingAndSecuring = [
 ] as const;
 
 const finishingSounds = [
-  'bed-seat', 'mooring', 'wheel-clamp', 'hose-stow', 'barrier', 'train-door', 'shutter',
+  'mooring', 'wheel-clamp', 'hose-stow', 'barrier', 'train-door', 'shutter',
 ] as const;
 
 const vehicleDoors = [
@@ -22,7 +22,7 @@ export const samples = [
   'roller', 'ladder', 'cone', 'boulder', 'suitcase', 'compactor', 'straw', 'catch',
   'newspaper', 'cardboard', 'scraps', 'rail-brake', 'coupling', 'forklift', 'soil', 'stretcher', 'net-splash', 'trap-splash',
   ...closingAndSecuring,
-  'asphalt', 'sand', 'bumper', 'case-settle', 'bin-mount', 'bale-grip', 'wet-net', 'crabs',
+  'asphalt', 'sand', 'case-settle', 'bin-mount', 'bale-grip', 'wet-net', 'crabs',
   'baler-pickup', ...finishingSounds,
   'dozer', 'rock-scoop', 'mixer-drum', 'sideboard', 'ramp-tyres', 'net-open', 'taxi-stop', 'shoe-landing',
   'hsr', 'metro', 'tram', 'leaves', 'debris', 'crab-pot', 'fish-basket', 'bale-seat',
@@ -30,20 +30,20 @@ export const samples = [
   'floor-seat', 'truck-seat', 'bin-roll', 'rail-open', 'tram-stop', 'trawl-set', 'fish-haul',
   'ladder-stow', 'stretcher-pad', 'tow-hook', 'tow-winch', 'wheel-raise', 'van-close', 'bus-fold', 'taxi-open',
   'asphalt-spread', 'rock-on-soil', 'grain-empty', 'brush-deploy', 'hsr-stop', 'metro-stop', 'skiff-wake', 'ship-wake',
-  'dump-lift', 'loader-lower', 'bin-tip', 'header-down', 'sling-lift', 'cargo-winch', 'bale-strap', 'bus-open',
+  'dump-lift', 'loader-lower', 'bin-tip', 'header-down', 'sling-lift', 'cargo-winch', 'bale-strap',
   'ambulance-stop', 'bus-stop', 'loader-stop', 'loaded-haul', 'flatbed-start', 'wheel-lift-start', 'bus-start',
   'ship-moor', 'fork-high', 'fork-out', 'trawl-catch', 'crab-basket', 'auger-stow', 'brush-stow', 'ramp-raise',
   ...vehicleDoors,
-  'asphalt-empty', 'foundation-gravel', 'soil-on-rocks', 'dozer-turn', 'bag-on-bag', 'food-hatch', 'header-up', 'baler-close',
+  'asphalt-empty', 'soil-on-rocks', 'dozer-turn', 'bag-on-bag', 'food-hatch', 'header-up', 'baler-close',
   'school-swim', 'crab-crawl', 'crab-wake', 'trawl-wake', 'fruit-crate', 'toy-crate',
-  'fire-stop', 'water-hit', 'basket-stop', 'basket-down', 'stretcher-stop', 'ambulance-start', 'ramp-down', 'van-start',
-  'excavator-stop', 'asphalt-pry', 'roller-stop', 'empty-haul', 'pour-end', 'wall-seat', 'fork-exit',
+  'fire-stop', 'water-hit', 'basket-stop', 'basket-down', 'stretcher-stop', 'ambulance-start', 'van-start',
+  'excavator-stop', 'asphalt-pry', 'roller-stop', 'pour-end', 'wall-seat', 'fork-exit',
   'garbage-start', 'recycle-start', 'food-start', 'food-open', 'grain-start', 'combine-turn', 'tractor-turn', 'bale-lift',
   'school-stop', 'school-start', 'sweeper-stop', 'sweeper-start', 'fire-convoy', 'mixer-start',
-  'skiff-moor', 'crab-moor', 'skiff-basket', 'freight-stop', 'freight-start',
+  'skiff-moor', 'crab-moor', 'skiff-basket', 'freight-start',
   'dump-stop', 'garbage-stop', 'recycle-stop', 'food-stop', 'excavator-start', 'roller-start', 'loader-start',
   'rock-stack', 'deck-full', 'flatbed-full', 'second-fish', 'trawl-full',
-  'patrol-stop', 'patrol-start', 'tow-stop', 'empty-flatbed-stop', 'tractor-start',
+  'patrol-stop', 'patrol-start', 'empty-flatbed-stop', 'tractor-start',
   'rice-breeze', 'field-bird', 'pine-wind', 'valley-bird', 'quay-lap', 'distant-gull', 'shoal-ripple', 'street-leaves',
 ] as const;
 export type Sample = typeof samples[number];
@@ -56,27 +56,27 @@ export interface AudioOutput {
 
 const softerSamples = new Set<Sample>([
   'brush', 'rail-brake', 'stalks', 'grain', ...closingAndSecuring,
-  'bumper', 'bin-mount', 'crabs', ...finishingSounds,
+  'bin-mount', 'crabs', ...finishingSounds,
   'dozer', 'mixer-drum', 'sideboard', 'ramp-tyres', 'taxi-stop', 'shoe-landing',
   'leaves', 'debris', 'fish-basket', 'bale-seat',
   'bike-stop', 'rear-open', 'basket-secure', 'hatch-open', 'taxi-start', 'bin-spill',
   'floor-seat', 'truck-seat', 'bin-roll', 'rail-open', 'tram-stop', 'fish-haul',
   'ladder-stow', 'stretcher-pad', 'tow-hook', 'van-close', 'bus-fold', 'taxi-open',
   'asphalt-spread', 'grain-empty', 'brush-deploy', 'hsr-stop', 'metro-stop', 'skiff-wake',
-  'loader-lower', 'bin-tip', 'header-down', 'sling-lift', 'bale-strap', 'bus-open',
+  'loader-lower', 'bin-tip', 'header-down', 'sling-lift', 'bale-strap',
   'ambulance-stop', 'bus-stop', 'loader-stop',
   'fork-out', 'trawl-catch', 'crab-basket', 'auger-stow', 'brush-stow', 'ramp-raise',
   ...vehicleDoors,
   'dozer-turn', 'bag-on-bag', 'food-hatch', 'header-up', 'baler-close',
   'school-swim', 'crab-crawl', 'crab-wake',
-  'fire-stop', 'water-hit', 'basket-stop', 'basket-down', 'stretcher-stop', 'ramp-down',
+  'fire-stop', 'water-hit', 'basket-stop', 'basket-down', 'stretcher-stop',
   'excavator-stop', 'roller-stop', 'pour-end', 'wall-seat',
   'food-open', 'combine-turn', 'tractor-turn', 'bale-lift',
   'school-stop', 'sweeper-stop',
-  'skiff-moor', 'crab-moor', 'skiff-basket', 'freight-stop',
+  'skiff-moor', 'crab-moor', 'skiff-basket',
   'dump-stop', 'garbage-stop', 'recycle-stop', 'food-stop',
   'flatbed-full', 'trawl-full',
-  'patrol-stop', 'patrol-start', 'tow-stop', 'empty-flatbed-stop',
+  'patrol-stop', 'patrol-start', 'empty-flatbed-stop',
 ]);
 
 // Ambience belongs to the event, not the recording. A wake can also be a foreground cue.

@@ -37,6 +37,8 @@ import { mountFarmUI, names } from './ui.ts';
 import { farmIcons, farmNames } from '../../app/farm-art.ts';
 
 export { createFarmAudio };
+const cuttingMarks = [0.03, 0.32, 0.61, 0.9];
+
 export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) {
   if ((s.phase === 'align' || s.phase === 'turn') && s.cutFirst) {
     const start = headerLowering[s.phase];
@@ -67,46 +69,46 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
   if (s.phase === next.phase) {
     // Only the first approach passes two standing rows. Reduced motion freezes the stalks.
     if (!reducedMotion && s.phase === 'align' && s.elapsed < 0.15 && next.elapsed >= 0.15) return 'breeze';
+    if (s.phase === 'truck-in' && s.elapsed < 0.55 && next.elapsed >= 0.55 && next.elapsed < 0.75) return 'bird';
     if (s.phase === 'tractor-in' && s.elapsed < 0.65 && next.elapsed >= 0.65) return 'bird';
     if (s.phase === 'flat-in' && s.elapsed < 0.7 && next.elapsed >= 0.7) return 'bird';
-    // Align the hydraulic stop and the gate latch with the ends of their respective motions.
+    // The implement and the following turn or departure share the row just finished.
     if ((s.phase === 'turn' || s.phase === 'dock') && s.cutFirst) {
-      const start = times[s.phase] * headerRaised[s.phase] - 0.4;
-      if (s.elapsed < start && next.elapsed >= start) {
-        const row = s.phase === 'turn' ? s.cutFirst : other(s.cutFirst);
-        return row === 'far' ? 'farRaise' : 'raise';
-      }
+      const row = s.phase === 'turn' ? s.cutFirst : other(s.cutFirst);
+      const raise = times[s.phase] * headerRaised[s.phase] - 0.4;
+      if (s.elapsed < raise && next.elapsed >= raise) return row === 'far' ? 'farRaise' : 'raise';
+      const turn = times[s.phase] * (s.phase === 'dock' ? dockTurnStart : fieldTurnStart) + 0.2;
+      if (s.elapsed < turn && next.elapsed >= turn) return row === 'far' ? 'farCombineTurn' : 'combineTurn';
     }
     if ((s.phase === 'tractor-turn' || s.phase === 'tractor-out') && s.baleFirst) {
-      const start = times[s.phase] * balerClosed - 0.3;
-      if (s.elapsed < start && next.elapsed >= start) {
-        const row = s.phase === 'tractor-turn' ? s.baleFirst : other(s.baleFirst);
-        return row === 'far' ? 'farCloseGate' : 'closeGate';
+      const turning = s.phase === 'tractor-turn', row = turning ? s.baleFirst : other(s.baleFirst);
+      const close = times[s.phase] * balerClosed - 0.3;
+      if (s.elapsed < close && next.elapsed >= close) return row === 'far' ? 'farCloseGate' : 'closeGate';
+      const move = turning ? times[s.phase] * fieldTurnStart + 0.2 : times[s.phase] * tractorExitStart + 0.3;
+      if (s.elapsed < move && next.elapsed >= move) {
+        if (turning) return row === 'far' ? 'farTractorTurn' : 'tractorTurn';
+        return row === 'far' ? 'farTractorDepart' : 'tractorDepart';
       }
-    }
-    // Give the cutter or gate time to settle before the turn or drive off.
-    if (s.phase === 'turn' || s.phase === 'dock' || s.phase === 'tractor-turn') {
-      const start = times[s.phase] * (s.phase === 'dock' ? dockTurnStart : fieldTurnStart) + 0.2;
-      if (s.elapsed < start && next.elapsed >= start) return s.phase === 'tractor-turn' ? 'tractorTurn' : 'combineTurn';
     }
     if (s.phase === 'pipe' && s.travel === 0 && next.travel > 0) return 'pipe';
     if (s.phase === 'combine-out') {
       // The tube lands in its cradle 0.4 seconds into the clip.
       const start = pipeStowed * times[s.phase] - 0.4;
       if (s.elapsed < start && next.elapsed >= start) return 'stow';
-    }
-    if (s.phase === 'combine-out' || s.phase === 'tractor-out') {
-      const start = times[s.phase] * (s.phase === 'combine-out' ? combineExitStart : tractorExitStart) + 0.3;
-      if (s.elapsed < start && next.elapsed >= start) return s.phase === 'combine-out' ? 'combineDepart' : 'tractorDepart';
+      const depart = times[s.phase] * combineExitStart + 0.3;
+      if (s.elapsed < depart && next.elapsed >= depart) return 'combineDepart';
     }
     if ((s.phase === 'retreat' || s.phase === 'loader-out') && !emptyClampLowering(s) && emptyClampLowering(next)) return 'lower';
     if (s.phase === 'loader-out' && fraction(s, 'loader-out') < loaderTurnedOut && fraction(next, 'loader-out') >= loaderTurnedOut) return 'loaderDepart';
     // One ratchet run spans the tightening of both straps.
     if (s.phase === 'secure' && fraction(s, 'secure') < 0.55 && fraction(next, 'secure') >= 0.55) return 'strap';
     if (s.phase === 'haul' && s.travel === 0 && next.travel > 0) return 'haul';
-    if ((s.phase === 'cut' || s.phase === 'back') && s.cutFirst && Math.floor(next.travel * 5) > Math.floor(s.travel * 5)) {
+    if (s.phase === 'dispatch' && s.travel === 0 && next.travel > 0) return 'flatbedDepart';
+    if ((s.phase === 'cut' || s.phase === 'back') && s.cutFirst && next.travel > s.travel) {
+      // The header clears the field well before the combine finishes its pass.
       const row = s.phase === 'cut' ? s.cutFirst : other(s.cutFirst);
-      return row === 'far' ? 'farStalks' : 'stalks';
+      const before = crop(s, row).grain, after = crop(next, row).grain;
+      if (after < 1 && cuttingMarks.some(at => before < at && after >= at)) return row === 'far' ? 'farStalks' : 'stalks';
     }
     if (s.phase === 'unload') {
       const pour = Math.floor((next.elapsed - 0.15) / 1.1);

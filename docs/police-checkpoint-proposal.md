@@ -152,7 +152,7 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 ## 動作音效
 
-依[共用準則](mission-design.md#動作與材質音效)，巡邏警車完成 `setup` 時播[降轉、輪胎輕煞和底盤回彈](../src/runtime/sfx/patrol-stop.ogg)，與交通救援共用，增益 72%。選定的重機從 `guard` 進入 `inspect` 時播一次[收油停穩聲](../src/runtime/sfx/bike-stop.ogg)。兩側配置與兩台重機都依實際到位判斷，選車、待命、半途放手或續玩已完成的停靠都不響。偵防車從 `van` 進入 `door` 才播一次[巡邏警車降轉與輕煞](../src/runtime/sfx/patrol-stop.ogg)，用 96% 速度，約 0.52 秒。依[共用音效設定](mission-design.md#共用音效與母檔保存)，在 72% 增益上再乘 93%。兩側配置都等停妥才響，之後側門全開再播滑門聲。平板拖吊車完成 `tow` 進入 `tow-load` 時播一次[氣煞和鋼板回震](../src/runtime/sfx/tow-stop.ogg)，增益 72%。全長 0.464 秒，在斜板聲前結束。小客車裝妥時，兩條固定帶合用一段棘輪聲。
+依[共用準則](mission-design.md#動作與材質音效)，巡邏警車完成 `setup` 時播[降轉、輪胎輕煞和底盤回彈](../src/runtime/sfx/patrol-stop.ogg)，與交通救援共用。巡邏警車位在後排，增益 72% 再乘 82%，實際為 59.04%。選定的重機從 `guard` 進入 `inspect` 時播一次[收油停穩聲](../src/runtime/sfx/bike-stop.ogg)。兩側配置與兩台重機都依實際到位判斷，選車、待命、半途放手或續玩已完成的停靠都不響。偵防車從 `van` 進入 `door` 才播一次[巡邏警車降轉與輕煞](../src/runtime/sfx/patrol-stop.ogg)，用 96% 速度，約 0.52 秒。依[共用音效設定](mission-design.md#共用音效與母檔保存)，在 72% 增益上再乘 93%。兩側配置都等停妥才響，之後側門全開再播滑門聲。平板拖吊車完成 `tow` 進入 `tow-load` 時播一次[回收車的氣煞與金屬輕碰](../src/runtime/sfx/recycle-stop.ogg)，速度 95%、增益 67.68%。約 0.46 秒，在斜板聲前結束。小客車裝妥時，兩條固定帶合用一段棘輪聲。
 
 前兩輛受檢車不開門，停妥和查驗時保持安靜，放行開始駛離時各響一次。聲音與[車輛動畫](../src/missions/police-patrol/domain/police.ts)共用 `INSPECTION_RELEASE_AT`，在各自的 `inspect` 第 2.9 秒，依 `inspectionKind` 取當前車種。計程車沿用[小車起步聲](../src/runtime/sfx/taxi-start.ogg)，增益 72%。載貨平板車沿用碼頭的[載貨起步聲](../src/runtime/sfx/freight-start.ogg)，柴油升轉時帶棧板與貨箱回震，增益 65%。兩者都用原速。左右配置、計程車或貨車先到都相同。已過放行時刻才續玩或解除靜音不補播。詳見[工程車收工交棒與載重停車聲](mission-design.md#工程車收工交棒與載重停車聲)。
 
@@ -160,11 +160,11 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 偵防車側門開到位、兩人開始上車時播一次[滑門聲](../src/runtime/sfx/door.ogg)。等兩人都上車，`boarding` 到第 2.15 秒才播[側門滑回聲](../src/runtime/sfx/van-close.ogg)，滾輪和最後的扣合合成一檔。和畫面共用 [CREW_ABOARD_AT](../src/missions/police-patrol/domain/police.ts)，關到位不再響。讀檔或解除靜音時，已經開始的關門不補播。
 
-側門關妥後，所選重機從 `boarding` 進入 `lead` 時播一次[起步聲](../src/runtime/sfx/motorbike.ogg)。左右兩種配置、任一台重機都用相同時機。護送時可中途放手，直到 `transport` 完成、進入 `tow-arrival` 自動駛離，才播一次[偵防車起步聲](../src/runtime/sfx/van-start.ogg)。低沉引擎帶車廂震動，原速、增益 65%。續玩已開始的離場不補播。
+側門關妥後，所選重機進入 `lead` 後等 0.20 秒才播一次[起步聲](../src/runtime/sfx/motorbike.ogg)，增益 80%，讓開關門的扣合聲。左右兩種配置、任一台重機都用相同時機。護送時可中途放手，直到 `transport` 完成、進入 `tow-arrival` 自動駛離，才播一次[偵防車起步聲](../src/runtime/sfx/van-start.ogg)。低沉引擎帶車廂震動，原速、增益 65%。續玩已開始的離場不補播。
 
 `tow-arrival` 第 1.8 秒，偵防車駛出畫面、[拖吊車開始倒車進場](../src/missions/police-patrol/domain/police.ts)時，響一次[行道樹葉](../src/runtime/sfx/street-leaves.ogg)，原速、一般增益的 25%。約第 2.68 秒收尾，留出第 3.4 秒的操作提示。兩種配置都與通車後的樹葉聲共用一次解碼。若畫面直接跳到第 2 秒或更晚、旁白正在載入或播放，或動作聲尚未結束，就略過這一聲。靜音或續玩錯過也不補播。
 
-拖吊車停穩後，`tow-load` 第 0.5 秒開始[斜板下滑](../src/runtime/sfx/ramp-down.ogg)，增益 72%。與交通救援[共用起音判斷](../src/runtime/tow-ramp.ts)，讓金屬板的悶響對準 [RAMP_DOWN_AT](../src/missions/police-patrol/domain/police.ts) 第 0.9 秒觸地。起音後續玩不重播。第 1.4 秒才播與交通救援平板車共用的[電動捲索聲](../src/runtime/sfx/tow-winch.ogg)，與牽引動畫共用 [WINCH_START](../src/missions/police-patrol/domain/police.ts)。等 `recoveryPose` 的後輪首次離開路面、滾上斜板（約第 3.1 秒），才播一次[輪胎壓過斜板](../src/runtime/sfx/ramp-tyres.ogg)。前輪先上板、平板回正與裝載後續玩都不重播輪胎聲。
+拖吊車停穩後，`tow-load` 第 0.5 秒開始[斜板下滑](../src/runtime/sfx/loader-lower.ogg)，沿用鏟裝機降斗聲，速度 93%、增益 66.96%。與交通救援[共用起音判斷](../src/runtime/tow-ramp.ts)，讓金屬板的悶響對準 [RAMP_DOWN_AT](../src/missions/police-patrol/domain/police.ts) 第 0.9 秒觸地。起音後續玩不重播。第 1.33 秒用[門扣聲](../src/runtime/sfx/latch.ogg)輕扣一次，增益 55%，對準第 1.4 秒[開始牽引](../src/missions/police-patrol/domain/police.ts)。再等 0.18 秒，到第 1.58 秒才播與交通救援共用的[電動捲索聲](../src/runtime/sfx/tow-winch.ogg)。等 `recoveryPose` 的後輪首次離開路面、滾上斜板（約第 3.1 秒），才播一次[輪胎壓過斜板](../src/runtime/sfx/ramp-tyres.ogg)。前輪先上板、平板回正與裝載後續玩都不重播輪胎聲。
 
 平板在第 4.5 秒開始回升，等 [0.2 秒](../src/runtime/tow-ramp.ts)，第 4.7 秒才播一次[載重回升聲](../src/runtime/sfx/ramp-raise.ogg)。與交通救援共用，增益 72%。液壓聲和車板回震合成一檔，約 0.59 秒收尾，為第 5.5 秒的固定帶留出間隔。
 
@@ -174,7 +174,7 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 拖吊車載著小客車先離場。固定帶出現 0.3 秒後就進入 `depart`，此時棘輪聲還沒結束。等 `depart` 第 0.55 秒，才沿用一次交通救援的[平板車載重起步聲](../src/runtime/sfx/flatbed-start.ogg)，用[共用設定](../src/runtime/tow-ramp.ts)的原速與 65% 增益。兩種配置相同，續玩已過起音點的離場動畫不補播。
 
-`depart` 第 2.4 秒巡邏警車開始移動時，播一次[巡邏警車的汽油引擎升轉](../src/runtime/sfx/patrol-start.ogg)，和計程車放行聲分開。依[巡邏警車位置](../src/missions/police-patrol/domain/police.ts)的 `PATROL_DEPART_AT` 判斷，原速，增益 72%。拖吊車先走時不提早響。
+`depart` 第 2.4 秒巡邏警車開始移動時，播一次[巡邏警車的汽油引擎升轉](../src/runtime/sfx/patrol-start.ogg)，和計程車放行聲分開。依[巡邏警車位置](../src/missions/police-patrol/domain/police.ts)的 `PATROL_DEPART_AT` 判斷，原速，與後排停妥相同，增益 59.04%。拖吊車先走時不提早響。
 
 留守重機在 `depart` 第 4.4 秒駛離，與[車輛位置](../src/missions/police-patrol/domain/police.ts)共用 `BIKE_DEPART_AT`。沿用[帶路重機的起步聲](../src/runtime/sfx/motorbike.ogg)，原速、增益 55%，兩台重機共用一次解碼。無論選哪台帶路，撤場時都只有留守的那台響一次。
 

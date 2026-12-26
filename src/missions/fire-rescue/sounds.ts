@@ -3,11 +3,12 @@ import { ambulanceDepartureSound } from '../../runtime/stretcher.ts';
 import { releaseAll } from '../../runtime/cleanup.ts';
 
 const cues = {
-  stow: 'hose-stow', open: 'rear-open', engine: 'firetruck', ambulance: 'ambulance', ladder: 'ladder', retract: 'ladder-stow',
+  stow: { clip: 'hose-stow', rate: 1, trim: 0.72 }, open: 'rear-open', engine: 'firetruck', ambulance: 'ambulance', ladder: 'ladder', retract: 'ladder-stow',
   ambulanceDepart: ambulanceDepartureSound,
   convoy: { clip: 'fire-convoy', trim: 0.65, rate: 1 },
   hit: 'water-hit', roofHit: { clip: 'water-hit', rate: 1, trim: 0.82 },
-  dock: 'basket-stop', descend: 'basket-down', catDescend: { clip: 'basket-down', rate: 1, trim: 0.82 },
+  dock: 'basket-stop', rescueDock: { clip: 'basket-stop', rate: 1, trim: 0.7 },
+  descend: 'basket-down', catDescend: { clip: 'basket-down', rate: 1, trim: 0.82 },
   stretcherStop: 'stretcher-stop',
   parked: 'fire-stop', ambulanceStop: 'ambulance-stop', connected: 'coupling', secured: 'basket-secure',
   out: 'steam', roofOut: { clip: 'steam', rate: 1, trim: 0.82 },

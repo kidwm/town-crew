@@ -30,8 +30,11 @@ const roadMusic = (phase: MissionPhase) => phase === 'traffic' || phase === 'com
 export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaultTuning) {
   if (s.excavator.action === 'entering' && next.excavator.action === 'ready') return 'excavatorStop';
   if (next.excavator.action === 'scooping' && s.excavator.action !== 'scooping') {
-    if (s.excavator.cleared === 0) return 'scoop';
-    return s.excavator.cleared === 1 ? 'secondScoop' : 'lastScoop';
+    const piece = next.excavator.carried;
+    const far = piece !== null && roadDamage(s.round).chunks[piece].z < 0;
+    if (s.excavator.cleared === 0) return far ? 'farScoop' : 'scoop';
+    if (s.excavator.cleared === 1) return far ? 'farSecondScoop' : 'secondScoop';
+    return far ? 'farLastScoop' : 'lastScoop';
   }
   if (next.excavator.cleared > s.excavator.cleared) {
     if (next.excavator.cleared === 1) return 'firstRubble';
@@ -39,6 +42,9 @@ export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaul
   }
   if (s.hauler.action === 'dragging' && next.hauler.action === 'leaving') return 'haul';
   if (s.truck.phase === 'entering' && next.truck.phase === 'ready') return 'dumpStop';
+  // The truck's own clock starts once the gate is clear. Leave room for braking at 1.15 s.
+  if (next.phase === 'dump-truck' && next.truck.phase === 'entering' &&
+      s.truck.elapsed < 0.1 && next.truck.elapsed >= 0.1 && next.truck.elapsed < 0.25) return 'leaves';
   if (s.truck.phase === 'dragging' && next.truck.phase === 'dumping') return 'lift';
   if (s.truck.phase === 'dumping' && pose(s.truck, tuning).fill === 0 && pose(next.truck, tuning).fill > 0) return 'dump';
   if (s.truck.phase === 'dumping' && next.truck.phase === 'lowering') return 'pave';
