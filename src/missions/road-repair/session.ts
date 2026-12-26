@@ -50,6 +50,8 @@ export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaul
   }
   if (s.phase === 'roller' && s.roller.action === 'entering' && next.roller.action === 'ready') return 'rollerStop';
   if (s.phase === 'roller' && next.phase === 'traffic') return 'reopen';
+  // Traffic uses uncapped elapsed time. Skip a late rustle that would run into the truck.
+  if (s.phase === 'traffic' && s.elapsed < 3.35 && next.elapsed >= 3.35 && next.elapsed < 3.55) return 'leaves';
   if (next.roller.passes > s.roller.passes) return next.roller.passes === 2 ? 'finish' : 'compact';
 }
 

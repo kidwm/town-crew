@@ -22,6 +22,7 @@ import { fishingIcons, fishingNames } from '../../app/fishing-art.ts';
 export function createFishingAudio(context?: AudioContext) {
   return createAudio({
     lap: ambience('quay-lap', 0.25), shallows: ambience('shoal-ripple'), returning: ambience('wake', 0.25), fry: ambience('school-swim', 0.25),
+    gull: ambience('distant-gull', 0.25),
     skiff: 'skiff-wake', sail: 'wake', crabWake: 'crab-wake', trawlWake: 'trawl-wake',
     skiffMoor: 'skiff-moor', netMoor: 'mooring', crabMoor: 'crab-moor',
     trawlMoor: { clip: 'mooring', rate: 0.95, trim: 1 },
@@ -69,6 +70,7 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
   if (s.phase === 'skiff-home' && s.elapsed < 1.6 && next.elapsed >= 1.6) return 'lap';
   if (s.phase === 'net-home' && s.elapsed < 2.28 && next.elapsed >= 2.28) return 'returning';
   if (s.phase === 'crab-home' && s.elapsed < 1.8 && next.elapsed >= 1.8) return 'shallows';
+  if (s.phase === 'crab-out' && s.elapsed < 0.45 && next.elapsed >= 0.45) return 'gull';
   if (!reducedMotion && s.phase === 'hoist' && fraction(s, 'hoist') < 0.55 && fraction(next, 'hoist') >= 0.55) return 'fry';
   // The frame clicks into place near the end of the 1.1 s unfolding motion.
   if (s.phase === 'unfold' && s.elapsed < 0.75 && next.elapsed >= 0.75) return 'unfold';

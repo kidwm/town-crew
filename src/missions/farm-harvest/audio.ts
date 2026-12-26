@@ -7,7 +7,7 @@ export const createFarmAudio = (context?: AudioContext) => createAudio({
   firstGrain: 'grain-empty', grain: 'grain', lastGrain: { clip: 'grain', rate: 0.96, trim: 0.85 },
   rolled: 'straw', farRolled: { clip: 'straw', rate: 1, trim: 0.8 },
   grip: 'bale-grip', placed: 'bale-seat', lastBale: { clip: 'bale-seat', rate: 0.95, trim: 1 },
-  parked: 'brake', flatbedStop: 'empty-flatbed-stop',
+  parked: { clip: 'empty-flatbed-stop', rate: 1.04, trim: 0.9 }, flatbedStop: 'empty-flatbed-stop',
   haul: { clip: 'grain-start', trim: 0.65, rate: 1 },
   loaderDepart: { clip: 'loader-start', trim: 0.6, rate: 1 },
   tractorDepart: { clip: 'tractor-start', trim: 0.6, rate: 1 },

@@ -12,6 +12,7 @@ test('effect masters are short, non-silent mono PCM clips with headroom', () => 
     'scrape', 'hook', 'wood', 'pin', 'van-stop', 'coach-stop', 'coach-start', 'empty-dump-stop',
     'trawl-moor', 'empty-moor', 'cargo-hook', 'bale-full', 'grain-full', 'asphalt-full',
     'roof-seat', 'crane-start', 'wheel-lift-stop', 'tram-open',
+    'brake', 'empty-wake',
   ];
   const masters = [...samples, ...archived];
   assert.deepEqual(readdirSync(dir).sort(), masters.map(name => name + '.wav').sort());

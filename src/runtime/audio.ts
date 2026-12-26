@@ -15,7 +15,7 @@ const vehicleDoors = [
 
 // Only published clips belong here. Archived WAV masters stay out of encoding and precaching.
 export const samples = [
-  'gravel', 'pour', 'brake', 'door', 'latch',
+  'gravel', 'pour', 'door', 'latch',
   'bag', 'brush', 'steam', 'stalks', 'grain', 'splash', 'reel', 'bottles', 'cans', 'bobber',
   'kitten', 'farm-cat', 'farm-dog', 'harbor-cat',
   'hydraulic', 'winch', 'diesel', 'motorbike', 'train', 'wake', 'firetruck', 'ambulance',
@@ -40,7 +40,7 @@ export const samples = [
   'excavator-stop', 'asphalt-pry', 'roller-stop', 'empty-haul', 'pour-end', 'wall-seat', 'fork-exit',
   'garbage-start', 'recycle-start', 'food-start', 'food-open', 'grain-start', 'combine-turn', 'tractor-turn', 'bale-lift',
   'school-stop', 'school-start', 'sweeper-stop', 'sweeper-start', 'fire-convoy', 'mixer-start',
-  'skiff-moor', 'crab-moor', 'skiff-basket', 'freight-stop', 'empty-wake', 'freight-start',
+  'skiff-moor', 'crab-moor', 'skiff-basket', 'freight-stop', 'freight-start',
   'dump-stop', 'garbage-stop', 'recycle-stop', 'food-stop', 'excavator-start', 'roller-start', 'dozer-start', 'loader-start',
   'rock-stack', 'deck-full', 'flatbed-full', 'second-fish', 'trawl-full',
   'patrol-stop', 'patrol-start', 'tow-stop', 'empty-flatbed-stop', 'tractor-start',
@@ -55,7 +55,7 @@ export interface AudioOutput {
 }
 
 const softerSamples = new Set<Sample>([
-  'brush', 'brake', 'rail-brake', 'stalks', 'grain', ...closingAndSecuring,
+  'brush', 'rail-brake', 'stalks', 'grain', ...closingAndSecuring,
   'bumper', 'bin-mount', 'crabs', ...finishingSounds,
   'dozer', 'mixer-drum', 'sideboard', 'ramp-tyres', 'taxi-stop', 'shoe-landing',
   'leaves', 'debris', 'fish-basket', 'bale-seat',
@@ -73,7 +73,7 @@ const softerSamples = new Set<Sample>([
   'excavator-stop', 'roller-stop', 'pour-end', 'wall-seat',
   'food-open', 'combine-turn', 'tractor-turn', 'bale-lift',
   'school-stop', 'sweeper-stop',
-  'skiff-moor', 'crab-moor', 'skiff-basket', 'freight-stop', 'empty-wake',
+  'skiff-moor', 'crab-moor', 'skiff-basket', 'freight-stop',
   'dump-stop', 'garbage-stop', 'recycle-stop', 'food-stop',
   'flatbed-full', 'trawl-full',
   'patrol-stop', 'patrol-start', 'tow-stop', 'empty-flatbed-stop',

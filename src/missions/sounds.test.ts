@@ -219,6 +219,16 @@ test('road barriers slide only at final reopening and stay quiet on reload', () 
   assert.deepEqual(listen(mountain.resumeMountain(pass.state)!, mountain.advance, mountainSound, 30).events, []);
 });
 
+test('the reopened road rustles once before the truck, skipping a missed window', () => {
+  const start = road.createRoad('traffic');
+  const before = road.advanceRoad(start, 3.3);
+  assert.equal(roadSound(start, before), undefined);
+  const leaves = listen(road.resumeRoad(before), road.advanceRoad, roadSound, 2);
+  assert.deepEqual(leaves.events, ['leaves']);
+  assert.deepEqual(listen(road.resumeRoad(leaves.state), road.advanceRoad, roadSound, 120).events, []);
+  assert.equal(roadSound(before, road.advanceRoad(before, 1.2)), undefined);
+});
+
 test('the roller stops only on arrival, even across a reload', () => {
   const s = road.createRoad('roller');
   const incoming = { ...s, access: 'entering' as const, roller: { ...s.roller, elapsed: 1.1 } };
@@ -239,6 +249,21 @@ test('the first roller pass and the final flattening each use a different sound 
     assert.equal(roadSound(half, done), end === road.ROLLER_RIGHT ? 'compact' : 'finish');
     s = road.advanceRoad(road.resumeRoad(done), 0.55);
     assert.equal(roadSound(done, s), undefined);
+  }
+});
+
+test('the garden bird and both family car door cues follow the saved arrival clock once per car', () => {
+  for (const family of [0, 1, 2] as const) for (const layout of [0, 1] as const) {
+    const start = house.createHouse('complete', { ...house.createHouse().round, family, layout });
+    let state = start;
+    for (const [at, cue] of [[5.6, 'bird'], [9.05, 'carOpen'], [11.25, 'carClose']] as const) {
+      const before = { ...state, elapsed: at - 0.05 };
+      assert.equal(houseSound(state, before), undefined);
+      const sound = listen(house.resumeHouse(before)!, house.advance, houseSound, 2);
+      assert.deepEqual(sound.events, [cue]);
+      state = house.resumeHouse(sound.state)!;
+    }
+    assert.deepEqual(listen(state, house.advance, houseSound, 90).events, []);
   }
 });
 
@@ -672,7 +697,13 @@ test('the pickup taxi opens for the resident and latches on departure without re
   assert.deepEqual(clearing.events, []);
   const patrol = listen(traffic.resumeTraffic(clearing.state)!, traffic.advance, trafficSound, 2);
   assert.deepEqual(patrol.events, ['patrolDepart']);
-  const parked = listen(traffic.resumeTraffic(patrol.state)!, traffic.advance, trafficSound, 228);
+  const passing = listen(traffic.resumeTraffic(patrol.state)!, traffic.advance, trafficSound, 170);
+  assert.deepEqual(passing.events, []);
+  const waiting = listen(traffic.resumeTraffic(passing.state)!, traffic.advance, trafficSound, 2);
+  assert.deepEqual(waiting.events, ['bird']);
+  assert.equal(trafficSound(passing.state, traffic.advance(passing.state, 2.5)), undefined);
+  assert.equal(trafficSound(passing.state, traffic.advance(passing.state, 3)), 'taxiOpen');
+  const parked = listen(traffic.resumeTraffic(waiting.state)!, traffic.advance, trafficSound, 56);
   assert.deepEqual(parked.events, []);
   const open = listen(traffic.resumeTraffic(parked.state)!, traffic.advance, trafficSound, 2);
   assert.deepEqual(open.events, ['taxiOpen']);
@@ -842,10 +873,10 @@ test('the police van opens once and towing follows the ramp', () => {
   }
 });
 
-test('the checkpoint barrier moves once after the vehicles leave in either layout', () => {
-  for (const layout of [0, 1] as const) {
+test('the remaining bike leaves before the barrier and street ambience in either layout', () => {
+  for (const layout of [0, 1] as const) for (const bike of ['bike0', 'bike1'] as const) {
     const round = { ...police.createPolice().round, layout };
-    const strapped = listen(police.createPolice('depart', round), police.advance, policeSound, 10);
+    const strapped = listen(police.createPolice('depart', round, bike), police.advance, policeSound, 10);
     assert.deepEqual(strapped.events, []);
     const flatbed = listen(police.resumePolice(strapped.state)!, police.advance, policeSound, 2);
     assert.deepEqual(flatbed.events, ['flatbedDepart']);
@@ -853,11 +884,19 @@ test('the checkpoint barrier moves once after the vehicles leave in either layou
     assert.deepEqual(patrol.events, []);
     const leaving = listen(police.resumePolice(patrol.state)!, police.advance, policeSound, 2);
     assert.deepEqual(leaving.events, ['patrolDepart']);
-    const before = listen(police.resumePolice(leaving.state)!, police.advance, policeSound, 74);
+    const waiting = listen(police.resumePolice(leaving.state)!, police.advance, policeSound, 38);
+    assert.deepEqual(waiting.events, []);
+    const lastBike = listen(police.resumePolice(waiting.state)!, police.advance, policeSound, 2);
+    assert.deepEqual(lastBike.events, ['bikeDepart']);
+    const before = listen(police.resumePolice(lastBike.state)!, police.advance, policeSound, 34);
     assert.deepEqual(before.events, []);
     const clear = listen(police.resumePolice(before.state)!, police.advance, policeSound, 2);
     assert.deepEqual(clear.events, ['reopen']);
-    assert.deepEqual(listen(police.resumePolice(clear.state)!, police.advance, policeSound, 80).events, []);
+    const open = listen(police.resumePolice(clear.state)!, police.advance, policeSound, 30);
+    assert.deepEqual(open.events, []);
+    const wind = listen(police.resumePolice(open.state)!, police.advance, policeSound, 2);
+    assert.deepEqual(wind.events, ['leaves']);
+    assert.deepEqual(listen(police.resumePolice(wind.state)!, police.advance, policeSound, 48).events, []);
   }
 });
 
@@ -1553,7 +1592,7 @@ test('each train gets its own motor in every pairing, including the last, after 
   }
 });
 
-test('the grain truck keeps its own brake when it parks beside the combine', () => {
+test('the grain truck brakes once after parking beside the combine', () => {
   const aimed = farm.drive(farm.grab(farm.createFarm('park')), 0.5);
   const partial = listen(aimed, farm.advance, farmSound, 10);
   assert.deepEqual(partial.events, []);
@@ -1832,6 +1871,17 @@ test('each fishing boat gets one wake on the way in, with no repeated cue for st
     const entry = listen(fishing.resumeFishing(before.state)!, fishing.advance, fishingSound, 2);
     assert.deepEqual(entry.events, [cue]);
     assert.deepEqual(listen(fishing.resumeFishing(entry.state)!, fishing.advance, fishingSound, 40).events, []);
+  }
+});
+
+test('a distant gull follows the crab basket and finishes before the trawler enters', () => {
+  for (const layout of [0, 1] as const) {
+    const before = listen(fishing.createFishing('crab-out', { layout, pair: 0 }), fishing.advance, fishingSound, 8);
+    assert.deepEqual(before.events, []);
+    const gull = listen(fishing.resumeFishing(before.state)!, fishing.advance, fishingSound, 2);
+    assert.deepEqual(gull.events, ['gull']);
+    const next = listen(fishing.resumeFishing(gull.state)!, fishing.advance, fishingSound, 44);
+    assert.deepEqual(next.events, ['trawlWake']);
   }
 });
 

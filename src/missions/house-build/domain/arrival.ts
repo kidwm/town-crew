@@ -4,7 +4,7 @@ import type { HouseState, Point } from './house.ts';
 // garage, car, passengers and walking paths together.
 export const GARAGE = { x: -5.65, z: 0.15, width: 4, depth: 3.9, floor: 0.12, height: 2.35 };
 export const FAMILY_CAR_SCALE = 0.82;
-export const ARRIVAL = { parked: 3.8, doors: 4.05, exit: 4.45, walk: 5.25, shut: 5.9, duration: 10 };
+export const ARRIVAL = { parked: 3.8, doors: 4.05, doorSeconds: 0.4, exit: 4.45, walk: 5.25, shut: 5.9, duration: 10 };
 export const YARD_SECONDS = 5;
 export const SHOW_END = YARD_SECONDS + ARRIVAL.duration;
 export const PAVERS = 12;
@@ -14,7 +14,7 @@ const clamp = (t: number) => Math.max(0, Math.min(1, t));
 const ease = (t: number) => { t = clamp(t); return t * t * (3 - 2 * t); };
 export const arrivalTime = (s: HouseState) => s.phase === 'complete' && s.elapsed >= YARD_SECONDS ? s.elapsed - YARD_SECONDS : -1;
 export const arrivalStep = (t: number) => t < 0 ? 'waiting' : t < ARRIVAL.parked ? 'driving' : t < ARRIVAL.exit ? 'parked' : t < ARRIVAL.walk + 0.3 ? 'unloading' : t < ARRIVAL.duration ? 'walking' : 'home';
-export const arrivalDoors = (t: number) => ease((t - ARRIVAL.doors) / 0.4) * (1 - ease((t - ARRIVAL.shut) / 0.4));
+export const arrivalDoors = (t: number) => ease((t - ARRIVAL.doors) / ARRIVAL.doorSeconds) * (1 - ease((t - ARRIVAL.shut) / ARRIVAL.doorSeconds));
 
 export function arrivalCar(t: number, startX = -14) {
   const radius = 1.9, turnX = GARAGE.x - radius, turnZ = 5.1 - radius, parkZ = 0.25;

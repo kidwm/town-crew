@@ -174,7 +174,9 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 `depart` 第 2.4 秒巡邏警車開始移動時，播一次[巡邏警車的汽油引擎升轉](../src/runtime/sfx/patrol-start.ogg)，和計程車放行聲分開。依[巡邏警車位置](../src/missions/police-patrol/domain/police.ts)的 `PATROL_DEPART_AT` 判斷，原速，增益 72%。拖吊車先走時不提早響。
 
-車輛離場後，`depart` 第 6.2 秒開始移開路障，沿用修路和山路的[路障底座擦地聲](../src/runtime/sfx/barrier.ogg)。與畫面共用 [CLEAR_START](../src/missions/police-patrol/domain/police.ts)，左右兩種配置都只響一次。路錐和標誌同步收起，第 7.2 秒恢復通車。設置臨檢站、撤收後續玩或解除靜音不補播。
+留守重機在 `depart` 第 4.4 秒駛離，與[車輛位置](../src/missions/police-patrol/domain/police.ts)共用 `BIKE_DEPART_AT`。沿用[帶路重機的起步聲](../src/runtime/sfx/motorbike.ogg)，原速、增益 55%，兩台重機共用一次解碼。無論選哪台帶路，撤場時都只有留守的那台響一次。
+
+車輛離場後，`depart` 第 6.2 秒開始移開路障，沿用修路和山路的[路障底座擦地聲](../src/runtime/sfx/barrier.ogg)。與畫面共用 [CLEAR_START](../src/missions/police-patrol/domain/police.ts)，左右兩種配置都只響一次。路錐和標誌同步收起，第 7.2 秒恢復通車。第 7.8 秒響一次[行道樹葉](../src/runtime/sfx/street-leaves.ogg)，原速、增益 30%。遵循[自然環境短音](mission-design.md#自然環境短音)規則，遇到旁白或其他短音就略過。設置臨檢站不響，已過起音點才續玩或解除靜音都不補播。
 
 ## Effect 整合清單
 

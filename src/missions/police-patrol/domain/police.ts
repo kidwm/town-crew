@@ -52,6 +52,7 @@ export const CAR_DOOR_CLOSE_START = 4.3, CAR_DOOR_SECONDS = 0.3;
 export const CAR_DOOR_OPEN_AT = WANTED_MATCH_AT + CAR_DOOR_SECONDS;
 export const CREW_ABOARD_AT = 2.15;
 export const PATROL_DEPART_AT = 2.4;
+export const BIKE_DEPART_AT = 4.4;
 export function escortingSuspect(s: PoliceState) {
   if (s.phase === 'inspect') return s.checked === 2 && s.elapsed >= WANTED_MATCH_AT;
   if (s.phase === 'boarding') return s.elapsed < CREW_ABOARD_AT;
@@ -111,7 +112,7 @@ export function vehiclePose(s: PoliceState, vehicle: Vehicle, exit = 24) {
     return pathPose(paths[vehicle], w.guard);
   }
   const start = paths[vehicle][0];
-  return s.phase === 'depart' ? pathPose([start, { x: direction(r) * exit, z: start.z }], smooth((t - 4.4) / 1.8)) : pathPose(paths[vehicle], 0);
+  return s.phase === 'depart' ? pathPose([start, { x: direction(r) * exit, z: start.z }], smooth((t - BIKE_DEPART_AT) / 1.8)) : pathPose(paths[vehicle], 0);
 }
 export const inspectionKind = (s: PoliceState) => s.checked === 2 ? 'wanted' : (s.checked === 0) === (s.round.traffic === 'taxi-first') ? 'taxi' : 'freight';
 export function inspectedPose(s: PoliceState, exit = 24) {

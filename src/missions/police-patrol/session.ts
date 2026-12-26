@@ -12,9 +12,9 @@ import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts';
 import { createChoiceMarkers } from './choice-markers.ts';
 import { choosingBike, createBikeHintClock, advanceBikeHint } from './domain/choice-hint.ts';
-import { createAudio } from '../../runtime/audio.ts';
+import { ambience, createAudio } from '../../runtime/audio.ts';
 import { flatbedDepartureSound, startsRampLowerSound, startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
-import { createPolice, escortingSuspect, CREW_ABOARD_AT, INSPECTION_RELEASE_AT, WANTED_MATCH_AT, CAR_DOOR_OPEN_AT, PATROL_DEPART_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, recoveryPose, RAMP_DOWN_AT, WINCH_START, RAMP_RAISE_START, STRAPS_ON_AT, CLEAR_START, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
+import { createPolice, escortingSuspect, CREW_ABOARD_AT, INSPECTION_RELEASE_AT, WANTED_MATCH_AT, CAR_DOOR_OPEN_AT, PATROL_DEPART_AT, BIKE_DEPART_AT, CAR_DOOR_CLOSE_START, CAR_DOOR_SECONDS, recoveryPose, RAMP_DOWN_AT, WINCH_START, RAMP_RAISE_START, STRAPS_ON_AT, CLEAR_START, chooseRound, stages, crewStatus, inspectionKind, inspectionCheckVisible, CHECKPOINT, direction, available, grab, drive, release, advance, progress } from './domain/police.ts';
 import type { Stage, Vehicle, PoliceState, Bike } from './domain/police.ts';
 import type { PoliceScene } from './scene.ts';
 import { mountPoliceUI, names, instruction, doorIcon, towIcon, inspectionIcons } from './ui.ts';
@@ -27,6 +27,7 @@ export const createPoliceAudio = (context?: AudioContext) => createAudio({
   taxiDepart: 'taxi-start', freightDepart: { clip: 'freight-start', trim: 0.65, rate: 1 },
   flatbedDepart: flatbedDepartureSound,
   secured: 'ratchet', lead: 'motorbike', pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', reopen: 'barrier',
+  bikeDepart: { clip: 'motorbike', rate: 1, trim: 0.55 }, leaves: ambience('street-leaves'),
 }, context);
 
 export function policeSound(s: PoliceState, next: PoliceState) {
@@ -50,7 +51,9 @@ export function policeSound(s: PoliceState, next: PoliceState) {
     // The last ratchet click falls just after the truck starts to roll.
     if (s.elapsed < 0.55 && next.elapsed >= 0.55) return 'flatbedDepart';
     if (s.elapsed < PATROL_DEPART_AT && next.elapsed >= PATROL_DEPART_AT) return 'patrolDepart';
+    if (s.elapsed < BIKE_DEPART_AT && next.elapsed >= BIKE_DEPART_AT) return 'bikeDepart';
     if (s.elapsed < CLEAR_START && next.elapsed >= CLEAR_START) return 'reopen';
+    if (s.elapsed < 7.8 && next.elapsed >= 7.8) return 'leaves';
   }
   if (s.phase === next.phase) return;
   if (s.phase === 'boarding' && next.phase === 'lead') return 'lead';

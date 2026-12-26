@@ -25,7 +25,7 @@ export const createPortAudio = (context?: AudioContext) => createAudio({
   fork: 'forklift', highFork: 'fork-high', withdraw: 'fork-out',
   fruit: 'fruit-crate', toys: 'toy-crate', raise: 'fork-raise',
   ship: 'container', fullShip: 'deck-full', truck: 'truck-seat', fullTruck: 'flatbed-full',
-  sail: 'ship-wake', emptyWake: 'empty-wake',
+  sail: 'ship-wake', emptyWake: { clip: 'trawl-wake', rate: 1.04, trim: 0.88 },
   deploy: { clip: 'hydraulic', rate: 1, trim: 0.72 }, retract: 'outrigger',
   craneDepart: { clip: 'roller-start', rate: 0.95, trim: 0.6 },
   freightDepart: { clip: 'freight-start', rate: 1, trim: 0.65 },

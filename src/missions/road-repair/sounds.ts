@@ -1,4 +1,7 @@
+import { ambience } from '../../runtime/audio.ts';
+
 export const roadSounds = {
+  leaves: ambience('street-leaves', 0.25),
   excavatorStop: 'excavator-stop', excavatorDepart: { clip: 'excavator-start', trim: 0.65, rate: 1 },
   rollerDepart: { clip: 'roller-start', trim: 0.65, rate: 1 }, emptyHaul: { clip: 'empty-haul', trim: 0.65, rate: 1 },
   scoop: 'asphalt-pry', secondScoop: { clip: 'asphalt-pry', rate: 0.96, trim: 0.97 },

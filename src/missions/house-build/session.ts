@@ -12,18 +12,20 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { CRANE_ATTACH_SECONDS } from '../../runtime/crane-control.ts';
-import type { createAudio } from '../../runtime/audio.ts';
+import { ambience, type createAudio } from '../../runtime/audio.ts';
 import { icons as roadIcons } from '../road-repair/ui.ts';
 import { BED_LEVEL_AT, ALIGN_SECONDS, RETRACT_START, createHouse, grab, release, dragGravel, moveChute, drive, moveLoad, advance, progress, stages, PARTS, isCrane, isDelivery } from './domain/house.ts';
 import { CRANE_TARGET_RADIUS } from './domain/crane-target.ts';
 import { chooseRound, validRound, DEFAULT_ROUND, ROOF_TYPES, ROOF_NAMES, HOUSE_PALETTES } from './domain/round.ts';
-import { arrivalTime, arrivalStep, garageBuild, familyHome } from './domain/arrival.ts';
+import { ARRIVAL, YARD_SECONDS, arrivalTime, arrivalStep, garageBuild, familyHome } from './domain/arrival.ts';
 import { housePlan } from './round-card.ts';
 import { nearOutline, type ScreenPoint } from '../../runtime/crane-control.ts';
 import type { HouseState, Stage, Point } from './domain/house.ts';
 import type { HouseScene } from './scene.ts';
 
 export const houseSounds = {
+  bird: ambience('field-bird', 0.25),
+  carOpen: { clip: 'taxi-open', rate: 1, trim: 0.65 }, carClose: { clip: 'taxi-door', rate: 1, trim: 0.65 },
   gravel: 'foundation-gravel', seated: 'bed-seat', mix: 'mixer-drum', pour: 'pour',
   emptyHaul: { clip: 'empty-haul', rate: 1, trim: 0.65 }, pourEnd: 'pour-end',
   mixerDepart: { clip: 'mixer-start', rate: 1, trim: 0.65 },
@@ -35,6 +37,15 @@ export const houseSounds = {
 } as const;
 
 export function houseSound(s: HouseState, next: HouseState) {
+  if (s.phase === 'complete') {
+    const bird = YARD_SECONDS + 0.6, open = YARD_SECONDS + ARRIVAL.doors;
+    if (s.elapsed < bird && next.elapsed >= bird) return 'bird';
+    if (s.elapsed < open && next.elapsed >= open) return 'carOpen';
+    // One latch for the family car, just before the doors finish closing.
+    const close = YARD_SECONDS + ARRIVAL.shut + ARRIVAL.doorSeconds - 0.05;
+    if (s.elapsed < close && next.elapsed >= close) return 'carClose';
+    return;
+  }
   if (s.action === 'pickup' || s.action === 'placing') {
     const pickup = s.action === 'pickup', at = pickup ? CRANE_ATTACH_SECONDS : ALIGN_SECONDS;
     if (s.elapsed < at && next.elapsed >= at) {

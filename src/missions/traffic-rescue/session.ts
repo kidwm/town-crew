@@ -10,7 +10,7 @@ import { runFrameLoop } from '../../runtime/frame-loop.ts';
 import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
-import { createAudio } from '../../runtime/audio.ts';
+import { ambience, createAudio } from '../../runtime/audio.ts';
 import { ambulanceDepartureSound, patientOnStretcher, startsAmbulanceClose, startsAmbulanceDeparture, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
 import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, PATROL_DEPART_AT, TAXI_OPEN_AT, TAXI_CLOSED_AT, DEBRIS, TOW_ARRIVAL_SECONDS, towDirection, towType, canFinishTraffic } from './domain/traffic.ts';
 import { flatbedDepartureSound, startsRampLowerSound, startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
@@ -19,6 +19,7 @@ import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
 import type { TrafficScene } from './scene.ts';
 import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from './ui.ts';
 export const trafficSounds = {
+  bird: ambience('field-bird', 0.25),
   photo: 'shutter', clamp: 'wheel-clamp', open: 'rear-open', patrolStop: 'patrol-stop', patrolDepart: 'patrol-start',
   ambulanceStop: 'ambulance-stop', ambulanceDepart: ambulanceDepartureSound,
   flatbedDepart: flatbedDepartureSound,
@@ -64,6 +65,8 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
     if (s.elapsed < close && next.elapsed >= close) return 'taxiClose';
     const depart = TAXI_CLOSED_AT + 0.4;
     if (s.elapsed < depart && next.elapsed >= depart) return 'taxiDepart';
+    // A long reopening frame must leave room for the taxi door.
+    if (s.elapsed < 9.6 && next.elapsed >= 9.6 && next.elapsed < TAXI_OPEN_AT - 1) return 'bird';
   }
   if (s.phase === 'sweep' && next.cleaned > s.cleaned) {
     // First, middle and last patch only. A long drag sounds the latest one crossed.
