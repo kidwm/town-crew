@@ -10,7 +10,7 @@ const finishingSounds = [
 ] as const;
 
 const vehicleDoors = [
-  'hsr-open', 'hsr-close', 'metro-open', 'metro-close', 'tram-open', 'tram-close', 'school-open', 'school-close',
+  'hsr-open', 'hsr-close', 'metro-open', 'metro-close', 'tram-close', 'school-open', 'school-close',
 ] as const;
 
 // Only published clips belong here. Archived WAV masters stay out of encoding and precaching.
@@ -27,7 +27,7 @@ export const samples = [
   'dozer', 'rock-scoop', 'mixer-drum', 'sideboard', 'ramp-tyres', 'net-open', 'taxi-stop', 'shoe-landing',
   'hsr', 'metro', 'tram', 'leaves', 'debris', 'crab-pot', 'fish-basket', 'bale-seat',
   'bike-stop', 'rear-open', 'basket-secure', 'hatch-open', 'taxi-start', 'bin-spill', 'trawl-drum', 'roller-finish',
-  'floor-seat', 'roof-seat', 'truck-seat', 'bin-roll', 'rail-open', 'tram-stop', 'trawl-set', 'fish-haul',
+  'floor-seat', 'truck-seat', 'bin-roll', 'rail-open', 'tram-stop', 'trawl-set', 'fish-haul',
   'ladder-stow', 'stretcher-pad', 'tow-hook', 'tow-winch', 'wheel-raise', 'van-close', 'bus-fold', 'taxi-open',
   'asphalt-spread', 'rock-on-soil', 'grain-empty', 'brush-deploy', 'hsr-stop', 'metro-stop', 'skiff-wake', 'ship-wake',
   'dump-lift', 'loader-lower', 'bin-tip', 'header-down', 'sling-lift', 'cargo-winch', 'bale-strap', 'bus-open',
@@ -43,7 +43,7 @@ export const samples = [
   'skiff-moor', 'crab-moor', 'skiff-basket', 'freight-stop', 'empty-wake', 'freight-start',
   'dump-stop', 'garbage-stop', 'recycle-stop', 'food-stop', 'excavator-start', 'roller-start', 'dozer-start', 'loader-start',
   'rock-stack', 'deck-full', 'flatbed-full', 'second-fish', 'trawl-full',
-  'patrol-stop', 'patrol-start', 'tow-stop', 'wheel-lift-stop', 'empty-flatbed-stop', 'crane-start', 'tractor-start',
+  'patrol-stop', 'patrol-start', 'tow-stop', 'empty-flatbed-stop', 'tractor-start',
   'rice-breeze', 'field-bird', 'pine-wind', 'valley-bird', 'quay-lap', 'distant-gull', 'shoal-ripple', 'street-leaves',
 ] as const;
 export type Sample = typeof samples[number];
@@ -60,7 +60,7 @@ const softerSamples = new Set<Sample>([
   'dozer', 'mixer-drum', 'sideboard', 'ramp-tyres', 'taxi-stop', 'shoe-landing',
   'leaves', 'debris', 'fish-basket', 'bale-seat',
   'bike-stop', 'rear-open', 'basket-secure', 'hatch-open', 'taxi-start', 'bin-spill',
-  'floor-seat', 'roof-seat', 'truck-seat', 'bin-roll', 'rail-open', 'tram-stop', 'fish-haul',
+  'floor-seat', 'truck-seat', 'bin-roll', 'rail-open', 'tram-stop', 'fish-haul',
   'ladder-stow', 'stretcher-pad', 'tow-hook', 'van-close', 'bus-fold', 'taxi-open',
   'asphalt-spread', 'grain-empty', 'brush-deploy', 'hsr-stop', 'metro-stop', 'skiff-wake',
   'loader-lower', 'bin-tip', 'header-down', 'sling-lift', 'bale-strap', 'bus-open',
@@ -76,7 +76,7 @@ const softerSamples = new Set<Sample>([
   'skiff-moor', 'crab-moor', 'skiff-basket', 'freight-stop', 'empty-wake',
   'dump-stop', 'garbage-stop', 'recycle-stop', 'food-stop',
   'flatbed-full', 'trawl-full',
-  'patrol-stop', 'patrol-start', 'tow-stop', 'wheel-lift-stop', 'empty-flatbed-stop',
+  'patrol-stop', 'patrol-start', 'tow-stop', 'empty-flatbed-stop',
 ]);
 
 // Ambience belongs to the event, not the recording. A wake can also be a foreground cue.

@@ -30,7 +30,8 @@ export const houseSounds = {
   emptyTruck: { clip: 'diesel', rate: 1, trim: 0.7 },
   dumpStop: 'dump-stop', freightStop: 'freight-stop', hook: 'sling-lift',
   hookHeavy: { clip: 'sling-lift', rate: 0.95, trim: 1 }, lower: 'winch', lowerHeavy: 'cargo-winch',
-  wall: 'wall-seat', floor: 'floor-seat', roof: 'roof-seat', retract: 'outrigger',
+  wall: 'wall-seat', backWall: { clip: 'wall-seat', rate: 1, trim: 0.84 },
+  floor: 'floor-seat', roof: { clip: 'wall-seat', rate: 1.04, trim: 0.9 }, retract: 'outrigger',
 } as const;
 
 export function houseSound(s: HouseState, next: HouseState) {
@@ -44,7 +45,8 @@ export function houseSound(s: HouseState, next: HouseState) {
   }
   if (next.placed > s.placed) {
     const { kind } = PARTS[s.placed];
-    return kind === 'front' || kind === 'back' ? 'wall' : kind;
+    if (kind === 'back') return 'backWall';
+    return kind === 'front' ? 'wall' : kind;
   }
   if (isCrane(s) && s.action === 'leaving') {
     const final = s.phase === 'crane-two';

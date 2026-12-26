@@ -52,8 +52,11 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
       fraction(s, s.phase) < baleOnDeck && fraction(next, s.phase) >= baleOnDeck) {
     return s.phase === 'place-last' ? 'lastBale' : 'placed';
   }
-  if ((s.phase === 'roll' || s.phase === 'roll-last') &&
-      fraction(s, s.phase) < baleContact && fraction(next, s.phase) >= baleContact) return 'rolled';
+  if ((s.phase === 'roll' || s.phase === 'roll-last') && s.baleFirst &&
+      fraction(s, s.phase) < baleContact && fraction(next, s.phase) >= baleContact) {
+    const row = s.phase === 'roll' ? s.baleFirst : other(s.baleFirst);
+    return row === 'far' ? 'farRolled' : 'rolled';
+  }
   if (s.phase === next.phase) {
     // Only the first approach passes two standing rows. Reduced motion freezes the stalks.
     if (!reducedMotion && s.phase === 'align' && s.elapsed < 0.15 && next.elapsed >= 0.15) return 'breeze';

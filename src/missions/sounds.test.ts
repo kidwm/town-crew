@@ -331,15 +331,16 @@ test('house hook waits for actual contact, then the placed panel has its own sou
 
 test('all six house pieces settle once by part type across roof styles, even after a reload', () => {
   for (const roof of ROOF_TYPES) {
-    const cues = ['wall', 'wall', 'floor', 'wall', 'wall', 'roof'];
+    const cues = ['wall', 'backWall', 'floor', 'wall', 'backWall', 'roof'];
     for (const [placed, cue] of cues.entries()) {
+      const wall = cue === 'wall' || cue === 'backWall';
       const round = { ...house.createHouse().round, roof };
       const part = { ...house.createHouse(placed < 3 ? 'crane-one' : 'crane-two', round), placed };
       const pickup = house.release(house.grab(part), false, true);
       const before = listen(pickup, house.advance, houseSound, 7);
       assert.deepEqual(before.events, []);
       const attached = listen(house.resumeHouse(before.state)!, house.advance, houseSound, 2);
-      assert.deepEqual(attached.events, [cue === 'wall' ? 'hook' : 'hookHeavy']);
+      assert.deepEqual(attached.events, [wall ? 'hook' : 'hookHeavy']);
       const lifted = listen(house.resumeHouse(attached.state)!, house.advance, houseSound, 30);
       assert.deepEqual(lifted.events, []);
       const held = house.grab(lifted.state);
@@ -347,7 +348,7 @@ test('all six house pieces settle once by part type across roof styles, even aft
       const align = listen(install, house.advance, houseSound, 6);
       assert.deepEqual(align.events, []);
       const above = listen(house.resumeHouse(align.state)!, house.advance, houseSound, 18);
-      assert.deepEqual(above.events, [cue === 'wall' ? 'lower' : 'lowerHeavy']);
+      assert.deepEqual(above.events, [wall ? 'lower' : 'lowerHeavy']);
       const seated = listen(house.resumeHouse(above.state)!, house.advance, houseSound, 2);
       assert.deepEqual(seated.events, [cue]);
       assert.equal(seated.state.placed, placed + 1);
@@ -396,7 +397,7 @@ test('each fire splashes only on first cooling, then hisses once even after re-a
     assert.deepEqual(listen(again, fire.advance, fireSound, 2).events, []);
     const resumed = fire.grab(fire.resumeFire(fire.release(again, true))!);
     const finish = listen(fire.spray(resumed, point, id), fire.advance, fireSound, 80);
-    assert.deepEqual(finish.events, ['out']); // Includes the empty basket returning from the roof.
+    assert.deepEqual(finish.events, [id === 3 ? 'roofOut' : 'out']);
   }
 });
 
@@ -613,9 +614,15 @@ test('tyres reach the flatbed later from the far car on either side, with no rep
 test('one shutter release coincides with the flash only after the second cone', () => {
   for (const first of ['cone-left', 'cone-right'] as const) {
     const cones = traffic.grab(traffic.createTraffic('cones'));
-    const one = listen(traffic.accept(cones, first), traffic.advance, trafficSound, 17);
+    const placed = traffic.accept(cones, first);
+    assert.equal(trafficSound(cones, placed), 'cone');
+    const one = listen(placed, traffic.advance, trafficSound, 17);
     assert.deepEqual(one.events, []);
-    const two = traffic.accept(traffic.grab(one.state), first === 'cone-left' ? 'cone-right' : 'cone-left');
+    const held = traffic.grab(traffic.resumeTraffic(one.state)!);
+    const other = first === 'cone-left' ? 'cone-right' : 'cone-left';
+    assert.equal(trafficSound(held, traffic.release(held, true, other)), undefined);
+    const two = traffic.accept(held, other);
+    assert.equal(trafficSound(held, two), 'secondCone');
     const before = listen(two, traffic.advance, trafficSound, 5);
     assert.deepEqual(before.events, []);
     const flash = listen(traffic.resumeTraffic(before.state)!, traffic.advance, trafficSound, 1);
@@ -1691,7 +1698,7 @@ test('the auger sounds on first travel and each baler gate only when fully lifte
     assert.deepEqual(moved.events, phase === 'pipe' ? ['pipe'] : []);
     const again = farm.grab(farm.resumeFarm(farm.release(moved.state, true))!);
     const finish = farm.release(farm.drive(again, 1), false);
-    assert.deepEqual(listen(finish, farm.advance, farmSound, 36).events, phase === 'pipe' ? ['firstGrain', 'grain'] : ['gate', 'rolled']);
+    assert.deepEqual(listen(finish, farm.advance, farmSound, 36).events, phase === 'pipe' ? ['firstGrain', 'grain'] : ['gate', phase === 'gate-last' ? 'farRolled' : 'rolled']);
   }
 });
 
@@ -1767,14 +1774,18 @@ test('one ratchet run covers both straps after the last bale is placed', () => {
   assert.deepEqual(listen(farm.resumeFarm(tightened.state)!, farm.advance, farmSound, 18).events, []);
 });
 
-test('both straw bales rustle at first ground contact, not on recoil or tractor departure', () => {
-  for (const phase of ['roll', 'roll-last'] as const) {
-    const drop = listen(farm.createFarm(phase), farm.advance, farmSound, 17);
-    assert.deepEqual(drop.events, []);
-    const contact = listen(farm.resumeFarm(drop.state)!, farm.advance, farmSound, 1);
-    assert.deepEqual(contact.events, ['rolled']);
-    const after = listen(farm.resumeFarm(contact.state)!, farm.advance, farmSound, 30);
-    assert.deepEqual(after.events, phase === 'roll' ? ['closeGate'] : ['closeGate', 'tractorDepart']);
+test('each bale rustles once at first ground contact using its actual row in either baling order', () => {
+  for (const baleFirst of ['near', 'far'] as const) {
+    for (const phase of ['roll', 'roll-last'] as const) {
+      const start = farm.createFarm(phase, undefined, { baleFirst });
+      const drop = listen(start, farm.advance, farmSound, 17);
+      assert.deepEqual(drop.events, []);
+      const contact = listen(farm.resumeFarm(drop.state)!, farm.advance, farmSound, 1);
+      const far = phase === 'roll' ? baleFirst === 'far' : baleFirst === 'near';
+      assert.deepEqual(contact.events, [far ? 'farRolled' : 'rolled']);
+      const after = listen(farm.resumeFarm(contact.state)!, farm.advance, farmSound, 30);
+      assert.deepEqual(after.events, phase === 'roll' ? ['closeGate'] : ['closeGate', 'tractorDepart']);
+    }
   }
 });
 

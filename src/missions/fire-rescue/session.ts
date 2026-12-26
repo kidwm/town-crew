@@ -33,7 +33,9 @@ export function fireSound(s: FireState, next: FireState) {
     if (s.elapsed < 1.2 && next.elapsed >= 1.2) return 'convoy';
   }
   if (startsAmbulanceOpen(s, next, 'fire')) return 'open';
-  if (next.fires.some((heat, i) => heat === 0 && s.fires[i] > 0)) return 'out';
+  if (next.fires.some((heat, i) => heat === 0 && s.fires[i] > 0)) {
+    return s.phase === 'roof-fire' ? 'roofOut' : 'out';
+  }
   // Aiming and re-wetting an already cooled spot do not count as first contact.
   if (s.wet !== null && s.fires[s.wet] === 1 && next.fires[s.wet] < 1) return 'hit';
   if (s.action === 'dragging' && next.action === 'working' && isDriving(s)) {

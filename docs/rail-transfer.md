@@ -73,9 +73,9 @@
 | 高鐵 | [氣密解除和滑軌緩停](../src/runtime/sfx/hsr-open.ogg) | [低沉滑動、門框壓合](../src/runtime/sfx/hsr-close.ogg) |
 | 區間車 | [滑軌減速接輕扣](../src/runtime/sfx/rail-open.ogg) | [短促氣流和膠條合攏](../src/runtime/sfx/train-door.ogg) |
 | 捷運 | [電機升轉、雙門到位](../src/runtime/sfx/metro-open.ogg) | [電機降轉、膠條相碰](../src/runtime/sfx/metro-close.ogg) |
-| 輕軌 | [細滑輪和小扣件定位](../src/runtime/sfx/tram-open.ogg) | [輕巧滾動、門扣合上](../src/runtime/sfx/tram-close.ogg) |
+| 輕軌 | [沿用區間車滑軌輕扣](../src/runtime/sfx/rail-open.ogg)，速度 104%，增益再乘 92% | [輕巧滾動、門扣合上](../src/runtime/sfx/tram-close.ogg) |
 
-四種關門聲都與 0.8 秒的自動關門動畫等長。開、關各用一般增益的 72%，每次整列車只播一聲。半開放手、取消和關到一半續玩都不重播。沿用[車門辨識與載人離場](mission-design.md#車門辨識與載人離場)的降音量規則，不加廣播或提示鈴。
+四種關門聲都與 0.8 秒的自動關門動畫等長。開、關都以一般增益的 72% 為基準，每次整列車只播一聲。輕軌與區間車[共用開門素材](mission-design.md#共用音效與母檔保存)，只解碼一次。輕軌全開的實際增益為一般音量的 66.24%，關門維持 72%。半開放手、取消和關到一半續玩都不重播。沿用[車門辨識與載人離場](mission-design.md#車門辨識與載人離場)的降音量規則，不加廣播或提示鈴。
 
 關門後，孩子先拖動列車。抵達出口、由 `exit` 進入自動 `departure` 時，依[實際選中的列車](../src/missions/rail-transfer/session.ts)播一次加速聲。六種班次組合都可自由決定同組先後，左右月台、接送順序和末班換曲不改變音色。
 

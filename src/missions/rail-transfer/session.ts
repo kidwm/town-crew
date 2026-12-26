@@ -20,7 +20,8 @@ import { railIcons, railNames } from '../../app/rail-art.ts';
 export const createRailAudio = (context?: AudioContext) => createAudio({
   leaves: ambience('street-leaves', 0.25),
   'high-speed-stop': 'hsr-stop', 'regional-stop': 'rail-brake', 'metro-stop': 'metro-stop', 'tram-stop': 'tram-stop',
-  'high-speed-open': 'hsr-open', 'regional-open': 'rail-open', 'metro-open': 'metro-open', 'tram-open': 'tram-open',
+  'high-speed-open': 'hsr-open', 'regional-open': 'rail-open', 'metro-open': 'metro-open',
+  'tram-open': { clip: 'rail-open', rate: 1.04, trim: 0.92 },
   'high-speed-close': 'hsr-close', 'regional-close': 'train-door', 'metro-close': 'metro-close', 'tram-close': 'tram-close',
   'high-speed': 'hsr', regional: 'train', metro: 'metro', tram: 'tram',
 }, context);

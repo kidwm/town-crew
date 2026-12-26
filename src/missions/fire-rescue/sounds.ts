@@ -7,7 +7,8 @@ const cues = {
   ambulanceDepart: ambulanceDepartureSound,
   convoy: { clip: 'fire-convoy', trim: 0.65, rate: 1 },
   hit: 'water-hit', dock: 'basket-stop', descend: 'basket-down', stretcherStop: 'stretcher-stop',
-  parked: 'fire-stop', ambulanceStop: 'ambulance-stop', connected: 'coupling', out: 'steam', secured: 'basket-secure',
+  parked: 'fire-stop', ambulanceStop: 'ambulance-stop', connected: 'coupling', secured: 'basket-secure',
+  out: 'steam', roofOut: { clip: 'steam', rate: 1, trim: 0.82 },
   arrived: 'shoe-landing', kitten: 'kitten', patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
 } as const;
 export type FireCue = keyof typeof cues;
