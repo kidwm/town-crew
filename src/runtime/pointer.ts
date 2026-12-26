@@ -15,6 +15,11 @@ export function bindPrimaryDrag<T>(canvas: HTMLCanvasElement, handlers: DragHand
     try { handlers.end(context, cancelled); }
     finally { if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id); }
   }
+  // Some versions of WebKit still zoom on double taps despite touch-action.
+  // Only the canvas uses pointer events for every tap, including misses.
+  canvas.addEventListener('touchstart', event => {
+    if (event.cancelable) event.preventDefault();
+  }, { signal, passive: false });
   canvas.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || active) return;
     const context = handlers.start(event);

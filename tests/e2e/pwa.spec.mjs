@@ -53,6 +53,8 @@ test('music links open a paused player and round-trip through menu history', asy
   const player = page.getByRole('dialog', { name: '關卡配樂' });
   const close = player.getByRole('button', { name: '關閉播放器' });
   await page.goto('/#music');
+  await expect(player).toHaveCSS('touch-action', 'manipulation');
+  await expect(player.locator('.record-rows')).toHaveCSS('touch-action', 'manipulation');
   await expect(player.getByRole('button', { name: '播放', exact: true })).toBeVisible();
   await page.reload();
   await expect(player).toBeVisible();
@@ -327,11 +329,14 @@ test('returning from the last mission restores its position and keyboard focus',
   await expect(fishing).toBeInViewport({ ratio: 1 });
 });
 
-test('game labels reject selection while fields and menu scrolling remain usable', async ({ page }, info) => {
+test('game UI suppresses double-tap zoom and selection while allowing scrolling and repeated taps', async ({ page }, info) => {
   const touch = !!info.project.use.hasTouch;
   // A short viewport keeps the port on the third row below the fold.
   await page.setViewportSize({ width: 390, height: 480 });
   await page.goto('/');
+  for (const selector of ['#app', '.town-menu', '.menu-intro h1', '.menu-audio .sound', '.mission-card']) {
+    await expect(page.locator(selector).first()).toHaveCSS('touch-action', 'manipulation');
+  }
   for (const selector of ['.menu-intro h1', '.card-title', '.menu-intro p']) {
     await expect(page.locator(selector).first()).toHaveCSS('user-select', 'none');
   }
@@ -353,4 +358,21 @@ test('game labels reject selection while fields and menu scrolling remain usable
   await expect(page.locator('.house-instruction')).toHaveCSS('user-select', 'none');
   await expect(page.locator('.controls .home')).toHaveCSS('user-select', 'none');
   await expect(page.locator('canvas')).toHaveCSS('touch-action', 'none');
+  for (const selector of ['.world', '.controls .home', '.voice-replay']) {
+    await expect(page.locator(selector)).toHaveCSS('touch-action', 'manipulation');
+  }
+  if (touch) {
+    const sound = page.locator('.controls .sound');
+    const scale = () => page.evaluate(() => visualViewport.scale);
+    const initial = await scale();
+    await sound.tap();
+    await expect(sound).toHaveAttribute('aria-pressed', 'true');
+    await sound.tap();
+    await expect(sound).toHaveAttribute('aria-pressed', 'false');
+    expect(await scale()).toBe(initial);
+    const canvas = page.locator('canvas');
+    await canvas.tap();
+    await canvas.tap();
+    expect(await scale()).toBe(initial);
+  }
 });

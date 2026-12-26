@@ -26,7 +26,7 @@
 .offline-status .update-game {
   position: relative; color: white; background: #087067; border-radius: 18px; font-weight: 750;
   text-decoration: none; line-height: 1.25; margin: -6px 0 -6px 6px; padding: 6px 12px;
-  box-shadow: 0 2px #144d51; touch-action: manipulation;
+  box-shadow: 0 2px #144d51;
 }
 .update-game::after { content: ''; position: absolute; inset: -7px 0; }
 .update-game:active { background: #144d51; box-shadow: none; }
@@ -56,7 +56,6 @@
 .mission-card {
   background: #fffdf6; border: 3px solid #fffdf6; border-radius: 22px; padding: 0;
   box-shadow: 0 4px #e1d7bf, 0 5px 10px #7d6b4c14; scroll-margin-block: 8px;
-  touch-action: manipulation;
 }
 .mission-card:active { border-color: #efb135; box-shadow: 0 2px #d9caab; }
 .card-art { position: relative; display: block; overflow: hidden; border-radius: 18px 18px 8px 8px; }

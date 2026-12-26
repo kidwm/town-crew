@@ -80,8 +80,9 @@ the car-only `public/icons/favicon.svg`, with 16/32px PNG fallbacks.
 The selected E design and its source provenance are recorded in [PWA icon design](docs/pwa-icon.md).
 Regenerate the PNGs with `npm run icons` (or `PLAYWRIGHT_CHANNEL=chrome npm run icons`
 to use an installed Chrome).
-Game labels and controls prevent selection and iOS touch callouts; editable fields
-still allow normal text selection, and the menu retains touch scrolling.
+Game labels and controls prevent selection and iOS touch callouts. Editable fields
+still allow text selection. The game suppresses double-tap zoom. The menu and music
+player retain scrolling and pinch zoom, while the canvas handles taps and drags.
 
 ## Choose a mission
 
