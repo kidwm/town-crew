@@ -14,11 +14,14 @@ import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts'
 import { ambience, createAudio } from '../../runtime/audio.ts';
 import { available, advance, canFinish, chooseRound, createRail, drive, finaleTime, grab, progress, release, stages, validRound, origins, destinations, type RailState, type Direction, type Stage, type Train } from './domain/rail.ts';
 import { createGesture, gestureValue, type RailGesture } from './domain/gesture.ts';
+import { freightEntrance, freightStop } from './domain/service-arrival.ts';
 import type { RailScene } from './scene.ts';
 import { mountRailUI, instruction, names } from './ui.ts';
 import { railIcons, railNames } from '../../app/rail-art.ts';
 export const createRailAudio = (context?: AudioContext) => createAudio({
   leaves: ambience('street-leaves', 0.25),
+  maintenanceBrake: { clip: 'tram-stop', rate: 1.04, trim: 0.55 },
+  freightBrake: { clip: 'rail-brake', rate: 0.96, trim: 0.45 },
   'high-speed-stop': 'hsr-stop', 'regional-stop': 'rail-brake', 'metro-stop': 'metro-stop', 'tram-stop': 'tram-stop',
   'high-speed-open': 'hsr-open', 'regional-open': 'rail-open', 'metro-open': 'metro-open',
   'tram-open': { clip: 'rail-open', rate: 1.04, trim: 0.92 },
@@ -28,6 +31,12 @@ export const createRailAudio = (context?: AudioContext) => createAudio({
 
 export function railSound(s: RailState, next: RailState) {
   if (s.phase === 'entrance' && s.order.length === 2 && s.elapsed < 1.5 && next.elapsed >= 1.5) return 'leaves';
+  // The finale clock can cross a phase boundary or skip an entire braking motion.
+  const before = finaleTime(s), after = finaleTime(next);
+  if (before !== undefined && after !== undefined) {
+    if (before < 6.25 && after >= 6.25 && after < freightEntrance) return 'maintenanceBrake';
+    if (before < 10.9 && after >= 10.9 && after < freightStop) return 'freightBrake';
+  }
   if (!s.selected) return;
   if (s.phase === 'approach' && next.phase === 'door') return `${s.selected}-stop` as const;
   if (s.phase === 'door' && next.phase === 'passengers') return `${s.selected}-open` as const;

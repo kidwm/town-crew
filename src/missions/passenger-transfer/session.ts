@@ -14,11 +14,12 @@ import { acquireMusicControls } from '../../runtime/mission-music.ts';
 import { createTransit, chooseRound, validRound, stages, available, currentVehicle, doorClosingStart, DOOR_CLOSE_SECONDS, isDoor, isDriving, grab, drive, moveLuggage, release, advance, progress, canFinish } from './domain/transit.ts';
 import type { Stage, TransitState, Vehicle } from './domain/transit.ts';
 import { companion, finalVehicle, suitcaseHome } from './domain/terminal.ts';
+import { FAREWELL } from './domain/farewell.ts';
 import type { TransferScene } from './scene.ts';
 import { mountTransferUI, stageName, instruction, vehicleNames } from './ui.ts';
 import { transferIcons } from '../../app/transfer-art.ts';
 export const createTransferAudio = (context?: AudioContext) => createAudio({
-  leaves: ambience('street-leaves'),
+  leaves: ambience('street-leaves'), farewellLeaves: ambience('street-leaves', 0.25),
   busStop: 'bus-stop', door: 'bus-open', fold: 'bus-fold', busDepart: 'bus-start',
   schoolStop: 'school-stop', schoolOpen: 'school-open', schoolClose: 'school-close', schoolDepart: 'school-start',
   coachStop: { clip: 'bus-stop', rate: 0.95, trim: 0.92 },
@@ -31,6 +32,9 @@ export const createTransferAudio = (context?: AudioContext) => createAudio({
 export function transferSound(s: TransitState, next: TransitState) {
   if (s.phase === next.phase) {
     if (s.phase === 'transfer-entrance' && s.elapsed < 1.4 && next.elapsed >= 1.4) return 'leaves';
+    // The steward waves after the last vehicle leaves, whether it was the school bus or coach.
+    const wave = 3.1 - FAREWELL.departure;
+    if (s.phase === 'celebrate' && s.elapsed < wave && next.elapsed >= wave) return 'farewellLeaves';
     const start = doorClosingStart[s.phase];
     if (start !== undefined) {
       // The coach shuts both doors together. Use only the hatch and time its latch to contact.

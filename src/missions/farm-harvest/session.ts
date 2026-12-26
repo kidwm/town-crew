@@ -46,8 +46,11 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
     const row = s.phase === 'bale' ? s.baleFirst : other(s.baleFirst);
     if (crop(s, row).roll === 0 && crop(next, row).roll > 0) return row === 'far' ? 'farPickup' : 'pickup';
   }
-  if ((s.phase === 'clamp' || s.phase === 'clamp-last') &&
-      fraction(s, s.phase) < baleGripped && fraction(next, s.phase) >= baleGripped) return 'grip';
+  if ((s.phase === 'clamp' || s.phase === 'clamp-last') && s.loadFirst &&
+      fraction(s, s.phase) < baleGripped && fraction(next, s.phase) >= baleGripped) {
+    const row = s.phase === 'clamp' ? s.loadFirst : other(s.loadFirst);
+    return row === 'far' ? 'farGrip' : 'grip';
+  }
   if ((s.phase === 'place' || s.phase === 'place-last') &&
       fraction(s, s.phase) < baleOnDeck && fraction(next, s.phase) >= baleOnDeck) {
     return s.phase === 'place-last' ? 'lastBale' : 'placed';

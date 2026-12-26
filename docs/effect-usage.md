@@ -151,7 +151,7 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 下表依十二關的 persistence、session、services 與 main 的載入分支核對。關卡名稱連到 persistence，組裝入口連到 startup；同目錄的 scene／session／services 負責各自邊界。
 選關與十二關共用上述 E04 樂句合成與釋放方式。各關的開場曲、短句與換曲點列於[配樂表](mission-music.md)。
 表中十二關共用 E09 離線準備與更新檢查。關卡內不提示也不重載，返回選關後可套用新版。各關程式、短音 Ogg Opus、已發布語音與配樂由同一份建置清單管理，無個別關卡下載工作或存檔變更。
-末欄依[短音清單](../src/runtime/audio.ts)列出每關需要解碼的不同短音數，消防連續水聲另計。[共用音效整併](mission-design.md#共用音效與母檔保存)後，十二關各進一次合計 280 次解碼，跨關去重後共 222 個發布檔。觸發與留白見[十二關觸發對照](mission-design.md#十二關觸發對照)。表內「共用」語音指十一關的 voice-controls／mission-narration；消防保留原控制器與閒置提醒。所有錄音的實際完成狀態以[語音清單](voice-narration.md#目前進度)為準。
+末欄依[短音清單](../src/runtime/audio.ts)列出每關需要解碼的不同短音數，消防連續水聲另計。[共用音效整併](mission-design.md#共用音效與母檔保存)後，十二關各進一次合計 279 次解碼，跨關去重後共 221 個發布檔。觸發與留白見[十二關觸發對照](mission-design.md#十二關觸發對照)。表內「共用」語音指十一關的 voice-controls／mission-narration；消防保留原控制器與閒置提醒。所有錄音的實際完成狀態以[語音清單](voice-narration.md#目前進度)為準。
 十二關皆已有 Node 整合與四個手動故障頁入口；各入口用途與實際執行範圍由驗證指南及歷史分別維護。
 
 | 任務／快照 Schema | version | 定期存檔 | 啟動階段 | 開發前綴 | 組裝入口與必要差異 | 語音控制器及短音數 |
@@ -161,7 +161,7 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 | [消防](../src/missions/fire-rescue/persistence.ts) | 1 | 800 ms | 7 | fire | [startup](../src/missions/fire-rescue/startup.ts)；無上一回合隨機摘要，另有持續水聲及停止 finalizer；connection Scope 擁有單一預錄語音播放器，靜音／hidden 停播、離場釋放，閒置提醒沿用 frame。出勤與救援演奏《威廉・泰爾》，兩位救援對象都落地、開始收梯時改奏《快樂頌》，續玩與重開依階段選曲。 | 消防／閒置提醒、22 個短音 |
 | [交通](../src/missions/traffic-rescue/persistence.ts) | 3 | 800 ms | 6 | traffic | [startup](../src/missions/traffic-rescue/startup.ts)；上一組雙車顏色、拖吊車型與先後順序。救護車離場時接〈歡慶〉。通車時計同步接送與配樂，第 9.2 秒寫入徽章與快照，v3 可續接第二句的上車進度。 | 共用、31 個短音 |
 | [警察](../src/missions/police-patrol/persistence.ts) | 3 | 700 ms | 6 | police | [startup](../src/missions/police-patrol/startup.ts)；六項 work 精確鍵集合、三車查驗索引、一般車順序、左右配置、選中重機及含重機／偵防車進場、警員步行與拖吊裝載的自動計時；上一局摘要 key 為 `police:last-round:v3`，不遷移版本 1／2 舊檔。語音依重機選擇切換提示，拖吊裝載完成後播報成功。依查驗身分比對及陪同上車的既有進度選曲。查獲後循環《大黃蜂的飛行》，兩人上車即回巡邏主題。 | 共用、20 個短音 |
-| [碼頭](../src/missions/port-cargo/persistence.ts) | 3 | 700 ms | 6 | port | [startup](../src/missions/port-cargo/startup.ts)；兩方向、懸吊／叉上貨物，scene 含 LineSegments。connection Scope 管理共用語音，依裝船／卸船、取貨／帶貨選句。貨船離岸時起奏〈號笛舞曲〉，揮手時登記完成，沿用 arrival.elapsed 保存客船位置。 | 共用、26 個短音 |
+| [碼頭](../src/missions/port-cargo/persistence.ts) | 3 | 700 ms | 6 | port | [startup](../src/missions/port-cargo/startup.ts)；兩方向、懸吊／叉上貨物，scene 含 LineSegments。connection Scope 管理共用語音，依裝船／卸船、取貨／帶貨選句。貨船離岸時起奏〈號笛舞曲〉，揮手時登記完成，沿用 arrival.elapsed 保存客船位置。 | 共用、25 個短音 |
 | [山路](../src/missions/mountain-clearance/persistence.ts) | 4 | 700 ms | 6 | mountain | [startup](../src/missions/mountain-clearance/startup.ts)；本局與上一局摘要保存小巴配色，重玩避開上一色。保留 workOrder、loaderDocked、部分鏟料與抬升。預錄語音依挖斗載石、鏟裝機載土與停妥狀態選句。清掃車收工、進入通車階段時接〈牧人之歌〉。 | 共用、24 個短音 |
 | [轉運站](../src/missions/passenger-transfer/persistence.ts) | 4 | 700 ms | 6 | transfer | [startup](../src/missions/passenger-transfer/startup.ts)；同行車、部分開門／行駛、行李及自動時鐘。依同行車與接送順序播報操作，開門、裝妥與坐好後提供語音回饋。末班接送車正式離站時由《小狗圓舞曲》接《小星星變奏曲》。離站滿 4.5 秒即記錄徽章與 v4 進度，允許重玩或回選關；續玩依原自動時鐘接回候車亭。 | 共用、17 個短音 |
 | [清潔隊](../src/missions/sanitation/persistence.ts) | 2 | 700 ms | 6 | sanitation | [startup](../src/missions/sanitation/startup.ts)；接棒次序／回收組合、兩種升桶、空桶／貨物與單向清掃；上一回合 key v2。語音依實際車種及桶別選句，掛妥、收妥、倒空與清掃完成後才播報回饋。《給愛麗絲》在垃圾車交班後於樂句邊界接《少女的祈禱》。 | 共用、26 個短音 |

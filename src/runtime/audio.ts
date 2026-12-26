@@ -19,7 +19,7 @@ export const samples = [
   'bag', 'brush', 'steam', 'stalks', 'grain', 'splash', 'reel', 'bottles', 'cans', 'bobber',
   'kitten', 'farm-cat', 'farm-dog', 'harbor-cat',
   'hydraulic', 'winch', 'diesel', 'motorbike', 'train', 'wake', 'firetruck', 'ambulance',
-  'roller', 'ladder', 'cone', 'container', 'boulder', 'suitcase', 'compactor', 'straw', 'catch',
+  'roller', 'ladder', 'cone', 'boulder', 'suitcase', 'compactor', 'straw', 'catch',
   'newspaper', 'cardboard', 'scraps', 'rail-brake', 'coupling', 'forklift', 'soil', 'stretcher', 'net-splash', 'trap-splash',
   ...closingAndSecuring,
   'asphalt', 'sand', 'bumper', 'case-settle', 'bin-mount', 'bale-grip', 'wet-net', 'crabs',

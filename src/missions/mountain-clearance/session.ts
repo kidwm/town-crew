@@ -22,7 +22,7 @@ import { mountainIcons } from '../../app/mountain-art.ts';
 const brush = (trim: number) => ({ clip: 'brush', rate: 1, trim } as const);
 
 export const createMountainAudio = (context?: AudioContext) => createAudio({
-  pines: ambience('pine-wind', 0.35), bird: ambience('valley-bird', 0.25),
+  pines: ambience('pine-wind', 0.35), bird: ambience('valley-bird', 0.25), breeze: ambience('pine-wind', 0.25),
   push: 'dozer', pushHeavy: { clip: 'dozer', rate: 0.96, trim: 1 }, pushEnd: { clip: 'dozer', rate: 1.04, trim: 0.84 },
   scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', stacked: 'rock-stack',
   soil: 'soil', pour: 'sand',
@@ -76,6 +76,7 @@ export function mountainSound(s: MountainState, next: MountainState) {
   // Let the last brush stroke finish before the engine picks up.
   if (s.phase === 'sweeper-exit' && s.elapsed < 0.65 && next.elapsed >= 0.65) return 'sweeperDepart';
   if (s.phase === 'sweeper-exit' && next.phase === 'reopen') return 'reopen';
+  if (s.phase === 'reopen' && s.elapsed < 6.4 && next.elapsed >= 6.4) return 'breeze';
   if (pourFraction(s) === 0 && pourFraction(next) > 0) {
     return s.delivered.length > 0 && s.soilLoaded.length === 0 ? 'cover' : 'pour';
   }

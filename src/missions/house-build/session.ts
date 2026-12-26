@@ -31,7 +31,8 @@ export const houseSounds = {
   mixerDepart: { clip: 'mixer-start', rate: 1, trim: 0.65 },
   emptyTruck: { clip: 'diesel', rate: 1, trim: 0.7 },
   dumpStop: 'dump-stop', freightStop: 'freight-stop', hook: 'sling-lift',
-  hookHeavy: { clip: 'sling-lift', rate: 0.95, trim: 1 }, lower: 'winch', lowerHeavy: 'cargo-winch',
+  hookHeavy: { clip: 'sling-lift', rate: 0.95, trim: 1 },
+  lower: 'winch', lowerBack: { clip: 'winch', rate: 1, trim: 0.84 }, lowerHeavy: 'cargo-winch',
   wall: 'wall-seat', backWall: { clip: 'wall-seat', rate: 1, trim: 0.84 },
   floor: 'floor-seat', roof: { clip: 'wall-seat', rate: 1.04, trim: 0.9 }, retract: 'outrigger',
 } as const;
@@ -51,6 +52,7 @@ export function houseSound(s: HouseState, next: HouseState) {
     if (s.elapsed < at && next.elapsed >= at) {
       const { kind } = PARTS[s.placed], heavy = kind === 'floor' || kind === 'roof';
       if (pickup) return heavy ? 'hookHeavy' : 'hook';
+      if (kind === 'back') return 'lowerBack';
       return heavy ? 'lowerHeavy' : 'lower';
     }
   }
