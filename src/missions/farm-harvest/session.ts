@@ -99,7 +99,8 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
         return row === 'far' ? 'farTractorDepart' : 'tractorDepart';
       }
     }
-    if (s.phase === 'pipe' && s.travel === 0 && next.travel > 0) return 'pipe';
+    // Give the truck brake a head start even when the pipe is dragged immediately.
+    if (s.phase === 'pipe' && s.travel < 0.2 && next.travel >= 0.2) return 'pipe';
     if (s.phase === 'combine-out') {
       // The tube lands in its cradle 0.4 seconds into the clip.
       const start = pipeStowed * times[s.phase] - 0.4;

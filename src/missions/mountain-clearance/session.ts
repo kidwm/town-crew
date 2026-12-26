@@ -83,7 +83,9 @@ export function mountainSound(s: MountainState, next: MountainState) {
     if (s.elapsed < 1.63 && next.elapsed >= 1.63 && next.elapsed < 1.83) return 'parked';
     if (s.elapsed < 0.65 && next.elapsed >= 0.65 && next.elapsed < 0.85) return 'pines';
   }
-  if (!s.loaderDocked && next.loaderDocked) return 'loaderStop';
+  // Finish braking as the loader turns into alignment at 0.6 s on either trip.
+  if (s.motion === 'loader-park' && next.motion === 'loader-park' &&
+      s.elapsed < 0.11 && next.elapsed >= 0.11 && next.elapsed < 0.31) return 'loaderStop';
   if (scoopFraction(s) === 0 && scoopFraction(next) > 0) {
     // Mirroring the site leaves pile 0 in the back row, whichever is dug first.
     return s.loaderSelected === 0 ? 'farSoil' : 'soil';

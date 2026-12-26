@@ -94,8 +94,11 @@ export function portSound(s: PortState, next: PortState) {
     // Only the shore-to-truck route raises a loaded pallet before insertion.
     if (s.action === 'dragging' && next.action === 'loading') return 'raise';
   }
-  // Let the pallet settle before the tines slide clear.
-  if (s.action === 'returning' && s.elapsed < 0.35 && next.elapsed >= 0.35) return outbound ? 'farWithdraw' : 'withdraw';
+  if (s.action === 'returning') {
+    // The tines take longer to clear the second truck slot on the return route.
+    const at = !outbound && s.loaded.length === 2 ? 0.54 : 0.35;
+    if (s.elapsed < at && next.elapsed >= at) return outbound ? 'farWithdraw' : 'withdraw';
+  }
   // Both routes stage pallets on the quay, then seat them on the ship or flatbed.
   if (next.unloaded.length > s.unloaded.length) return next.unloaded[s.unloaded.length] === 0 ? 'fruit' : 'toys';
   if (next.loaded.length > s.loaded.length) {

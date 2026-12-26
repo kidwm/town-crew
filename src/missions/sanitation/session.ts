@@ -13,7 +13,7 @@ import { createDragHint } from '../../runtime/drag-hint.ts';
 import { acquireMusicControls } from '../../runtime/mission-music.ts';
 import { oncePerDrag } from '../drag-sound.ts';
 import { sweepContacts } from './sweep.ts';
-import { createSanitation, chooseRound, validRound, stages, available, currentVehicle, driving, lifting, grab, drive, moveItem, release, advance, progress, vehicles, cargoPairs, vehicleOrder, stageOrder, phaseDuration } from './domain/sanitation.ts';
+import { createSanitation, chooseRound, validRound, stages, available, currentVehicle, driving, lifting, grab, drive, moveItem, release, advance, progress, vehicles, cargoPairs, vehicleOrder, stageOrder, phaseDuration, isRecyclable } from './domain/sanitation.ts';
 import type { Stage, SanitationState, Item, Service } from './domain/sanitation.ts';
 import { BIN_RETURN_AT, BRUSH_DEPLOY_START, BRUSH_STOW_END, LID_CLOSED_AT, home } from './domain/site.ts';
 import type { SanitationScene } from './scene.ts';
@@ -46,10 +46,18 @@ const sweepCues = ['sweep', 'sweepLight', 'sweep', 'sweepEnd'] as const;
 const secondCargo = { cardboard: 'secondCardboard', paper: 'secondPaper', bottles: 'secondBottles', cans: 'secondCans' } as const;
 
 export function sanitationSound(s: SanitationState, next: SanitationState) {
-  if (next.bags.length > s.bags.length) return s.bags.length === 0 ? 'bag' : 'secondBag';
-  if (next.recycled.length > s.recycled.length) {
-    const item = next.recycled[s.recycled.length];
-    return s.recycled.length === 0 ? item : secondCargo[item];
+  // A completed automatic step resets elapsed. Count its final frame only if the cue is still ahead.
+  const crossed = (at: number) => s.elapsed < at && (next.phase !== s.phase || next.elapsed >= at);
+  if (s.phase === 'bin-lock' || s.phase === 'food-lock') {
+    if (crossed(0.5)) return s.phase === 'bin-lock' ? 'farLock' : 'lock';
+  }
+  if (s.phase === 'bag-loading') {
+    if (s.bags.length === 0) return next.bags.length > 0 ? 'bag' : undefined;
+    if (crossed(0.8)) return 'secondBag';
+  }
+  if (s.phase === 'recycle-loading' && s.held && isRecyclable(s.held)) {
+    const lands = s.held === 'bottles' ? crossed(0.75) : next.recycled.length > s.recycled.length;
+    if (lands) return s.recycled.length === 0 ? s.held : secondCargo[s.held];
   }
   if (s.phase === 'sweep') {
     // Every fourth pair, starting at the first. Keep only the latest crossing in a long frame.
@@ -67,8 +75,6 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
     if (s.phase === 'food-exit') return 'foodDepart';
     // The roof hatch opens as the bin moves into position, before its rim locks.
     if (next.phase === 'food-lock') return 'foodOpen';
-    if (s.phase === 'bin-lock') return 'farLock';
-    if (s.phase === 'food-lock') return 'lock';
     if (next.phase === 'bin-tip') return 'farTip';
     if (next.phase === 'food-tip') return 'tip';
   } else if (s.phase === 'bin-dock' && s.held === 'bin' && next.held === 'bin' && !s.near && !next.near) {

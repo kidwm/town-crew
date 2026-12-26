@@ -47,7 +47,11 @@ export function policeSound(s: PoliceState, next: PoliceState) {
     if (s.elapsed < close && next.elapsed >= close) return 'carDoor';
   }
   if (s.phase === 'van-arrival' && s.elapsed < 0.45 && next.elapsed >= 0.45 && next.elapsed < 0.65) return 'towLeaves';
-  if (s.phase === 'boarding' && s.elapsed < CREW_ABOARD_AT && next.elapsed >= CREW_ABOARD_AT) return 'vanClose';
+  if (s.phase === 'boarding') {
+    // The latch sounds 0.54 s into the recording, just before the door shuts at 2.8 s.
+    const close = CREW_ABOARD_AT + 0.1;
+    if (s.elapsed < close && (next.phase === 'lead' || next.elapsed >= close)) return 'vanClose';
+  }
   if (s.phase === 'lead' && s.elapsed < 0.2 && next.elapsed >= 0.2 && next.elapsed < 0.4) return 'lead';
   // The van has cleared the street and the tow truck starts to reverse in.
   if (s.phase === 'tow-arrival' && s.elapsed < 1.8 && next.elapsed >= 1.8 && next.elapsed < 2) return 'towLeaves';

@@ -49,10 +49,11 @@ export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaul
         next.excavator.elapsed < 0.39) return 'firstLower';
   }
   if (s.hauler.action === 'dragging' && next.hauler.action === 'leaving') return 'haul';
-  if (s.truck.phase === 'entering' && next.truck.phase === 'ready') return 'dumpStop';
-  // The truck's own clock starts once the gate is clear. Leave room for braking at 1.15 s.
-  if (next.phase === 'dump-truck' && next.truck.phase === 'entering' &&
-      s.truck.elapsed < 0.1 && next.truck.elapsed >= 0.1 && next.truck.elapsed < 0.25) return 'leaves';
+  if (next.phase === 'dump-truck' && next.truck.phase === 'entering') {
+    // The truck clock starts once the gate is clear. The brake peaks 0.26 s later, at the 1.15 s stop.
+    if (s.truck.elapsed < 0.89 && next.truck.elapsed >= 0.89) return 'dumpStop';
+    if (s.truck.elapsed < 0.1 && next.truck.elapsed >= 0.1 && next.truck.elapsed < 0.25) return 'leaves';
+  }
   if (s.truck.phase === 'dragging' && next.truck.phase === 'dumping') return 'lift';
   if (s.truck.phase === 'dumping' && pose(s.truck, tuning).fill === 0 && pose(next.truck, tuning).fill > 0) return 'dump';
   if (s.truck.phase === 'dumping' && next.truck.phase === 'lowering') return 'pave';
@@ -67,7 +68,7 @@ export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaul
   if (next.phase === 'traffic') {
     // One update can cross from the departing roller into the traffic sequence.
     const from = s.phase === 'traffic' ? s.elapsed : 0;
-    if (from < 0.15 && next.elapsed >= 0.15 && next.elapsed < 0.85) return 'reopen';
+    if (from < 0.15 && next.elapsed >= 0.15 && next.elapsed < 0.35) return 'reopen';
     if (from < 3.35 && next.elapsed >= 3.35 && next.elapsed < 3.55) return 'leaves';
     if (from < 6.65 && next.elapsed >= 6.65 && next.elapsed < 6.85) return 'bird';
   }

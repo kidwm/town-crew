@@ -100,7 +100,7 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
     const shore = showStart + 8.5;
     if (s.elapsed < shore && next.elapsed >= shore && next.elapsed < shore + 0.2) return 'lap';
     const start = showStart + kittenHeadLift.start;
-    if (s.elapsed < start && next.elapsed >= start && next.elapsed < showStart + kittenHeadLift.end) return 'cat';
+    if (s.elapsed < start && next.elapsed >= start && next.elapsed < start + 0.2) return 'cat';
     // Both crabs rise together on the completion clock, before the kitten reacts.
     if (s.elapsed < 14.3 && next.elapsed >= 14.3 && next.elapsed < 14.5) return 'claws';
     const { kind, center } = crossingCenter(s.round, next.elapsed);

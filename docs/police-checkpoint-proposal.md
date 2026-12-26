@@ -160,7 +160,7 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 偵防車在 `van-arrival` 第 0.45 秒經過行道樹，播一次[樹葉聲](../src/runtime/sfx/street-leaves.ogg)，原速、增益 25%。約第 1.33 秒收尾，讓出第 1.80 秒的操作提示。若已到第 0.65 秒、旁白正在載入或播放、其他短音尚未結束，就略過。與拖吊車進場和通車後的樹葉聲共用一次解碼。
 
-偵防車側門開到位、兩人開始上車時播一次[滑門聲](../src/runtime/sfx/door.ogg)。等兩人都上車，`boarding` 到第 2.15 秒才播[側門滑回聲](../src/runtime/sfx/van-close.ogg)，滾輪和最後的扣合合成一檔。和畫面共用 [CREW_ABOARD_AT](../src/missions/police-patrol/domain/police.ts)，關到位不再響。讀檔或解除靜音時，已經開始的關門不補播。
+偵防車側門開到位、兩人開始上車時播一次[滑門聲](../src/runtime/sfx/door.ogg)。`boarding` 第 2.15 秒兩人都已上車，側門開始滑回。依畫面的 [CREW_ABOARD_AT](../src/missions/police-patrol/domain/police.ts) 再等 0.10 秒，於第 2.25 秒播一次[側門滑回聲](../src/runtime/sfx/van-close.ogg)，維持原速與 72% 增益。滾輪和扣合共用一檔，主扣響約在第 2.79 秒，對準第 2.80 秒關妥。此時只接原有的坐好提示，不再疊加扣聲。
 
 側門關妥後，所選重機進入 `lead` 後等 0.20 秒才播一次[起步聲](../src/runtime/sfx/motorbike.ogg)，增益 80%，讓開關門的扣合聲。左右兩種配置、任一台重機都用相同時機。護送時可中途放手，直到 `transport` 完成、進入 `tow-arrival` 自動駛離，才播一次[偵防車起步聲](../src/runtime/sfx/van-start.ogg)。低沉引擎帶車廂震動，原速、增益 65%。續玩已開始的離場不補播。
 
@@ -193,6 +193,10 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 ### 第四十一批驗收重點
 
 核對第三輛車關妥時的門扣，以及拖吊裝車時先扣鉤、後捲索的順序。在兩種左右配置分別選兩台重機帶路，確認留守車先走，遠側路障才移開。通車時測試從第 8.20 秒前後續玩，以及直接跳過第 8.40 秒，避免葉聲重播或蓋到完成提示。
+
+### 第四十二批驗收重點
+
+左右兩種配置各選一次不同的帶路重機。從第 2.15 秒至 2.25 秒前續玩，門雖已開始移動，仍要在起音點響一次。從第 2.25 秒起續玩或解除靜音不補播。[事件測試](../src/missions/sounds.test.ts)另核對一次更新從起音前跨到 `lead` 時只響一聲。
 
 ## Effect 整合清單
 
