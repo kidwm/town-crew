@@ -26,7 +26,9 @@ export const createRailAudio = (context?: AudioContext) => createAudio({
   'high-speed-open': 'hsr-open', 'regional-open': 'rail-open', 'metro-open': 'metro-open',
   'tram-open': { clip: 'rail-open', rate: 1.04, trim: 0.92 },
   'high-speed-close': 'hsr-close', 'regional-close': 'train-door', 'metro-close': 'metro-close', 'tram-close': 'tram-close',
-  'high-speed': 'hsr', regional: 'train', metro: 'metro', tram: 'tram',
+  // Both layouts keep high-speed and regional trains on the back tracks.
+  'high-speed': { clip: 'hsr', rate: 1, trim: 0.85 }, regional: { clip: 'train', rate: 1, trim: 0.85 },
+  metro: 'metro', tram: 'tram',
 }, context);
 
 export function railSound(s: RailState, next: RailState) {

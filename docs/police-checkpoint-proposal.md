@@ -162,6 +162,8 @@ Schema／version 3、resume、不變量與既有部分重機 fixture 不變；�
 
 側門關妥後，所選重機從 `boarding` 進入 `lead` 時播一次[起步聲](../src/runtime/sfx/motorbike.ogg)。左右兩種配置、任一台重機都用相同時機。護送時可中途放手，直到 `transport` 完成、進入 `tow-arrival` 自動駛離，才播一次[偵防車起步聲](../src/runtime/sfx/van-start.ogg)。低沉引擎帶車廂震動，原速、增益 65%。續玩已開始的離場不補播。
 
+`tow-arrival` 第 1.8 秒，偵防車駛出畫面、[拖吊車開始倒車進場](../src/missions/police-patrol/domain/police.ts)時，響一次[行道樹葉](../src/runtime/sfx/street-leaves.ogg)，原速、一般增益的 25%。約第 2.68 秒收尾，留出第 3.4 秒的操作提示。兩種配置都與通車後的樹葉聲共用一次解碼。若畫面直接跳到第 2 秒或更晚、旁白正在載入或播放，或動作聲尚未結束，就略過這一聲。靜音或續玩錯過也不補播。
+
 拖吊車停穩後，`tow-load` 第 0.5 秒開始[斜板下滑](../src/runtime/sfx/ramp-down.ogg)，增益 72%。與交通救援[共用起音判斷](../src/runtime/tow-ramp.ts)，讓金屬板的悶響對準 [RAMP_DOWN_AT](../src/missions/police-patrol/domain/police.ts) 第 0.9 秒觸地。起音後續玩不重播。第 1.4 秒才播與交通救援平板車共用的[電動捲索聲](../src/runtime/sfx/tow-winch.ogg)，與牽引動畫共用 [WINCH_START](../src/missions/police-patrol/domain/police.ts)。等 `recoveryPose` 的後輪首次離開路面、滾上斜板（約第 3.1 秒），才播一次[輪胎壓過斜板](../src/runtime/sfx/ramp-tyres.ogg)。前輪先上板、平板回正與裝載後續玩都不重播輪胎聲。
 
 平板在第 4.5 秒開始回升，等 [0.2 秒](../src/runtime/tow-ramp.ts)，第 4.7 秒才播一次[載重回升聲](../src/runtime/sfx/ramp-raise.ogg)。與交通救援共用，增益 72%。液壓聲和車板回震合成一檔，約 0.59 秒收尾，為第 5.5 秒的固定帶留出間隔。

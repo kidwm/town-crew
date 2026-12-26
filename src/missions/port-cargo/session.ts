@@ -18,7 +18,8 @@ import type { Stage, PortState, Cargo } from './domain/port.ts';
 import type { PortScene } from './scene.ts';
 import { mountPortUI, iconsFor, stepIndex, vehicleIcon, phaseName, stageOptions, instruction } from './ui.ts';
 export const createPortAudio = (context?: AudioContext) => createAudio({
-  lap: ambience('quay-lap'), gull: ambience('distant-gull', 0.25), ferry: ambience('trawl-wake', 0.25),
+  quayLap: ambience('quay-lap', 0.25), lap: ambience('quay-lap'),
+  gull: ambience('distant-gull', 0.25), ferry: ambience('trawl-wake', 0.25),
   moored: 'ship-moor', emptyMoor: { clip: 'mooring', rate: 1.04, trim: 0.9 },
   parked: 'empty-flatbed-stop', freightStop: 'freight-stop',
   pickup: { clip: 'sling-lift', rate: 0.96, trim: 1 }, shipPickup: { clip: 'sling-lift', rate: 0.96, trim: 0.84 },
@@ -68,6 +69,11 @@ export function portSound(s: PortState, next: PortState) {
     if (outbound && s.elapsed < 0.2 && next.elapsed >= 0.2) return 'emptyTruck';
     const depart = outbound ? 1.15 : FORK_EXIT_TURN_SECONDS;
     if (s.elapsed < depart && next.elapsed >= depart) return 'forkDepart';
+  }
+  // Both crates are on the quay. Let the first machine's motor die away before the shore lap.
+  if (s.phase === (outbound ? 'forklift-exit' : 'crane-exit')) {
+    const at = outbound ? 2.3 : 2.7, until = outbound ? 2.5 : 2.9;
+    if (s.elapsed < at && next.elapsed >= at && next.elapsed < until) return 'quayLap';
   }
   if (outbound) {
     // The pallet leaves the truck before the forklift reverses and turns.

@@ -31,7 +31,8 @@ export const trafficSounds = {
   sweeperStop: 'sweeper-stop', sweeperDepart: { clip: 'sweeper-start', trim: 0.65, rate: 1 },
   stretcherStop: 'stretcher-stop', lower: 'ramp-down',
   pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', lift: 'wheel-raise', ambulance: 'ambulance',
-  connected: 'tow-hook', cone: 'cone', secondCone: { clip: 'cone', rate: 1.04, trim: 0.85 },
+  connected: 'tow-hook', farConnected: { clip: 'tow-hook', rate: 1, trim: 0.84 },
+  cone: 'cone', secondCone: { clip: 'cone', rate: 1.04, trim: 0.85 },
   sweep: 'debris', sweepMiddle: { clip: 'debris', rate: 1.04, trim: 0.9 },
   parked: { clip: 'recycle-stop', rate: 0.95, trim: 0.95 }, bump: 'bumper', strap: 'ratchet',
   patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
@@ -81,7 +82,10 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
   if (s.action === 'dragging' && next.action === 'working') {
     if (s.phase === 'stretcher') return 'stretcherStop';
     if (s.phase === 'cones') return next.cones.every(Boolean) ? 'secondCone' : 'cone';
-    if (s.phase === 'hook' && towType(s) === 'flatbed') return 'connected';
+    if (s.phase === 'hook' && towType(s) === 'flatbed') {
+      // Car 0 is farther from the camera. Both cars later reach the same tow lane.
+      return next.selected === 0 ? 'farConnected' : 'connected';
+    }
     if (s.phase === 'police') return 'patrolStop';
     if (s.phase === 'tow-exit') return towType(s) === 'flatbed' ? 'flatbedDepart' : 'wheelLiftDepart';
     if (s.phase === 'ambulance') return 'ambulanceStop';

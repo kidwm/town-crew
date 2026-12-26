@@ -27,7 +27,8 @@ export const createPoliceAudio = (context?: AudioContext) => createAudio({
   taxiDepart: 'taxi-start', freightDepart: { clip: 'freight-start', trim: 0.65, rate: 1 },
   flatbedDepart: flatbedDepartureSound,
   secured: 'ratchet', lead: 'motorbike', pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', reopen: 'barrier',
-  bikeDepart: { clip: 'motorbike', rate: 1, trim: 0.55 }, leaves: ambience('street-leaves'),
+  bikeDepart: { clip: 'motorbike', rate: 1, trim: 0.55 },
+  towLeaves: ambience('street-leaves', 0.25), leaves: ambience('street-leaves'),
 }, context);
 
 export function policeSound(s: PoliceState, next: PoliceState) {
@@ -40,6 +41,8 @@ export function policeSound(s: PoliceState, next: PoliceState) {
     if (s.elapsed < close && next.elapsed >= close) return 'carDoor';
   }
   if (s.phase === 'boarding' && s.elapsed < CREW_ABOARD_AT && next.elapsed >= CREW_ABOARD_AT) return 'vanClose';
+  // The van has cleared the street and the tow truck starts to reverse in.
+  if (s.phase === 'tow-arrival' && s.elapsed < 1.8 && next.elapsed >= 1.8 && next.elapsed < 2) return 'towLeaves';
   if (s.phase === 'tow-load') {
     if (startsRampLowerSound(s.elapsed, next.elapsed, RAMP_DOWN_AT)) return 'lower';
     if (s.elapsed < WINCH_START && next.elapsed >= WINCH_START) return 'pull';

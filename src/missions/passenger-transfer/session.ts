@@ -13,16 +13,21 @@ import { createDragHint } from '../../runtime/drag-hint.ts';
 import { acquireMusicControls } from '../../runtime/mission-music.ts';
 import { createTransit, chooseRound, validRound, stages, available, currentVehicle, doorClosingStart, DOOR_CLOSE_SECONDS, isDoor, isDriving, grab, drive, moveLuggage, release, advance, progress, canFinish } from './domain/transit.ts';
 import type { Stage, TransitState, Vehicle } from './domain/transit.ts';
-import { companion, finalVehicle, suitcaseHome } from './domain/terminal.ts';
+import { companion, ENTRANCE, FINAL_ENTRANCE_SECONDS, finalVehicle, suitcaseHome } from './domain/terminal.ts';
 import { FAREWELL } from './domain/farewell.ts';
 import type { TransferScene } from './scene.ts';
 import { mountTransferUI, stageName, instruction, vehicleNames } from './ui.ts';
 import { transferIcons } from '../../app/transfer-art.ts';
+
+const coachStop = { clip: 'bus-stop', rate: 0.95, trim: 0.92 } as const;
 export const createTransferAudio = (context?: AudioContext) => createAudio({
   leaves: ambience('street-leaves'), farewellLeaves: ambience('street-leaves', 0.25),
+  schoolWait: { clip: 'school-stop', rate: 1, trim: 0.5 },
+  coachWait: { ...coachStop, trim: coachStop.trim * 0.5 },
+  taxiWait: { clip: 'taxi-stop', rate: 1, trim: 0.55 },
   busStop: 'bus-stop', door: 'bus-open', fold: 'bus-fold', busDepart: 'bus-start',
   schoolStop: 'school-stop', schoolOpen: 'school-open', schoolClose: 'school-close', schoolDepart: 'school-start',
-  coachStop: { clip: 'bus-stop', rate: 0.95, trim: 0.92 },
+  coachStop,
   hatchOpen: 'hatch-open', hatch: 'luggage-hatch',
   coachDepart: { clip: 'bus-start', rate: 0.96, trim: 0.96 },
   taxiStop: 'taxi-stop', taxiOpen: 'taxi-open', taxiClose: 'taxi-door', taxiDepart: 'taxi-start',
@@ -31,7 +36,22 @@ export const createTransferAudio = (context?: AudioContext) => createAudio({
 
 export function transferSound(s: TransitState, next: TransitState) {
   if (s.phase === next.phase) {
-    if (s.phase === 'transfer-entrance' && s.elapsed < 1.4 && next.elapsed >= 1.4) return 'leaves';
+    if (s.phase === 'transfer-entrance' || s.phase === 'coach-entrance') {
+      const final = s.phase === 'coach-entrance';
+      const vehicle = final ? finalVehicle(s.round) : companion(s.round);
+      // End the last bus brake just before the instruction to drive it to the platform.
+      const end = final ? FINAL_ENTRANCE_SECONDS - 0.1 : ENTRANCE.companionStart + ENTRANCE.companionSeconds;
+      const brake = end - (vehicle === 'school' ? 0.46 : 0.52);
+      if (s.elapsed < brake && next.elapsed >= brake && next.elapsed < end) {
+        return vehicle === 'school' ? 'schoolWait' : 'coachWait';
+      }
+      if (!final) {
+        const taxi = ENTRANCE.taxiStart + ENTRANCE.taxiSeconds;
+        if (s.elapsed < taxi - 0.52 && next.elapsed >= taxi - 0.52 && next.elapsed < taxi) return 'taxiWait';
+        if (s.elapsed < 1.4 && next.elapsed >= 1.4 && next.elapsed < brake - 1) return 'leaves';
+      }
+      return;
+    }
     // The steward waves after the last vehicle leaves, whether it was the school bus or coach.
     const wave = 3.1 - FAREWELL.departure;
     if (s.phase === 'celebrate' && s.elapsed < wave && next.elapsed >= wave) return 'farewellLeaves';

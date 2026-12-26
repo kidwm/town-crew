@@ -51,6 +51,8 @@ export function houseSound(s: HouseState, next: HouseState) {
     if (s.elapsed < close && next.elapsed >= close) return 'carClose';
     return;
   }
+  // Leave room for the driving instruction when the first flatbed is ready at 1.2 s.
+  if (s.phase === 'delivery-one' && s.action === 'entering' && s.elapsed < 0.2 && next.elapsed >= 0.2 && next.elapsed < 0.35) return 'bird';
   if (s.action === 'pickup' || s.action === 'placing') {
     const pickup = s.action === 'pickup', at = pickup ? CRANE_ATTACH_SECONDS : ALIGN_SECONDS;
     if (s.elapsed < at && next.elapsed >= at) {

@@ -25,7 +25,7 @@ export const createMountainAudio = (context?: AudioContext) => createAudio({
   pines: ambience('pine-wind', 0.35), bird: ambience('valley-bird', 0.25), breeze: ambience('pine-wind', 0.25),
   push: 'dozer', pushHeavy: { clip: 'dozer', rate: 0.96, trim: 1 }, pushEnd: { clip: 'dozer', rate: 1.04, trim: 0.84 },
   scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', stacked: 'rock-stack',
-  soil: 'soil', pour: 'sand',
+  soil: 'soil', farSoil: { clip: 'soil', rate: 1, trim: 0.84 }, pour: 'sand',
   sweep: 'brush', sweep2: brush(0.94), sweep3: brush(0.88), sweep4: brush(0.82), sweep5: brush(0.76), sweep6: brush(0.7),
   parked: { clip: 'empty-flatbed-stop', rate: 0.95, trim: 1 }, tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
   excavatorStop: 'excavator-stop', loaderStop: 'loader-stop', lower: 'loader-lower', turn: 'dozer-turn', cover: 'soil-on-rocks',
@@ -63,7 +63,10 @@ export function mountainSound(s: MountainState, next: MountainState) {
   if (s.phase === 'sweeper-arrival' && next.phase === 'sweep') return 'sweeperStop';
   if (s.phase === 'truck-arrival' && next.phase !== s.phase) return 'parked';
   if (!s.loaderDocked && next.loaderDocked) return 'loaderStop';
-  if (scoopFraction(s) === 0 && scoopFraction(next) > 0) return 'soil';
+  if (scoopFraction(s) === 0 && scoopFraction(next) > 0) {
+    // Mirroring the site leaves pile 0 in the back row, whichever is dug first.
+    return s.loaderSelected === 0 ? 'farSoil' : 'soil';
+  }
   if (s.motion === 'loader-tip' && s.elapsed < TIP_START && next.elapsed >= TIP_START) return 'tip';
   if (s.motion === 'loader-return' && s.elapsed < LOWER_START && next.elapsed >= LOWER_START) return 'lower';
   // The dozer backs up first. The other machines accelerate as soon as they clear the truck.

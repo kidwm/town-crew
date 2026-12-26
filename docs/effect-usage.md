@@ -151,7 +151,7 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 下表依十二關的 persistence、session、services 與 main 的載入分支核對。關卡名稱連到 persistence，組裝入口連到 startup；同目錄的 scene／session／services 負責各自邊界。
 選關與十二關共用上述 E04 樂句合成與釋放方式。各關的開場曲、短句與換曲點列於[配樂表](mission-music.md)。
 表中十二關共用 E09 離線準備與更新檢查。關卡內不提示也不重載，返回選關後可套用新版。各關程式、短音 Ogg Opus、已發布語音與配樂由同一份建置清單管理，無個別關卡下載工作或存檔變更。
-末欄依[短音清單](../src/runtime/audio.ts)列出每關需要解碼的不同短音數，消防連續水聲另計。[共用音效整併](mission-design.md#共用音效與母檔保存)後，十二關各進一次合計 281 次解碼，跨關去重後共 219 個發布檔。觸發與留白見[十二關觸發對照](mission-design.md#十二關觸發對照)。表內「共用」語音指十一關的 voice-controls／mission-narration；消防保留原控制器與閒置提醒。所有錄音的實際完成狀態以[語音清單](voice-narration.md#目前進度)為準。
+末欄依[短音清單](../src/runtime/audio.ts)列出每關需要解碼的不同短音數，消防連續水聲另計。[共用音效整併](mission-design.md#共用音效與母檔保存)後，十二關各進一次合計 280 次解碼，跨關去重後共 218 個發布檔。觸發與留白見[十二關觸發對照](mission-design.md#十二關觸發對照)。表內「共用」語音指十一關的 voice-controls／mission-narration；消防保留原控制器與閒置提醒。所有錄音的實際完成狀態以[語音清單](voice-narration.md#目前進度)為準。
 十二關皆已有 Node 整合與四個手動故障頁入口；各入口用途與實際執行範圍由驗證指南及歷史分別維護。
 
 | 任務／快照 Schema | version | 定期存檔 | 啟動階段 | 開發前綴 | 組裝入口與必要差異 | 語音控制器及短音數 |
@@ -167,7 +167,7 @@ HMR 透過 `import.meta.hot.data.cleanup` 傳遞導航與 PWA 的清理 Promise�
 | [清潔隊](../src/missions/sanitation/persistence.ts) | 2 | 700 ms | 6 | sanitation | [startup](../src/missions/sanitation/startup.ts)；接棒次序／回收組合、兩種升桶、空桶／貨物與單向清掃；上一回合 key v2。語音依實際車種及桶別選句，掛妥、收妥、倒空與清掃完成後才播報回饋。《給愛麗絲》在垃圾車交班後於樂句邊界接《少女的祈禱》。 | 共用、27 個短音 |
 | [列車轉乘](../src/missions/rail-transfer/persistence.ts) | 1 | 700 ms | 6 | rail | [startup](../src/missions/rail-transfer/startup.ts)；四車任選兩班先到共六組、兩組獨立順序；部分行駛／滑門與終點續接，取消保留工作且不提交；原 city／outbound 完整 v1 仍有效，上一回合 key v1。語音依可選班次與實際車種切換，乘客坐好的回饋只在目的地列車完成上客後播放。第四班列車正式離站時接《費加洛婚禮》序曲。維修車與貨運列車的位置依目前 v1 配置與前景時鐘還原，完成後依本局出車順序排列車圖。滿 6 秒立即記錄徽章與進度，續玩或解除靜音時依演出秒數接入對應樂句。 | 共用、16 個短音 |
 | [農場收穫](../src/missions/farm-harvest/persistence.ts) | 1 | 700 ms | 6 | farm | [startup](../src/missions/farm-harvest/startup.ts)。三種工作順序、單一階段的自動時鐘或拖曳進度決定稻穀、兩捲去向及曲目。取消清除目標與停留，場景另釋放植株的 instance buffer。 | 共用、28 個短音 |
-| [海上捕魚](../src/missions/sea-fishing/persistence.ts) | 1 | 700 ms | 6 | fishing | [startup](../src/missions/sea-fishing/startup.ts)。配置、首魚、魚群、拖曳位置及自動時鐘決定各船、工具、岸上漁獲與配樂。取消保留實際位置，解除手指和未完成停留。拖網船收妥漁獲迴轉時從《鱒魚》切到《船歌》。第四籃卸妥才寫徽章。`complete.elapsed` 保存其後約 28.09 秒的漁港演出，飽和後維持完成畫面，重載依秒數及本局配置還原居民、貓與兩艘休閒船。 | 共用、33 個短音 |
+| [海上捕魚](../src/missions/sea-fishing/persistence.ts) | 1 | 700 ms | 6 | fishing | [startup](../src/missions/sea-fishing/startup.ts)。配置、首魚、魚群、拖曳位置及自動時鐘決定各船、工具、岸上漁獲與配樂。取消保留實際位置，解除手指和未完成停留。拖網船收妥漁獲迴轉時從《鱒魚》切到《船歌》。第四籃卸妥才寫徽章。`complete.elapsed` 保存其後約 28.09 秒的漁港演出，飽和後維持完成畫面，重載依秒數及本局配置還原居民、貓與兩艘休閒船。 | 共用、32 個短音 |
 
 ## 維護與新增關卡清單
 

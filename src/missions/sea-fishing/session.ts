@@ -27,7 +27,7 @@ export function createFishingAudio(context?: AudioContext) {
     skiffMoor: 'skiff-moor', netMoor: 'mooring', crabMoor: 'crab-moor',
     trawlMoor: { clip: 'mooring', rate: 0.95, trim: 1 },
     school: 'school-swim', farSchool: { clip: 'school-swim', rate: 1, trim: 0.8 },
-    crawl: 'crab-crawl', fill: 'trawl-fill', fullNet: 'trawl-full',
+    crawl: 'crab-crawl', fill: { clip: 'trawl-full', rate: 1.04, trim: 0.76 }, fullNet: 'trawl-full',
     splash: 'splash', net: 'net-splash', farNet: { clip: 'net-splash', rate: 1, trim: 0.8 },
     trawl: 'trawl-set', unfold: 'net-open', trap: 'trap-splash',
     bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: 'trawl-drum',
