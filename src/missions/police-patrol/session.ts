@@ -23,13 +23,14 @@ export const createPoliceAudio = (context?: AudioContext) => createAudio({
   patrolStop: { clip: 'patrol-stop', rate: 1, trim: 0.82 },
   patrolDepart: { clip: 'patrol-start', rate: 1, trim: 0.82 }, bikeStop: 'bike-stop',
   vanStop: { clip: 'patrol-stop', rate: 0.96, trim: 0.93 }, parked: { clip: 'recycle-stop', rate: 0.95, trim: 0.94 },
-  door: 'door', vanClose: 'van-close', carOpen: { clip: 'latch', rate: 1, trim: 0.65 }, carDoor: 'taxi-door',
+  door: 'door', vanClose: 'van-close', carOpen: { clip: 'latch', rate: 1, trim: 0.65 * 0.85 },
+  carDoor: { clip: 'taxi-door', rate: 1, trim: 0.85 },
   vanDepart: { clip: 'van-start', trim: 0.65, rate: 1 }, lower: rampLowerSound,
-  taxiDepart: 'taxi-start', freightDepart: { clip: 'freight-start', trim: 0.65, rate: 1 },
+  taxiDepart: { clip: 'taxi-start', trim: 0.85, rate: 1 }, freightDepart: { clip: 'freight-start', trim: 0.65 * 0.85, rate: 1 },
   flatbedDepart: flatbedDepartureSound,
   hook: { clip: 'latch', rate: 1, trim: 0.55 }, lead: { clip: 'motorbike', rate: 1, trim: 0.8 },
   secured: 'ratchet', pull: 'tow-winch', ramp: 'ramp-tyres', raise: 'ramp-raise', reopen: 'barrier',
-  bikeDepart: { clip: 'motorbike', rate: 1, trim: 0.55 },
+  bikeDepart: { clip: 'motorbike', rate: 1, trim: 0.55 }, farBikeDepart: { clip: 'motorbike', rate: 1, trim: 0.55 * 0.84 },
   towLeaves: ambience('street-leaves', 0.25), leaves: ambience('street-leaves'),
 }, context);
 
@@ -38,10 +39,12 @@ export function policeSound(s: PoliceState, next: PoliceState) {
     return inspectionKind(s) === 'taxi' ? 'taxiDepart' : 'freightDepart';
   }
   if (s.phase === 'inspect' && s.checked === 2) {
-    if (s.elapsed < CAR_DOOR_OPEN_AT && next.elapsed >= CAR_DOOR_OPEN_AT) return 'carOpen';
+    const open = CAR_DOOR_OPEN_AT - 0.06;
+    if (s.elapsed < open && next.elapsed >= open) return 'carOpen';
     const close = CAR_DOOR_CLOSE_START + CAR_DOOR_SECONDS - 0.05;
     if (s.elapsed < close && next.elapsed >= close) return 'carDoor';
   }
+  if (s.phase === 'van-arrival' && s.elapsed < 0.45 && next.elapsed >= 0.45 && next.elapsed < 0.65) return 'towLeaves';
   if (s.phase === 'boarding' && s.elapsed < CREW_ABOARD_AT && next.elapsed >= CREW_ABOARD_AT) return 'vanClose';
   if (s.phase === 'lead' && s.elapsed < 0.2 && next.elapsed >= 0.2 && next.elapsed < 0.4) return 'lead';
   // The van has cleared the street and the tow truck starts to reverse in.
@@ -60,7 +63,8 @@ export function policeSound(s: PoliceState, next: PoliceState) {
     // The last ratchet click falls just after the truck starts to roll.
     if (s.elapsed < 0.55 && next.elapsed >= 0.55) return 'flatbedDepart';
     if (s.elapsed < PATROL_DEPART_AT && next.elapsed >= PATROL_DEPART_AT) return 'patrolDepart';
-    if (s.elapsed < BIKE_DEPART_AT && next.elapsed >= BIKE_DEPART_AT) return 'bikeDepart';
+    // The selected bike left with the van. Bike 0 waits in the farther lane.
+    if (s.elapsed < BIKE_DEPART_AT && next.elapsed >= BIKE_DEPART_AT) return s.selected === 'bike1' ? 'farBikeDepart' : 'bikeDepart';
     if (s.elapsed < CLEAR_START && next.elapsed >= CLEAR_START) return 'reopen';
     if (s.elapsed < 7.8 && next.elapsed >= 7.8) return 'leaves';
   }

@@ -36,9 +36,13 @@ export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaul
     if (s.excavator.cleared === 1) return far ? 'farSecondScoop' : 'secondScoop';
     return far ? 'farLastScoop' : 'lastScoop';
   }
-  if (next.excavator.cleared > s.excavator.cleared) {
-    if (next.excavator.cleared === 1) return 'firstRubble';
-    return next.excavator.cleared === 3 ? 'lastRubble' : 'rubble';
+  if (s.excavator.action === 'unloading') {
+    // The first impact takes longer to reach its peak. A long frame can also
+    // cross the 0.9 s landing and reset the bucket clock in the same update.
+    const slot = s.excavator.cleared, at = slot === 0 ? 0.8 : 0.84;
+    if (s.excavator.elapsed < at && (next.excavator.elapsed >= at || next.excavator.cleared > slot)) {
+      return slot === 0 ? 'firstRubble' : slot === 1 ? 'rubble' : 'lastRubble';
+    }
   }
   if (s.hauler.action === 'dragging' && next.hauler.action === 'leaving') return 'haul';
   if (s.truck.phase === 'entering' && next.truck.phase === 'ready') return 'dumpStop';
@@ -54,7 +58,8 @@ export function roadSound(s: RoadState, next: RoadState, tuning: Tuning = defaul
     if (s.phase === 'dump-truck') return 'emptyHaul';
     if (s.phase === 'roller') return 'rollerDepart';
   }
-  if (s.phase === 'roller' && s.roller.action === 'entering' && next.roller.action === 'ready') return 'rollerStop';
+  if (s.phase === 'roller' && next.roller.action === 'entering' &&
+      s.roller.elapsed < 0.59 && next.roller.elapsed >= 0.59 && next.roller.elapsed < 0.79) return 'rollerStop';
   if (s.phase === 'roller' && next.phase === 'traffic') return 'reopen';
   // Traffic uses uncapped elapsed time. Skip a late rustle that would run into the truck.
   if (s.phase === 'traffic' && s.elapsed < 3.35 && next.elapsed >= 3.35 && next.elapsed < 3.55) return 'leaves';

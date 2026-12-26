@@ -6,7 +6,7 @@ import { createCar } from '../../runtime/car.ts';
 import { createResident } from '../../runtime/resident.ts';
 import { smooth, type HouseState } from './domain/house.ts';
 import { HOUSE_PALETTES } from './domain/round.ts';
-import { ARRIVAL, FAMILIES, FAMILY_CAR_SCALE, arrivalCar, arrivalDoors, arrivalTime, arrivingResident, arrivingPet } from './domain/arrival.ts';
+import { ARRIVAL, FAMILIES, FAMILY_CAR_SCALE, PET_TURN_SECONDS, arrivalCar, arrivalDoors, arrivalTime, arrivingResident, arrivingPet } from './domain/arrival.ts';
 
 /** Keep the original house residents; vary the family and add shared pets. */
 export function createResidents(shapes: Shapes, parent: THREE.Group) {
@@ -49,7 +49,7 @@ export function createResidents(shapes: Shapes, parent: THREE.Group) {
       const p = arrivingPet(t);
       // Keep the pet on the near side of the walk as it passes the family.
       // Both the gait and the turns follow the arrival clock, including on resume.
-      const settle = smooth((t - (ARRIVAL.duration - 0.38)) / 0.38);
+      const settle = smooth((t - (ARRIVAL.duration - PET_TURN_SECONDS)) / PET_TURN_SECONDS);
       const leaving = smooth((t - ARRIVAL.exit - 0.31) / 0.2);
       const corner = smooth((t - ARRIVAL.walk - 1.43) / 0.32);
       const lane = (0.33 + 0.13 * corner) * (1 - settle);

@@ -16,6 +16,7 @@ import { createTrafficCone } from '../../runtime/traffic-cone.ts';
 import { createRoadBarrier } from '../../runtime/road-barrier.ts';
 import { PASSENGER_PALETTES } from '../../runtime/passenger-palettes.ts';
 import { createBulldozer, bulldozerPose, createLoader, createSoilPile, createMountainShuttle, mountainLane } from './vehicles.ts';
+import { brushEdgeX, residueXs } from './sweep.ts';
 import { stageOrder, rocks, cargo, smooth, mix, canGrab, PUSH_Z, PUSH_HEADING, pushPoint, soilPoint, ARM_Z, BED, CARRY_HEIGHT, HAUL_START, HAUL_END, SWEEP_START, SWEEP_END, SWEEP_Z, GUARDRAIL_Z, BARRIER_X, CONE_X } from './domain/mountain.ts';
 import { loaderPose, soilRemaining, soilInTruck, POUR_START, POUR_END, LOADER_DOCK } from './domain/loader.ts';
 import type { SoilId } from './domain/loader.ts';
@@ -110,8 +111,8 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
   });
   const traces = PUSH_Z.map(() => shapes.oval(site, [0.82, 0.012, 0.54], [0, 0.028, 0], '#ae9572'));
   const soil = PUSH_Z.map((_, row) => { const root = createSoilPile(shapes, row); site.add(root); return root; });
-  const residues = Array.from({ length: 24 }, (_, i) => {
-    const root = new THREE.Group(); site.add(root); root.position.set(-2.8 + (i % 8) * 0.8 + Math.sin(i * 3) * 0.1, 0.04, 1.75 + Math.floor(i / 8) * 0.75 + Math.cos(i) * 0.12);
+  const residues = residueXs.map((x, i) => {
+    const root = new THREE.Group(); site.add(root); root.position.set(x, 0.04, 1.75 + Math.floor(i / 8) * 0.75 + Math.cos(i) * 0.12);
     const patch = new THREE.Mesh(new THREE.CircleGeometry(0.31, 7), material('#b69c76')); patch.rotation.x = -Math.PI / 2; patch.rotation.z = i * 0.7; patch.scale.set(1.2, 0.65, 1); patch.position.y = 0.015; root.add(patch);
     for (let j = 0; j < 3; j++) { const pebble = createBoulder(shapes, 0.065, i + j); pebble.position.set(j * 0.11 - 0.12, 0.045, Math.sin(i + j) * 0.12); root.add(pebble); }
     return root;
@@ -263,7 +264,8 @@ export const createMountainScene = (host: HTMLElement, makeRenderer = () => new 
         grain.position.set(lip.x + (Math.sin(i * 4) * 0.2 - 0.2) * u, lip.y + (2.1 - lip.y) * u * u, lip.z + (Math.cos(i * 3) * 0.16 - 0.1) * u);
         grain.rotation.set(t * 3 + i, i, t * 2); grain.scale.setScalar(0.65 + Math.sin(u * Math.PI) * 0.45);
       });
-      residues.forEach(r => { r.visible = s.swept === 0 || r.position.x > SWEEP_START + (SWEEP_END - SWEEP_START) * s.swept + 0.9; });
+      const edge = brushEdgeX(s.swept);
+      residues.forEach(r => { r.visible = r.position.x > edge; });
       sweeper.root.visible = index >= at('sweeper-arrival') && index <= at('sweeper-exit');
       const sweepX = s.phase === 'sweeper-arrival' ? SWEEP_START - (1 - smooth(t / 2)) * exit() : s.phase === 'sweeper-exit' ? SWEEP_END + (exit() - SWEEP_END) * smooth(t / 2.2) : SWEEP_START + (SWEEP_END - SWEEP_START) * s.swept;
       sweeper.root.position.set(sweepX, 0.04, SWEEP_Z); sweeper.roll(sweepX); sweeper.brush(time, s.phase === 'sweep' && s.action !== 'ready'); sweeper.beacon(time, false);

@@ -18,14 +18,15 @@ import { icons as roadIcons } from '../road-repair/ui.ts';
 import { BED_LEVEL_AT, ALIGN_SECONDS, RETRACT_START, createHouse, grab, release, dragGravel, moveChute, drive, moveLoad, advance, progress, stages, PARTS, isCrane, isDelivery } from './domain/house.ts';
 import { CRANE_TARGET_RADIUS } from './domain/crane-target.ts';
 import { chooseRound, validRound, DEFAULT_ROUND, ROOF_TYPES, ROOF_NAMES, HOUSE_PALETTES } from './domain/round.ts';
-import { ARRIVAL, YARD_SECONDS, arrivalTime, arrivalStep, garageBuild, familyHome } from './domain/arrival.ts';
+import { ARRIVAL, YARD_SECONDS, SHOW_END, PET_TURN_SECONDS, arrivalTime, arrivalStep, garageBuild, familyHome } from './domain/arrival.ts';
 import { housePlan } from './round-card.ts';
 import { nearOutline, type ScreenPoint } from '../../runtime/crane-control.ts';
 import type { HouseState, Stage, Point } from './domain/house.ts';
 import type { HouseScene } from './scene.ts';
 
 export const houseSounds = {
-  bird: ambience('field-bird', 0.25),
+  bird: ambience('field-bird', 0.25), leaves: ambience('street-leaves', 0.25),
+  cat: ambience('farm-cat', 0.3), dog: ambience('farm-dog', 0.3),
   carStop: { clip: 'taxi-stop', rate: 1, trim: 0.75 },
   carOpen: { clip: 'taxi-open', rate: 1, trim: 0.65 }, carClose: { clip: 'taxi-door', rate: 1, trim: 0.65 },
   gravel: { clip: 'gravel', rate: 0.96, trim: 0.72 }, seated: emptyBedSound, mix: 'mixer-drum', pour: 'pour',
@@ -46,14 +47,18 @@ export function houseSound(s: HouseState, next: HouseState) {
     const brake = YARD_SECONDS + (ARRIVAL.parked - 0.52);
     if (s.elapsed < bird && next.elapsed >= bird && next.elapsed < brake - 1) return 'bird';
     if (s.elapsed < brake && next.elapsed >= brake && next.elapsed < YARD_SECONDS + ARRIVAL.parked) return 'carStop';
-    if (s.elapsed < open && next.elapsed >= open) return 'carOpen';
-    // One latch for the family car, just before the doors finish closing.
-    const close = YARD_SECONDS + ARRIVAL.shut + ARRIVAL.doorSeconds - 0.05;
-    if (s.elapsed < close && next.elapsed >= close) return 'carClose';
+    if (s.elapsed < open && next.elapsed >= open && next.elapsed < open + ARRIVAL.doorSeconds) return 'carOpen';
+    // One latch for both doors, with its impact 85 ms into the clip.
+    const close = YARD_SECONDS + ARRIVAL.shut + ARRIVAL.doorSeconds - 0.085;
+    if (s.elapsed < close && next.elapsed >= close && next.elapsed < close + 0.2) return 'carClose';
+    const turn = SHOW_END - PET_TURN_SECONDS;
+    if (s.round.pet !== 'none' && s.elapsed < turn && next.elapsed >= turn && next.elapsed < turn + 0.2) return s.round.pet;
     return;
   }
-  // Leave room for the driving instruction when the first flatbed is ready at 1.2 s.
-  if (s.phase === 'delivery-one' && s.action === 'entering' && s.elapsed < 0.2 && next.elapsed >= 0.2 && next.elapsed < 0.35) return 'bird';
+  // Leave room for the driving instruction when each flatbed is ready at 1.2 s.
+  if (isDelivery(s) && s.action === 'entering' && s.elapsed < 0.2 && next.elapsed >= 0.2 && next.elapsed < 0.35) {
+    return s.phase === 'delivery-one' ? 'bird' : 'leaves';
+  }
   if (s.action === 'pickup' || s.action === 'placing') {
     const pickup = s.action === 'pickup', at = pickup ? CRANE_ATTACH_SECONDS : ALIGN_SECONDS;
     if (s.elapsed < at && next.elapsed >= at) {
@@ -85,7 +90,7 @@ export function houseSound(s: HouseState, next: HouseState) {
     if (s.elapsed < depart && next.elapsed >= depart) return 'emptyHaul';
   }
   if (s.gravel === 0 && next.gravel > 0) return 'gravel';
-  if (next.pours.some((amount, i) => amount >= 0.5 && s.pours[i] < 0.5)) return 'pour';
+  if (next.pours.some((amount, i) => amount >= 0.15 && s.pours[i] < 0.15)) return 'pour';
   // Brake at the parking mark, 0.6 s before the delivery feedback.
   if (isDelivery(s) && s.action === 'dragging' && next.action === 'working') return 'freightStop';
 }

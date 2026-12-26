@@ -29,7 +29,7 @@ import {
 } from './domain/farm.ts';
 import { drag, type Held } from './domain/gesture.ts';
 import {
-  baleContact, baleGripped, baleOnDeck, balerClosed, combineExitStart, crop, dockTurnStart, emptyClampLowering,
+  baleContact, baleOnDeck, balerClosed, combineExitStart, crop, dockTurnStart, emptyClampLowering,
   fieldTurnStart, headerLowering, headerRaised, loaderTurnedOut, pipeStowed, tractorExitStart, vehicle,
 } from './domain/site.ts';
 import type { FarmScene } from './scene.ts';
@@ -52,26 +52,29 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
     const row = s.phase === 'bale' ? s.baleFirst : other(s.baleFirst);
     if (crop(s, row).roll === 0 && crop(next, row).roll > 0) return row === 'far' ? 'farPickup' : 'pickup';
   }
-  if ((s.phase === 'clamp' || s.phase === 'clamp-last') && s.loadFirst &&
-      fraction(s, s.phase) < baleGripped && fraction(next, s.phase) >= baleGripped) {
-    const row = s.phase === 'clamp' ? s.loadFirst : other(s.loadFirst);
-    return row === 'far' ? 'farGrip' : 'grip';
-  }
   if ((s.phase === 'place' || s.phase === 'place-last') &&
       fraction(s, s.phase) < baleOnDeck && fraction(next, s.phase) >= baleOnDeck) {
     return s.phase === 'place-last' ? 'lastBale' : 'placed';
   }
   if ((s.phase === 'roll' || s.phase === 'roll-last') && s.baleFirst &&
       fraction(s, s.phase) < baleContact && fraction(next, s.phase) >= baleContact) {
-    const row = s.phase === 'roll' ? s.baleFirst : other(s.baleFirst);
-    return row === 'far' ? 'farRolled' : 'rolled';
+    if (s.phase === 'roll-last') return other(s.baleFirst) === 'far' ? 'farLastRolled' : 'lastRolled';
+    return s.baleFirst === 'far' ? 'farRolled' : 'rolled';
   }
   if (s.phase === next.phase) {
     // Only the first approach passes two standing rows. Reduced motion freezes the stalks.
     if (!reducedMotion && s.phase === 'align' && s.elapsed < 0.15 && next.elapsed >= 0.15) return 'breeze';
     if (s.phase === 'truck-in' && s.elapsed < 0.55 && next.elapsed >= 0.55 && next.elapsed < 0.75) return 'bird';
-    if (s.phase === 'tractor-in' && s.elapsed < 0.65 && next.elapsed >= 0.65) return 'bird';
-    if (s.phase === 'flat-in' && s.elapsed < 0.7 && next.elapsed >= 0.7) return 'bird';
+    if (s.phase === 'flat-in') {
+      if (s.elapsed < 0.7 && next.elapsed >= 0.7 && next.elapsed < 0.9) return 'bird';
+      if (s.elapsed < 1.66 && next.elapsed >= 1.66 && next.elapsed < 1.81) return 'flatbedStop';
+    }
+    if (s.phase === 'loader-in' && s.elapsed < 1.51 && next.elapsed >= 1.51 && next.elapsed < 1.66) return 'loaderStop';
+    // The hay starts rustling 0.22 s before the grip closes at 1.76 s.
+    if ((s.phase === 'clamp' || s.phase === 'clamp-last') && s.loadFirst && s.elapsed < 1.54 && next.elapsed >= 1.54) {
+      const row = s.phase === 'clamp' ? s.loadFirst : other(s.loadFirst);
+      return row === 'far' ? 'farGrip' : 'grip';
+    }
     // The implement and the following turn or departure share the row just finished.
     if ((s.phase === 'turn' || s.phase === 'dock') && s.cutFirst) {
       const row = s.phase === 'turn' ? s.cutFirst : other(s.cutFirst);
@@ -100,8 +103,8 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
     }
     if ((s.phase === 'retreat' || s.phase === 'loader-out') && !emptyClampLowering(s) && emptyClampLowering(next)) return 'lower';
     if (s.phase === 'loader-out' && fraction(s, 'loader-out') < loaderTurnedOut && fraction(next, 'loader-out') >= loaderTurnedOut) return 'loaderDepart';
-    // One ratchet run spans the tightening of both straps.
-    if (s.phase === 'secure' && fraction(s, 'secure') < 0.55 && fraction(next, 'secure') >= 0.55) return 'strap';
+    // Place the last click as the second strap pulls tight at 1.45 s.
+    if (s.phase === 'secure' && s.elapsed < 0.93 && next.elapsed >= 0.93) return 'strap';
     if (s.phase === 'haul' && s.travel === 0 && next.travel > 0) return 'haul';
     if (s.phase === 'dispatch' && s.travel === 0 && next.travel > 0) return 'flatbedDepart';
     if ((s.phase === 'cut' || s.phase === 'back') && s.cutFirst && next.travel > s.travel) {
@@ -123,10 +126,8 @@ export function farmSound(s: FarmState, next: FarmState, reducedMotion = false) 
     const row = s.phase === 'gate' ? s.baleFirst : other(s.baleFirst);
     return row === 'far' ? 'farGate' : 'gate';
   }
-  if (s.phase === 'loader-in' && next.phase === 'pick') return 'loaderStop';
   if (next.phase === 'place' || next.phase === 'place-last') return 'lift';
   if (next.phase === 'pipe') return 'parked';
-  if (s.phase === 'flat-in' && next.phase === 'loader-in') return 'flatbedStop';
   if (s.phase === 'dispatch' && next.phase === 'depart') return s.round.pet;
 }
 

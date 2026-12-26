@@ -13,7 +13,7 @@ import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts'
 import { ambience, createAudio } from '../../runtime/audio.ts';
 import { basketOnShelf, catchInBasket, firstCrabInside, schoolX, secondDip, trawlCatch, unloadStages } from './domain/site.ts';
 import { kittenHeadLift, crossingCenter } from './domain/harbor.ts';
-import { advance, fraction, canReplay, createFishing, type FishingState, grab, homecomingTime, progress, release, secondTune, showStart, type Stage, stages, boat, parking } from './domain/fishing.ts';
+import { advance, fraction, canReplay, createFishing, type FishingState, grab, homecomingTime, progress, release, secondTune, showStart, type Stage, stages, boat, parking, times } from './domain/fishing.ts';
 import { drag, type Held } from './domain/gesture.ts';
 import type { FishingScene } from './scene.ts';
 import { mountFishingUI, names } from './ui.ts';
@@ -31,7 +31,8 @@ export function createFishingAudio(context?: AudioContext) {
     school: 'school-swim', farSchool: { clip: 'school-swim', rate: 1, trim: 0.8 },
     crawl: 'crab-crawl', fill: { clip: 'trawl-full', rate: 1.04, trim: 0.76 }, fullNet: 'trawl-full',
     splash: 'splash', net: 'net-splash', farNet: { clip: 'net-splash', rate: 1, trim: 0.8 },
-    trawl: 'trawl-set', unfold: 'net-open', farUnfold: { clip: 'net-open', rate: 1, trim: 0.8 }, trap: 'trap-splash',
+    trawl: 'trawl-set', trap: 'trap-splash',
+    unfold: { clip: 'net-open', rate: 1.04, trim: 1 }, farUnfold: { clip: 'net-open', rate: 1.04, trim: 0.8 },
     bite: 'bobber', reel: 'reel', pot: 'crab-pot', drain: 'wet-net', drum: 'trawl-drum',
     farDrain: { clip: 'wet-net', rate: 1, trim: 0.8 }, farHaul: { clip: 'fish-haul', rate: 1, trim: 0.8 },
     landed: 'catch', secondFish: 'second-fish', haul: 'fish-haul', trawlCatch: 'trawl-catch', crabs: 'crabs',
@@ -51,6 +52,8 @@ const dockSounds = {
   unload: { moor: 'trawlMoor', basket: 'basket' },
 } as const;
 
+const crawlStart = times.crawl * firstCrabInside - 0.12;
+
 export function fishingSound(s: FishingState, next: FishingState, reducedMotion = false) {
   if (s.phase === 'land' || s.phase === 'land-last' || s.phase === 'tip' || s.phase === 'empty' || s.phase === 'hoist') {
     const contact = catchInBasket[s.phase];
@@ -61,11 +64,6 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
       return s.phase === 'land-last' ? 'secondFish' : 'landed';
     }
   }
-  // Separate the underwater movement from the splash and the later lift.
-  if (s.phase === 'gather' && fraction(s, 'gather') < 0.75 && fraction(next, 'gather') >= 0.75) {
-    return s.school === 0 ? 'farSchool' : 'school';
-  }
-  if (s.phase === 'crawl' && fraction(s, 'crawl') < firstCrabInside && fraction(next, 'crawl') >= firstCrabInside) return 'crawl';
   if (s.phase === 'tow') {
     // If one update crosses both schools, play only the latest catch.
     for (let i = schoolX.length - 1; i >= 0; i--) {
@@ -77,15 +75,18 @@ export function fishingSound(s: FishingState, next: FishingState, reducedMotion 
     if (next.phase === 'tip') return s.school === 0 ? 'farDrain' : 'drain';
     return sounds[next.phase];
   }
+  // Finish these cues before the instructions for lowering or lifting the gear.
+  if (s.phase === 'unfold' && s.elapsed < 0.54 && next.elapsed >= 0.54) return s.school === 0 ? 'farUnfold' : 'unfold';
+  if (s.phase === 'gather' && fraction(s, 'gather') < 0.65 && fraction(next, 'gather') >= 0.65) {
+    return s.school === 0 ? 'farSchool' : 'school';
+  }
+  if (s.phase === 'crawl' && s.elapsed < crawlStart && next.elapsed >= crawlStart) return 'crawl';
   // Leave room for the catch announcement on the way home and the mooring at the dock.
   if (s.phase === 'skiff-home' && s.elapsed < 1.6 && next.elapsed >= 1.6) return 'lap';
-  if (s.phase === 'net-home' && s.elapsed < 2.28 && next.elapsed >= 2.28) return 'returning';
   if (s.phase === 'crab-home' && s.elapsed < 1.8 && next.elapsed >= 1.8) return 'shallows';
   if (s.phase === 'net-out' && s.elapsed < 0.45 && next.elapsed >= 0.45) return 'lap';
   if (s.phase === 'crab-out' && s.elapsed < 0.45 && next.elapsed >= 0.45) return 'gull';
   if (!reducedMotion && s.phase === 'hoist' && fraction(s, 'hoist') < 0.55 && fraction(next, 'hoist') >= 0.55) return 'fry';
-  // The frame clicks into place near the end of the 1.1 s unfolding motion.
-  if (s.phase === 'unfold' && s.elapsed < 0.75 && next.elapsed >= 0.75) return s.school === 0 ? 'farUnfold' : 'unfold';
   if (s.phase === 'sail' && s.travel === 0 && next.travel > 0) return 'skiff';
   if (s.phase === 'dock' && s.travel === 0 && next.travel > 0) return 'dockWake';
   if ((s.phase === 'net-in' || s.phase === 'crab-in' || s.phase === 'trawl-in') &&

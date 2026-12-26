@@ -12,18 +12,19 @@ import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { ambience, createAudio } from '../../runtime/audio.ts';
 import { ambulanceDepartureSound, patientOnStretcher, startsAmbulanceClose, startsAmbulanceDeparture, startsAmbulanceOpen, startsStretcherRoll } from '../../runtime/stretcher.ts';
-import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, PATROL_DEPART_AT, TAXI_STOP_AT, TAXI_OPEN_AT, TAXI_CLOSED_AT, DEBRIS, TOW_ARRIVAL_SECONDS, towDirection, towIndex, towType, canFinishTraffic } from './domain/traffic.ts';
+import { createTraffic, chooseColors, stages, grab, drive, moveHandle, accept, release, advance, progress, isDriving, PALETTE, FLASH_START, SETTLE_SECONDS, PATROL_DEPART_AT, REOPEN_PASS_START, REOPEN_ACTIONS, TAXI_STOP_AT, TAXI_OPEN_AT, TAXI_CLOSED_AT, DEBRIS, TOW_ARRIVAL_SECONDS, towDirection, towIndex, towType, canFinishTraffic } from './domain/traffic.ts';
 import { flatbedDepartureSound, rampLowerSound, startsRampLowerSound, startsRampRaiseSound } from '../../runtime/tow-ramp.ts';
 import { PULL_START, RAISE_START, rearOnRamp } from './domain/towing.ts';
 import type { Stage, Point, Goal, TrafficState } from './domain/traffic.ts';
 import type { TrafficScene } from './scene.ts';
 import { mountTrafficUI, names, instruction, icons, liftIcon, goalNames } from './ui.ts';
 export const trafficSounds = {
-  bird: ambience('field-bird', 0.25),
-  photo: 'shutter', clamp: 'wheel-clamp', open: 'rear-open',
+  bird: ambience('field-bird', 0.25), leaves: ambience('street-leaves', 0.25),
+  photo: 'shutter', clamp: 'wheel-clamp', open: { clip: 'rear-open', rate: 1, trim: 0.85 },
   patrolStop: { clip: 'patrol-stop', rate: 1, trim: 0.85 },
   patrolDepart: { clip: 'patrol-start', rate: 1, trim: 0.78 },
-  ambulanceStop: 'ambulance-stop', ambulanceDepart: ambulanceDepartureSound,
+  ambulanceStop: { clip: 'ambulance-stop', rate: 1, trim: 0.85 },
+  ambulanceDepart: { ...ambulanceDepartureSound, trim: ambulanceDepartureSound.trim * 0.85 },
   flatbedDepart: flatbedDepartureSound,
   wheelLiftDepart: { clip: 'wheel-lift-start', trim: 0.65, rate: 1 },
   taxiStop: { clip: 'taxi-stop', trim: 0.75, rate: 1 },
@@ -33,13 +34,14 @@ export const trafficSounds = {
   sweeperStop: 'sweeper-stop', sweeperDepart: { clip: 'sweeper-start', trim: 0.65, rate: 1 },
   stretcherStop: 'stretcher-stop', lower: rampLowerSound,
   pull: 'tow-winch', longPull: { clip: 'tow-winch', rate: 1.04, trim: 1 },
-  ramp: 'ramp-tyres', raise: 'ramp-raise', lift: 'wheel-raise', ambulance: 'ambulance',
+  ramp: 'ramp-tyres', longRamp: { clip: 'ramp-tyres', rate: 1.04, trim: 1 },
+  raise: 'ramp-raise', lift: 'wheel-raise', ambulance: 'ambulance',
   connected: 'tow-hook', farConnected: { clip: 'tow-hook', rate: 1, trim: 0.84 },
   cone: 'cone', secondCone: { clip: 'cone', rate: 1.04, trim: 0.85 },
   sweep: 'debris', sweepMiddle: { clip: 'debris', rate: 1.04, trim: 0.9 },
   parked: { clip: 'recycle-stop', rate: 0.95, trim: 0.95 },
   bump: { clip: 'taxi-door', rate: 0.96, trim: 1 }, strap: 'ratchet',
-  patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
+  patient: 'stretcher-pad', stretcher: 'stretcher', closed: { clip: 'rear-doors', rate: 1, trim: 0.85 },
 } as const;
 
 export function trafficSound(s: TrafficState, next: TrafficState) {
@@ -55,13 +57,13 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
     } else if (next.phase === 'hook') return 'parked';
   }
   if (s.phase === 'hook' && s.action === 'working') {
-    const flatbed = towType(s) === 'flatbed';
+    const flatbed = towType(s) === 'flatbed', across = s.selected !== towIndex(s);
     if (flatbed && next.phase === 'tow-exit') return 'strap';
     if (s.elapsed < PULL_START && next.elapsed >= PULL_START) {
       if (!flatbed) return 'clamp';
-      return s.selected === towIndex(s) ? 'pull' : 'longPull';
+      return across ? 'longPull' : 'pull';
     }
-    if (flatbed && !rearOnRamp(s) && rearOnRamp(next)) return 'ramp';
+    if (flatbed && !rearOnRamp(s) && rearOnRamp(next)) return across ? 'longRamp' : 'ramp';
     if (flatbed && startsRampRaiseSound(s.elapsed, next.elapsed, RAISE_START)) return 'raise';
     if (!flatbed && s.elapsed < RAISE_START && next.elapsed >= RAISE_START) return 'lift';
   }
@@ -71,6 +73,7 @@ export function trafficSound(s: TrafficState, next: TrafficState) {
     // Skip stale crossings after a delayed frame and check the current action instead.
     const crossed = (at: number) => s.elapsed < at && next.elapsed >= at && next.elapsed < at + 0.2;
     if (crossed(PATROL_DEPART_AT)) return 'patrolDepart';
+    if (crossed((REOPEN_PASS_START + REOPEN_ACTIONS) / 2)) return 'leaves';
     if (crossed(9.6)) return 'bird';
     if (crossed(TAXI_STOP_AT - 0.52)) return 'taxiStop';
     if (crossed(TAXI_OPEN_AT)) return 'taxiOpen';

@@ -14,7 +14,8 @@ import { createGarbageTruck, createRecyclingTruck, createFoodTruck, createBin, c
 import { createSanitationCamera, resizeSanitationCamera } from './view.ts';
 import { available, currentVehicle, driving, lifting, index, phaseDuration, items, isRecyclable } from './domain/sanitation.ts';
 import type { SanitationState, Item, Recyclable } from './domain/sanitation.ts';
-import { APPROACH, EXIT, SWEEP_END, ROAD_Z, ROAD, BAY_Z, SWEEP_Z, SIDEWALK_Z, sweepDebris, sweeperHandoff, bayOutline, parked, shift, home, destination, vehiclePoint, BIN_RETURN_AT, LID_CLOSED_AT, binPose, cargoLocal, mix, smooth, clamp } from './domain/site.ts';
+import { APPROACH, EXIT, ROAD_Z, ROAD, BAY_Z, SWEEP_Z, SIDEWALK_Z, sweepDebris, sweeperHandoff, bayOutline, parked, shift, home, destination, vehiclePoint, BIN_RETURN_AT, LID_CLOSED_AT, binPose, cargoLocal, mix, smooth, clamp } from './domain/site.ts';
+import { sweepContacts } from './sweep.ts';
 import type { Point } from './domain/site.ts';
 interface Screen { x: number; y: number }
 export const createSanitationScene = (host: HTMLElement, makeRenderer = () => new THREE.WebGLRenderer({ antialias: true })) => Effect.gen(function* () {
@@ -197,7 +198,7 @@ export const createSanitationScene = (host: HTMLElement, makeRenderer = () => ne
       const t = ((s.elapsed * 2 + i / stream.length) % 1), point = s.phase === 'food-tip' ? { x: parked(s.round).x - 0.7, y: 2.8, z: BAY_Z + 0.65 } : { x: parked(s.round).x - 3.2, y: 2.5, z: BAY_Z };
       bit.position.set(point.x + Math.sin(i * 3) * 0.2 + (s.phase === 'bin-tip' ? t * 0.5 : 0), point.y - t * 1.15, point.z + Math.cos(i * 2) * 0.18); bit.rotation.set(time + i, time, i);
     });
-    scraps.forEach(leaf => { const work = (leaf.position.x - 0.9 - APPROACH) / (SWEEP_END - APPROACH); leaf.visible = s.swept === 0 || s.swept < work; });
+    scraps.forEach((leaf, i) => { leaf.visible = s.swept === 0 || s.swept < sweepContacts[i]; });
     const celebrating = phase >= index('celebrate', s.round);
     workers.forEach((w, i) => {
       w.look(idle, i, celebrating ? 0.18 : -0.47, celebrating);

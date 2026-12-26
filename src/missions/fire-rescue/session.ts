@@ -19,8 +19,9 @@ import { fireInstructionId, fireLines } from './domain/narration.ts';
 const fireMusic = (stage: Stage) => stages.indexOf(stage) >= stages.indexOf('stowing') ? 'ode-to-joy' : openingMusic['fire-rescue'];
 
 export function fireSound(s: FireState, next: FireState) {
-  if (isDriving(s) && s.action === 'entering' && s.elapsed < 0.45 && next.elapsed >= 0.45) {
-    return s.phase === 'dispatch' ? 'engine' : 'ambulance';
+  if (isDriving(s) && s.action === 'entering') {
+    const at = s.phase === 'dispatch' ? 0.45 : 0.35;
+    if (s.elapsed < at && next.elapsed >= at && next.elapsed < at + 0.2) return s.phase === 'dispatch' ? 'engine' : 'ambulance';
   }
   if (s.phase === next.phase && (s.phase === 'ladder-arrival' || s.phase === 'stowing')) {
     const extending = s.phase === 'ladder-arrival';
@@ -49,11 +50,12 @@ export function fireSound(s: FireState, next: FireState) {
     if (s.elapsed < start && next.elapsed >= start) return 'dock';
   }
   if (s.phase === 'rescue' && s.passenger !== null) {
+    const cat = s.passenger === 'cat';
     // The brake's click lands 0.3 s later, as the basket reaches the window.
-    if (s.action === 'working' && s.elapsed < 0.2 && next.elapsed >= 0.2) return 'rescueDock';
-    if (s.action === 'working' && next.action === 'returning') return 'secured';
+    if (s.action === 'working' && s.elapsed < 0.2 && next.elapsed >= 0.2) return cat ? 'catDock' : 'rescueDock';
+    if (s.action === 'working' && next.action === 'returning') return cat ? 'catSecured' : 'secured';
     if (s.action === 'returning' && s.elapsed < 0.5 && next.elapsed >= 0.5) {
-      return s.passenger === 'cat' ? 'catDescend' : 'descend';
+      return cat ? 'catDescend' : 'descend';
     }
   }
   if (s.phase === 'stretcher' && s.action === 'working') {

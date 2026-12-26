@@ -25,10 +25,11 @@ export const createPortAudio = (context?: AudioContext) => createAudio({
   parked: 'empty-flatbed-stop', freightStop: freightStopSound,
   pickup: { clip: 'sling-lift', rate: 0.96, trim: 1 }, shipPickup: { clip: 'sling-lift', rate: 0.96, trim: 0.84 },
   lower: 'cargo-winch', shipLower: { clip: 'cargo-winch', rate: 1, trim: 0.84 },
-  fork: 'forklift', emptyFork: { clip: 'hydraulic', rate: 1, trim: 0.5 }, highFork: 'fork-high',
+  fork: { clip: 'forklift', rate: 1, trim: 0.84 }, emptyFork: { clip: 'hydraulic', rate: 1, trim: 0.5 }, highFork: 'fork-high',
   withdraw: 'fork-out', farWithdraw: { clip: 'fork-out', rate: 1, trim: 0.84 },
-  fruit: 'fruit-crate', toys: 'toy-crate', raise: { clip: 'wheel-raise', rate: 1.04, trim: 0.82 },
-  ship: { clip: 'deck-full', rate: 1.04, trim: 0.92 }, fullShip: 'deck-full',
+  fruit: { clip: 'fruit-crate', rate: 1, trim: 0.9 }, toys: { clip: 'toy-crate', rate: 1, trim: 0.9 },
+  raise: { clip: 'wheel-raise', rate: 1.04, trim: 0.82 },
+  ship: { clip: 'deck-full', rate: 1.04, trim: 0.92 * 0.84 }, fullShip: { clip: 'deck-full', rate: 1, trim: 0.84 },
   truck: 'truck-seat', fullTruck: 'flatbed-full',
   sail: 'ship-wake', emptyWake: { clip: 'trawl-wake', rate: 1.04, trim: 0.88 },
   deploy: { clip: 'hydraulic', rate: 1, trim: 0.72 }, retract: 'outrigger',
@@ -59,10 +60,12 @@ export function portSound(s: PortState, next: PortState) {
     if (s.elapsed < departAt && next.elapsed >= departAt) return 'craneDepart';
   }
   // The empty ship and loaded truck leave together. Let the wake fade first.
-  if (s.phase === 'departure' && !outbound && s.elapsed < 0.8 && next.elapsed >= 0.8) return 'freightDepart';
+  if (s.phase === 'departure' && !outbound && s.elapsed < 0.9 && next.elapsed >= 0.9) return 'freightDepart';
   // Let the wake and truck fade first. The gull is heard only once during the farewell.
   if (s.phase === 'departure' && s.elapsed < 2.2 && next.elapsed >= 2.2) return 'lap';
-  if (s.phase === 'arrival') {
+  if (s.phase === 'arrival' && next.phase === 'arrival') {
+    // One final lap as the ferry recedes, 15 seconds after departure.
+    if (next.elapsed >= 11.4) return s.elapsed < 11.4 && next.elapsed < 11.6 ? 'quayLap' : undefined;
     if (s.elapsed < 2.4 && next.elapsed >= 2.4) return 'gull';
     if (farewellTime(s) < FERRY_MIDPOINT && farewellTime(next) >= FERRY_MIDPOINT) return 'ferry';
   }

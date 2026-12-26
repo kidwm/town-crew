@@ -11,6 +11,7 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { acquireMusicControls } from '../../runtime/mission-music.ts';
+import { oncePerDrag } from '../drag-sound.ts';
 import { createTransit, chooseRound, validRound, stages, available, currentVehicle, doorClosingStart, DOOR_CLOSE_SECONDS, isDoor, isDriving, grab, drive, moveLuggage, release, advance, progress, canFinish } from './domain/transit.ts';
 import type { Stage, TransitState, Vehicle } from './domain/transit.ts';
 import { companion, ENTRANCE, FINAL_ENTRANCE_SECONDS, finalVehicle, suitcaseHome } from './domain/terminal.ts';
@@ -22,15 +23,19 @@ import { transferIcons } from '../../app/transfer-art.ts';
 const coachStop = { clip: 'bus-stop', rate: 0.95, trim: 0.92 } as const;
 export const createTransferAudio = (context?: AudioContext) => createAudio({
   leaves: ambience('street-leaves'), farewellLeaves: ambience('street-leaves', 0.25),
+  farewellBird: ambience('field-bird', 0.25),
   schoolWait: { clip: 'school-stop', rate: 1, trim: 0.5 },
   coachWait: { ...coachStop, trim: coachStop.trim * 0.5 },
   taxiWait: { clip: 'taxi-stop', rate: 1, trim: 0.55 },
-  busStop: 'bus-stop', door: { clip: 'hsr-open', rate: 0.96, trim: 0.92 }, fold: 'bus-fold', busDepart: 'bus-start',
-  schoolStop: 'school-stop', schoolOpen: 'school-open', schoolClose: 'school-close', schoolDepart: 'school-start',
+  busStop: 'bus-stop', door: { clip: 'hsr-open', rate: 0.96, trim: 0.92 }, fold: 'bus-fold',
+  busDepart: { clip: 'bus-start', rate: 1, trim: 0.85 },
+  schoolStop: 'school-stop', schoolOpen: 'school-open', schoolClose: 'school-close',
+  schoolDepart: { clip: 'school-start', rate: 1, trim: 0.85 },
   coachStop,
   hatchOpen: 'hatch-open', hatch: 'luggage-hatch',
-  coachDepart: { clip: 'bus-start', rate: 0.96, trim: 0.96 },
-  taxiStop: 'taxi-stop', taxiOpen: 'taxi-open', taxiClose: 'taxi-door', taxiDepart: 'taxi-start',
+  coachDepart: { clip: 'bus-start', rate: 0.96, trim: 0.96 * 0.85 },
+  taxiStop: 'taxi-stop', taxiOpen: 'taxi-open', taxiClose: { clip: 'taxi-door', rate: 1, trim: 0.82 },
+  taxiDepart: { clip: 'taxi-start', rate: 1, trim: 0.85 },
   wheels: 'suitcase', luggage: 'case-settle', platformCase: { clip: 'case-settle', rate: 1, trim: 0.55 },
 }, context);
 
@@ -55,6 +60,9 @@ export function transferSound(s: TransitState, next: TransitState) {
     // The steward waves after the last vehicle leaves, whether it was the school bus or coach.
     const wave = 3.1 - FAREWELL.departure;
     if (s.phase === 'celebrate' && s.elapsed < wave && next.elapsed >= wave) return 'farewellLeaves';
+    if (s.phase === 'celebrate' && s.elapsed < 4.8 && next.elapsed >= 4.8 && next.elapsed < 5) return 'farewellBird';
+    // The hard case lands 0.1 s into the recording, at the end of the 1.1 s slide.
+    if (s.phase === 'loading' && s.elapsed < 1 && next.elapsed >= 1) return 'luggage';
     const start = doorClosingStart[s.phase];
     if (start !== undefined) {
       // The case lands at 5.2 s, just before the folding door starts closing.
@@ -84,7 +92,6 @@ export function transferSound(s: TransitState, next: TransitState) {
     if (vehicle === 'coach') return 'hatchOpen';
     return vehicle === 'school' ? 'schoolOpen' : 'door';
   }
-  if (s.phase === 'loading') return 'luggage';
   if (next.phase.endsWith('-departure')) return `${currentVehicle(s)}Depart` as const;
 }
 
@@ -113,6 +120,7 @@ export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome:
     yield* Effect.addFinalizer(() => Effect.sync(save));
     audio.setMuted(muted);
     const unlock = () => { unlockAudio(); music.retry(); narration.unlock(); };
+    const nextSound = oncePerDrag(transferSound, 'wheels');
     function update(next: TransitState) {
       narration.update(next);
       if (next === state) return;
@@ -122,7 +130,7 @@ export function createTransferSession(app: HTMLDivElement, dev: boolean, onHome:
         if (tune !== transferMusic(state.phase)) music.restart(tune);
         if (next.phase === 'choose') preferred = undefined;
       }
-      const cue = transferSound(state, next);
+      const cue = nextSound(state, next);
       if (cue) audio.play(cue);
       if (justFinished && !dev) persistence.markCompleted();
       state = next;

@@ -7,6 +7,7 @@ export const FAMILY_CAR_SCALE = 0.82;
 export const ARRIVAL = { parked: 3.8, doors: 4.05, doorSeconds: 0.4, exit: 4.45, walk: 5.25, shut: 5.9, duration: 10 };
 export const YARD_SECONDS = 5;
 export const SHOW_END = YARD_SECONDS + ARRIVAL.duration;
+export const PET_TURN_SECONDS = 0.38;
 export const PAVERS = 12;
 export const familyHome = (s: HouseState) => s.phase === 'complete' && s.elapsed >= SHOW_END;
 export const FAMILIES = [[1, 1, 0.65], [1, 0.65, 0.5], [1, 1, 0.65, 0.5]] as const;

@@ -12,6 +12,8 @@ import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { pourFraction, scoopFraction, TIP_START, LOWER_START } from './domain/loader.ts';
 import { ambience, createAudio } from '../../runtime/audio.ts';
+import { loaderDepartureSound } from '../construction-sounds.ts';
+import { brushEdgeX, residueXs } from './sweep.ts';
 import { validPassengerPalette } from '../../runtime/passenger-palettes.ts';
 import { createMountain, DOZER_TURN_AT, DOZER_EXIT_TURN_AT, SHUTTLE_STOP_AT, SHUTTLE_DEPART_AT, chooseRound, stages, grab, drive, moveLoader, moveBucket, release, advance, progress, canGrab, canFinish } from './domain/mountain.ts';
 import type { Stage, Pattern, MountainState } from './domain/mountain.ts';
@@ -28,18 +30,22 @@ export const createMountainAudio = (context?: AudioContext) => createAudio({
   farPush: push(1, 0.84), farPushHeavy: push(0.96, 0.84), farPushEnd: push(1.04, 0.84 * 0.84),
   scoop: 'rock-scoop', rock: 'boulder', cushioned: 'rock-on-soil', stacked: 'rock-stack',
   soil: 'soil', farSoil: { clip: 'soil', rate: 1, trim: 0.84 }, pour: 'sand',
-  sweep: 'brush', sweep2: brush(0.94), sweep3: brush(0.88), sweep4: brush(0.82), sweep5: brush(0.76), sweep6: brush(0.7),
-  parked: { clip: 'empty-flatbed-stop', rate: 0.95, trim: 1 }, tip: 'hydraulic', haul: 'loaded-haul', reopen: 'barrier',
-  excavatorStop: 'excavator-stop', loaderStop: 'loader-stop', lower: 'loader-lower', turn: 'dozer-turn', cover: 'soil-on-rocks',
+  sweep: 'brush', sweep2: brush(0.88), sweep3: brush(0.76), sweep4: brush(0.7),
+  parked: { clip: 'empty-flatbed-stop', rate: 0.95, trim: 1 }, tip: 'hydraulic', scoopLift: { clip: 'hydraulic', rate: 1, trim: 0.5 },
+  haul: { clip: 'loaded-haul', rate: 1, trim: 0.85 }, reopen: 'barrier',
+  excavatorStop: 'excavator-stop', lower: 'loader-lower', turn: 'dozer-turn', cover: 'soil-on-rocks',
+  loaderStop: { clip: 'loader-stop', rate: 1, trim: 0.84 },
   loaderWait: { clip: 'loader-stop', rate: 1, trim: 0.6 },
   dozerDepart: { clip: 'excavator-start', trim: 0.6, rate: 0.96 },
   excavatorDepart: { clip: 'excavator-start', trim: 0.65, rate: 1 },
-  loaderDepart: { clip: 'loader-start', trim: 0.6, rate: 1 },
+  loaderDepart: loaderDepartureSound,
   sweeperStop: 'sweeper-stop', sweeperDepart: { clip: 'sweeper-start', trim: 0.65, rate: 1 },
 }, context);
 
 const pushCues = [['farPush', 'farPushHeavy', 'farPushEnd'], ['push', 'pushHeavy', 'pushEnd']] as const;
-const sweepCues = ['sweep', 'sweep2', 'sweep3', 'sweep4', 'sweep5', 'sweep6'] as const;
+const sortedXs = [...residueXs].sort((a, b) => a - b);
+// Try the last crossing first when a single frame clears multiple patches.
+const sweepCues = [[24, 'sweep4'], [16, 'sweep3'], [9, 'sweep2'], [1, 'sweep']] as const;
 
 export function mountainSound(s: MountainState, next: MountainState) {
   if (s.phase === 'push') {
@@ -47,9 +53,12 @@ export function mountainSound(s: MountainState, next: MountainState) {
     if (reached > Math.floor(s.pushes[pass] * cues.length)) return cues[reached - 1];
   }
   if (s.motion === 'push-return' && s.elapsed < DOZER_TURN_AT && next.elapsed >= DOZER_TURN_AT) return 'turn';
-  if (s.phase === 'sweep') {
-    const reached = Math.floor(next.swept * sweepCues.length);
-    if (reached > Math.floor(s.swept * sweepCues.length)) return sweepCues[reached - 1];
+  if (s.phase === 'sweep' && next.swept > s.swept) {
+    const from = brushEdgeX(s.swept), to = brushEdgeX(next.swept);
+    for (const [piece, cue] of sweepCues) {
+      const x = sortedXs[piece - 1];
+      if (from < x && to >= x) return cue;
+    }
   }
   if (s.motion === 'lift' && s.elapsed < 0.3 && next.elapsed >= 0.3) return 'scoop';
   if (next.delivered.length > s.delivered.length) {
@@ -60,21 +69,23 @@ export function mountainSound(s: MountainState, next: MountainState) {
   // Use the gaps between machines, before the approaching vehicle brakes.
   if (s.phase === next.phase && (s.phase === 'loader-arrival' || s.phase === 'excavator-arrival')) {
     if (s.phase === 'loader-arrival' && s.elapsed < 1.5 && next.elapsed >= 1.5 && next.elapsed < 1.7) return 'loaderWait';
+    if (s.phase === 'excavator-arrival' && s.elapsed < 1.66 && next.elapsed >= 1.66 && next.elapsed < 1.86) return 'excavatorStop';
     const second = s.phase === (s.workOrder === 'rocks-first' ? 'loader-arrival' : 'excavator-arrival');
     if (second && s.elapsed < 0.35 && next.elapsed >= 0.35 && next.elapsed < 0.5) return 'breeze';
   }
-  if (s.phase === next.phase && s.elapsed < 0.65 && next.elapsed >= 0.65) {
-    if (s.phase === 'truck-arrival') return 'pines';
-    if (s.phase === 'sweeper-arrival') return 'bird';
+  if (s.phase === 'sweeper-arrival' && next.phase === s.phase) {
+    if (s.elapsed < 0.35 && next.elapsed >= 0.35 && next.elapsed < 0.5) return 'bird';
+    if (s.elapsed < 1.47 && next.elapsed >= 1.47 && next.elapsed < 1.67) return 'sweeperStop';
   }
-  if (s.phase === 'excavator-arrival' && next.phase === 'excavate') return 'excavatorStop';
-  if (s.phase === 'sweeper-arrival' && next.phase === 'sweep') return 'sweeperStop';
+  if (s.phase === 'truck-arrival' && next.phase === s.phase && s.elapsed < 0.65 && next.elapsed >= 0.65) return 'pines';
   if (s.phase === 'truck-arrival' && next.phase !== s.phase) return 'parked';
   if (!s.loaderDocked && next.loaderDocked) return 'loaderStop';
   if (scoopFraction(s) === 0 && scoopFraction(next) > 0) {
     // Mirroring the site leaves pile 0 in the back row, whichever is dug first.
     return s.loaderSelected === 0 ? 'farSoil' : 'soil';
   }
+  if (s.motion === 'loader-scoop' && s.soilLoaded.length === 0 &&
+      s.elapsed < 1 && next.elapsed >= 1 && next.elapsed < 1.2) return 'scoopLift';
   if (s.motion === 'loader-tip' && s.elapsed < TIP_START && next.elapsed >= TIP_START) return 'tip';
   if (s.motion === 'loader-return' && s.elapsed < LOWER_START && next.elapsed >= LOWER_START) return 'lower';
   // The dozer backs up first. The other machines accelerate as soon as they clear the truck.

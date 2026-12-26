@@ -14,23 +14,31 @@ import { createDragHint, dragHintCycleLength } from '../../runtime/drag-hint.ts'
 import { ambience, createAudio } from '../../runtime/audio.ts';
 import { available, advance, canFinish, chooseRound, createRail, departureSeconds, drive, finaleTime, grab, progress, release, stages, validRound, origins, destinations, type RailState, type Direction, type Stage, type Train } from './domain/rail.ts';
 import { createGesture, gestureValue, type RailGesture } from './domain/gesture.ts';
-import { freightEntrance, freightStop } from './domain/service-arrival.ts';
 import type { RailScene } from './scene.ts';
 import { mountRailUI, instruction, names } from './ui.ts';
 import { railIcons, railNames } from '../../app/rail-art.ts';
 export const createRailAudio = (context?: AudioContext) => createAudio({
-  leaves: ambience('street-leaves', 0.25),
+  leaves: ambience('street-leaves', 0.25), bird: ambience('field-bird', 0.25),
   maintenanceBrake: { clip: 'tram-stop', rate: 1.04, trim: 0.55 },
   freightBrake: { clip: 'rail-brake', rate: 0.96, trim: 0.45 },
-  'high-speed-stop': 'hsr-stop', 'regional-stop': 'rail-brake', 'metro-stop': 'metro-stop', 'tram-stop': 'tram-stop',
-  'high-speed-open': 'hsr-open', 'regional-open': 'rail-open', 'metro-open': 'metro-open',
-  'tram-open': { clip: 'rail-open', rate: 1.04, trim: 0.92 },
   // Both layouts keep high-speed and regional trains on the back tracks.
+  'high-speed-stop': { clip: 'hsr-stop', rate: 1, trim: 0.9 }, 'regional-stop': { clip: 'rail-brake', rate: 1, trim: 0.9 },
+  'metro-stop': 'metro-stop', 'tram-stop': 'tram-stop',
+  'high-speed-open': { clip: 'hsr-open', rate: 1, trim: 0.9 }, 'regional-open': { clip: 'rail-open', rate: 1, trim: 0.9 },
+  'metro-open': 'metro-open',
+  'tram-open': { clip: 'rail-open', rate: 1.04, trim: 0.92 },
   'high-speed-close': { clip: 'hsr-close', rate: 1, trim: 0.85 }, 'regional-close': { clip: 'train-door', rate: 1, trim: 0.85 },
   'metro-close': 'metro-close', 'tram-close': 'tram-close',
   'high-speed': { clip: 'hsr', rate: 1, trim: 0.85 }, regional: { clip: 'train', rate: 1, trim: 0.85 },
   metro: 'metro', tram: 'tram',
 }, context);
+
+const finaleCues = [
+  [departureSeconds, 0.2, 'leaves'],
+  [6.25, 0.15, 'maintenanceBrake'],
+  [8.7, 0.2, 'bird'],
+  [10.9, 0.15, 'freightBrake'],
+] as const;
 
 export function railSound(s: RailState, next: RailState) {
   if (s.phase === 'entrance' && s.order.length === 2 && s.elapsed < 1.5 && next.elapsed >= 1.5) return 'leaves';
@@ -39,9 +47,9 @@ export function railSound(s: RailState, next: RailState) {
   // The finale clock can cross a phase boundary or skip an entire braking motion.
   const before = finaleTime(s), after = finaleTime(next);
   if (before !== undefined && after !== undefined) {
-    if (before < 6.25 && after >= 6.25 && after < freightEntrance) return 'maintenanceBrake';
-    if (before < 10.9 && after >= 10.9 && after < freightStop) return 'freightBrake';
-    if (before < departureSeconds && after >= departureSeconds && after < departureSeconds + 0.2) return 'leaves';
+    for (const [at, window, cue] of finaleCues) {
+      if (before < at && after >= at && after < at + window) return cue;
+    }
   }
   if (!s.selected) return;
   if (s.phase === 'approach' && next.phase === 'door') return `${s.selected}-stop` as const;

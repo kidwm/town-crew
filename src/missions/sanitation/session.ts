@@ -11,6 +11,8 @@ import { withAutosave } from '../../runtime/autosave.ts';
 import { bindPrimaryDrag } from '../../runtime/pointer.ts';
 import { createDragHint } from '../../runtime/drag-hint.ts';
 import { acquireMusicControls } from '../../runtime/mission-music.ts';
+import { oncePerDrag } from '../drag-sound.ts';
+import { sweepContacts } from './sweep.ts';
 import { createSanitation, chooseRound, validRound, stages, available, currentVehicle, driving, lifting, grab, drive, moveItem, release, advance, progress, vehicles, cargoPairs, vehicleOrder, stageOrder, phaseDuration } from './domain/sanitation.ts';
 import type { Stage, SanitationState, Item, Service } from './domain/sanitation.ts';
 import { BIN_RETURN_AT, BRUSH_DEPLOY_START, BRUSH_STOW_END, LID_CLOSED_AT, home } from './domain/site.ts';
@@ -20,12 +22,13 @@ import { sanitationIcons } from '../../app/sanitation-art.ts';
 const tuneFor = (state: SanitationState) => currentVehicle(state) === 'garbage' ? openingMusic.sanitation : 'maidens-prayer';
 export const createSanitationAudio = (context?: AudioContext) => createAudio({
   rustle: ambience('street-leaves'), quietStreet: ambience('street-leaves', 0.25),
-  garbageStop: 'garbage-stop', recycleStop: 'recycle-stop', foodStop: 'food-stop',
+  garbageStop: { clip: 'bus-stop', rate: 0.96, trim: 0.65 / 0.72 }, recycleStop: 'recycle-stop', foodStop: 'food-stop',
   bag: 'bag', secondBag: 'bag-on-bag', spill: 'bin-spill', press: 'compactor', lock: 'bin-mount', tip: 'bin-tip', scraps: 'scraps', lid: 'bin-lid',
   fullRoll: { clip: 'bin-roll', rate: 0.96, trim: 0.65 },
   farLock: { clip: 'bin-mount', rate: 1, trim: 0.84 },
   farTip: { clip: 'bin-tip', rate: 1, trim: 0.84 },
   farLid: { clip: 'bin-lid', rate: 1, trim: 0.84 },
+  lower: { clip: 'hydraulic', rate: 1, trim: 0.45 }, farLower: { clip: 'hydraulic', rate: 1, trim: 0.45 * 0.84 },
   sweep: 'leaves', sweepLight: { clip: 'leaves', rate: 1.04, trim: 0.87 }, sweepEnd: { clip: 'leaves', rate: 1.04, trim: 0.72 },
   sideboard: 'sideboard', roll: 'bin-roll', foodReturn: 'food-hatch', deploy: 'brush-deploy', stow: 'brush-stow',
   garbageDepart: { clip: 'garbage-start', trim: 0.65, rate: 1 },
@@ -33,16 +36,25 @@ export const createSanitationAudio = (context?: AudioContext) => createAudio({
   recycleDepart: { clip: 'recycle-start', trim: 0.65, rate: 1 },
   foodDepart: { clip: 'food-start', trim: 0.65, rate: 1 }, foodOpen: 'food-open',
   cardboard: 'cardboard', paper: 'newspaper', bottles: 'bottles', cans: 'cans',
+  secondCardboard: { clip: 'cardboard', rate: 1, trim: 0.85 }, secondPaper: { clip: 'newspaper', rate: 1, trim: 0.85 },
+  secondBottles: { clip: 'bottles', rate: 1, trim: 0.85 }, secondCans: { clip: 'cans', rate: 1, trim: 0.85 },
 }, context);
 
 const sweepCues = ['sweep', 'sweepLight', 'sweep', 'sweepEnd'] as const;
+const secondCargo = { cardboard: 'secondCardboard', paper: 'secondPaper', bottles: 'secondBottles', cans: 'secondCans' } as const;
 
 export function sanitationSound(s: SanitationState, next: SanitationState) {
   if (next.bags.length > s.bags.length) return s.bags.length === 0 ? 'bag' : 'secondBag';
-  if (next.recycled.length > s.recycled.length) return next.recycled[s.recycled.length];
+  if (next.recycled.length > s.recycled.length) {
+    const item = next.recycled[s.recycled.length];
+    return s.recycled.length === 0 ? item : secondCargo[item];
+  }
   if (s.phase === 'sweep') {
-    const reached = Math.floor(next.swept * sweepCues.length);
-    if (reached > Math.floor(s.swept * sweepCues.length)) return sweepCues[reached - 1];
+    // Every fourth pair, starting at the first. Keep only the latest crossing in a long frame.
+    for (let i = sweepCues.length - 1; i >= 0; i--) {
+      const contact = sweepContacts[i * 4];
+      if (s.swept < contact && next.swept >= contact) return sweepCues[i];
+    }
   }
   if (s.phase !== next.phase) {
     if (s.phase === 'garbage-arrival') return 'garbageStop';
@@ -86,6 +98,8 @@ export function sanitationSound(s: SanitationState, next: SanitationState) {
   } else if (s.phase === 'bin-tip' || s.phase === 'food-tip') {
     if (s.elapsed < 0.55 && next.elapsed >= 0.55) return s.phase === 'bin-tip' ? 'spill' : 'scraps';
     if (s.elapsed < LID_CLOSED_AT && next.elapsed >= LID_CLOSED_AT) return s.phase === 'bin-tip' ? 'farLid' : 'lid';
+    // Leave the last 0.41 s for the hydraulic stroke before the bin rolls away.
+    if (s.elapsed < 2.18 && next.elapsed >= 2.18 && next.elapsed < 2.29) return s.phase === 'bin-tip' ? 'farLower' : 'lower';
     if (s.elapsed < BIN_RETURN_AT && next.elapsed >= BIN_RETURN_AT) return s.phase === 'food-tip' ? 'foodReturn' : 'roll';
   }
 }
@@ -108,10 +122,11 @@ export function createSanitationSession(app: HTMLDivElement, dev: boolean, onHom
     const narration = yield* acquireVoiceControls(app, voicePlan, state, voiceAssets, { muted, restored: !!restored, signal: events.signal, onStatus: music.voiceStatus });
     yield* Effect.addFinalizer(() => Effect.sync(save)); audio.setMuted(muted);
     const unlock = () => { unlockAudio(); music.retry(); narration.unlock(); };
+    const nextSound = oncePerDrag(sanitationSound, 'fullRoll');
     function update(next: SanitationState) {
       narration.update(next);
       if (next === state) return;
-      const cue = sanitationSound(state, next);
+      const cue = nextSound(state, next);
       if (cue) audio.play(cue);
       const changed = next.phase !== state.phase;
       state = next;

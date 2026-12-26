@@ -8,9 +8,11 @@ const cues = {
   convoy: { clip: 'fire-convoy', trim: 0.65, rate: 1 },
   hit: 'water-hit', roofHit: { clip: 'water-hit', rate: 1, trim: 0.82 },
   dock: 'basket-stop', rescueDock: { clip: 'basket-stop', rate: 1, trim: 0.7 },
+  catDock: { clip: 'basket-stop', rate: 1, trim: 0.7 * 0.82 },
+  secured: 'basket-secure', catSecured: { clip: 'basket-secure', rate: 1, trim: 0.82 },
   descend: 'basket-down', catDescend: { clip: 'basket-down', rate: 1, trim: 0.82 },
   stretcherStop: 'stretcher-stop',
-  parked: 'fire-stop', ambulanceStop: 'ambulance-stop', connected: 'coupling', secured: 'basket-secure',
+  parked: { clip: 'fire-stop', rate: 1, trim: 0.84 }, ambulanceStop: 'ambulance-stop', connected: 'coupling',
   out: 'steam', roofOut: { clip: 'steam', rate: 1, trim: 0.82 },
   arrived: 'shoe-landing', kitten: 'kitten', patient: 'stretcher-pad', stretcher: 'stretcher', closed: 'rear-doors',
 } as const;
